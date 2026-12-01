@@ -449,7 +449,7 @@ def comports(include_links=True):
             device = f"{prefix}{i}"
             try:
                 os.stat(device)
-                comports.append((device, None, None))
+                comports.append((device, "n/a", "n/a"))
             except OSError:
                 pass
 
@@ -457,7 +457,7 @@ def comports(include_links=True):
             try:
                 s = serial.Serial(device)
                 s.close()
-                comports.append((device, None, None))
+                comports.append((device, "n/a", "n/a"))
             except Exception:
                 pass
     return comports

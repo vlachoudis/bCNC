@@ -32,7 +32,12 @@ __email__ = "vvlachoudis@gmail.com"
 try:
     from serial.tools.list_ports import comports
 except Exception:
-    print("Using fallback Utils.comports()!")
+    print(
+        "WARNING: serial.tools.list_ports not available, "
+        "using fallback Utils.comports()!\n"
+        "Make sure 'pyserial' is installed and the conflicting "
+        "'serial' package is not (pip uninstall serial)."
+    )
     from Utils import comports
 
 BAUDS = [2400, 4800, 9600, 19200, 38400, 57600, 115200, 230400]
@@ -407,7 +412,11 @@ class SerialFrame(CNCRibbon.PageLabelFrame):
         devices += [""]
         # spy://?raw broken on py3 until pyserial 3.6+ (#467)
         import serial
-        if tuple(map(int, serial.__version__.split(".")[:2])) >= (3, 6):
+        try:
+            pyserial_ver = tuple(map(int, serial.__version__.split(".")[:2]))
+        except (AttributeError, ValueError):
+            pyserial_ver = (0, 0)
+        if pyserial_ver >= (3, 6):
             devices += sorted(
                 "spy://" + x[0] + "?raw&color" + "\t(Debug) " + x[1]
                 for x in self.comportsGet()
