@@ -1,7 +1,7 @@
 """End-to-end streaming test: headless Sender <-> simulated GRBL over a socket.
 
 The simulator is any program that speaks GRBL on stdin/stdout. It is exposed
-on a local TCP port with socat and bCNC connects via pyserial socket:// URL.
+on a pseudo-terminal and bCNC opens its slave side as a serial port.
 
     GRBL_SIM="/path/to/grbl_sim.exe -n" python -m unittest \
         discover -s unittests/integration -v
@@ -11,11 +11,11 @@ never moves, so position assertions are skipped).
 """
 import os
 import shlex
-import shutil
-import socket
+import signal
 import subprocess
 import sys
 import time
+import tty
 import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
@@ -106,40 +106,31 @@ class HeadlessSender(Sender):
 
 
 
-def _free_port():
-    with socket.socket() as s:
-        s.bind(("127.0.0.1", 0))
-        return s.getsockname()[1]
-
-
-@unittest.skipUnless(shutil.which("socat"), "socat not installed")
+@unittest.skipUnless(hasattr(os, "openpty"), "pty not available")
 class StreamingTest(unittest.TestCase):
     def setUp(self):
         cmd = SIM_CMD or f"{shlex.quote(FAKE_GRBL)} -c"
-        self.port = _free_port()
+        # Simulator talks on the pty master, bCNC opens the slave like a
+        # real serial port. Raw mode: no echo, no CR/LF translation.
+        master, slave = os.openpty()
+        tty.setraw(slave)
         self.sim = subprocess.Popen(
-            [
-                "socat",
-                f"TCP-LISTEN:{self.port},bind=127.0.0.1,reuseaddr,fork",
-                f"EXEC:{cmd},pty,raw,echo=0",
-            ],
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
+            cmd, shell=True, stdin=master, stdout=master,
+            stderr=subprocess.DEVNULL, start_new_session=True,
         )
-        end = time.time() + 5
-        while time.time() < end:
-            try:
-                socket.create_connection(("127.0.0.1", self.port), 0.2).close()
-                break
-            except OSError:
-                time.sleep(0.05)
+        os.close(master)
+        self.slave = slave
         self.s = HeadlessSender()
         self.s.controllerSet("GRBL1")
-        self.s.open(f"socket://127.0.0.1:{self.port}", 115200)
+        self.s.open(os.ttyname(slave), 115200)
 
     def tearDown(self):
         self.s.close()
-        self.sim.terminate()
+        os.close(self.slave)
+        try:
+            os.killpg(self.sim.pid, signal.SIGTERM)
+        except ProcessLookupError:
+            pass
         self.sim.wait(timeout=5)
 
     def test_connect_and_status(self):
