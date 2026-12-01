@@ -277,7 +277,8 @@ class PocketIsland:
             opath.removeZeroLength(abs(self.diameter) / 100.0)
             opath.convert2Lines(abs(self.diameter) / 10.0)
             if self.depth == 0 and self.Overcuts:
-                opath.overcut(self.profiledir * self.offset * float(direct))
+                opath.overcut(self.profiledir * self.offset * float(direct),
+                              path)
             if len(opath) > 0:
                 p2 = opath[0].A
                 self.OutOffsetPathList.append(opath)
@@ -305,7 +306,8 @@ class PocketIsland:
             if self.depth > 0 and p3 is not None and p4 is not None:
                 self.islandG1SegList.append(Segment(Segment.LINE, p3, p4))
             if self.depth == 0 and self.Overcuts:
-                offIsl.overcut(-self.profiledir * self.offset * float(direct))
+                offIsl.overcut(-self.profiledir * self.offset * float(direct),
+                               island)
             self.islandOffPaths.append(offIsl)
 
     def removeOutofProfileLinkingSegs(self):

@@ -1307,7 +1307,7 @@ class Path(list):
             opath = opath.split2contours()
             if overcut:
                 for p in opath:
-                    p.overcut(D * offset)
+                    p.overcut(D * offset, path)
 
         return opath
 
@@ -1442,50 +1442,48 @@ class Path(list):
 
     # ----------------------------------------------------------------------
     # Perform overcut movements on corners, moving at half angle by
-    # a certain distance
+    # a certain distance, until the tool reaches the corner of the original
+    # path (or its fillet, which needs less)
     # ----------------------------------------------------------------------
-    def overcut(self, offset):
-        overcuts = Path("overcuts")
-        if self.isClosed():
-            prev = self[-1]
-            Op = prev.orthogonalEnd()
-        else:
-            prev = None
-            Op = None  # previous orthogonal
-        i = 0
+    def overcut(self, offset, path):
+        radius = abs(offset)
+        i = 0 if self.isClosed() else 1  # closed path has corner at start
         while i < len(self):
-            segment = self[i]
-            Oval = segment.orthogonalStart()
-            if Op is not None:
-                cross = Oval[0] * Op[1] - Oval[1] * Op[0]
-                if (
-                    prev.type == Segment.LINE
-                    and segment.type == Segment.LINE
-                    and cross * offset < -EPSV
-                ):
-                    # find direction
-                    D = Oval + Op
-                    D.normalize()
-                    if offset > 0.0:
-                        D = -D
-                    costheta = Oval * Op
-                    costheta2 = sqrt((1.0 + costheta) / 2.0)
-                    distance = abs(offset) * (1.0 / costheta2 - 1.0)
-                    D *= distance
-                    self.insert(i, Segment(Segment.LINE,
-                                           segment.A,
-                                           segment.A + D))
-                    self.insert(i + 1, Segment(Segment.LINE,
-                                               segment.A + D,
-                                               segment.A))
-                    overcuts.append(Segment(Segment.LINE,
-                                            segment.A,
-                                            segment.A + D))
+            prev, segment = self[i - 1], self[i]
+            O1 = prev.orthogonalEnd()
+            O2 = segment.orthogonalStart()
+            cross = O2[0] * O1[1] - O2[1] * O1[0]
+            # inner corners between two lines only
+            if (
+                prev.type == Segment.LINE
+                and segment.type == Segment.LINE
+                and cross * offset < -EPSV
+            ):
+                # direction towards the corner, at half angle
+                D = O1 + O2
+                D.normalize()
+                if offset > 0.0:
+                    D = -D
+                # distance to the corner, if the original one is sharp
+                reach = radius / sqrt((1.0 + O1 * O2) / 2.0)
+                # rounded original corner is closer
+                # (ray is longer, to surely hit the sharp corner too)
+                ray = Segment(Segment.LINE, segment.A,
+                              segment.A + D * 2.0 * reach)
+                for s in path:
+                    for P in ray.intersect(s):
+                        if P is not None:
+                            reach = min(reach, (P - segment.A).length())
+                # move until the tool edge reaches it
+                # (skip tiny moves, as removeZeroLength() would do)
+                if reach - radius >= radius / 100.0:
+                    tip = segment.A + D * (reach - radius)
+                    self[i:i] = [
+                        Segment(Segment.LINE, segment.A, tip),
+                        Segment(Segment.LINE, tip, segment.A),
+                    ]
                     i += 2
-            prev = segment
-            Op = prev.orthogonalEnd()
             i += 1
-        return overcuts
 
     # ----------------------------------------------------------------------
     def trochovercut(self, offset, overcut, adaptative, adaptedRadius):

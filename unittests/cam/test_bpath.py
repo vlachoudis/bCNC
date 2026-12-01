@@ -281,6 +281,57 @@ class TestOffsetIssue903(unittest.TestCase):
                                perimeter + 2 * 3.141592653589793, places=3)
 
 
+class TestOvercut(unittest.TestCase):
+    """Overcut only as far as the original corner needs (issue #853)."""
+
+    R = 1.5  # tool radius
+
+    def overcuts(self, fillet):
+        # 20x20 square, corners rounded by fillet radius
+        s, f, V = 20, fillet, Vector
+        path = Path("square")
+        for a, b, c in [  # start, end, fillet center (None for lines)
+            ((f, 0), (s - f, 0), None),
+            ((s - f, 0), (s, f), (s - f, f)),
+            ((s, f), (s, s - f), None),
+            ((s, s - f), (s - f, s), (s - f, s - f)),
+            ((s - f, s), (f, s), None),
+            ((f, s), (0, s - f), (f, s - f)),
+            ((0, s - f), (0, f), None),
+            ((0, f), (f, 0), (f, f)),
+        ]:
+            if c is None:
+                path.append(Segment(Segment.LINE, V(*a), V(*b)))
+            elif f > 0:
+                path.append(Segment(Segment.CCW, V(*a), V(*b), V(*c)))
+        result = path.offsetClean(-self.R, overcut=True)
+        self.assertEqual(len(result), 1)
+        self.assertTrue(result[0].isClosed())
+        # overcut = line out and the same line back
+        p = result[0]
+        return [p[i].length() for i in range(len(p) - 1)
+                if p[i].type == p[i + 1].type == Segment.LINE
+                and (p[i].A - p[i + 1].B).length() < 1e-9]
+
+    def test_sharp_corner(self):
+        # tool edge reaches the corner
+        lengths = self.overcuts(0)
+        self.assertEqual(len(lengths), 4)
+        for length in lengths:
+            self.assertAlmostEqual(length, self.R * (math.sqrt(2) - 1))
+
+    def test_fillet_smaller_than_tool(self):
+        # tool edge reaches the middle of the fillet only
+        lengths = self.overcuts(1.0)
+        self.assertEqual(len(lengths), 4)
+        for length in lengths:
+            self.assertAlmostEqual(length, (self.R - 1.0) * (math.sqrt(2) - 1))
+
+    def test_fillet_like_tool_needs_none(self):
+        for fillet in (self.R - 0.001, self.R + 0.001, 2.0):
+            self.assertEqual(self.overcuts(fillet), [], fillet)
+
+
 class TestOffsetCusp(unittest.TestCase):
     """Heart shaped island: two arcs meet in a cusp, where the path turns
     back. Its junk loop starts at the path start and used to be removed only
