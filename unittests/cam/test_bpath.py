@@ -281,5 +281,34 @@ class TestOffsetIssue903(unittest.TestCase):
                                perimeter + 2 * 3.141592653589793, places=3)
 
 
+class TestOffsetCusp(unittest.TestCase):
+    """Heart shaped island: two arcs meet in a cusp, where the path turns
+    back. Its junk loop starts at the path start and used to be removed only
+    partially, leaving an open island and cutting inside it."""
+
+    def heart(self):
+        V = Vector
+        path = Path("heart")
+        path.append(Segment(Segment.CW, V(20, 70), V(40, 70), V(30, 70)))
+        for a, b in [((40, 70), (37, 60)), ((37, 60), (20, 40)),
+                     ((20, 40), (3, 60)), ((3, 60), (0, 70))]:
+            path.append(Segment(Segment.LINE, V(*a), V(*b)))
+        path.append(Segment(Segment.CW, V(0, 70), V(20, 70), V(10, 70)))
+        return path
+
+    def test_outward_offset_is_one_closed_contour(self):
+        heart = self.heart()
+        result = self.heart().offsetClean(3.0)
+        self.assertEqual(len(result), 1)
+        self.assertTrue(result[0].isClosed())
+        # nothing is left closer to the heart than the offset (junk loop);
+        # small corner arcs may be straightened by up to 5*offset/100
+        for seg in result[0]:
+            dist = min(h.distance(seg.midPoint()) for h in heart)
+            self.assertGreater(dist, 3.0 - 0.15)
+        # whole heart is inside, including the cusp
+        self.assertTrue(result[0].isInside(Vector(20, 69)))
+
+
 if __name__ == "__main__":
     unittest.main()

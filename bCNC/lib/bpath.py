@@ -1393,17 +1393,18 @@ class Path(list):
         return points
 
     # ----------------------------------------------------------------------
-    # remove the excluded segments from an intersect path
-    # @param include defines the first segment if it is to be included
-    # or not
+    # remove the excluded segments from an intersect path, which are closer
+    # to the original path than the offset. All segments between two
+    # crossings (marked by intersectSelf()) share the same decision.
     # ----------------------------------------------------------------------
     def removeExcluded(self, path, offset):
         chkofs = abs(offset) * (1.0 - EPS)
 
         # --------------------------------------------------------------
-        # Search if point P is closer than chkofs or not
+        # Return if point P is far enough (not closer than chkofs),
+        # and index of the segment of path to start the next search from
         # --------------------------------------------------------------
-        def isClose(P, last):
+        def isFar(P, last):
             # search in the close vicinity first
             i0 = last - min(10, len(path))
             if i0 < 0:
@@ -1416,8 +1417,15 @@ class Path(list):
                     return False, i
             return True, last
 
-        last = 0
-        include, last = isClose(self[0].midPoint(), last)
+        # The path may start in the middle of a run of segments between
+        # crossings. Decide for that run by its first segment, like for all
+        # the other runs, otherwise the run is decided twice by different
+        # segments and the result may be left open.
+        first = 0
+        for i, segment in enumerate(self):
+            if segment._cross:
+                first = i + 1
+        include, last = isFar(self[first % len(self)].midPoint(), 0)
         i = 0
         while i < len(self):
             cross = self[i]._cross
@@ -1430,7 +1438,7 @@ class Path(list):
                 #    check if really it crosses the segment
                 #    or it goes back (only touching)
                 # Check middle of next path
-                include, last = isClose(self[i % len(self)].midPoint(), last)
+                include, last = isFar(self[i % len(self)].midPoint(), last)
 
     # ----------------------------------------------------------------------
     # Perform overcut movements on corners, moving at half angle by
