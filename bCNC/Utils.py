@@ -68,7 +68,7 @@ __platform_fingerprint__ = "({} py{}.{}.{})".format(
     sys.version_info.minor,
     sys.version_info.micro,
 )
-__title__ = f"{__prg__} {__version__} {__platform_fingerprint__}"
+__title__ = f"{__prg__} {__full_version__} {__platform_fingerprint__}"
 
 prgpath = os.path.abspath(os.path.dirname(__file__))
 if getattr(sys, "frozen", False):
@@ -584,7 +584,7 @@ class ReportDialog(Toplevel):
         # Fill report
         txt = [
             f"Program     : {__prg__}",
-            f"Version     : {__version__}",
+            f"Version     : {__full_version__}",
             f"Last Change : {__date__}",
             f"Platform    : {sys.platform}",
             f"Python      : {sys.version}",

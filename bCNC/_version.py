@@ -1,7 +1,11 @@
 """bCNC program metadata.
 
-Kept free of imports so setup.py can read it without bCNC's runtime dependencies.
+Kept free of non-stdlib imports so setup.py can read it without bCNC's
+runtime dependencies.
 """
+
+import os
+import subprocess
 
 # Needed so "from _version import *" exports these dunder names
 __all__ = [
@@ -10,6 +14,8 @@ __all__ = [
     "__credits__",
     "__date__",
     "__email__",
+    "__full_version__",
+    "__git__",
     "__prg__",
     "__translations__",
     "__version__",
@@ -20,6 +26,35 @@ __author__ = "Vasilis Vlachoudis"
 __email__ = "vvlachoudis@gmail.com"
 __version__ = "1.0.1"
 __date__ = "1 December 2026"
+
+
+def _git_describe():
+    """Return `git describe` of the source checkout, or None when not in git.
+
+    Used for display only, so development builds can be told apart from
+    releases (e.g. "1.0.0-19-ga66280e-dirty"). Never folded into __version__,
+    which must stay a clean PEP 440 string for packaging.
+    """
+    here = os.path.dirname(os.path.abspath(__file__))
+    if not os.path.exists(os.path.join(here, os.pardir, ".git")):
+        return None
+    try:
+        return subprocess.check_output(
+            [
+                "git", "describe", "--tags", "--dirty", "--always",
+                "--match", "[0-9]*.[0-9]*.[0-9]*",
+            ],
+            cwd=here,
+            stderr=subprocess.DEVNULL,
+            text=True,
+            timeout=2,
+        ).strip() or None
+    except Exception:
+        return None
+
+
+__git__ = _git_describe()
+__full_version__ = f"{__version__} ({__git__})" if __git__ else __version__
 __prg__ = "bCNC"
 __www__ = "https://github.com/vlachoudis/bCNC"
 __contribute__ = (

@@ -54,9 +54,6 @@ from GCode import Block
 
 from Utils import N_
 
-__author__ = Utils.__author__
-__email__ = Utils.__email__
-
 PROBE_CMD = [
     _("G38.2 stop on contact else error"),
     _("G38.3 stop on contact"),

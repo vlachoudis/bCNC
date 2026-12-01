@@ -84,21 +84,9 @@ from ToolsPage import Tools, ToolsPage
 
 Utils.loadConfiguration()
 
-__version__ = Utils.__version__
-__date__ = Utils.__date__
-__author__ = Utils.__author__
-__email__ = Utils.__email__
-
 if not (sys.version_info.major == 3 and sys.version_info.minor >= 8):
     print("ERROR: Python3.8 or newer is required to run bCNC!!")
     exit(1)
-
-__platform_fingerprint__ = "".join([
-    f"({sys.platform} ",
-    f"py{sys.version_info.major}.",
-    f"{sys.version_info.minor}.",
-    f"{sys.version_info.micro})"
-])
 
 _openserial = True  # override ini parameters
 _device = None
@@ -154,7 +142,7 @@ class Application(Tk, Sender):
 
         photo = PhotoImage(file=f"{Utils.prgpath}/bCNC.png")
         self.iconphoto(True, photo)
-        self.title(f"{Utils.__prg__} {__version__} {__platform_fingerprint__}")
+        self.title(Utils.__title__)
         self.widgets = []
 
         # Global variables
@@ -692,7 +680,7 @@ class Application(Tk, Sender):
     # ----------------------------------------------------------------------
     def checkUpdates(self):
         # Find bCNC version
-        Updates.CheckUpdateDialog(self, __version__)
+        Updates.CheckUpdateDialog(self, Utils.__version__)
 
     # ----------------------------------------------------------------------
     # Show the error message, if no serial is present
@@ -847,7 +835,8 @@ class Application(Tk, Sender):
     def about(self, event=None, timer=None):
         toplevel = Toplevel(self)
         toplevel.transient(self)
-        toplevel.title(_("About {} v{}").format(Utils.__prg__, __version__))
+        toplevel.title(
+            _("About {} v{}").format(Utils.__prg__, Utils.__version__))
 
         bg = "#707070"
         fg = "#ffffff"
@@ -929,7 +918,7 @@ class Application(Tk, Sender):
 
         la = Label(
             frame,
-            text=__email__,
+            text=Utils.__email__,
             foreground=fg,
             background=bg,
             justify=LEFT,
@@ -951,7 +940,7 @@ class Application(Tk, Sender):
 
         la = Label(
             frame,
-            text=__author__,
+            text=Utils.__author__,
             foreground=fg,
             background=bg,
             justify=LEFT,
@@ -1039,7 +1028,7 @@ class Application(Tk, Sender):
 
         la = Label(
             frame,
-            text=__version__,
+            text=Utils.__full_version__,
             foreground=fg,
             background=bg,
             justify=LEFT,
@@ -1061,7 +1050,7 @@ class Application(Tk, Sender):
 
         la = Label(
             frame,
-            text=__date__,
+            text=Utils.__date__,
             foreground=fg,
             background=bg,
             justify=LEFT,
@@ -1975,7 +1964,7 @@ class Application(Tk, Sender):
         self.gcode.headerFooter()
         self.editor.fill()
         self.draw()
-        self.title(f"{Utils.__prg__} {__version__} {__platform_fingerprint__}")
+        self.title(Utils.__title__)
 
     # -----------------------------------------------------------------------
     # load dialog
@@ -2092,8 +2081,8 @@ class Application(Tk, Sender):
         else:
             self.setStatus(_("'{}' loaded").format(filename))
         self.title(
-            f"{Utils.__prg__} {__version__}: {self.gcode.filename} "
-            + f"{__platform_fingerprint__}"
+            f"{Utils.__prg__} {Utils.__full_version__}: "
+            + f"{self.gcode.filename} {Utils.__platform_fingerprint__}"
         )
 
     # -----------------------------------------------------------------------
@@ -2101,8 +2090,8 @@ class Application(Tk, Sender):
         Sender.save(self, filename)
         self.setStatus(_("'{}' saved").format(filename))
         self.title(
-            f"{Utils.__prg__} {__version__}: {self.gcode.filename} "
-            + f"{__platform_fingerprint__}"
+            f"{Utils.__prg__} {Utils.__full_version__}: "
+            + f"{self.gcode.filename} {Utils.__platform_fingerprint__}"
         )
 
     # -----------------------------------------------------------------------
