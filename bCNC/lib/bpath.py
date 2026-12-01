@@ -478,6 +478,30 @@ class Segment:
             return self._insideArc(P)
 
     # ----------------------------------------------------------------------
+    # How far you turn (in radians) when standing at P and watching someone
+    # walk this segment from A to B. Positive = counter-clockwise turn.
+    # Used by Path.isInside()
+    # ----------------------------------------------------------------------
+    def windingAngle(self, P):
+        ax, ay = self.A[0] - P[0], self.A[1] - P[1]
+        bx, by = self.B[0] - P[0], self.B[1] - P[1]
+        # turn from looking at A to looking at B, the short way (max 180 deg)
+        angle = atan2(ax * by - ay * bx, ax * bx + ay * by)
+        if self.type == Segment.LINE:
+            return angle
+
+        # Arc: from outside its circle the short way is always right.
+        # From inside, the arc walks around you in its own direction,
+        # so if the short way turns the wrong way, take the long way.
+        cx, cy = self.C[0] - P[0], self.C[1] - P[1]
+        if cx * cx + cy * cy < self.radius * self.radius:
+            if self.type == Segment.CCW and angle <= 0.0:
+                angle += PI2
+            elif self.type == Segment.CW and angle >= 0.0:
+                angle -= PI2
+        return angle
+
+    # ----------------------------------------------------------------------
     # return a increasing number LINE:length2 or CW/CCW:angle of point P
     # on the segment wrt to the start point. Useful for sorting points
     # on segments @see Path.intersectSelf()
@@ -1136,58 +1160,19 @@ class Path(list):
 
     # ----------------------------------------------------------------------
     # Return true if point P(x,y) is inside the path
-    # The solution is determined by the number N of crossings of a horizontal
-    # line starting from the point P(x,y)
-    # If N is odd the point is inside
-    # if N is even the point is outside
-    # WARNING: the path must be closed otherwise it is meaningless
+    # Stand at P and keep looking at someone walking once along the path.
+    # Count how many full turns you made when they are back at the start:
+    #   point inside  -> they walked around you -> 1 turn  (360 deg)
+    #   point outside -> you turned there and back -> 0 turns
+    # Odd number of turns = inside (paths looping twice count as outside).
+    # Unlike casting a ray, hitting a vertex exactly is not a special case.
+    # WARNING: the path must be closed otherwise it is meaningless,
+    #          and the result is undefined for points lying on the path
     # ----------------------------------------------------------------------
     def isInside(self, P):
-        maxx = self.bbox()[2]
-        # FIXME: this is strange. adding +1000 to line endpoint changes the
-        #        outcome of method i've found that doing this works around some
-        #        unknown problem in most cases, but it's not really ideal
-        #        solution
-        line = Segment(Segment.LINE, P, Vector(maxx * 1.1, P[1] + 1000))
-        count = 0
-        PP1 = None  # previous points to avoid double counting
-        PP2 = None
-        for segment in self:
-            P1, P2 = line.intersect(segment)
-            if P1 is not None:
-                if PP1 is None and PP2 is None:
-                    count += 1
-                elif (
-                    PP1 is not None
-                    and PP2 is not None
-                    and not eq(P1, PP1)
-                    and not eq(P1, PP2)
-                ):
-                    count += 1
-                elif PP1 is not None and not eq(P1, PP1):
-                    count += 1
-                elif PP2 is not None and not eq(P1, PP2):
-                    count += 1
-
-                if P2 is not None:
-                    if eq(P1, P2):
-                        P2 = None
-                    elif PP1 is None and PP2 is None:
-                        count += 1
-                    elif (
-                        PP1 is not None
-                        and PP2 is not None
-                        and not eq(P2, PP1)
-                        and not eq(P2, PP2)
-                    ):
-                        count += 1
-                    elif PP1 is not None and not eq(P2, PP1):
-                        count += 1
-                    elif PP2 is not None and not eq(P2, PP2):
-                        count += 1
-            PP1 = P1
-            PP2 = P2
-        return bool(count & 1)
+        # total turning / 360 deg = number of full turns
+        winding = round(sum(seg.windingAngle(P) for seg in self) / PI2)
+        return bool(winding & 1)
 
     # ----------------------------------------------------------------------
     # Invert the whole path
