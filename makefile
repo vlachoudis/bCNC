@@ -23,9 +23,12 @@ clean:
 	find bCNC tests unittests -type d -name __pycache__ -prune -exec rm -rf {} +
 	find bCNC tests unittests \( -name '*.pyc' -o -name '*.pyo' \) -delete
 
+VERSION = $(shell python3 setup.py --version 2>/dev/null | tail -n1)
+
 upload:
 	rm -f dist/*
 	python3 setup.py sdist
 	twine upload dist/*
+	git tag ${VERSION}
 	git tag -f pypi
 	git push -f --tags up
