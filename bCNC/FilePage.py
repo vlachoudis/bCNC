@@ -179,7 +179,7 @@ class OptionsGroup(CNCRibbon.ButtonGroup):
             text=_("Report"),
             image=Utils.icons["debug"],
             compound=LEFT,
-            command=Utils.ReportDialog.sendErrorReport,
+            command=lambda: Utils.ReportDialog(app),
             anchor=W,
             background=Ribbon._BACKGROUND,
         )

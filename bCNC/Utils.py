@@ -473,10 +473,10 @@ def addException():
             errors.append("")
         exception = traceback.format_exception(typ, val, tb)
         errors.extend(exception)
-        if len(errors) > 100:
-            # If too many errors are found send the error report
-            # FIXME: self outside of Class
-            ReportDialog(self.widget)  # noqa: F821 - see fixme
+        #if len(errors) > 100:
+        #    # If too many errors are found send the error report
+        #    # FIXME: self outside of Class
+        #    ReportDialog(self.widget)  # noqa: F821 - see fixme
     except Exception:
         print(sys.exc_info())
 
@@ -511,6 +511,7 @@ class CallWrapper:
 # =============================================================================
 class ReportDialog(Toplevel):
     _shown = False  # avoid re-entry when multiple errors are displayed
+    MAXBODY = 6000  # GitHub rejects URLs longer than ~8KB
 
     def __init__(self, master):
         if ReportDialog._shown:
@@ -518,7 +519,8 @@ class ReportDialog(Toplevel):
         ReportDialog._shown = True
 
         Toplevel.__init__(self, master)
-        if master is not None:
+        # Transient of a hidden window would never be shown (freeze)
+        if master.winfo_viewable():
             self.transient(master)
         self.title(_("Error Reporting"))
 
@@ -526,14 +528,13 @@ class ReportDialog(Toplevel):
         frame = LabelFrame(self, text=_("Report"))
         frame.pack(side=TOP, expand=YES, fill=BOTH)
 
-        la = Label(
+        Label(
             frame,
-            text=_("The following report is about to be send "
-                   + "to the author of {}").format(__prg__),
+            text=_("Review the report below. It will open a pre-filled "
+                   "GitHub issue in your web browser."),
             justify=LEFT,
             anchor=W,
-        )
-        la.pack(side=TOP)
+        ).pack(side=TOP, fill=X)
 
         self.text = Text(frame, background=tkExtra.GLOBAL_CONTROL_BACKGROUND)
         self.text.pack(side=LEFT, expand=YES, fill=BOTH)
@@ -542,46 +543,21 @@ class ReportDialog(Toplevel):
         sb.pack(side=RIGHT, fill=Y)
         self.text.config(yscrollcommand=sb.set)
 
-        # email frame
-        frame = Frame(self)
-        frame.pack(side=TOP, fill=X)
-
-        la = Label(frame, text=_("Your email"))
-        la.pack(side=LEFT)
-
-        self.email = Entry(frame, background=tkExtra.GLOBAL_CONTROL_BACKGROUND)
-        self.email.pack(side=LEFT, expand=YES, fill=X)
-
-        # Automatic error reporting
-        self.err = BooleanVar()
-        self.err.set(_errorReport)
-        b = Checkbutton(
-            frame,
-            text=_("Automatic error reporting"),
-            variable=self.err,
-            anchor=E,
-            justify=RIGHT,
-        )
-        b.pack(side=RIGHT)
-
-        # Buttons
+        # Message frame
         frame = Frame(self)
         frame.pack(side=BOTTOM, fill=X)
 
-        b = Button(frame, text=_("Close"), compound=LEFT, command=self.cancel)
-        b.pack(side=RIGHT)
-        b = Button(
+        self.err = BooleanVar(value=_errorReport)
+        Checkbutton(
             frame,
-            text=_("Send report"),
-            # Error reporting endpoint is currently offline (#824),
-            # disabled this to avoid timeout and confusion
-            state=DISABLED,
-            compound=LEFT,
-            command=self.send,
-        )
-        b.pack(side=RIGHT)
+            text=_("Show this dialog on exit after errors"),
+            variable=self.err,
+        ).pack(side=LEFT)
 
-        # Fill report
+        Button(frame, text=_("Close"), command=self.close).pack(side=RIGHT)
+        Button(frame, text=_("Report on GitHub"),
+               command=self.send).pack(side=RIGHT)
+
         txt = [
             f"Program     : {__prg__}",
             f"Version     : {__full_version__}",
@@ -590,107 +566,67 @@ class ReportDialog(Toplevel):
             f"Python      : {sys.version}",
             f"TkVersion   : {TkVersion}",
             f"TclVersion  : {TclVersion}",
-            "\nTraceback:",
         ]
-        for e in errors:
-            if e != "" and e[-1] == "\n":
-                txt.append(e[:-1])
-            else:
-                txt.append(e)
-
+        if errors:
+            txt.append("\nTraceback:")
+            txt.extend(e.rstrip("\n") for e in errors)
         self.text.insert("0.0", "\n".join(txt))
-
-        # Guess email
-        user = os.getenv("USER")
-        host = os.getenv("HOSTNAME")
-        if user and host:
-            email = f"{user}@{host}"
-        else:
-            email = ""
-        self.email.insert(0, email)
 
         self.protocol("WM_DELETE_WINDOW", self.close)
         self.bind("<Escape>", self.close)
 
-        # Wait action
         self.wait_visibility()
         self.grab_set()
         self.focus_set()
         self.wait_window()
 
     # ----------------------------------------------------------------------
+    def send(self):
+        """Open a pre-filled GitHub issue in the web browser"""
+        import webbrowser
+        from urllib.parse import urlencode
+
+        report = self.text.get("1.0", END).strip()
+        lines = [x for x in report.splitlines() if x.strip()]
+        title = lines[-1].strip()[:80] if errors and lines else ""
+
+        if len(report) > self.MAXBODY:
+            # Keep system info at the start and the most recent errors
+            half = self.MAXBODY // 2
+            report = (report[:half] + "\n\n... (truncated) ...\n\n"
+                      + report[-half:])
+        body = ("### What were you doing when the error occurred:\n\n\n"
+                f"### Report:\n```\n{report}\n```\n")
+
+        webbrowser.open(
+            __www__ + "/issues/new?"
+            + urlencode({"title": "\U0001f916 "+title, "labels": "autoreport", "body": body}),
+            new=2,
+        )
+        self.close()
+
+    # ----------------------------------------------------------------------
     def close(self, event=None):
+        global _errorReport
+        _errorReport = self.err.get()
+        if config.has_section("Connection"):  # not loaded on early crash
+            config.set("Connection", "errorreport", str(int(_errorReport)))
+        del errors[:]
         ReportDialog._shown = False
         self.destroy()
 
     # ----------------------------------------------------------------------
-    def send(self):
-        import httplib
-        import urllib
-
-        global errors
-        email = self.email.get()
-        desc = self.text.get("1.0", END).strip()
-
-        # Send information
-        self.config(cursor="watch")
-        self.text.config(cursor="watch")
-        self.update_idletasks()
-        params = urllib.urlencode({"email": email, "desc": desc})
-        headers = {
-            "Content-type": "application/x-www-form-urlencoded",
-            "Accept": "text/plain",
-        }
-        conn = httplib.HTTPConnection("www.bcnc.org:80")
-        try:
-            conn.request("POST", "/flair/send_email_bcnc.php", params, headers)
-            response = conn.getresponse()
-        except Exception:
-            messagebox.showwarning(
-                _("Error sending report"),
-                _("There was a problem connecting to the web site"),
-                parent=self,
-            )
-        else:
-            if response.status == 200:
-                messagebox.showinfo(
-                    _("Report successfully send"),
-                    _("Report was successfully uploaded to web site"),
-                    parent=self,
-                )
-                del errors[:]
-            else:
-                messagebox.showwarning(
-                    _("Error sending report"),
-                    _("There was an error sending the report\n"
-                      + "Code={} {}").format(int(response.status),
-                                             response.reason),
-                    parent=self,
-                )
-        conn.close()
-        self.config(cursor="")
-        self.cancel()
-
-    # ----------------------------------------------------------------------
-    def cancel(self):
-        global _errorReport, errors
-        _errorReport = self.err.get()
-        config.set("Connection", "errorreport", str(bool(self.err.get())))
-        del errors[:]
-        self.close()
-
-    # ----------------------------------------------------------------------
     @staticmethod
-    def sendErrorReport():
+    def show():
+        """Show report even without main window (before start, after exit)"""
         import tkinter
 
-        # Avoid orphan empty Tk window when called after main destroy
-        own = False
         root = tkinter._default_root
-        if root is None:
-            root = Tk()
-            root.withdraw()
-            own = True
+        if root is not None:
+            ReportDialog(root)
+            return
+        # Own hidden root, otherwise Tk would create an empty visible one
+        root = Tk()
+        root.withdraw()
         ReportDialog(root)
-        if own:
-            root.destroy()
+        root.destroy()

@@ -631,8 +631,6 @@ class Application(Tk, Sender):
         Sender.quit(self)
         self.saveConfig()
         self.destroy()
-        if Utils.errors and Utils._errorReport:
-            Utils.ReportDialog.sendErrorReport()
 
     # ---------------------------------------------------------------------
     def configWidgets(self, var, value):
@@ -1303,10 +1301,6 @@ class Application(Tk, Sender):
         b.focus_set()
         toplevel.lift()
         toplevel.wait_window()
-
-    # -----------------------------------------------------------------------
-    def reportDialog(self, event=None):
-        Utils.ReportDialog(self)
 
     # -----------------------------------------------------------------------
     def viewChange(self, event=None):

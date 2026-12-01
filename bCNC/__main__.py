@@ -42,6 +42,23 @@ def usage(rc):
 
 # -----------------------------------------------------------------------------
 def main():
+    """Run bCNC and report errors from anywhere: startup, runtime or exit"""
+    import Utils
+
+    try:
+        _main()
+    except Exception:
+        Utils.addException()
+
+    if Utils.errors and Utils._errorReport:
+        Utils.ReportDialog.show()
+        # Remember checkbox, but never overwrite ini if config was not loaded
+        if Utils.config.sections():
+            Utils.saveConfiguration()
+
+
+# -----------------------------------------------------------------------------
+def _main():
     import bmain
     import tkExtra
     import Utils
