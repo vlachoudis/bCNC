@@ -361,5 +361,59 @@ class TestOffsetCusp(unittest.TestCase):
         self.assertTrue(result[0].isInside(Vector(20, 69)))
 
 
+def u_shape():
+    """Thick 'U' with short legs (issue #1198): outer half circle R10 at the
+    bottom, inner half circle R8 split in two quarter arcs. Treating the arcs
+    as chords gives a polygon with the opposite winding: the inner chords
+    form a big clockwise triangle below the outer arc chord.
+    Traversed counter-clockwise."""
+    C = Vector(0, 0)
+    path = Path("U")
+    path.append(Segment(Segment.CCW, Vector(-10, 0), Vector(10, 0), C))
+    path.append(Segment(Segment.LINE, Vector(10, 0), Vector(10, 2)))
+    path.append(Segment(Segment.LINE, Vector(10, 2), Vector(8, 2)))
+    path.append(Segment(Segment.LINE, Vector(8, 2), Vector(8, 0)))
+    path.append(Segment(Segment.CW, Vector(8, 0), Vector(0, -8), C))
+    path.append(Segment(Segment.CW, Vector(0, -8), Vector(-8, 0), C))
+    path.append(Segment(Segment.LINE, Vector(-8, 0), Vector(-8, 2)))
+    path.append(Segment(Segment.LINE, Vector(-8, 2), Vector(-10, 2)))
+    path.append(Segment(Segment.LINE, Vector(-10, 2), Vector(-10, 0)))
+    return path
+
+
+class TestDirection(unittest.TestCase):
+    def test_square(self):
+        ccw = polyline([(0, 0), (10, 0), (10, 10), (0, 10)])
+        cw = polyline([(0, 0), (0, 10), (10, 10), (10, 0)])
+        self.assertEqual(ccw.direction(), -1)
+        self.assertEqual(cw.direction(), 1)
+
+    def test_circle(self):
+        C = Vector(0, 0)
+        path = Path("circle")
+        path.append(Segment(Segment.CCW, Vector(5, 0), Vector(5, 0), C))
+        self.assertEqual(path.direction(), -1)
+        path.invert()
+        self.assertEqual(path.direction(), 1)
+
+    def test_u_shape_arcs_are_not_chords(self):
+        path = u_shape()
+        self.assertEqual(path.direction(), -1)
+        path.invert()
+        self.assertEqual(path.direction(), 1)
+
+    def test_u_shape_inside_offset_stays_inside(self):
+        path = u_shape()
+        xmin, ymin, xmax, ymax = path.bbox()
+        result = path.offsetClean(-0.5)
+        self.assertTrue(result)
+        for p in result:
+            pxmin, pymin, pxmax, pymax = p.bbox()
+            self.assertGreater(pxmin, xmin)
+            self.assertGreater(pymin, ymin)
+            self.assertLess(pxmax, xmax)
+            self.assertLess(pymax, ymax)
+
+
 if __name__ == "__main__":
     unittest.main()

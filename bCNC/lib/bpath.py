@@ -376,6 +376,19 @@ class Segment:
         return self.radius * phi
 
     # ----------------------------------------------------------------------
+    # Contribution of the segment to the doubled signed area of a closed
+    # path (positive = CCW): shoelace term of the chord plus, for arcs,
+    # the circular segment between the arc and its chord
+    # ----------------------------------------------------------------------
+    def area2(self):
+        area = self.A[0] * self.B[1] - self.B[0] * self.A[1]
+        if self.type != Segment.LINE and self.radius > 0.0:
+            phi = self.length() / self.radius
+            arc = self.radius ** 2 * (phi - sin(phi))
+            area += arc if self.type == Segment.CCW else -arc
+        return area
+
+    # ----------------------------------------------------------------------
     # Tangent vector at start
     # ----------------------------------------------------------------------
     def tangentStart(self):
@@ -793,10 +806,10 @@ class Path(list):
     #   -1 for Segment.CCW
     # ----------------------------------------------------------------------
     def directionSet(self, opdir):
-        curdir = self._direction(self.isClosed())
+        curdir = self._direction()
         if curdir == 0:
             return False
-        if curdir != 0 and curdir != opdir:
+        if curdir != opdir:
             self.invert()
         return True
 
@@ -809,51 +822,25 @@ class Path(list):
     def direction(self):
         if not self.isClosed():
             return 0
-        return self._direction(True)
+        return self._direction()
 
     # ----------------------------------------------------------------------
-    # Return -1/+1 even for open paths
-    # (experimental, but seems to work better, than previous version)
-    # https://stackoverflow.com/questions/1165647/how-to-determine-if-a-list-of-polygon-points-are-in-clockwise-order
+    # Return +1 for CW, -1 for CCW, 0 if undecidable (zero area)
+    # Open paths are treated as closed by a straight line.
+    # Arcs are accounted exactly, approximating them by their chords gives
+    # wrong results e.g. for U shapes (issue #1198)
     # ----------------------------------------------------------------------
-    def _direction(self, closed=True):
-        def dircalc(A, B):
-            _dir = (B[0] - A[0]) * (B[1] + A[1])
-            return _dir
-
-        sum_ = 0
-        cwarc = 0
-
-        for segment in self:
-            if segment.type == Segment.CW:
-                cwarc += segment.length()
-            if segment.type == Segment.CCW:
-                cwarc -= segment.length()
-
-            A = segment.A
-            B = segment.B
-            if A is not None and B is not None:
-                sum_ += dircalc(A, B)
-
-        # Decide direction
-        if sum_ < 0:
-            sum_ = -1  # CCW
-        if sum_ > 0:
-            sum_ = 1  # CW
-
-        # Arcs (and therefore circles) are now treated as lines (linear approximation)
-        # If we can't decide based on points, we will compare amount of distance traveled in CW and CCW arcs
-        # This is kinda heuristic. If we ever need better results, there's way to do it:
-        # Just split all arcs into 10 smaller arcs before processing.
-        # That will vastly increase the resolution of linear approximation.
-        # If you know to split arcs, please do it. For now we have this heuristic:
-
-        if sum_ == 0:
-            if cwarc < 0:
-                sum_ = -1  # CCW
-            if cwarc > 0:
-                sum_ = 1  # CW
-        return sum_
+    def _direction(self):
+        if not self:
+            return 0
+        area = sum(segment.area2() for segment in self)
+        # implicit closing chord (zero for closed paths)
+        area += self[-1].B[0] * self[0].A[1] - self[0].A[0] * self[-1].B[1]
+        if area < -EPSV2:
+            return 1  # CW
+        if area > EPSV2:
+            return -1  # CCW
+        return 0
 
     # ----------------------------------------------------------------------
     # @return the bounding box of the path (very crude)

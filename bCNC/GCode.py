@@ -2305,11 +2305,8 @@ class GCode:
         if not paths:
             return None, 1
         if len(paths) > 1:
-            closed = paths[0].isClosed()
-            return len(paths), paths[0]._direction(closed)
-        else:
-            closed = paths[0].isClosed()
-            return int(closed), paths[0]._direction(closed)
+            return len(paths), paths[0]._direction()
+        return int(paths[0].isClosed()), paths[0]._direction()
 
     # ----------------------------------------------------------------------
     # Modify the lines according to the supplied function and arguments
