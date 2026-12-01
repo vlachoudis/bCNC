@@ -125,5 +125,38 @@ class TestIsInsideArcs(unittest.TestCase):
         self.assertFalse(path.isInside(Vector(-5, 0)))
 
 
+class TestIsSegInside(unittest.TestCase):
+    # C shape: notch [4,10]x[4,7] is cut out of square [0,10]x[0,10]
+    C = [(0, 0), (10, 0), (10, 4), (4, 4), (4, 7), (10, 7), (10, 10), (0, 10)]
+
+    def check(self, a, b, expected):
+        seg = Segment(Segment.LINE, Vector(*a), Vector(*b))
+        self.assertEqual(polygon(self.C).isSegInside(seg), expected, (a, b))
+
+    def test_empty_path(self):
+        seg = Segment(Segment.LINE, Vector(0, 0), Vector(1, 1))
+        self.assertEqual(Path("empty").isSegInside(seg), 2)
+
+    def test_fully_inside_or_outside(self):
+        self.check((1, 1), (3, 9), 1)
+        self.check((5, 5), (9, 6), -1)  # in the notch
+        self.check((-2, -2), (12, -2), -1)
+
+    def test_end_points_on_path(self):
+        self.check((0, 5), (3, 5), 1)
+        self.check((4, 5), (10, 5), -1)  # across the notch opening
+        self.check((0, 0), (4, 4), 1)  # vertex to vertex chord
+
+    def test_crossing_is_ambiguous(self):
+        self.check((2, 5), (8, 5), 0)  # crosses once
+        self.check((-2, 5), (12, 5), 0)  # crosses three times
+        self.check((12, 0), (0, 10), 0)
+
+    def test_along_the_path_is_ambiguous(self):
+        self.check((0, 0), (10, 0), 0)  # path segment itself
+        self.check((4, 4), (10, 4), 0)  # notch edge
+        self.check((2, 0), (6, 0), 0)  # part of a path segment
+
+
 if __name__ == "__main__":
     unittest.main()

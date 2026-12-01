@@ -1640,55 +1640,22 @@ class Path(list):
     # -1 : segment is outside path
     # 0  : ambiguous : either seg is on the path, either it intersect the path
     # 2  : path is empty
-    # First we count the intersections of seg with the path
-    # the intersections added must be different from previous found
-    # if there is no intersection (nbInter == 0) ,
-    #     the the segment is inside if one of its points is inside,
-    #     else it is outside
-    # if there is one single intersection(nbInter == 1),
-    #     segment is inside if it has one point inisde
-    # if there are 2 or more intersections (nbInter >=2),
-    #     this is a little ambiguous, since the segment could make a
-    #     chord on an arc, or could be a chord of a seg
-    # in this case, we ignore chords, and consider that if 2 points of
-    #     the seg are on the path, we take the middle of the seg and
-    #     check if inside or outside
+    # Touching the path only with its own end points is fine (e.g. after
+    # the paths were split by intersectPath()). Otherwise, if the segment
+    # meets the path, part of it may be inside and part outside.
     # ----------------------------------------------------------------------
     def isSegInside(self, seg):
         if len(self) == 0:
             return 2
-        nbInter = 0
-        i1 = None
-        i2 = None
         for segpath in self:
-            a, b = segpath.intersect(seg)
-            if a is not None and not eq(a, i1) and not eq(a, i2):
-                nbInter += 1
-                i1 = a
-            if b is not None and not eq(b, i1) and not eq(b, i2):
-                nbInter += 1
-                i2 = a
-        if nbInter == 0:
-            result = 1 if self.isInside(seg.A) else -1
-        if nbInter == 1:
-            if self.isOnPath(seg.A):
-                if self.isOnPath(seg.B):
-                    result = 0
-                else:
-                    result = 1 if self.isInside(seg.B) else -1
-            elif self.isOnPath(seg.B):
-                result = 1 if self.isInside(seg.A) else -1
-            else:
-                result = 0
-        if nbInter >= 2:
-            if self.hasSeg(seg):
-                result = 0
-            else:
-                if self.isOnPath(seg.A) and self.isOnPath(seg.B):
-                    result = 1 if self.isInside(seg.midPoint()) else -1
-                else:
-                    result = -1
-        return result
+            for P in segpath.intersect(seg):
+                if P is not None and not eq(P, seg.A) and not eq(P, seg.B):
+                    return 0  # crosses or touches the path in the middle
+        # Whole segment is on one side of the path, its middle tells which.
+        mid = seg.midPoint()
+        if self.isOnPath(mid):
+            return 0  # lies along the path
+        return 1 if self.isInside(mid) else -1
 
     # ----------------------------------------------------------------------
     # Checks if a path is inside another
