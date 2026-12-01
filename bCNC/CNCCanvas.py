@@ -2121,16 +2121,22 @@ class CNCCanvas(GLCanvas):
         self.app.tools.setActive("Color")
 
     # ----------------------------------------------------------------------
+    def updateProjection(self, width, height):
+        # Depth range must cover the whole model in any rotation (#1574)
+        depth = max(10000.0, 2.0 * self._modelSize)
+        self.PMatrix = ortho(-width / 2.0 / self.zoom,
+                             width / 2.0 / self.zoom,
+                             -height / 2.0 / self.zoom,
+                             height / 2.0 / self.zoom,
+                             -depth,
+                             depth)
+
+    # ----------------------------------------------------------------------
     def configureEvent(self, event):
         width = self.winfo_width()
         height = self.winfo_height()
         
-        self.PMatrix = ortho(-width / 2.0 / self.zoom, 
-                             width / 2.0 / self.zoom, 
-                             -height / 2.0 / self.zoom,
-                             height / 2.0 / self.zoom, 
-                             -10000,
-                             10000)
+        self.updateProjection(width, height)
         self.cameraPosition()
         self.queueDraw()
 
@@ -2407,12 +2413,7 @@ class CNCCanvas(GLCanvas):
         
         self.zoom *= zoom
         
-        self.PMatrix = ortho(-width / 2.0 / self.zoom, 
-                             width / 2.0 / self.zoom, 
-                             -height / 2.0 / self.zoom,
-                             height / 2.0 / self.zoom, 
-                             -10000,
-                             10000)
+        self.updateProjection(width, height)
         
         self.cameraPosition()
 
@@ -2459,12 +2460,7 @@ class CNCCanvas(GLCanvas):
         
         self.zoom = min(width, height) / modelSize
         
-        self.PMatrix = ortho(-width / 2.0 / self.zoom, 
-                             width / 2.0 / self.zoom, 
-                             -height / 2.0 / self.zoom,
-                             height / 2.0 / self.zoom, 
-                             -10000,
-                             10000)
+        self.updateProjection(width, height)
 
         self.cameraPosition()
         self.queueDraw()
@@ -3709,29 +3705,26 @@ class CNCCanvas(GLCanvas):
     def updateGrid(self):
         gridLines = {}
         
-        xmin = (CNC.vars["axmin"] // 10) * 10
-        xmax = (CNC.vars["axmax"] // 10 + 1) * 10
-        ymin = (CNC.vars["aymin"] // 10) * 10
-        ymax = (CNC.vars["aymax"] // 10 + 1) * 10
-        
-        for i in range(
-            int(CNC.vars["aymin"] // 10), int(CNC.vars["aymax"] // 10) + 2
-        ):
-            y = i * 10.0
-            self.create_line(gridLines,
-                             [[xmin, y, 0], [xmax, y, 0]],
-                             self.rgb8(GRID_COLOR),
-                             0.25)
+        # 10mm grid, coarsened by powers of 10 to keep line count bounded (#1574)
+        step = 10.0
+        while max(CNC.vars["axmax"] - CNC.vars["axmin"],
+                  CNC.vars["aymax"] - CNC.vars["aymin"]) / step > 1000:
+            step *= 10.0
 
-        for i in range(
-            int(CNC.vars["axmin"] // 10), int(CNC.vars["axmax"] // 10) + 2
-        ):
-            x = i * 10.0
-            self.create_line(gridLines,
-                             [[x, ymin, 0], [x, ymax, 0]],
-                             self.rgb8(GRID_COLOR),
-                             0.25)
-        
+        xmin = (CNC.vars["axmin"] // step) * step
+        xmax = (CNC.vars["axmax"] // step + 1) * step
+        ymin = (CNC.vars["aymin"] // step) * step
+        ymax = (CNC.vars["aymax"] // step + 1) * step
+        color = self.rgb8(GRID_COLOR)
+
+        for i in range(round((ymax - ymin) / step) + 1):
+            y = ymin + i * step
+            self.create_line(gridLines, [[xmin, y, 0], [xmax, y, 0]], color, 0.25)
+
+        for i in range(round((xmax - xmin) / step) + 1):
+            x = xmin + i * step
+            self.create_line(gridLines, [[x, ymin, 0], [x, ymax, 0]], color, 0.25)
+
         self.update_lines_buffer(self.gridVBO, gridLines)
         
         self.queueDraw()

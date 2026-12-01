@@ -913,29 +913,13 @@ class CNC:
             xyz.append((self.x, self.y, self.z))
             uc, vc = self.motionCenter()
 
-            gcode = self.gcode
-            if self.plane == XY:
-                u0 = self.x
-                v0 = self.y
-                w0 = self.z
-                u1 = self.xval
-                v1 = self.yval
-                w1 = self.zval
-            elif self.plane == XZ:
-                u0 = self.x
-                v0 = self.z
-                w0 = self.y
-                u1 = self.xval
-                v1 = self.zval
-                w1 = self.yval
-                gcode = 5 - gcode  # flip 2-3 when XZ plane is used
-            else:
-                u0 = self.y
-                v0 = self.z
-                w0 = self.x
-                u1 = self.yval
-                v1 = self.zval
-                w1 = self.xval
+            # Map axes to arc plane (u, v) and helix axis (w)
+            axes = {XY: (0, 1, 2), XZ: (0, 2, 1), YZ: (1, 2, 0)}[self.plane]
+            start = (self.x, self.y, self.z)
+            end = (self.xval, self.yval, self.zval)
+            u0, v0, w0 = (start[i] for i in axes)
+            u1, v1, w1 = (end[i] for i in axes)
+            ccw = (self.gcode == 3) != (self.plane == XZ)  # XZ plane is mirrored
             phi0 = math.atan2(v0 - vc, u0 - uc)
             phi1 = math.atan2(v1 - vc, u1 - uc)
             try:
@@ -944,42 +928,28 @@ class CNC:
                 sagitta = 0.0
             if sagitta > 0.0:
                 df = 2.0 * math.acos(sagitta)
-                df = min(df, math.pi / 4.0)
+                # Clamp step: at least 8 and at most 1000 segments per circle.
+                # Lower bound prevents runaway segment count on huge radii (#1574)
+                df = min(max(df, 2.0 * math.pi / 1000), math.pi / 4.0)
             else:
                 df = math.pi / 4.0
 
-            if gcode == 2:
-                if phi1 >= phi0 - 1e-10:
-                    phi1 -= 2.0 * math.pi
-                ws = (w1 - w0) / (phi1 - phi0)
-                phi = phi0 - df
-                while phi > phi1:
-                    u = uc + self.rval * math.cos(phi)
-                    v = vc + self.rval * math.sin(phi)
-                    w = w0 + (phi - phi0) * ws
-                    phi -= df
-                    if self.plane == XY:
-                        xyz.append((u, v, w))
-                    elif self.plane == XZ:
-                        xyz.append((u, w, v))
-                    else:
-                        xyz.append((w, u, v))
-            else:
+            if ccw:
                 if phi1 <= phi0 + 1e-10:
                     phi1 += 2.0 * math.pi
-                ws = (w1 - w0) / (phi1 - phi0)
-                phi = phi0 + df
-                while phi < phi1:
-                    u = uc + self.rval * math.cos(phi)
-                    v = vc + self.rval * math.sin(phi)
-                    w = w0 + (phi - phi0) * ws
-                    phi += df
-                    if self.plane == XY:
-                        xyz.append((u, v, w))
-                    elif self.plane == XZ:
-                        xyz.append((u, w, v))
-                    else:
-                        xyz.append((w, u, v))
+            else:
+                if phi1 >= phi0 - 1e-10:
+                    phi1 -= 2.0 * math.pi
+                df = -df
+            ws = (w1 - w0) / (phi1 - phi0)
+            phi = phi0 + df
+            while (phi1 - phi) * df > 0.0:  # until phi reaches phi1
+                point = [0.0, 0.0, 0.0]
+                point[axes[0]] = uc + self.rval * math.cos(phi)
+                point[axes[1]] = vc + self.rval * math.sin(phi)
+                point[axes[2]] = w0 + (phi - phi0) * ws
+                xyz.append(tuple(point))
+                phi += df
 
             xyz.append((self.xval, self.yval, self.zval))
 
