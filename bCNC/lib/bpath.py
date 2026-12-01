@@ -713,7 +713,7 @@ class Segment:
     # ----------------------------------------------------------------------
     def split(self, P):
         if eq(P, self.A, EPS):
-            # XXX should flag previous segment as cross
+            # Path.intersectSelf() flags the previous segment instead
             return -1
 
         elif eq(P, self.B, EPS):
@@ -1334,13 +1334,11 @@ class Path(list):
         points = []  # list of intersection (segment#, order, point) pair
 
         def addPoint(i, P):
-            # FIXME maybe add sorted and check for duplicates?
+            # crossing at the start of a segment = at the end of previous one
+            # (split() then only marks it as crossing, without splitting)
             if eq(P, self[i].A, EPS):
-                return
-            if eq(P, self[i].B, EPS):
-                return
-            oi = self[i].order(P)
-            points.append((i, oi, P))
+                i = (i - 1) % len(self)
+            points.append((i, self[i].order(P), P))
 
         # Find all intersection points
         for i, si in enumerate(self[:-2]):
@@ -1353,12 +1351,16 @@ class Path(list):
                 # skip doublet solution
                 if P1 is not None and P2 is not None and eq(P1, P2, EPS):
                     P2 = None
-                if P1:
-                    addPoint(i, P1)
-                    addPoint(j, P1)
-                if P2:
-                    addPoint(i, P2)
-                    addPoint(j, P2)
+                for P in (P1, P2):
+                    if P is None:
+                        continue
+                    # skip the joint shared by neighbouring segments
+                    if j == i + 1 and eq(P, si.B, EPS):
+                        continue
+                    if i == 0 and j == len(self) - 1 and eq(P, si.A, EPS):
+                        continue
+                    addPoint(i, P)
+                    addPoint(j, P)
                 j += 1
 
         # sort according to index, and position of point
@@ -1836,7 +1838,10 @@ class Path(list):
         while i < len(self):
             if self[i].length() < eps:
                 start = self[i].A
-                del self[i]
+                # Delete the whole run of tiny segments before joining,
+                # setStart() would turn a tiny arc into a full circle
+                while i < len(self) and self[i].length() < eps:
+                    del self[i]
                 # Join segments
                 if 0 < i < len(self):
                     self[i].setStart(start)
