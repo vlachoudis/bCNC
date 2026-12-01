@@ -6,7 +6,6 @@
 # Contributor: @harvie Tomas Mudrunka (2018)
 # Date:   10-Mar-2015
 
-from copy import deepcopy
 from math import (
     atan,
     atan2,
@@ -465,19 +464,6 @@ class Segment:
         return False
 
     # ----------------------------------------------------------------------
-    # Return if P is inside the segment
-    # ----------------------------------------------------------------------
-    def inside(self, P):
-        if self.type == Segment.LINE:
-            if P[0] <= self.minx or P[0] >= self.maxx:
-                return False
-            if P[1] <= self.miny or P[1] >= self.maxy:
-                return False
-            return True
-        else:
-            return self._insideArc(P)
-
-    # ----------------------------------------------------------------------
     # How far you turn (in radians) when standing at P and watching someone
     # walk this segment from A to B. Positive = counter-clockwise turn.
     # Used by Path.isInside()
@@ -709,20 +695,19 @@ class Segment:
                 return abs(sqrt(PCx**2 + PCy**2) - self.radius)
 
     # ----------------------------------------------------------------------
-    # Split segment at point P and return second part
+    # Split segment at crossing point P and mark the crossing with _cross
+    # @return the new second part, or None if P is an end point
     # ----------------------------------------------------------------------
     def split(self, P):
         if eq(P, self.A, EPS):
-            # Path.intersectSelf() flags the previous segment instead
-            return -1
-
-        elif eq(P, self.B, EPS):
+            return None  # it is the end of the previous segment
+        if eq(P, self.B, EPS):
             self._cross = True
-            return 0
+            return None
 
         new = Segment(self.type, P, self.B)
         new._cross = self._cross
-        self._cross = False
+        self._cross = True
         self.B = P
         self.AB = self.B - self.A
         if self.type > Segment.LINE:
@@ -1330,48 +1315,51 @@ class Path(list):
     # intersect path with self and mark all intersections
     # ----------------------------------------------------------------------
     def intersectSelf(self):
-        # FIXME: maybe use intersectPath() to implement this??
-        points = []  # list of intersection (segment#, order, point) pair
-
-        def addPoint(i, P):
-            # crossing at the start of a segment = at the end of previous one
-            # (split() then only marks it as crossing, without splitting)
-            if eq(P, self[i].A, EPS):
-                i = (i - 1) % len(self)
-            points.append((i, self[i].order(P), P))
-
-        # Find all intersection points
-        for i, si in enumerate(self[:-2]):
+        n = len(self)
+        crossings = []
+        for i in range(n - 1):
+            si = self[i]
+            # neighbouring lines can't cross, but a line and an arc can
             if si.type == Segment.LINE and self[i + 1].type == Segment.LINE:
-                j = i + 2
+                first = i + 2
             else:
-                j = i + 1
-            while j < len(self):
-                P1, P2 = si.intersect(self[j])
-                # skip doublet solution
-                if P1 is not None and P2 is not None and eq(P1, P2, EPS):
-                    P2 = None
-                for P in (P1, P2):
+                first = i + 1
+            for j in range(first, n):
+                for P in si.intersect(self[j]):
                     if P is None:
                         continue
                     # skip the joint shared by neighbouring segments
                     if j == i + 1 and eq(P, si.B, EPS):
                         continue
-                    if i == 0 and j == len(self) - 1 and eq(P, si.A, EPS):
+                    if i == 0 and j == n - 1 and eq(P, si.A, EPS):
                         continue
-                    addPoint(i, P)
-                    addPoint(j, P)
-                j += 1
+                    crossings += [(i, P), (j, P)]
+        return self._splitAtCrossings(crossings)
 
-        # sort according to index, and position of point
+    # ----------------------------------------------------------------------
+    # Split segments at the crossing points [(segment#, point), ...]
+    # and mark the segments ending at a crossing with _cross
+    # @return sorted list of (segment#, order, point)
+    # ----------------------------------------------------------------------
+    def _splitAtCrossings(self, crossings):
+        closed = self.isClosed()
+        points = []
+        for i, P in crossings:
+            # crossing at the start of a segment = at the end of previous one
+            # (split() then only marks it as crossing, without splitting)
+            if eq(P, self[i].A, EPS):
+                if i == 0 and not closed:
+                    continue  # start of an open path, nothing to mark
+                i = (i - 1) % len(self)
+            points.append((i, self[i].order(P), P))
+
+        # split from the end, so the indexes of points not yet used stay valid
+        # (duplicate points only mark the already split segment as crossing)
         points.sort(key=itemgetter(0, 1))
-
-        # split paths
         for i, o, P in reversed(points):
-            split = self[i].split(P)
-            if not isinstance(split, int):
-                self.insert(i + 1, split)
-                self[i]._cross = True
+            new = self[i].split(P)
+            if new is not None:
+                self.insert(i + 1, new)
         return points
 
     # ----------------------------------------------------------------------
@@ -1386,38 +1374,14 @@ class Path(list):
     # intersect path with other path and mark all intersections
     # ----------------------------------------------------------------------
     def intersectPath(self, path, setinside=None):
-        points = []  # list of intersection (segment#, order, point) pair
-
-        def addPoint(i, P):
-            # FIXME maybe add sorted and check for duplicates?
-            if eq(P, self[i].A, EPS):
-                return
-            if eq(P, self[i].B, EPS):
-                return
-            oi = self[i].order(P)
-            points.append((i, oi, P))
-
-        # Find all intersection points
-        for i, si in enumerate(self):
-            for cut in path:
-                P1, P2 = si.intersect(cut)
-                # skip doublet solution
-                if P1 is not None and P2 is not None and eq(P1, P2, EPS):
-                    P2 = None
-                if P1:
-                    addPoint(i, P1)
-                if P2:
-                    addPoint(i, P2)
-
-        # sort according to index, and position of point
-        points.sort(key=itemgetter(0, 1))
-
-        # split paths
-        for i, o, P in reversed(points):
-            split = self[i].split(P)
-            if not isinstance(split, int):
-                self.insert(i + 1, split)
-                self[i]._cross = True
+        crossings = [
+            (i, P)
+            for i, si in enumerate(self)
+            for cut in path
+            for P in si.intersect(cut)
+            if P is not None
+        ]
+        points = self._splitAtCrossings(crossings)
 
         # Mark inside segments
         # FIXME: for some reason this fails if doing multiple intersections
@@ -1622,19 +1586,16 @@ class Path(list):
         return True
 
     # ----------------------------------------------------------------------
-    # @return True if distance of P to the current path is < EPS,
-    # referring to minimum distance from P to every Segment of path
+    # @return True if distance of P to the current path is < EPS
     # ----------------------------------------------------------------------
     def isOnPath(self, P):
-        mindist = float("inf")
-        for s in self:
-            d = s.distance(P)
-            if d < mindist:
-                mindist = d
-        if mindist < EPS:
-            return True
-        else:
-            return False
+        # cheap bounding box test first (boxes are padded by EPSV > EPS)
+        return any(
+            s.minx <= P[0] <= s.maxx
+            and s.miny <= P[1] <= s.maxy
+            and s.distance(P) < EPS
+            for s in self
+        )
 
     # ----------------------------------------------------------------------
     # @return values 1,-1,0,2
@@ -1660,28 +1621,17 @@ class Path(list):
         return 1 if self.isInside(mid) else -1
 
     # ----------------------------------------------------------------------
-    # Checks if a path is inside another
-    # return values
-    # 1  : other is inside self
-    # -1 : other is outside self
-    # 0  : ambiguous; either paths intersect, either identical,
-    #      either have common segments
-    # we count intersections between the 2 paths
-    # if they have 0 intersection, we check if one point of
-    #     self is inisde other
-    # else, we consider that the case is ambiguous and return 0
+    # Checks if this path is inside the other one
+    # @return 1  : self is inside other
+    #         -1 : self is outside other
+    #         0  : ambiguous, the paths touch or intersect
     # ----------------------------------------------------------------------
     def isPathInside(self, other):
-        path = deepcopy(self)
-        otherpath = deepcopy(other)
-        points = path.intersectPath(otherpath)
-        inter = len(points) > 0
-        if not inter:
-            inside = other.isInside(self[0].A)
-            result = 1 if inside else -1
-        else:
-            result = 0
-        return result
+        for seg in self:
+            for oseg in other:
+                if any(P is not None for P in seg.intersect(oseg)):
+                    return 0
+        return 1 if other.isInside(self[0].A) else -1
 
     # ----------------------------------------------------------------------
     # push back cycle/rotate 0..idx segments to the end
@@ -1834,16 +1784,23 @@ class Path(list):
     # Replace small arcs with lines
     # ----------------------------------------------------------------------
     def removeZeroLength(self, eps=EPSV):
+        closed = self.isClosed()
         i = 0
         while i < len(self):
             if self[i].length() < eps:
                 start = self[i].A
-                # Delete the whole run of tiny segments before joining,
-                # setStart() would turn a tiny arc into a full circle
-                while i < len(self) and self[i].length() < eps:
+                # Delete it, together with following tiny segments that would
+                # shrink to a point when joined (an arc would turn into a full
+                # circle). Longer runs of tiny segments get merged instead.
+                del self[i]
+                while (
+                    i < len(self)
+                    and self[i].length() < eps
+                    and (self[i].B - start).length() < eps
+                ):
                     del self[i]
                 # Join segments
-                if 0 < i < len(self):
+                if i < len(self):
                     self[i].setStart(start)
                 continue
 
@@ -1859,8 +1816,8 @@ class Path(list):
                         self[i].change2Line()
             i += 1
 
-        # Join last and first node if closed
-        if self and eq(self[0].A, self[-1].B, eps):
+        # Keep closed paths closed
+        if closed and self:
             self[-1].setEnd(self[0].A)
 
     # ----------------------------------------------------------------------

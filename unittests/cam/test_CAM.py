@@ -75,45 +75,6 @@ class TestPathOffset(unittest.TestCase):
         self.assertAlmostEqual(inset.length(), 32.0, places=5)
 
 
-class TestOffsetIssue903(unittest.TestCase):
-    """Profiling twice used to drop or duplicate segments (issue #903)."""
-
-    def test_overcut_corners_survive_second_profile(self):
-        # vertex-on-edge crossings must be marked by intersectSelf()
-        rect = square_path(10.0)
-        rect.directionSet(1)
-        inner = rect.offsetClean(-1.0, overcut=True)[0]
-        inner.directionSet(-1)
-        result = inner.offsetClean(1.0)
-        self.assertEqual(len(result), 1)
-        self.assertTrue(result[0].isClosed())
-        # 4 edges of 10 - 2*sqrt(2) plus 4 half circles of radius 1
-        expected = 4 * (10.0 - 2 * 2**0.5) + 4 * 3.141592653589793
-        self.assertAlmostEqual(result[0].length(), expected, places=4)
-
-    def test_tiny_arc_does_not_become_full_circle(self):
-        # shape from the issue: line meets arc at a slight angle, which
-        # leaves tiny segments for removeZeroLength() to clean up
-        V = Vector
-        path = Path("shape")
-        path.append(Segment(Segment.LINE, V(5.257, 8.5573), V(7.2021, -13.2064)))
-        path.append(Segment(Segment.LINE, V(7.2021, -13.2064), V(-8.4555, 0.1244)))
-        path.append(Segment(Segment.CW, V(-8.4555, 0.1244), V(-4.7178, 9.2661),
-                            V(-5.0862, 4.0818)))
-        path.append(Segment(Segment.LINE, V(-4.7178, 9.2661), V(-2.7228, 9.1244)))
-        path.append(Segment(Segment.CCW, V(-2.7228, 9.1244), V(1.2671, 8.8409),
-                            V(-0.7278, 8.9826)))
-        path.append(Segment(Segment.LINE, V(1.2671, 8.8409), V(5.257, 8.5573)))
-        perimeter = path.length()
-        path.directionSet(-1)
-        result = path.offsetClean(1.0)
-        self.assertEqual(len(result), 1)
-        self.assertTrue(result[0].isClosed())
-        # outward offset of a closed shape adds exactly 2*pi*offset
-        self.assertAlmostEqual(result[0].length(),
-                               perimeter + 2 * 3.141592653589793, places=3)
-
-
 class TestGCodeCAM(unittest.TestCase):
     def setUp(self):
         self.gcode = GCode()

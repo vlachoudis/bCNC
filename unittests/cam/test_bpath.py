@@ -1,0 +1,285 @@
+"""Tests for bpath geometry: inside tests, intersections, offsets."""
+import unittest
+
+import math
+import os
+import random
+import sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+import pathfix
+
+from bmath import Vector
+from bpath import Path, Segment
+
+
+def polyline(points, closed=True):
+    path = Path("poly")
+    if closed:
+        points = points + points[:1]
+    for a, b in zip(points, points[1:]):
+        path.append(Segment(Segment.LINE, Vector(*a), Vector(*b)))
+    return path
+
+
+class TestIntersectSelf(unittest.TestCase):
+    def test_last_two_segments_are_checked(self):
+        # the only crossing is between the last two segments: the final
+        # line starts inside the half circle and leaves through it
+        path = polyline([(0, 0), (10, 0), (10, 10)], closed=False)
+        path.append(Segment(Segment.CCW, Vector(10, 10), Vector(0, 10),
+                            Vector(5, 10)))
+        path.append(Segment(Segment.LINE, Vector(0, 10), Vector(8, 16)))
+        self.assertEqual(len(path.intersectSelf()), 2)  # once per segment
+
+    def test_simple_shape_has_no_crossings(self):
+        path = polyline([(0, 0), (10, 0), (10, 10), (0, 10)])
+        self.assertEqual(path.intersectSelf(), [])
+        self.assertEqual(len(path), 4)
+
+
+class TestIntersectPath(unittest.TestCase):
+    def test_crossing_at_vertex_is_marked(self):
+        square = polyline([(0, 0), (10, 0), (10, 10), (0, 10)])
+        diagonal = polyline([(-5, -5), (15, 15)], closed=False)
+        square.intersectPath(diagonal)
+        # crossings at vertices (10, 10) and (0, 0): no split, only marks
+        self.assertEqual(len(square), 4)
+        self.assertEqual([s._cross for s in square],
+                         [False, True, False, True])
+
+    def test_crossing_inside_segment_splits_it(self):
+        square = polyline([(0, 0), (10, 0), (10, 10), (0, 10)])
+        line = polyline([(5, -5), (5, 15)], closed=False)
+        square.intersectPath(line)
+        self.assertEqual(len(square), 6)
+        self.assertEqual(sum(s._cross for s in square), 2)
+
+
+class TestIsPathInside(unittest.TestCase):
+    big = polyline([(0, 0), (10, 0), (10, 10), (0, 10)])
+
+    def test_inside_and_outside(self):
+        small = polyline([(2, 2), (4, 2), (4, 4)])
+        far = polyline([(20, 20), (24, 20), (24, 24)])
+        self.assertEqual(small.isPathInside(self.big), 1)
+        self.assertEqual(self.big.isPathInside(small), -1)
+        self.assertEqual(far.isPathInside(self.big), -1)
+
+    def test_touching_is_ambiguous_both_ways(self):
+        # vertex of one path on a vertex or an edge of the other
+        for pts in ([(0, 0), (4, 2), (2, 4)], [(5, 0), (6, 3), (4, 3)]):
+            touching = polyline(pts)
+            self.assertEqual(touching.isPathInside(self.big), 0)
+            self.assertEqual(self.big.isPathInside(touching), 0)
+
+
+class TestRemoveZeroLength(unittest.TestCase):
+    def test_open_path_far_from_origin_stays_open(self):
+        # ends 2.8 mm apart used to be joined when far from origin
+        path = polyline([(100, 100), (130, 100), (130, 130), (102, 130),
+                         (102, 102)], closed=False)
+        path.removeZeroLength(0.01)
+        self.assertFalse(path.isClosed())
+
+    def test_curve_made_of_tiny_segments_is_kept(self):
+        # quarter circle of 300 segments, each shorter than eps
+        n = 300
+        arc = [(math.cos(math.pi / 2 * k / n), math.sin(math.pi / 2 * k / n))
+               for k in range(n + 1)]
+        for points in ([(0, 0)] + arc, arc + [(0, 0)]):  # curve in middle/start
+            path = polyline(points)
+            path.removeZeroLength(0.01)
+            self.assertTrue(path.isClosed())
+            self.assertGreater(len(path), 100)  # merged, not deleted
+            self.assertAlmostEqual(path.length(), 2 + math.pi / 2, places=3)
+
+    def test_tiny_segment_at_path_end_is_removed(self):
+        path = polyline([(100, 100), (130, 100), (130, 130),
+                         (100.001, 100.001)], closed=False)
+        path.append(Segment(Segment.LINE, Vector(100.001, 100.001),
+                            Vector(100, 100)))
+        path.removeZeroLength(0.01)
+        self.assertEqual(len(path), 3)
+        self.assertTrue(path.isClosed())
+
+
+def reference_inside(points, P):
+    """Textbook even-odd crossing test, for polygons only."""
+    x, y = P
+    inside = False
+    for (x1, y1), (x2, y2) in zip(points, points[1:] + points[:1]):
+        if (y1 > y) != (y2 > y) and x < x1 + (y - y1) * (x2 - x1) / (y2 - y1):
+            inside = not inside
+    return inside
+
+
+class TestIsInsidePolygon(unittest.TestCase):
+    def test_square(self):
+        sq = polyline([(0, 0), (10, 0), (10, 10), (0, 10)])
+        self.assertTrue(sq.isInside(Vector(5, 5)))
+        self.assertFalse(sq.isInside(Vector(15, 5)))
+        self.assertFalse(sq.isInside(Vector(-5, 5)))
+
+    def test_vertices_level_with_point(self):
+        # Any ray cast from P along x or y runs through vertices
+        # and along edges, the cases that used to be miscounted.
+        stairs = polyline([(0, 0), (10, 0), (10, 5), (20, 5),
+                           (20, 10), (0, 10)])
+        self.assertTrue(stairs.isInside(Vector(5, 5)))
+        self.assertFalse(stairs.isInside(Vector(15, 0)))
+        self.assertTrue(stairs.isInside(Vector(15, 7)))
+
+    def test_vertex_grazing_point_level(self):
+        # notch whose tip (5, 5) is level with P: crossing count must stay odd
+        notch = polyline([(0, 0), (10, 0), (10, 10), (0, 10), (0, 7),
+                          (5, 5), (0, 3)])
+        self.assertTrue(notch.isInside(Vector(7, 5)))
+        self.assertFalse(notch.isInside(Vector(2, 5)))
+
+    def test_vertex_at_path_start(self):
+        # same polygon, path starting at the vertex level with P
+        pts = [(5, 5), (0, 3), (0, 0), (10, 0), (10, 10), (0, 10), (0, 7)]
+        self.assertTrue(polyline(pts).isInside(Vector(7, 5)))
+
+    def test_tall_shape_at_negative_x(self):
+        rect = polyline([(-100, 0), (-10, 0), (-10, 3000), (-100, 3000)])
+        self.assertTrue(rect.isInside(Vector(-50, 10)))
+        self.assertFalse(rect.isInside(Vector(-5, 10)))
+
+    def test_orientation_does_not_matter(self):
+        pts = [(0, 0), (10, 0), (10, 10), (0, 10)]
+        self.assertTrue(polyline(pts[::-1]).isInside(Vector(5, 5)))
+
+    def test_self_intersecting_uses_even_odd(self):
+        # two overlapping squares drawn as one loop: overlap is "outside"
+        loop = polyline([(0, 0), (10, 0), (10, 10), (5, 10), (5, 5),
+                         (15, 5), (15, 15), (0, 15)])
+        # overlap region [5,10]x[5,10] is wound twice
+        self.assertFalse(loop.isInside(Vector(7, 7)))
+        self.assertTrue(loop.isInside(Vector(2, 2)))
+
+    def test_random_grid_polygons_match_reference(self):
+        # coarse integer grid -> many points level with vertices and edges
+        rnd = random.Random(933)
+        for _ in range(500):
+            pts = [(rnd.randint(-5, 5), rnd.randint(-5, 5)) for _ in range(6)]
+            path = polyline(pts)
+            for _ in range(10):
+                P = (rnd.randint(-12, 12) / 2 + 0.25, rnd.randint(-6, 6))
+                if any(seg.distance(Vector(*P)) < 1e-6 for seg in path):
+                    continue  # on the boundary: undefined
+                self.assertEqual(path.isInside(Vector(*P)),
+                                 reference_inside(pts, P), (pts, P))
+
+
+class TestIsInsideArcs(unittest.TestCase):
+    def test_full_circle(self):
+        for kind in (Segment.CW, Segment.CCW):
+            path = Path("circle")
+            path.append(Segment(kind, Vector(10, 0), Vector(10, 0),
+                                Vector(0, 0)))
+            self.assertTrue(path.isInside(Vector(0, 0)))
+            self.assertTrue(path.isInside(Vector(9, 0)))
+            self.assertFalse(path.isInside(Vector(11, 0)))
+
+    def test_rounded_slot(self):
+        # stadium: two half circles joined by lines
+        path = Path("slot")
+        path.append(Segment(Segment.LINE, Vector(0, -5), Vector(20, -5)))
+        path.append(Segment(Segment.CCW, Vector(20, -5), Vector(20, 5),
+                            Vector(20, 0)))
+        path.append(Segment(Segment.LINE, Vector(20, 5), Vector(0, 5)))
+        path.append(Segment(Segment.CCW, Vector(0, 5), Vector(0, -5),
+                            Vector(0, 0)))
+        self.assertTrue(path.isInside(Vector(10, 0)))
+        self.assertTrue(path.isInside(Vector(24, 0)))   # inside right cap
+        self.assertTrue(path.isInside(Vector(-4, 0)))   # inside left cap
+        self.assertFalse(path.isInside(Vector(26, 0)))
+        self.assertFalse(path.isInside(Vector(23, 4.5)))  # cap corner
+        self.assertFalse(path.isInside(Vector(10, 5.5)))  # tangent level
+
+    def test_point_inside_circle_but_outside_arc_path(self):
+        # D shape: point inside the arc's full circle, but outside the path
+        path = Path("D")
+        path.append(Segment(Segment.LINE, Vector(0, -10), Vector(0, 10)))
+        path.append(Segment(Segment.CW, Vector(0, 10), Vector(0, -10),
+                            Vector(0, 0)))
+        self.assertTrue(path.isInside(Vector(5, 0)))
+        self.assertFalse(path.isInside(Vector(-5, 0)))
+
+
+class TestIsSegInside(unittest.TestCase):
+    # C shape: notch [4,10]x[4,7] is cut out of square [0,10]x[0,10]
+    C = [(0, 0), (10, 0), (10, 4), (4, 4), (4, 7), (10, 7), (10, 10), (0, 10)]
+
+    def check(self, a, b, expected):
+        seg = Segment(Segment.LINE, Vector(*a), Vector(*b))
+        self.assertEqual(polyline(self.C).isSegInside(seg), expected, (a, b))
+
+    def test_empty_path(self):
+        seg = Segment(Segment.LINE, Vector(0, 0), Vector(1, 1))
+        self.assertEqual(Path("empty").isSegInside(seg), 2)
+
+    def test_fully_inside_or_outside(self):
+        self.check((1, 1), (3, 9), 1)
+        self.check((5, 5), (9, 6), -1)  # in the notch
+        self.check((-2, -2), (12, -2), -1)
+
+    def test_end_points_on_path(self):
+        self.check((0, 5), (3, 5), 1)
+        self.check((4, 5), (10, 5), -1)  # across the notch opening
+        self.check((0, 0), (4, 4), 1)  # vertex to vertex chord
+
+    def test_crossing_is_ambiguous(self):
+        self.check((2, 5), (8, 5), 0)  # crosses once
+        self.check((-2, 5), (12, 5), 0)  # crosses three times
+        self.check((12, 0), (0, 10), 0)
+
+    def test_along_the_path_is_ambiguous(self):
+        self.check((0, 0), (10, 0), 0)  # path segment itself
+        self.check((4, 4), (10, 4), 0)  # notch edge
+        self.check((2, 0), (6, 0), 0)  # part of a path segment
+
+
+class TestOffsetIssue903(unittest.TestCase):
+    """Profiling twice used to drop or duplicate segments (issue #903)."""
+
+    def test_overcut_corners_survive_second_profile(self):
+        # vertex-on-edge crossings must be marked by intersectSelf()
+        rect = polyline([(0, 0), (10, 0), (10, 10), (0, 10)])
+        rect.directionSet(1)
+        inner = rect.offsetClean(-1.0, overcut=True)[0]
+        inner.directionSet(-1)
+        result = inner.offsetClean(1.0)
+        self.assertEqual(len(result), 1)
+        self.assertTrue(result[0].isClosed())
+        # 4 edges of 10 - 2*sqrt(2) plus 4 half circles of radius 1
+        expected = 4 * (10.0 - 2 * 2**0.5) + 4 * 3.141592653589793
+        self.assertAlmostEqual(result[0].length(), expected, places=4)
+
+    def test_tiny_arc_does_not_become_full_circle(self):
+        # shape from the issue: line meets arc at a slight angle, which
+        # leaves tiny segments for removeZeroLength() to clean up
+        V = Vector
+        path = Path("shape")
+        path.append(Segment(Segment.LINE, V(5.257, 8.5573), V(7.2021, -13.2064)))
+        path.append(Segment(Segment.LINE, V(7.2021, -13.2064), V(-8.4555, 0.1244)))
+        path.append(Segment(Segment.CW, V(-8.4555, 0.1244), V(-4.7178, 9.2661),
+                            V(-5.0862, 4.0818)))
+        path.append(Segment(Segment.LINE, V(-4.7178, 9.2661), V(-2.7228, 9.1244)))
+        path.append(Segment(Segment.CCW, V(-2.7228, 9.1244), V(1.2671, 8.8409),
+                            V(-0.7278, 8.9826)))
+        path.append(Segment(Segment.LINE, V(1.2671, 8.8409), V(5.257, 8.5573)))
+        perimeter = path.length()
+        path.directionSet(-1)
+        result = path.offsetClean(1.0)
+        self.assertEqual(len(result), 1)
+        self.assertTrue(result[0].isClosed())
+        # outward offset of a closed shape adds exactly 2*pi*offset
+        self.assertAlmostEqual(result[0].length(),
+                               perimeter + 2 * 3.141592653589793, places=3)
+
+
+if __name__ == "__main__":
+    unittest.main()
