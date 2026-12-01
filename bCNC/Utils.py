@@ -59,11 +59,7 @@ try:
 except Exception:
     serial = None
 
-__author__ = "Vasilis Vlachoudis"
-__email__ = "vvlachoudis@gmail.com"
-__version__ = "1.0.0"
-__date__ = "6 November 2026"
-__prg__ = "bCNC"
+from _version import *  # noqa: F401,F403 (program metadata, used as Utils.__xxx__)
 
 
 __platform_fingerprint__ = "({} py{}.{}.{})".format(
@@ -74,7 +70,6 @@ __platform_fingerprint__ = "({} py{}.{}.{})".format(
 )
 __title__ = f"{__prg__} {__version__} {__platform_fingerprint__}"
 
-__prg__ = "bCNC"
 prgpath = os.path.abspath(os.path.dirname(__file__))
 if getattr(sys, "frozen", False):
     # When being bundled by pyinstaller, paths are different
@@ -93,38 +88,6 @@ _ = gettext.translation(
 def N_(message):
     return message
 
-
-__www__ = "https://github.com/vlachoudis/bCNC"
-__contribute__ = (
-    "@koneklaudio Alain Lata\n"
-    "@effer Filippo Rivato\n"
-    "@carlosgs Carlos Garcia Saura\n"
-    "@dguerizec\n"
-    "@buschhardt\n"
-    "@MARIOBASZ\n"
-    "@harvie Tomas Mudrunka"
-)
-__credits__ = (
-    "@1bigpig\n"
-    "@chamnit Sonny Jeon\n"
-    "@harvie Tomas Mudrunka\n"
-    "@onekk Carlo\n"
-    "@SteveMoto\n"
-    "@willadams William Adams"
-)
-__translations__ = (
-    "Dutch - @hypothermic\n"
-    "French - @ThierryM\n"
-    "German - @feistus, @SteveMoto\n"
-    "Italian - @onekk\n"
-    "Japanese - @stm32f1\n"
-    "Korean - @jjayd\n"
-    "Portuguese - @moacirbmn \n"
-    "Russian - @minithc\n"
-    "Simplified Chinese - @Bluermen\n"
-    "Spanish - @carlosgs\n"
-    "Traditional Chinese - @Engineer2Designer"
-)
 
 LANGUAGES = {
     "": "<system>",

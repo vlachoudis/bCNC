@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 
+import runpy
 import sys
 from setuptools import find_namespace_packages, setup
 
@@ -12,17 +13,19 @@ print("Running bCNC setup...")
 with open("README.md") as fh:
     long_description = fh.read()
 
+about = runpy.run_path("bCNC/_version.py")
+
 setup(
     name="bCNC",
-    version="1.0.0",
+    version=about["__version__"],
     license="GPL-2.0-only",
     description="Swiss army knife for all your CNC/g-code needs",
     long_description=long_description,
     long_description_content_type="text/markdown",
     packages=find_namespace_packages(),
-    author="Vasilis Vlachoudis",
-    author_email="vvlachoudis@gmail.com",
-    url="https://github.com/vlachoudis/bCNC",
+    author=about["__author__"],
+    author_email=about["__email__"],
+    url=about["__www__"],
     include_package_data=True,
     install_requires=[
         "pyobjc ; sys_platform == 'darwin'",
