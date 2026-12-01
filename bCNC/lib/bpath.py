@@ -1172,52 +1172,53 @@ class Path(list):
         path = Path(self.name, self.color)
         paths = [path]
 
+        # Find the segment with an endpoint closest to P (within acc).
+        # Always prefer the closest one: tolerance of eq() is relative to the
+        # coordinates, so far from origin it can be larger than the length of
+        # finely subdivided segments (e.g. splines) and the first match found
+        # might skip over the real neighbour.
+        # @return (index, matched_on_B) or (None, None)
+        def closest(P):
+            best = None
+            bestd2 = float("inf")
+            for i, segment in enumerate(self):
+                for onB, Q in ((False, segment.A), (True, segment.B)):
+                    d2 = (P[0] - Q[0]) ** 2 + (P[1] - Q[1]) ** 2
+                    if d2 < bestd2:
+                        best, bestd2, bestQ = (i, onB), d2, Q
+                        if d2 == 0.0:
+                            return best
+            if eq(P, bestQ, acc):
+                return best
+            return None, None
+
         # Push first element as start point
         path.append(self.pop(0))
 
         # Repeat until all segments are used
         while self:
-            # End point
-            end = path[-1].B
-
-            # Find the segment that starts after the last one
-            for i, segment in enumerate(self):
-                # Try starting point
-                if eq(end, segment.A, acc):
-                    path.append(segment)
-                    del self[i]
-                    break
-
-                # Try ending point (inverse)
-                if eq(end, segment.B, acc):
+            # Find the segment that continues after the end point
+            i, onB = closest(path[-1].B)
+            if i is not None:
+                segment = self.pop(i)
+                if onB:
                     segment.invert()
-                    path.append(segment)
-                    del self[i]
-                    break
+                path.append(segment)
+                continue
 
-            else:
-                # Start point
-                start = path[0].A
+            # Find the segment that continues before the start point
+            i, onB = closest(path[0].A)
+            if i is not None:
+                segment = self.pop(i)
+                if not onB:
+                    segment.invert()
+                path.insert(0, segment)
+                continue
 
-                # Find the segment that starts after the last one
-                for i, segment in enumerate(self):
-                    # Try starting point
-                    if eq(start, segment.A, acc):
-                        segment.invert()
-                        path.insert(0, segment)
-                        del self[i]
-                        break
-
-                    # Try ending point (inverse)
-                    if eq(start, segment.B, acc):
-                        path.insert(0, segment)
-                        del self[i]
-                        break
-                else:
-                    # Not found push a path start point and
-                    path = Path(self.name, self.color)
-                    paths.append(path)
-                    path.append(self.pop(0))
+            # Not found push a path start point
+            path = Path(self.name, self.color)
+            paths.append(path)
+            path.append(self.pop(0))
 
         return paths
 

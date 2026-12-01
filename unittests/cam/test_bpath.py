@@ -415,5 +415,39 @@ class TestDirection(unittest.TestCase):
             self.assertLess(pymax, ymax)
 
 
+def shuffled_circle(cx, cy, r, n, seed):
+    """Closed n-gon as segments in random order and orientation"""
+    rnd = random.Random(seed)
+    pts = [Vector(cx + r * math.cos(2 * math.pi * k / n),
+                  cy + r * math.sin(2 * math.pi * k / n)) for k in range(n)]
+    path = Path("circle")
+    for k in range(n):
+        segment = Segment(Segment.LINE, pts[k], pts[(k + 1) % n])
+        if rnd.random() < 0.5:
+            segment.invert()
+        path.append(segment)
+    rnd.shuffle(path)
+    return path
+
+
+class TestSplit2Contours(unittest.TestCase):
+    def assertSingleClosedContour(self, result, n):
+        self.assertEqual(len(result), 1)
+        self.assertTrue(result[0].isClosed())
+        self.assertEqual(len(result[0]), n)
+        for a, b in zip(result[0], result[0][1:]):
+            self.assertAlmostEqual((a.B - b.A).length(), 0.0, places=9)
+
+    def test_shuffled_inverted_segments(self):
+        path = shuffled_circle(0, 0, 1, 50, seed=1)
+        self.assertSingleClosedContour(path.split2contours(), 50)
+
+    def test_fine_segments_far_from_origin(self):
+        # eq() tolerance is relative to coordinates, far from origin it
+        # can exceed the length of finely subdivided segments (splines)
+        path = shuffled_circle(700, -900, 5, 200, seed=2)
+        self.assertSingleClosedContour(path.split2contours(0.0001), 200)
+
+
 if __name__ == "__main__":
     unittest.main()
