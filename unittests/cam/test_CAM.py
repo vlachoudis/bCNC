@@ -30,6 +30,7 @@ from bpath import Path, Segment
 from camProfile import apply_profile
 from cut import apply_cut
 from drill import apply_drill
+from driller import anchor_holes
 from inkscape import apply_inkscape
 from pocket import apply_pocket
 import bcam
@@ -196,6 +197,37 @@ class TestProfileIssue1982(unittest.TestCase):
     def test_short_collinear_segment_outside(self):
         self.check_profile(
             lambda: self.polyline_path(self.REST_MACHINING), 2.0, True)
+
+
+class TestDrillerAnchorIssue1301(unittest.TestCase):
+    """Driller "Use anchor" put a hole at the origin, drilled the first
+    point twice and could miss the last one (issue #1301)."""
+
+    def holes(self, lines):
+        gcode = GCode()
+        block = Block("polyline")
+        block.extend(lines)
+        gcode.blocks = [block]
+        segments = gcode.extractSegments([0])[0]
+        return [(round(x, 4), round(y, 4)) for x, y, z in
+                anchor_holes(segments)]
+
+    def test_open_polyline(self):
+        # block as created by DXF import in the issue
+        holes = self.holes([
+            "g0 z3", "g0 x25 y-35", "g0 z0",
+            "g1 x35 y-25 z0 f1000", "g1 x30 y-40", "g1 x35 y-35",
+            "g0 z3",
+        ])
+        self.assertEqual(holes, [(25, -35), (35, -25), (30, -40),
+                                 (35, -35)])
+
+    def test_axis_aligned_and_no_retract(self):
+        # last point must be drilled even without final retract
+        holes = self.holes([
+            "g0 x0 y0", "g1 z-1", "g1 x10", "g1 y10", "g1 x0", "g1 y0",
+        ])
+        self.assertEqual(holes, [(0, 0), (10, 0), (10, 10), (0, 10)])
 
 
 class TestGCodeCAM(unittest.TestCase):

@@ -28,6 +28,25 @@ class Driller:
         self.name = name
 
 
+# -----------------------------------------------------------------------------
+# Hole at every start and end point of cutting (non-rapid) segments.
+# Rapids and Z-only moves are skipped, so no hole at the origin or other
+# travel positions, and holes are deduplicated by XY only.
+# -----------------------------------------------------------------------------
+def anchor_holes(segments):
+    holes = []
+    seen = set()
+    for A, B, exclude, _length in segments:
+        if exclude:
+            continue
+        for P in (A, B):
+            key = (round(P[0], 6), round(P[1], 6))
+            if key not in seen:
+                seen.add(key)
+                holes.append((P[0], P[1], P[2]))
+    return holes
+
+
 # =============================================================================
 # Create holes along selected blocks
 # =============================================================================
@@ -243,23 +262,7 @@ class Tool(Plugin):
                 continue
 
             if useAnchor is True:
-                bidHoles = []
-                for idx, anchor in enumerate(bidSegment):
-                    if idx > 0:
-                        if self.useCustom:
-                            if (
-                                anchor[0][0] != anchor[1][0]
-                                and anchor[0][1] != anchor[1][1]
-                            ):
-                                newHolePoint = (
-                                    anchor[1][0],
-                                    anchor[1][1],
-                                    anchor[0][2],
-                                )
-                                bidHoles.append(newHolePoint)
-                        else:
-                            newHolePoint = (anchor[0][0], anchor[0][1], anchor[0][2])
-                            bidHoles.append(newHolePoint)
+                bidHoles = anchor_holes(bidSegment)
             else:
                 # Sum all path length
                 fullPathLength = 0.0
