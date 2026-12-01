@@ -32,6 +32,7 @@ from cut import apply_cut
 from drill import apply_drill
 from inkscape import apply_inkscape
 from pocket import apply_pocket
+import bcam
 
 
 def rect_block(name="rect", width=20.0, height=10.0):
@@ -74,6 +75,127 @@ class TestPathOffset(unittest.TestCase):
         self.assertTrue(inset.isClosed())
         # 8x8 square perimeter
         self.assertAlmostEqual(inset.length(), 32.0, places=5)
+
+
+class TestProfileIssue1982(unittest.TestCase):
+    """Profile added extra loops or left the toolpath open (issue #1982).
+
+    Shapes are taken from the files attached to the issue. Every point of
+    a correct profile lies exactly one tool radius from the original shape.
+    """
+
+    # cut_test2.dxf, profiled with 2 mm tool
+    CUT_TEST2 = [
+        ("L", (-31, 13.9), (-25.196152, 13.9)),
+        ("CW", (-25.196152, 13.9), (-23.55074, 12.949979),
+         (-25.1962, 12.00000068)),
+        ("CCW", (-23.55074, 12.949979), (-15.9, 15),
+         (-20.00001923, 14.99998868)),
+        ("L", (-15.9, 15), (-15.9, 16)),
+        ("CW", (-15.9, 16), (-14, 17.9), (-14, 16)),
+        ("L", (-14, 17.9), (14, 17.9)),
+        ("CW", (14, 17.9), (15.9, 16), (14, 16)),
+        ("L", (15.9, 16), (15.9, 15)),
+        ("CCW", (15.9, 15), (23.550704, 12.95), (19.99999993, 15)),
+        ("CW", (23.550704, 12.95), (25.196152, 13.900005),
+         (25.19610046, 12.00009974)),
+        ("L", (25.196152, 13.900005), (31, 13.9)),
+        ("CW", (31, 13.9), (32.9, 12), (31, 12)),
+        ("L", (32.9, 12), (32.9, -12)),
+        ("CW", (32.9, -12), (31, -13.9), (31, -12)),
+        ("L", (31, -13.9), (25.196152, -13.9)),
+        ("CW", (25.196152, -13.9), (23.550653, -12.950029),
+         (25.1962, -11.99979998)),
+        ("CCW", (23.550653, -12.950029), (15.9, -15),
+         (19.99997261, -15.00001537)),
+        ("L", (15.9, -15), (15.9, -16)),
+        ("CW", (15.9, -16), (14, -17.9), (14, -16)),
+        ("L", (14, -17.9), (-14, -17.9)),
+        ("CW", (-14, -17.9), (-15.9, -16), (-14, -16)),
+        ("L", (-15.9, -16), (-15.9, -15)),
+        ("CCW", (-15.9, -15), (-23.550704, -12.95), (-19.99999993, -15)),
+        ("CW", (-23.550704, -12.95), (-25.196152, -13.900041),
+         (-25.19619942, -12.00000034)),
+        ("L", (-25.196152, -13.900041), (-31, -13.9)),
+        ("CW", (-31, -13.9), (-32.9, -12), (-31, -12)),
+        ("L", (-32.9, -12), (-32.9, 12)),
+        ("CW", (-32.9, 12), (-31, 13.9), (-31, 12)),
+    ]
+
+    # cut_test_BIT_0.20_OUT.dxf, profiled outside with 0.2 mm tool
+    CUT_TEST_ROUNDED = [
+        (0, 0.5), (0.3, 0.5), (0.3, 0.6), (0.31903, 0.695671),
+        (0.373223, 0.776777), (0.454329, 0.83097), (0.55, 0.85),
+        (1.45, 0.85), (1.545671, 0.83097), (1.626777, 0.776777),
+        (1.68097, 0.695671), (1.7, 0.6), (1.7, 0.5), (2, 0.5), (2, 0),
+        (0, 0), (0, 0.5),
+    ]
+
+    # cut_test3.ngc, profiled outside with 0.2 mm tool
+    CUT_TEST3 = [
+        (0, 0.5), (0.3, 0.5), (0.3, 0.6), (1.7, 0.6), (1.7, 0.5),
+        (2, 0.5), (2, 0), (0, 0), (0, 0.5),
+    ]
+
+    # REST MACHINING_4.ngc, profiled outside with 2 mm tool
+    REST_MACHINING = [
+        (-10, -20), (-10, 0), (-1, 0), (0, 0), (0, 1), (0, 20),
+        (10, 20), (10, -20), (-10, -20),
+    ]
+
+    @staticmethod
+    def segments_path(segs):
+        types = {"L": Segment.LINE, "CW": Segment.CW, "CCW": Segment.CCW}
+        path = Path("shape")
+        for seg in segs:
+            t, a, b = seg[:3]
+            c = Vector(*seg[3]) if len(seg) > 3 else None
+            path.append(Segment(types[t], Vector(*a), Vector(*b), c))
+        return path
+
+    @staticmethod
+    def polyline_path(pts):
+        path = Path("shape")
+        for a, b in zip(pts, pts[1:]):
+            path.append(Segment(Segment.LINE, Vector(*a), Vector(*b)))
+        return path
+
+    def check_profile(self, make_path, diameter, outside):
+        r = diameter / 2.0
+        orig = make_path()
+        path = make_path()
+        path.directionSet(-1 if outside else 1)
+        result = bcam.profile_paths(path, r if outside else -r, False, "p")
+        self.assertEqual(len(result), 1)
+        profile = result[0]
+        self.assertTrue(profile.isClosed())
+        length = profile.length()
+        steps = max(200, int(length / (r / 4)))
+        tol = r * 0.02 + 1e-3
+        for k in range(steps):
+            P = profile.distPoint(length * k / steps)
+            self.assertAlmostEqual(orig.distance(P), r, delta=tol,
+                                   msg=f"point {P} at {k}/{steps}")
+
+    def test_cut_test2_inside(self):
+        self.check_profile(
+            lambda: self.segments_path(self.CUT_TEST2), 2.0, False)
+
+    def test_cut_test2_outside(self):
+        self.check_profile(
+            lambda: self.segments_path(self.CUT_TEST2), 2.0, True)
+
+    def test_small_tool_rounded_notch_outside(self):
+        self.check_profile(
+            lambda: self.polyline_path(self.CUT_TEST_ROUNDED), 0.2, True)
+
+    def test_small_tool_square_notch_outside(self):
+        self.check_profile(
+            lambda: self.polyline_path(self.CUT_TEST3), 0.2, True)
+
+    def test_short_collinear_segment_outside(self):
+        self.check_profile(
+            lambda: self.polyline_path(self.REST_MACHINING), 2.0, True)
 
 
 class TestGCodeCAM(unittest.TestCase):
