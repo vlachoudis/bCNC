@@ -238,6 +238,16 @@ def apply_cut(
     # Get list of islands and remove them from items
     islands = []
     islandPaths = []
+    compensated = []  # islands to offset for cutter radius
+
+    # Paths of block, offset for cutter radius in case of compensated island,
+    # so the same path is left uncut around and cut as island contour
+    def blockPaths(bid):
+        paths = gcode.toPath(bid)
+        if bid in compensated:
+            paths = [p.offsetClean(CNC.vars["diameter"] / 2)[0] for p in paths]
+        return paths
+
     if islandsLeave:
         for bid, block in enumerate(gcode.blocks):
             if islandsSelectedOnly and bid not in items:
@@ -250,16 +260,10 @@ def apply_cut(
                     islz = float(block.operationGet("minz"))
                 # determine if we should offset island
                 # (tabs are always offset)
-                isloffset = False
                 if islandsCompensate or block.operationTest("tab"):
-                    isloffset = True
+                    compensated.append(bid)
                 # load island paths
-                for islandPath in gcode.toPath(bid):
-                    # compensate for cutter diameter if needed
-                    if isloffset:
-                        islandPath = islandPath.offsetClean(
-                            CNC.vars["diameter"] / 2
-                        )[0]
+                for islandPath in blockPaths(bid):
                     islandPath._inside = islz
                     islandPaths.append(islandPath)
 
@@ -285,7 +289,7 @@ def apply_cut(
         if bid in items and bid in islands:
             islandPathsClean = []
 
-        for path in gcode.toPath(bid):
+        for path in blockPaths(bid):
             z0 = surface + stepz if cutFromTop else surface
             cut_path(
                 gcode,

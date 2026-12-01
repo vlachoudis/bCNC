@@ -23,6 +23,7 @@ if "ToolsPage" not in sys.modules:
     _tp.run_on_selection = _run_on_selection
     sys.modules["ToolsPage"] = _tp
 
+from CNC import CNC
 from GCode import Block, GCode
 from bmath import Vector
 from bpath import Path, Segment
@@ -131,6 +132,24 @@ class TestGCodeCAM(unittest.TestCase):
         self.assertIn("(pass -2.000000)", text)
         self.assertGreaterEqual(text.lower().count("z-1"), 1)
         self.assertGreaterEqual(text.lower().count("z-2"), 1)
+
+    def test_cut_island_contour_compensated(self):
+        # 10x6 island contour cut with 2 mm tool must run 1 mm around it
+        old = CNC.vars["diameter"]
+        self.addCleanup(CNC.vars.__setitem__, "diameter", old)
+        CNC.vars["diameter"] = 2.0
+        island = Block("isl [island]")
+        island.extend(["G0 X5 Y2", "G1 X15 Y2", "G1 X15 Y8", "G1 X5 Y8",
+                       "G1 X5 Y2"])
+        self.gcode.blocks.append(island)
+        err = apply_cut(self.gcode, [0, 1], depth=-2.0, stepz=2.0,
+                        islandsLeave=True, islandsCut=True,
+                        islandsCompensate=True)
+        self.assertIsNone(err)
+        paths = self.gcode.toPath(1)
+        self.assertEqual(len(paths), 1)
+        # 10x6 rectangle offset by 1: 32 + 2*pi
+        self.assertAlmostEqual(paths[0].length(), 32 + 2 * 3.14159265, places=3)
 
 
 class TestInkscapeCleanup(unittest.TestCase):
