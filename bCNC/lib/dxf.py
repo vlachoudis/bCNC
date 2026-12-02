@@ -920,10 +920,10 @@ class DXF:
         1e6,  # KILOMETERS         = 7
         25.4e-6,  # MICROINCHES        = 8
         25.4e-3,  # MILS               = 9
-        915.4,  # YARDS              = 10
+        914.4,  # YARDS              = 10
         1e-7,  # ANGSTROMS          = 11
-        1e-9,  # NANOMETERS         = 12
-        1e-6,  # MICRONS            = 13
+        1e-6,  # NANOMETERS         = 12
+        1e-3,  # MICRONS            = 13
         100.0,  # DECIMETERS         = 14
         10000.0,  # DECAMETERS         = 15
         100000.0,  # HECTOMETERS        = 16
@@ -1157,6 +1157,8 @@ class DXF:
                             self.units = DXF.MILLIMETERS
                     elif var == "$INSUNITS":
                         self.units = int(value)
+                        if not 0 <= self.units < len(DXF._TOMM):
+                            self.units = DXF.UNITLESS  # e.g. US survey feet
 
                     elif var == "$SPLINESEGS":
                         self.splineSegs = int(value)

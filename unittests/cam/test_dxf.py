@@ -121,5 +121,35 @@ class TestSpline(unittest.TestCase):
             self.assertAlmostEqual(math.hypot(px, py), 10.0)
 
 
+def read_insunits(units):
+    """Read DXF with only a HEADER section setting $INSUNITS"""
+    pairs = [(0, "SECTION"), (2, "HEADER"), (9, "$INSUNITS"), (70, units),
+             (0, "ENDSEC"), (0, "EOF")]
+    fd, name = tempfile.mkstemp(suffix=".dxf")
+    try:
+        with os.fdopen(fd, "w") as f:
+            f.write("".join(f"{tag}\n{value}\n" for tag, value in pairs))
+        dxf = DXF(name, "r")
+        dxf.readFile()
+        dxf.close()
+    finally:
+        os.unlink(name)
+    return dxf
+
+
+class TestDXFUnits(unittest.TestCase):
+    def test_to_mm(self):
+        for units, mm in ((DXF.INCHES, 25.4), (DXF.YARDS, 914.4),
+                          (DXF.MICRONS, 0.001), (DXF.NANOMETERS, 1e-6)):
+            dxf = read_insunits(units)
+            self.assertAlmostEqual(
+                dxf.convert(1.0, DXF.MILLIMETERS), mm, msg=units)
+
+    def test_unknown_units(self):
+        # 21-24 are US survey units, not in the table: treat as unitless
+        dxf = read_insunits(21)
+        self.assertEqual(dxf.convert(1.0, DXF.MILLIMETERS), 1.0)
+
+
 if __name__ == "__main__":
     unittest.main()
