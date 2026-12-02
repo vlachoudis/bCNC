@@ -90,6 +90,32 @@ class Tool(Plugin):
             ),
         ]
         self.buttons.append("exe")
+        self.help = "\n".join([
+            "Create drill holes along the selected blocks (all blocks if "
+            + "nothing is selected), or from an Excellon drill file.",
+            "",
+            "MODULE PARAMETERS:",
+            "",
+            "* Distance between holes: holes are spread evenly along the "
+            + "path with this spacing (holes falling on rapid moves are "
+            + "skipped).",
+            "",
+            "* Target Depth: depth of the holes.",
+            "",
+            "* Peck: peck step depth, 0 drills in one pass.",
+            "",
+            "* Dwell: dwell time at the bottom of each hole (laser pulse "
+            + "length in laser mode), 0 for none.",
+            "",
+            "* Use anchor: instead of spacing holes by distance, drill one "
+            + "hole at the start and end point of every cutting segment.",
+            "",
+            "* Excellon-File: if given, holes are imported from this file "
+            + "and the selected blocks are ignored.",
+            "",
+            "* M3 for laser: generate laser pulses with M3 and the power "
+            + "settings below instead of Z drilling moves.",
+        ])
 
     # Excellon Coordsconvert
     def coord2float(self, text, unitinch, decimals=0.001):
