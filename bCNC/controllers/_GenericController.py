@@ -305,8 +305,10 @@ class _GenericController:
             del cline[:]  # After reset clear the buffer counters
             del sline[:]
             CNC.vars["version"] = line.split()[1]
-            # Detect controller
-            if self.master.controller in ("GRBL0", "GRBL1"):
+            # Detect controller (skip banners without version number,
+            # e.g. "Grbl for ARM32 ...")
+            if (self.master.controller in ("GRBL0", "GRBL1")
+                    and CNC.vars["version"][:1].isdigit()):
                 self.master.controllerSet(
                     "GRBL%d" % (int(CNC.vars["version"][0])))
 
