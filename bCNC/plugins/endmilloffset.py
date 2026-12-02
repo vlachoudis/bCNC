@@ -95,7 +95,7 @@ def pocket(
 
         # One offset pass per PocketIsland, each working on the paths and
         # islands left by the previous one, until nothing is left to cut
-        newpathList = []
+        pieces = []  # (order, path): passes 0, 2, 4.. medial lines between
         depth = 0
         outpaths, islands = outpathslist, islandslist
         previous = None  # contours of the previous pass
@@ -108,12 +108,15 @@ def pocket(
                 # Where fronts met, the offsets cancelled each other out
                 # between the previous contours: clear the gap left there
                 # with a line along its middle, before the next pass
-                newpathList.extend(
-                    medialLines(previous, contours, diameter * stepover,
-                                diameter))
+                pieces.extend(
+                    (2 * depth - 1, path)
+                    for path in medialLines(previous, contours,
+                                            diameter * stepover, diameter))
             if not level:
                 break
-            newpathList.extend(linkLevel(level) if allowG1 else level)
+            pieces.extend(
+                (2 * depth, path)
+                for path in (linkLevel(level) if allowG1 else level))
             if depth == 0 and Overcuts:
                 # Overcut moves (only on the first pass) must not be offset
                 # into the next passes, continue from the plain contour
@@ -125,7 +128,14 @@ def pocket(
             islands = MyPocket.childrenIslands
             depth += 1
         if allowG1:
-            newpathList = joinPaths(newpathList)
+            newpathList = joinPaths(
+                schedule(pieces, diameter * stepover),
+                outpathslist + islandslist,
+                diameter / 2.0 - float(AdditionalCut),
+                diameter * stepover,
+            )
+        else:
+            newpathList = [path for order, path in pieces]
         if newpathList:
             # remember length to shift all new blocks
             # the are inserted before
@@ -162,14 +172,9 @@ def medialLines(contours, nextContours, step, minlength):
         return []
 
     # points of the contours not reached by the next pass
-    gap = numpy.ones(len(P), bool)
+    far = step * 1.05
     Q = _samplePaths(nextContours, h)[0]
-    if len(Q):
-        far = step * 1.05
-        grid = _Grid(Q, far)
-        for n, near in grid.query(P, 1):
-            if len(near):
-                gap[n] = numpy.min(numpy.hypot(*(Q[near] - P[n]).T)) > far
+    gap = _nearestDistance(P, Q, far) > far
     idx = numpy.flatnonzero(gap)
     if not len(idx):
         return []
@@ -277,6 +282,36 @@ def _inside(M, polygons):
     return count % 2 == 1
 
 
+# Group point indices by square cells: {cell: indices}
+def _cells(points, cell):
+    if not len(points):
+        return {}
+    keys = numpy.floor(points / cell).astype(int)
+    unique, inverse = numpy.unique(keys, axis=0, return_inverse=True)
+    inverse = inverse.ravel()
+    sort = numpy.argsort(inverse, kind="stable")
+    bounds = numpy.searchsorted(inverse[sort], numpy.arange(len(unique) + 1))
+    return {key: sort[bounds[n]:bounds[n + 1]]
+            for n, key in enumerate(map(tuple, unique))}
+
+
+# Distance from each of the points P to the nearest of the points Q, for the
+# ones closer than cell (inf for the others)
+def _nearestDistance(P, Q, cell, qcells=None):
+    result = numpy.full(len(P), numpy.inf)
+    if qcells is None:
+        qcells = _cells(Q, cell)
+    for key, mine in _cells(P, cell).items():
+        near = [qcells.get((key[0] + dx, key[1] + dy))
+                for dx in (-1, 0, 1) for dy in (-1, 0, 1)]
+        near = [n for n in near if n is not None]
+        if near:
+            near = Q[numpy.concatenate(near)]
+            d2 = ((P[mine][:, None, :] - near[None, :, :]) ** 2).sum(-1)
+            result[mine] = numpy.sqrt(d2.min(1))
+    return result
+
+
 # Points bucketed in square cells, to find the near ones quickly
 class _Grid:
     def __init__(self, points, cell):
@@ -318,16 +353,113 @@ def linkLevel(paths):
 
 
 # ----------------------------------------------------------------------------
-# Join consecutive paths where one ends at the start of the next
+# Order the pieces (offset passes and medial lines) to keep the tool moves
+# between them short. A piece may be cut once the pieces of the earlier
+# passes next to it (within a stepover, the ones it was offset from) are
+# cut, it doesn't have to wait for the whole pass on the other side of the
+# pocket. Of the pieces that may be cut, take the one starting nearest to
+# the tool.
 # ----------------------------------------------------------------------------
-def joinPaths(paths):
+def schedule(pieces, step):
+    reach = step * 1.1
+    points = [_samplePaths([path], step / 2.0)[0] for order, path in pieces]
+    P = numpy.concatenate([pts for pts in points if len(pts)] or
+                          [numpy.empty((0, 2))])
+    owner = numpy.concatenate([numpy.full(len(pts), i)
+                               for i, pts in enumerate(points)] or [[]])
+    owner = owner.astype(int)
+    order = numpy.array([o for o, path in pieces])
+    cells = _cells(P, reach)
+    after = [set() for p in pieces]  # pieces to be cut before each piece
+    for key, mine in cells.items():
+        near = [cells.get((key[0] + dx, key[1] + dy))
+                for dx in (-1, 0, 1) for dy in (-1, 0, 1)]
+        near = numpy.concatenate([n for n in near if n is not None])
+        for i in numpy.unique(owner[mine]):
+            cand = near[order[owner[near]] < order[i]]
+            if not len(cand):
+                continue
+            pts = P[mine[owner[mine] == i]]
+            d2 = ((pts[:, None, :] - P[cand][None, :, :]) ** 2).sum(-1)
+            after[i].update(owner[cand[(d2 <= reach * reach).any(0)]].tolist())
+
+    done = set()
+    result = []
+    left = set(range(len(pieces)))
+    position = None
+    while left:
+        ready = [i for i in left if after[i] <= done]
+        if position is None:
+            i = min(ready, key=lambda i: (pieces[i][0], i))
+        else:
+            i = min(ready, key=lambda i: (
+                (pieces[i][1][0].A[0] - position[0]) ** 2
+                + (pieces[i][1][0].A[1] - position[1]) ** 2, i))
+        result.append(pieces[i][1])
+        position = pieces[i][1][-1].B
+        done.add(i)
+        left.discard(i)
+    return result
+
+
+# ----------------------------------------------------------------------------
+# Join consecutive paths: directly where one ends at the start of the next,
+# otherwise with a straight cutting move instead of a retract, when that
+# move is safe: it keeps the tool clearance from the walls (the original
+# outer paths and islands) and runs through material already cleared
+# (within a stepover of the toolpath cut so far), so it cuts no more than
+# a normal pass.
+# ----------------------------------------------------------------------------
+def joinPaths(paths, walls, clearance, step):
+    h = step / 4.0
+    W = _samplePaths(walls, h / 2.0)[0]
+    # coarse polygons are enough: near the walls the clearance check decides
+    polygons = [_samplePaths([w], clearance / 2.0)[0] for w in walls]
+    wallCells = _cells(W, clearance)
+    cut = {}  # cells of the toolpath cut so far: list of point arrays
+
+    def addCut(path):
+        P = _samplePaths([path], step / 2.0)[0]
+        keys, inverse = numpy.unique(numpy.floor(P / step).astype(int),
+                                     axis=0, return_inverse=True)
+        for n, key in enumerate(map(tuple, keys)):
+            cut.setdefault(key, []).append(P[inverse.ravel() == n])
+
+    def nearCut(x, y):
+        cx, cy = int(x // step), int(y // step)
+        for dx in (-1, 0, 1):
+            for dy in (-1, 0, 1):
+                for C in cut.get((cx + dx, cy + dy), ()):
+                    if numpy.min((C[:, 0] - x) ** 2 + (C[:, 1] - y) ** 2) \
+                            <= (step * 1.05) ** 2:
+                        return True
+        return False
+
+    def safeMove(A, B):
+        n = max(2, int(numpy.hypot(B[0] - A[0], B[1] - A[1]) / h) + 1)
+        t = numpy.linspace(0.0, 1.0, n)[:, None]
+        X = numpy.array(A[:2]) + (numpy.array(B[:2]) - numpy.array(A[:2])) * t
+        if not all(nearCut(x, y) for x, y in X):
+            return False
+        if not len(W):
+            return True
+        if not (_nearestDistance(X, W, clearance, wallCells)
+                >= clearance * (1.0 - 1e-3)).all():
+            return False
+        return _inside(X, polygons).all()
+
     result = []
     for path in paths:
         if result and eq(result[-1][-1].B, path[0].A, EPSV):
             result[-1].extend(path)
+        elif result and safeMove(result[-1][-1].B, path[0].A):
+            result[-1].append(
+                Segment(Segment.LINE, result[-1][-1].B, path[0].A))
+            result[-1].extend(path)
         else:
             result.append(Path(path.name))
             result[-1].extend(path)
+        addCut(path)
     return result
 
 
