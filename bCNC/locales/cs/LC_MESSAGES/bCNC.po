@@ -1,0 +1,5909 @@
+# Czech translation of bCNC.
+# Machine-translated (Claude) on 2026-12-02; needs native review.
+msgid ""
+msgstr ""
+"Project-Id-Version: bCNC\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-02 13:46+0100\n"
+"PO-Revision-Date: 2026-12-02 13:46+0100\n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: cs\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n==1) ? 0 : (n>=2 && n<=4) ? 1 : 2;\n"
+
+#: bCNC/bmain.py:104
+msgid "All accepted"
+msgstr "Podporované"
+
+#: bCNC/bmain.py:118 bCNC/bmain.py:2113
+msgid "G-Code"
+msgstr "G-kód"
+
+#: bCNC/bmain.py:119
+msgid "G-Code clean"
+msgstr "Čistý G-kód"
+
+#: bCNC/bmain.py:122 bCNC/ProbePage.py:112 bCNC/ProbePage.py:120
+#: bCNC/ProbePage.py:539 bCNC/ProbePage.py:627
+msgid "Probe"
+msgstr "Sonda"
+
+#: bCNC/bmain.py:123 bCNC/ProbePage.py:676 bCNC/ProbePage.py:821
+msgid "Orient"
+msgstr "Orientace"
+
+#: bCNC/bmain.py:125 bCNC/EditorPage.py:106
+msgid "All"
+msgstr "Vše"
+
+#: bCNC/bmain.py:191
+msgid "Controller buffer fill"
+msgstr "Zaplnění bufferu řídicí jednotky"
+
+#: bCNC/bmain.py:204 bCNC/ControlPage.py:263
+msgid "Command:"
+msgstr "Příkaz:"
+
+#: bCNC/bmain.py:220
+msgid ""
+"MDI Command line: Accept g-code commands or macro commands (RESET/HOME...) "
+"or editor commands (move,inkscape, round...) [Space or Ctrl-Space]"
+msgstr ""
+"Příkazový řádek MDI: přijímá příkazy G-kódu, makropříkazy (RESET/HOME...) "
+"nebo příkazy editoru (move, inkscape, round...) [Mezerník nebo Ctrl-Mezerník]"
+
+#: bCNC/bmain.py:619
+msgid "Running"
+msgstr "Běží"
+
+#: bCNC/bmain.py:620
+msgid "CNC is currently running, please stop it before."
+msgstr "CNC právě běží, nejprve jej zastavte."
+
+#: bCNC/bmain.py:688
+msgid "python serial missing"
+msgstr "chybí python serial"
+
+#: bCNC/bmain.py:690
+msgid ""
+"ERROR: Please install the python pyserial module\n"
+"Windows:\n"
+"\tC:\\PythonXX\\Scripts\\easy_install pyserial\n"
+"Mac:\tpip install pyserial\n"
+"Linux:\tsudo apt-get install python-serial\n"
+"\tor yum install python-serial\n"
+"\tor dnf install python-pyserial"
+msgstr ""
+"CHYBA: Nainstalujte prosím modul pyserial pro Python\n"
+"Windows:\n"
+"\tC:\\PythonXX\\Scripts\\easy_install pyserial\n"
+"Mac:\tpip install pyserial\n"
+"Linux:\tsudo apt-get install python-serial\n"
+"\tnebo yum install python-serial\n"
+"\tnebo dnf install python-pyserial"
+
+#: bCNC/bmain.py:837
+#, python-brace-format
+msgid "About {} v{}"
+msgstr "O programu {} v{}"
+
+#: bCNC/bmain.py:865
+msgid ""
+"bCNC/\tAn advanced fully featured\n"
+"\tg-code sender for GRBL."
+msgstr ""
+"bCNC/\tPokročilý plnohodnotný\n"
+"\todesílač G-kódu pro GRBL."
+
+#: bCNC/bmain.py:1062 bCNC/bmain.py:1286 bCNC/bmain.py:2180
+#: bCNC/FilePage.py:257 bCNC/Updates.py:127 bCNC/Utils.py:557
+msgid "Close"
+msgstr "Zavřít"
+
+#: bCNC/bmain.py:1099 bCNC/EditorPage.py:730
+msgid "Statistics"
+msgstr "Statistika"
+
+#: bCNC/bmain.py:1120
+msgid "Enabled GCode"
+msgstr "Povolený G-kód"
+
+#: bCNC/bmain.py:1125 bCNC/bmain.py:1206
+msgid "Margins X:"
+msgstr "Okraje X:"
+
+#: bCNC/bmain.py:1161 bCNC/bmain.py:1242
+msgid "# Blocks:"
+msgstr "Počet bloků:"
+
+#: bCNC/bmain.py:1170 bCNC/bmain.py:1256
+msgid "Length:"
+msgstr "Délka:"
+
+#: bCNC/bmain.py:1179
+msgid "Rapid:"
+msgstr "Rychloposuv:"
+
+#: bCNC/bmain.py:1188 bCNC/bmain.py:1267
+msgid "Time:"
+msgstr "Čas:"
+
+#: bCNC/bmain.py:1201
+msgid "All GCode"
+msgstr "Celý G-kód"
+
+#: bCNC/bmain.py:1517
+msgid "Evaluation error"
+msgstr "Chyba vyhodnocení"
+
+#: bCNC/bmain.py:1663 bCNC/EditorPage.py:474
+msgid "Optimize"
+msgstr "Optimalizovat"
+
+#: bCNC/bmain.py:1664
+msgid "Please select the blocks of gcode you want to optimize."
+msgstr "Vyberte bloky G-kódu, které chcete optimalizovat."
+
+#: bCNC/bmain.py:1759
+#, python-brace-format
+msgid "EndMill: {} {}"
+msgstr "Fréza: {} {}"
+
+#: bCNC/bmain.py:1777
+#, python-brace-format
+msgid "Invalid user command {}"
+msgstr "Neplatný uživatelský příkaz {}"
+
+#: bCNC/bmain.py:1841
+msgid "Nothing to do"
+msgstr "Není co dělat"
+
+#: bCNC/bmain.py:1842
+msgid "Operation requires some gcode to be selected"
+msgstr "Operace vyžaduje výběr G-kódu"
+
+#: bCNC/bmain.py:1852
+msgid "Operation error"
+msgstr "Chyba operace"
+
+#: bCNC/bmain.py:1971
+msgid "Open file"
+msgstr "Otevřít soubor"
+
+#: bCNC/bmain.py:1992
+msgid "Save file"
+msgstr "Uložit soubor"
+
+#: bCNC/bmain.py:2004
+msgid "File modified"
+msgstr "Soubor změněn"
+
+#: bCNC/bmain.py:2005
+msgid "Gcode was modified do you want to save it first?"
+msgstr "G-kód byl změněn, chcete jej nejprve uložit?"
+
+#: bCNC/bmain.py:2016
+msgid "Probe File modified"
+msgstr "Soubor sondy změněn"
+
+#: bCNC/bmain.py:2017
+msgid "Probe was modified do you want to save it first?"
+msgstr "Data sondy byla změněna, chcete je nejprve uložit?"
+
+#: bCNC/bmain.py:2043
+msgid "Existing Autolevel"
+msgstr "Existující výšková mapa"
+
+#: bCNC/bmain.py:2044
+msgid ""
+"Autolevel/probe information already exists.\n"
+"Delete it?"
+msgstr ""
+"Data výškové mapy / sondy již existují.\n"
+"Smazat je?"
+
+#: bCNC/bmain.py:2050
+#, python-brace-format
+msgid "Loading: {} ..."
+msgstr "Načítání: {} ..."
+
+#: bCNC/bmain.py:2072
+#, python-brace-format
+msgid "'{}' reloaded at '{}'"
+msgstr "'{}' znovu načten v '{}'"
+
+#: bCNC/bmain.py:2076
+#, python-brace-format
+msgid "'{}' loaded"
+msgstr "'{}' načten"
+
+#: bCNC/bmain.py:2085
+#, python-brace-format
+msgid "'{}' saved"
+msgstr "'{}' uložen"
+
+#: bCNC/bmain.py:2108
+msgid "Import Gcode/DXF file"
+msgstr "Importovat soubor G-kódu/DXF"
+
+#: bCNC/bmain.py:2150
+msgid "Warning"
+msgstr "Upozornění"
+
+#: bCNC/bmain.py:2152
+#, python-brace-format
+msgid ""
+"Gcode file {} was changed since editing started\n"
+"Reload new version?"
+msgstr ""
+"Soubor G-kódu {} byl od začátku úprav změněn\n"
+"Načíst novou verzi?"
+
+#: bCNC/bmain.py:2172 bCNC/FilePage.py:114 bCNC/FilePage.py:365
+#: bCNC/lib/bFileDialog.py:335 bCNC/lib/bFileDialog.py:931
+#: bCNC/lib/bFileDialog.py:1055
+msgid "Open"
+msgstr "Otevřít"
+
+#: bCNC/bmain.py:2194
+msgid "Error opening serial"
+msgstr "Chyba otevření sériového portu"
+
+#: bCNC/bmain.py:2225
+msgid "Serial Error"
+msgstr "Chyba sér. portu"
+
+#: bCNC/bmain.py:2225
+msgid "Serial is not connected"
+msgstr "Sériový port není připojen"
+
+#: bCNC/bmain.py:2233
+msgid "Already running"
+msgstr "Již běží"
+
+#: bCNC/bmain.py:2233
+msgid "Please stop before"
+msgstr "Nejprve zastavte"
+
+#: bCNC/bmain.py:2267
+msgid "Empty gcode"
+msgstr "Prázdný G-kód"
+
+#: bCNC/bmain.py:2268
+msgid "Not gcode file was loaded"
+msgstr "Nebyl načten žádný soubor G-kódu"
+
+#: bCNC/bmain.py:2291
+msgid "Running..."
+msgstr "Běží..."
+
+#: bCNC/bmain.py:2309 bCNC/bmain.py:2315 bCNC/bmain.py:2329
+#: bCNC/FilePage.py:222
+msgid "Pendant"
+msgstr "Ovladač"
+
+#: bCNC/bmain.py:2310
+msgid "Pendant started:\n"
+msgstr "Webový ovladač spuštěn:\n"
+
+#: bCNC/bmain.py:2316
+msgid "Pendant already started:\n"
+msgstr "Webový ovladač již běží:\n"
+
+#: bCNC/bmain.py:2318
+msgid ""
+"\n"
+"Would you like open it locally?"
+msgstr ""
+"\n"
+"Chcete jej otevřít lokálně?"
+
+#: bCNC/bmain.py:2330
+msgid "Pendant stopped"
+msgstr "Webový ovladač zastaven"
+
+#: bCNC/CNCCanvas.py:1405
+msgid "Select objects with mouse"
+msgstr "Vybrat objekty myší"
+
+#: bCNC/CNCCanvas.py:1410
+msgid "Pan viewport"
+msgstr "Posunout pohled"
+
+#: bCNC/CNCCanvas.py:1416
+msgid "Click to set the origin (zero)"
+msgstr "Kliknutím nastavit počátek (nulu)"
+
+#: bCNC/CNCCanvas.py:1421
+msgid "Move selected objects horizontally (Hold SHIFT Key to move in Z)"
+msgstr "Přesunout vybrané objekty vodorovně (se SHIFT v ose Z)"
+
+#: bCNC/CNCCanvas.py:1426
+msgid "Move CNC gantry to mouse location"
+msgstr "Najet portálem CNC na pozici myši"
+
+#: bCNC/CNCCanvas.py:1432
+msgid "Set mouse location as current machine position (X/Y only)"
+msgstr "Nastavit pozici myši jako aktuální polohu stroje (jen X/Y)"
+
+#: bCNC/CNCCanvas.py:1437
+msgid "Drag a ruler to measure distances"
+msgstr "Tažením pravítka měřit vzdálenosti"
+
+#: bCNC/CNCCanvas.py:1442
+msgid "Add an orientation marker"
+msgstr "Přidat orientační značku"
+
+#: bCNC/CNCCanvas.py:1454
+msgid ""
+"ERROR: Cannot set Gantry location with the current view (Too parallel to the "
+"XY plane)"
+msgstr ""
+"CHYBA: V aktuálním pohledu nelze nastavit polohu portálu (příliš rovnoběžný "
+"s rovinou XY)"
+
+#: bCNC/CNCCanvas.py:1468
+msgid ""
+"ERROR: Cannot set WPOS with the current view (Too parallel to the XY plane)"
+msgstr ""
+"CHYBA: V aktuálním pohledu nelze nastavit WPos (příliš rovnoběžný s rovinou "
+"XY)"
+
+#: bCNC/CNCCanvas.py:1486
+msgid ""
+"ERROR: Cannot set X-Y marker with the current view (Too parallel to the XY "
+"plane)"
+msgstr ""
+"CHYBA: V aktuálním pohledu nelze nastavit značku X-Y (příliš rovnoběžný s "
+"rovinou XY)"
+
+#: bCNC/CNCCanvas.py:1495
+msgid "X-Y marker created."
+msgstr "Značka X-Y vytvořena."
+
+#: bCNC/CNCCanvas.py:1627
+#, python-brace-format
+msgid "origin {:g} {:g} {:g}"
+msgstr "počátek {:g} {:g} {:g}"
+
+#: bCNC/CNCCanvas.py:1631
+msgid ""
+"ERROR: Cannot set Origin with the current view (Too parallel to the XY plane)"
+msgstr ""
+"CHYBA: V aktuálním pohledu nelze nastavit počátek (příliš rovnoběžný s "
+"rovinou XY)"
+
+#: bCNC/CNCCanvas.py:1772 bCNC/CNCCanvas.py:1818
+#, python-brace-format
+msgid "dx={:g}  dy={:g}  dz={:g}  length={:g}  dxy={:g}  angleXY={:g}"
+msgstr "dx={:g}  dy={:g}  dz={:g}  délka={:g}  dxy={:g}  úhelXY={:g}"
+
+#: bCNC/CNCCanvas.py:1978
+#, python-brace-format
+msgid "Move by {:g}, {:g}, {:g}"
+msgstr "Posunout o {:g}, {:g}, {:g}"
+
+#: bCNC/CNCCanvas.py:4014
+#, python-brace-format
+msgid ">>> ERROR: {}\n"
+msgstr ">>> CHYBA: {}\n"
+
+#: bCNC/CNCCanvas.py:4016
+#, python-brace-format
+msgid "     line: {}\n"
+msgstr "     řádek: {}\n"
+
+#: bCNC/CNCCanvas.py:4441
+msgid "Stock dimensions"
+msgstr "Rozměry polotovaru"
+
+#: bCNC/CNCCanvas.py:4447 bCNC/ProbePage.py:1230
+msgid "Min"
+msgstr "Min"
+
+#: bCNC/CNCCanvas.py:4449 bCNC/ProbePage.py:1232
+msgid "Max"
+msgstr "Max"
+
+#: bCNC/CNCCanvas.py:4454 bCNC/ProbePage.py:1241
+msgid "X:"
+msgstr "X:"
+
+#: bCNC/CNCCanvas.py:4458 bCNC/ProbePage.py:1247
+msgid "X minimum"
+msgstr "X minimum"
+
+#: bCNC/CNCCanvas.py:4464 bCNC/ProbePage.py:1255
+msgid "X maximum"
+msgstr "X maximum"
+
+#: bCNC/CNCCanvas.py:4470 bCNC/ProbePage.py:1281
+msgid "Y:"
+msgstr "Y:"
+
+#: bCNC/CNCCanvas.py:4474 bCNC/ProbePage.py:1287
+msgid "Y minimum"
+msgstr "Y minimum"
+
+#: bCNC/CNCCanvas.py:4480 bCNC/ProbePage.py:1295
+msgid "Y maximum"
+msgstr "Y maximum"
+
+#: bCNC/CNCCanvas.py:4486 bCNC/ProbePage.py:1322
+msgid "Z:"
+msgstr "Z:"
+
+#: bCNC/CNCCanvas.py:4490
+msgid "Z minimum"
+msgstr "Z minimum"
+
+#: bCNC/CNCCanvas.py:4496
+msgid "Z maximum"
+msgstr "Z maximum"
+
+#: bCNC/CNCCanvas.py:4503
+msgid "Relative to G-code bounds"
+msgstr "Vztaženo k rozsahu G-kódu"
+
+#: bCNC/CNCCanvas.py:4510
+msgid "Update"
+msgstr "Aktualizovat"
+
+#: bCNC/CNCCanvas.py:4519 bCNC/ToolsPage.py:1090 bCNC/plugins/camProfile.py:116
+#: bCNC/plugins/endmilloffset.py:438 bCNC/plugins/Helical_Descent.py:81
+#: bCNC/plugins/pocket.py:86 bCNC/plugins/stlSlicer.py:688
+#: bCNC/plugins/trochoidal_3D.py:47 bCNC/plugins/trochoidPath.py:233
+msgid "End Mill"
+msgstr "Fréza"
+
+#: bCNC/CNCCanvas.py:4523
+msgid "Type of End Mill"
+msgstr "Typ frézy"
+
+#: bCNC/CNCCanvas.py:4528 bCNC/ProbePage.py:648
+msgid "Diameter:"
+msgstr "Průměr:"
+
+#: bCNC/CNCCanvas.py:4531
+msgid "Mill Diameter"
+msgstr "Průměr frézy"
+
+#: bCNC/CNCCanvas.py:4537 bCNC/ProbePage.py:807
+msgid "Angle:"
+msgstr "Úhel:"
+
+#: bCNC/CNCCanvas.py:4541
+msgid "V-bit included tip angle (degrees)"
+msgstr "Vrcholový úhel V-frézy (stupně)"
+
+#: bCNC/CNCCanvas.py:4546
+msgid "Opacity:"
+msgstr "Krytí:"
+
+#: bCNC/CNCCanvas.py:4558
+msgid "Mill selected paths only"
+msgstr "Frézovat jen vybrané dráhy"
+
+#: bCNC/CNCCanvas.py:4561
+msgid "Run simulation"
+msgstr "Spustit simulaci"
+
+#: bCNC/CNCCanvas.py:4728
+msgid "Change viewing angle"
+msgstr "Změnit úhel pohledu"
+
+#: bCNC/CNCCanvas.py:4734
+msgid "Zoom In [Ctrl-=]"
+msgstr "Přiblížit [Ctrl-=]"
+
+#: bCNC/CNCCanvas.py:4741
+msgid "Zoom Out [Ctrl--]"
+msgstr "Oddálit [Ctrl--]"
+
+#: bCNC/CNCCanvas.py:4748
+msgid "Fit to screen [F]"
+msgstr "Přizpůsobit oknu [F]"
+
+#: bCNC/CNCCanvas.py:4751 bCNC/ControlPage.py:2101
+msgid "Tool:"
+msgstr "Nástroj:"
+
+#: bCNC/CNCCanvas.py:4766
+msgid "Select tool [S]"
+msgstr "Výběr [S]"
+
+#: bCNC/CNCCanvas.py:4778
+msgid "Pan viewport [X]"
+msgstr "Posun pohledu [X]"
+
+#: bCNC/CNCCanvas.py:4789
+msgid "Ruler [R]"
+msgstr "Pravítko [R]"
+
+#: bCNC/CNCCanvas.py:4795
+msgid "Draw:"
+msgstr "Kreslit:"
+
+#: bCNC/CNCCanvas.py:4807
+msgid "Toggle display of axes"
+msgstr "Přepnout zobrazení os"
+
+#: bCNC/CNCCanvas.py:4817
+msgid "Toggle display of grid lines"
+msgstr "Přepnout zobrazení mřížky"
+
+#: bCNC/CNCCanvas.py:4827
+msgid "Toggle display of margins"
+msgstr "Přepnout zobrazení okrajů"
+
+#: bCNC/CNCCanvas.py:4838
+msgid "Toggle display of probe"
+msgstr "Přepnout zobrazení sondy"
+
+#: bCNC/CNCCanvas.py:4848
+msgid "Toggle display of paths (G1,G2,G3)"
+msgstr "Přepnout zobrazení drah (G1,G2,G3)"
+
+#: bCNC/CNCCanvas.py:4858
+msgid "Toggle display of rapid motion (G0)"
+msgstr "Přepnout zobrazení rychloposuvů (G0)"
+
+#: bCNC/CNCCanvas.py:4868
+msgid "Toggle display of workarea"
+msgstr "Přepnout zobrazení pracovního prostoru"
+
+#: bCNC/CNCCanvas.py:4878
+msgid "Toggle display of camera"
+msgstr "Přepnout zobrazení kamery"
+
+#: bCNC/CNCCanvas.py:4885
+msgid "Redraw display [Ctrl-R]"
+msgstr "Překreslit zobrazení [Ctrl-R]"
+
+#: bCNC/CNCCanvas.py:4890
+msgid "Set Canvas colors"
+msgstr "Nastavit barvy plátna"
+
+#: bCNC/CNCCanvas.py:4902
+msgid "Show 3D simulation. --- REQUIRES ABOUT 500MB OF FREE GPU MEMORY ---"
+msgstr "Zobrazit 3D simulaci. --- VYŽADUJE ASI 500MB VOLNÉ PAMĚTI GPU ---"
+
+#: bCNC/CNCCanvas.py:4909
+msgid "Draw timeout in seconds"
+msgstr "Časový limit kreslení v sekundách"
+
+#: bCNC/CNCCanvas.py:4914
+msgid "Timeout:"
+msgstr "Limit:"
+
+#: bCNC/CNCCanvas.py:4923
+msgid "3D Simulation"
+msgstr "3D simulace"
+
+#: bCNC/CNCCanvas.py:4924
+#, python-brace-format
+msgid ""
+"Failed to initialize 3D simulation.\n"
+"\n"
+"{}"
+msgstr ""
+"Nepodařilo se inicializovat 3D simulaci.\n"
+"\n"
+"{}"
+
+#: bCNC/CNCList.py:93 bCNC/EditorPage.py:64 bCNC/plugins/box.py:386
+msgid "Cut"
+msgstr "Vyjmout"
+
+#: bCNC/CNCList.py:94 bCNC/EditorPage.py:80
+msgid "Copy"
+msgstr "Kopírovat"
+
+#: bCNC/CNCList.py:95 bCNC/EditorPage.py:49
+msgid "Paste"
+msgstr "Vložit"
+
+#: bCNC/CNCList.py:97 bCNC/EditorPage.py:244 bCNC/ProbePage.py:701
+#: bCNC/ToolsPage.py:1125
+msgid "Add"
+msgstr "Přidat"
+
+#: bCNC/CNCList.py:98 bCNC/EditorPage.py:262 bCNC/ToolsPage.py:1142
+msgid "Clone"
+msgstr "Klonovat"
+
+#: bCNC/CNCList.py:99 bCNC/EditorPage.py:278 bCNC/ProbePage.py:749
+#: bCNC/ToolsPage.py:1159
+msgid "Delete"
+msgstr "Smazat"
+
+#: bCNC/CNCList.py:101 bCNC/EditorPage.py:306
+msgid "Enable"
+msgstr "Povolit"
+
+#: bCNC/CNCList.py:102 bCNC/EditorPage.py:311
+msgid "Disable"
+msgstr "Zakázat"
+
+#: bCNC/CNCList.py:103 bCNC/EditorPage.py:335
+msgid "Expand"
+msgstr "Rozbalit"
+
+#: bCNC/CNCList.py:104 bCNC/EditorPage.py:354 bCNC/ToolsPage.py:747
+#: bCNC/ToolsPage.py:774 bCNC/ToolsPage.py:804
+msgid "Comment"
+msgstr "Komentář"
+
+#: bCNC/CNCList.py:105 bCNC/EditorPage.py:370
+msgid "Join"
+msgstr "Spojit"
+
+#: bCNC/CNCList.py:106 bCNC/EditorPage.py:385
+msgid "Split"
+msgstr "Rozdělit"
+
+#: bCNC/CNCList.py:107 bCNC/CNCList.py:802 bCNC/EditorPage.py:203
+msgid "Color"
+msgstr "Barva"
+
+#: bCNC/CNCList.py:109
+msgid "Select all"
+msgstr "Vybrat vše"
+
+#: bCNC/CNCList.py:110
+msgid "Select none"
+msgstr "Zrušit výběr"
+
+#: bCNC/CNCList.py:111
+msgid "Invert selection"
+msgstr "Invertovat výběr"
+
+#: bCNC/CNCList.py:112
+msgid "Select layer"
+msgstr "Vybrat hladinu"
+
+#: bCNC/CNCList.py:114
+msgid "Order up"
+msgstr "Posunout výš"
+
+#: bCNC/CNCList.py:115
+msgid "Order down"
+msgstr "Posunout níž"
+
+#: bCNC/ControlPage.py:84 bCNC/ControlPage.py:124
+msgid "Connection"
+msgstr "Připojení"
+
+#: bCNC/ControlPage.py:86
+msgid "Hard Reset"
+msgstr "Tvrdý reset"
+
+#: bCNC/ControlPage.py:95
+msgid "Home"
+msgstr "Reference"
+
+#: bCNC/ControlPage.py:102
+msgid "Perform a homing cycle [$H] now"
+msgstr "Provést najetí do reference [$H]"
+
+#: bCNC/ControlPage.py:110
+msgid "Unlock"
+msgstr "Odemknout"
+
+#: bCNC/ControlPage.py:117
+msgid "Unlock controller [$X]"
+msgstr "Odemknout řídicí jednotku [$X]"
+
+#: bCNC/ControlPage.py:131
+msgid "Open/Close connection"
+msgstr "Otevřít/zavřít připojení"
+
+#: bCNC/ControlPage.py:138 bCNC/ControlPage.py:2231
+msgid "Reset"
+msgstr "Reset"
+
+#: bCNC/ControlPage.py:145
+msgid "Software reset of controller [ctrl-x]"
+msgstr "Softwarový reset řídicí jednotky [ctrl-x]"
+
+#: bCNC/ControlPage.py:225
+msgid "User configurable button"
+msgstr "Uživatelské tlačítko"
+
+#: bCNC/ControlPage.py:231
+msgid "Name:"
+msgstr "Název:"
+
+#: bCNC/ControlPage.py:235
+msgid "Name to appear on button"
+msgstr "Název zobrazený na tlačítku"
+
+#: bCNC/ControlPage.py:239
+msgid "Icon:"
+msgstr "Ikona:"
+
+#: bCNC/ControlPage.py:250
+msgid "Icon to appear on button"
+msgstr "Ikona zobrazená na tlačítku"
+
+#: bCNC/ControlPage.py:254
+msgid "Tool Tip:"
+msgstr "Nápověda:"
+
+#: bCNC/ControlPage.py:259
+msgid "Tooltip for button"
+msgstr "Bublinová nápověda tlačítka"
+
+#: bCNC/ControlPage.py:278 bCNC/lib/bFileDialog.py:359
+msgid "Cancel"
+msgstr "Zrušit"
+
+#: bCNC/ControlPage.py:279
+msgid "Ok"
+msgstr "OK"
+
+#: bCNC/ControlPage.py:352 bCNC/FilePage.py:228
+msgid "Start"
+msgstr "Start"
+
+#: bCNC/ControlPage.py:358
+msgid "Run g-code commands from editor to controller"
+msgstr "Odeslat G-kód z editoru do řídicí jednotky"
+
+#: bCNC/ControlPage.py:366
+msgid "Pause"
+msgstr "Pauza"
+
+#: bCNC/ControlPage.py:373
+msgid "Pause running program. Sends either FEED_HOLD ! or CYCLE_START ~"
+msgstr "Pozastavit běžící program. Odešle FEED_HOLD ! nebo CYCLE_START ~"
+
+#: bCNC/ControlPage.py:382 bCNC/FilePage.py:241
+msgid "Stop"
+msgstr "Stop"
+
+#: bCNC/ControlPage.py:388
+msgid "Pause running program and soft reset controller to empty the buffer."
+msgstr ""
+"Pozastavit program a softwarově resetovat řídicí jednotku (vyprázdnění "
+"bufferu)."
+
+#: bCNC/ControlPage.py:410
+msgid "Status:"
+msgstr "Stav:"
+
+#: bCNC/ControlPage.py:425
+msgid ""
+"Show current state of the machine\n"
+"Click to see details\n"
+"Right-Click to clear alarm/errors"
+msgstr ""
+"Zobrazuje aktuální stav stroje\n"
+"Kliknutím zobrazit podrobnosti\n"
+"Pravým kliknutím smazat alarm/chyby"
+
+#: bCNC/ControlPage.py:434 bCNC/ProbePage.py:764
+msgid "WPos:"
+msgstr "WPos:"
+
+#: bCNC/ControlPage.py:447
+msgid "X work position (click to set)"
+msgstr "Poloha X obrobku (kliknutím nastavit)"
+
+#: bCNC/ControlPage.py:463
+msgid "Y work position (click to set)"
+msgstr "Poloha Y obrobku (kliknutím nastavit)"
+
+#: bCNC/ControlPage.py:479
+msgid "Z work position (click to set)"
+msgstr "Poloha Z obrobku (kliknutím nastavit)"
+
+#: bCNC/ControlPage.py:487 bCNC/ControlPage.py:858
+msgid "MPos:"
+msgstr "MPos:"
+
+#: bCNC/ControlPage.py:522
+msgid "X=0"
+msgstr "X=0"
+
+#: bCNC/ControlPage.py:530
+msgid "Set X coordinate to zero (or to typed coordinate in WPos)"
+msgstr "Nastavit souřadnici X na nulu (nebo na hodnotu zadanou ve WPos)"
+
+#: bCNC/ControlPage.py:538
+msgid "Y=0"
+msgstr "Y=0"
+
+#: bCNC/ControlPage.py:546
+msgid "Set Y coordinate to zero (or to typed coordinate in WPos)"
+msgstr "Nastavit souřadnici Y na nulu (nebo na hodnotu zadanou ve WPos)"
+
+#: bCNC/ControlPage.py:554
+msgid "Z=0"
+msgstr "Z=0"
+
+#: bCNC/ControlPage.py:562
+msgid "Set Z coordinate to zero (or to typed coordinate in WPos)"
+msgstr "Nastavit souřadnici Z na nulu (nebo na hodnotu zadanou ve WPos)"
+
+#: bCNC/ControlPage.py:572
+msgid "XY=0"
+msgstr "XY=0"
+
+#: bCNC/ControlPage.py:580
+msgid "Set XY coordinate to zero (or to typed coordinate in WPos)"
+msgstr "Nastavit souřadnice XY na nulu (nebo na hodnoty zadané ve WPos)"
+
+#: bCNC/ControlPage.py:588
+msgid "XYZ=0"
+msgstr "XYZ=0"
+
+#: bCNC/ControlPage.py:597
+msgid "Set XYZ coordinate to zero (or to typed coordinate in WPos)"
+msgstr "Nastavit souřadnice XYZ na nulu (nebo na hodnoty zadané ve WPos)"
+
+#: bCNC/ControlPage.py:609
+msgid "Set WPOS"
+msgstr "Nastavit WPos"
+
+#: bCNC/ControlPage.py:618
+msgid "Set WPOS to mouse location"
+msgstr "Nastavit WPos na pozici myši"
+
+#: bCNC/ControlPage.py:623
+msgid "Move Gantry"
+msgstr "Najet portálem"
+
+#: bCNC/ControlPage.py:632
+msgid "Move gantry to mouse location [g]"
+msgstr "Najet portálem na pozici myši [g]"
+
+#: bCNC/ControlPage.py:644
+msgid "Show Info"
+msgstr "Info"
+
+#: bCNC/ControlPage.py:650
+msgid "Clear Message"
+msgstr "Smazat zprávu"
+
+#: bCNC/ControlPage.py:658
+msgid "Feed hold"
+msgstr "Zastavit posuv"
+
+#: bCNC/ControlPage.py:664
+msgid "Resume"
+msgstr "Pokračovat"
+
+#: bCNC/ControlPage.py:768 bCNC/ControlPage.py:1070
+#, python-brace-format
+msgid "Last error: {}\n"
+msgstr "Poslední chyba: {}\n"
+
+#: bCNC/ControlPage.py:774 bCNC/ControlPage.py:1076
+msgid ""
+"No info available.\n"
+"Please contact the author."
+msgstr ""
+"Informace nejsou k dispozici.\n"
+"Kontaktujte prosím autora."
+
+#: bCNC/ControlPage.py:776 bCNC/ControlPage.py:1078
+#, python-brace-format
+msgid "State: {}"
+msgstr "Stav: {}"
+
+#: bCNC/ControlPage.py:790
+msgid "abcDRO"
+msgstr "Poloha ABC"
+
+#: bCNC/ControlPage.py:802
+msgid "abcWPos:"
+msgstr "WPos:"
+
+#: bCNC/ControlPage.py:816
+msgid "A work position (click to set)"
+msgstr "Poloha A obrobku (kliknutím nastavit)"
+
+#: bCNC/ControlPage.py:833
+msgid "B work position (click to set)"
+msgstr "Poloha B obrobku (kliknutím nastavit)"
+
+#: bCNC/ControlPage.py:850
+msgid "C work position (click to set)"
+msgstr "Poloha C obrobku (kliknutím nastavit)"
+
+#: bCNC/ControlPage.py:892
+msgid "A=0"
+msgstr "A=0"
+
+#: bCNC/ControlPage.py:900
+msgid "Set A coordinate to zero (or to typed coordinate in WPos)"
+msgstr "Nastavit souřadnici A na nulu (nebo na hodnotu zadanou ve WPos)"
+
+#: bCNC/ControlPage.py:908
+msgid "B=0"
+msgstr "B=0"
+
+#: bCNC/ControlPage.py:916
+msgid "Set B coordinate to zero (or to typed coordinate in WPos)"
+msgstr "Nastavit souřadnici B na nulu (nebo na hodnotu zadanou ve WPos)"
+
+#: bCNC/ControlPage.py:924
+msgid "C=0"
+msgstr "C=0"
+
+#: bCNC/ControlPage.py:932
+msgid "Set C coordinate to zero (or to typed coordinate in WPos)"
+msgstr "Nastavit souřadnici C na nulu (nebo na hodnotu zadanou ve WPos)"
+
+#: bCNC/ControlPage.py:942
+msgid "BC=0"
+msgstr "BC=0"
+
+#: bCNC/ControlPage.py:950
+msgid "Set BC coordinate to zero (or to typed coordinate in WPos)"
+msgstr "Nastavit souřadnice BC na nulu (nebo na hodnoty zadané ve WPos)"
+
+#: bCNC/ControlPage.py:958
+msgid "ABC=0"
+msgstr "ABC=0"
+
+#: bCNC/ControlPage.py:966
+msgid "Set ABC coordinate to zero (or to typed coordinate in WPos)"
+msgstr "Nastavit souřadnice ABC na nulu (nebo na hodnoty zadané ve WPos)"
+
+#: bCNC/ControlPage.py:1087 bCNC/ControlPage.py:2513
+msgid "Control"
+msgstr "Ovládání"
+
+#: bCNC/ControlPage.py:1093 bCNC/ProbePage.py:462
+msgid "Z"
+msgstr "Z"
+
+#: bCNC/ControlPage.py:1096 bCNC/plugins/simpleDrill.py:68
+msgid "Y"
+msgstr "Y"
+
+#: bCNC/ControlPage.py:1114
+msgid "Move +Z"
+msgstr "Pojezd +Z"
+
+#: bCNC/ControlPage.py:1127
+msgid "Move -X +Y"
+msgstr "Pojezd -X +Y"
+
+#: bCNC/ControlPage.py:1140
+msgid "Move +Y"
+msgstr "Pojezd +Y"
+
+#: bCNC/ControlPage.py:1152
+msgid "Move +X +Y"
+msgstr "Pojezd +X +Y"
+
+#: bCNC/ControlPage.py:1161 bCNC/ControlPage.py:1633
+msgid "Multiply step by 10"
+msgstr "Vynásobit krok 10"
+
+#: bCNC/ControlPage.py:1165 bCNC/ControlPage.py:1638
+msgid "+"
+msgstr "+"
+
+#: bCNC/ControlPage.py:1168 bCNC/ControlPage.py:1640
+msgid "Increase step by 1 unit"
+msgstr "Zvětšit krok o 1 jednotku"
+
+#: bCNC/ControlPage.py:1175 bCNC/plugins/simpleDrill.py:67
+msgid "X"
+msgstr "X"
+
+#: bCNC/ControlPage.py:1188
+msgid "Move -X"
+msgstr "Pojezd -X"
+
+#: bCNC/ControlPage.py:1205
+msgid ""
+"Move to Origin.\n"
+"User configurable button.\n"
+"Right click to configure."
+msgstr ""
+"Najet do počátku.\n"
+"Uživatelské tlačítko.\n"
+"Pravým kliknutím nastavit."
+
+#: bCNC/ControlPage.py:1220
+msgid "Move +X"
+msgstr "Pojezd +X"
+
+#: bCNC/ControlPage.py:1235 bCNC/ControlPage.py:1702
+msgid "Step for every move operation"
+msgstr "Krok pro každý pojezd"
+
+#: bCNC/ControlPage.py:1250
+msgid "Step for Z move operation"
+msgstr "Krok pro pojezd v ose Z"
+
+#: bCNC/ControlPage.py:1284
+msgid "Move -Z"
+msgstr "Pojezd -Z"
+
+#: bCNC/ControlPage.py:1297
+msgid "Move -X -Y"
+msgstr "Pojezd -X -Y"
+
+#: bCNC/ControlPage.py:1310
+msgid "Move -Y"
+msgstr "Pojezd -Y"
+
+#: bCNC/ControlPage.py:1323
+msgid "Move +X -Y"
+msgstr "Pojezd +X -Y"
+
+#: bCNC/ControlPage.py:1330 bCNC/ControlPage.py:1798
+msgid "Divide step by 10"
+msgstr "Vydělit krok 10"
+
+#: bCNC/ControlPage.py:1334 bCNC/ControlPage.py:1802
+msgid "-"
+msgstr "-"
+
+#: bCNC/ControlPage.py:1336 bCNC/ControlPage.py:1804
+msgid "Decrease step by 1 unit"
+msgstr "Zmenšit krok o 1 jednotku"
+
+#: bCNC/ControlPage.py:1423 bCNC/ControlPage.py:1892
+#, python-brace-format
+msgid "Step: {:g}"
+msgstr "Krok: {:g}"
+
+#: bCNC/ControlPage.py:1427
+#, python-brace-format
+msgid "Step: {:g}  Zstep: {:g} "
+msgstr "Krok: {:g}  Krok Z: {:g} "
+
+#: bCNC/ControlPage.py:1556
+msgid "abcControl"
+msgstr "Ovládání ABC"
+
+#: bCNC/ControlPage.py:1563
+msgid "A"
+msgstr "A"
+
+#: bCNC/ControlPage.py:1566
+msgid "C"
+msgstr "C"
+
+#: bCNC/ControlPage.py:1584
+msgid "Move +A"
+msgstr "Pojezd +A"
+
+#: bCNC/ControlPage.py:1598
+msgid "Move -B +C"
+msgstr "Pojezd -B +C"
+
+#: bCNC/ControlPage.py:1611
+msgid "Move +C"
+msgstr "Pojezd +C"
+
+#: bCNC/ControlPage.py:1624
+msgid "Move +B +C"
+msgstr "Pojezd +B +C"
+
+#: bCNC/ControlPage.py:1647
+msgid "B"
+msgstr "B"
+
+#: bCNC/ControlPage.py:1660
+msgid "Move -B"
+msgstr "Pojezd -B"
+
+#: bCNC/ControlPage.py:1673
+msgid "Return ABC to 0."
+msgstr "Vrátit ABC do 0."
+
+#: bCNC/ControlPage.py:1686
+msgid "Move +B"
+msgstr "Pojezd +B"
+
+#: bCNC/ControlPage.py:1718
+msgid "Step for A move operation"
+msgstr "Krok pro pojezd v ose A"
+
+#: bCNC/ControlPage.py:1752
+msgid "Move -A"
+msgstr "Pojezd -A"
+
+#: bCNC/ControlPage.py:1765
+msgid "Move -B -C"
+msgstr "Pojezd -B -C"
+
+#: bCNC/ControlPage.py:1778
+msgid "Move -C"
+msgstr "Pojezd -C"
+
+#: bCNC/ControlPage.py:1791
+msgid "Move +B -C"
+msgstr "Pojezd +B -C"
+
+#: bCNC/ControlPage.py:1896
+#, python-brace-format
+msgid "Step: {:g}   Astep:{:g} "
+msgstr "Krok: {:g}   Krok A:{:g} "
+
+#: bCNC/ControlPage.py:2028 bCNC/TerminalPage.py:110
+msgid "State"
+msgstr "Stav"
+
+#: bCNC/ControlPage.py:2055
+#, python-brace-format
+msgid "Switch to workspace {}"
+msgstr "Přepnout na souřadný systém {}"
+
+#: bCNC/ControlPage.py:2061 bCNC/ProbePage.py:2084
+msgid "Distance:"
+msgstr "Souřadnice:"
+
+#: bCNC/ControlPage.py:2072
+msgid "Distance Mode [G90,G91]"
+msgstr "Režim souřadnic [G90,G91]"
+
+#: bCNC/ControlPage.py:2082
+msgid "Units:"
+msgstr "Jednotky:"
+
+#: bCNC/ControlPage.py:2093
+msgid "Units [G20, G21]"
+msgstr "Jednotky [G20, G21]"
+
+#: bCNC/ControlPage.py:2108
+msgid "Tool number [T#]"
+msgstr "Číslo nástroje [T#]"
+
+#: bCNC/ControlPage.py:2112 bCNC/ControlPage.py:2154 bCNC/ControlPage.py:2196
+#: bCNC/ProbePage.py:365
+msgid "set"
+msgstr "nast."
+
+#: bCNC/ControlPage.py:2118
+msgid "Plane:"
+msgstr "Rovina:"
+
+#: bCNC/ControlPage.py:2129
+msgid "Plane [G17,G18,G19]"
+msgstr "Pracovní rovina [G17,G18,G19]"
+
+#: bCNC/ControlPage.py:2138
+msgid "Feed:"
+msgstr "Posuv:"
+
+#: bCNC/ControlPage.py:2150
+msgid "Feed Rate [F#]"
+msgstr "Rychlost posuvu [F#]"
+
+#: bCNC/ControlPage.py:2160
+msgid "Mode:"
+msgstr "Režim:"
+
+#: bCNC/ControlPage.py:2172
+msgid "Feed Mode [G93, G94, G95]"
+msgstr "Režim posuvu [G93, G94, G95]"
+
+#: bCNC/ControlPage.py:2180
+msgid "TLO:"
+msgstr "Kor. L:"
+
+#: bCNC/ControlPage.py:2192
+msgid "Tool length offset [G43.1#]"
+msgstr "Korekce délky nástroje [G43.1#]"
+
+#: bCNC/ControlPage.py:2202
+msgid "G92:"
+msgstr "G92:"
+
+#: bCNC/ControlPage.py:2207
+msgid "Set position [G92 X# Y# Z#]"
+msgstr "Nastavit polohu [G92 X# Y# Z#]"
+
+#: bCNC/ControlPage.py:2229
+msgid "Select override type."
+msgstr "Vybrat typ korekce."
+
+#: bCNC/ControlPage.py:2233
+msgid "Reset override to 100%"
+msgstr "Obnovit korekci na 100%"
+
+#: bCNC/ControlPage.py:2252
+msgid "Set Feed/Rapid/Spindle Override. Right or Double click to reset."
+msgstr ""
+"Nastavit korekci posuvu/rychloposuvu/otáček. Pravým nebo dvojitým kliknutím "
+"obnovit."
+
+#: bCNC/ControlPage.py:2263
+msgid "Spindle"
+msgstr "Vřeteno"
+
+#: bCNC/ControlPage.py:2272
+msgid "Start/Stop spindle (M3/M5)"
+msgstr "Spustit/zastavit vřeteno (M3/M5)"
+
+#: bCNC/ControlPage.py:2286
+msgid "Set spindle RPM"
+msgstr "Nastavit otáčky vřetena"
+
+#: bCNC/ControlPage.py:2300
+msgid "Coolant:"
+msgstr "Chlazení:"
+
+#: bCNC/ControlPage.py:2305
+msgid "OFF"
+msgstr "VYP"
+
+#: bCNC/ControlPage.py:2312
+msgid "Stop cooling (M9)"
+msgstr "Vypnout chlazení (M9)"
+
+#: bCNC/ControlPage.py:2319
+msgid "Flood"
+msgstr "Kapalina"
+
+#: bCNC/ControlPage.py:2326
+msgid "Start flood (M8)"
+msgstr "Chlazení kapalinou (M8)"
+
+#: bCNC/ControlPage.py:2333
+msgid "Mist"
+msgstr "Mlha"
+
+#: bCNC/ControlPage.py:2340
+msgid "Start mist (M7)"
+msgstr "Chlazení mlhou (M7)"
+
+#: bCNC/ControlPage.py:2512
+msgid "CNC communication and control"
+msgstr "Komunikace s CNC a ovládání"
+
+#: bCNC/EditorPage.py:40
+msgid "Clipboard"
+msgstr "Schránka"
+
+#: bCNC/EditorPage.py:55
+msgid "Paste [Ctrl-V]"
+msgstr "Vložit [Ctrl-V]"
+
+#: bCNC/EditorPage.py:70
+msgid "Cut [Ctrl-X]"
+msgstr "Vyjmout [Ctrl-X]"
+
+#: bCNC/EditorPage.py:86
+msgid "Copy [Ctrl-C]"
+msgstr "Kopírovat [Ctrl-C]"
+
+#: bCNC/EditorPage.py:96
+msgid "Select"
+msgstr "Vybrat"
+
+#: bCNC/EditorPage.py:112
+msgid "Select all blocks [Ctrl-A]"
+msgstr "Vybrat všechny bloky [Ctrl-A]"
+
+#: bCNC/EditorPage.py:122
+msgid "None"
+msgstr "Nic"
+
+#: bCNC/EditorPage.py:128
+msgid "Unselect all blocks [Ctrl-Shift-A]"
+msgstr "Zrušit výběr všech bloků [Ctrl-Shift-A]"
+
+#: bCNC/EditorPage.py:138 bCNC/EditorPage.py:527 bCNC/plugins/heightmap.py:76
+msgid "Invert"
+msgstr "Invertovat"
+
+#: bCNC/EditorPage.py:144
+msgid "Invert selection [Ctrl-I]"
+msgstr "Invertovat výběr [Ctrl-I]"
+
+#: bCNC/EditorPage.py:154
+msgid "Layer"
+msgstr "Hladina"
+
+#: bCNC/EditorPage.py:160
+msgid "Select all blocks from current layer"
+msgstr "Vybrat všechny bloky z aktuální hladiny"
+
+#: bCNC/EditorPage.py:167
+msgid "Filter"
+msgstr "Filtr"
+
+#: bCNC/EditorPage.py:175
+msgid "Filter blocks"
+msgstr "Filtrovat bloky"
+
+#: bCNC/EditorPage.py:194
+msgid "Edit"
+msgstr "Upravit"
+
+#: bCNC/EditorPage.py:198 bCNC/ProbePage.py:134 bCNC/ProbePage.py:260
+#: bCNC/ProbePage.py:1221
+msgid "Autolevel"
+msgstr "Výšková mapa"
+
+#: bCNC/EditorPage.py:207 bCNC/FilePage.py:130
+msgid "Import"
+msgstr "Importovat"
+
+#: bCNC/EditorPage.py:208
+msgid "Round"
+msgstr "Zaokrouhlit"
+
+#: bCNC/EditorPage.py:225 bCNC/EditorPage.py:252
+msgid "Insert a new block or line of code [Ins or Ctrl-Enter]"
+msgstr "Vložit nový blok nebo řádek kódu [Ins nebo Ctrl-Enter]"
+
+#: bCNC/EditorPage.py:231
+msgid "Line"
+msgstr "Řádek"
+
+#: bCNC/EditorPage.py:236
+msgid "Block"
+msgstr "Blok"
+
+#: bCNC/EditorPage.py:268
+msgid "Clone selected lines or blocks [Ctrl-D]"
+msgstr "Klonovat vybrané řádky nebo bloky [Ctrl-D]"
+
+#: bCNC/EditorPage.py:284
+msgid "Delete selected lines or blocks [Del]"
+msgstr "Smazat vybrané řádky nebo bloky [Del]"
+
+#: bCNC/EditorPage.py:300
+msgid "Toggle enable/disable block of g-code [Ctrl-L]"
+msgstr "Přepnout povolení bloku G-kódu [Ctrl-L]"
+
+#: bCNC/EditorPage.py:319
+msgid "Active"
+msgstr "Aktivní"
+
+#: bCNC/EditorPage.py:326
+msgid "Enable or disable blocks of gcode"
+msgstr "Povolit nebo zakázat bloky G-kódu"
+
+#: bCNC/EditorPage.py:343
+msgid "Toggle expand/collapse blocks of gcode [Ctrl-E]"
+msgstr "Rozbalit/sbalit bloky G-kódu [Ctrl-E]"
+
+#: bCNC/EditorPage.py:360
+msgid "(Un)Comment selected lines"
+msgstr "Za/odkomentovat vybrané řádky"
+
+#: bCNC/EditorPage.py:376
+msgid "Join selected blocks"
+msgstr "Spojit vybrané bloky"
+
+#: bCNC/EditorPage.py:391
+msgid "Split selected blocks"
+msgstr "Rozdělit vybrané bloky"
+
+#: bCNC/EditorPage.py:400 bCNC/EditorPage.py:408
+msgid "Move"
+msgstr "Přesunout"
+
+#: bCNC/EditorPage.py:417
+msgid "Move objects [M]"
+msgstr "Přesunout objekty [M]"
+
+#: bCNC/EditorPage.py:425
+msgid "Origin"
+msgstr "Počátek"
+
+#: bCNC/EditorPage.py:435
+msgid "Move all gcode such as origin is on mouse location [O]"
+msgstr "Posunout celý G-kód tak, aby počátek byl na pozici myši [O]"
+
+#: bCNC/EditorPage.py:443
+msgid "Top-Left"
+msgstr "Vlevo nahoře"
+
+#: bCNC/EditorPage.py:444
+msgid "Left"
+msgstr "Vlevo"
+
+#: bCNC/EditorPage.py:445
+msgid "Bottom-Left"
+msgstr "Vlevo dole"
+
+#: bCNC/EditorPage.py:446
+msgid "Top"
+msgstr "Nahoře"
+
+#: bCNC/EditorPage.py:447 bCNC/ProbePage.py:645 bCNC/ProbePage.py:661
+#: bCNC/plugins/center.py:12
+msgid "Center"
+msgstr "Střed"
+
+#: bCNC/EditorPage.py:448
+msgid "Bottom"
+msgstr "Dole"
+
+#: bCNC/EditorPage.py:449
+msgid "Top-Right"
+msgstr "Vpravo nahoře"
+
+#: bCNC/EditorPage.py:450
+msgid "Right"
+msgstr "Vpravo"
+
+#: bCNC/EditorPage.py:451
+msgid "Bottom-Right"
+msgstr "Vpravo dole"
+
+#: bCNC/EditorPage.py:470 bCNC/plugins/hilbert.py:112
+msgid "Order"
+msgstr "Pořadí"
+
+#: bCNC/EditorPage.py:489
+msgid "Up"
+msgstr "Nahoru"
+
+#: bCNC/EditorPage.py:497
+msgid "Move selected g-code up [Ctrl-Up, Ctrl-PgUp]"
+msgstr "Posunout vybraný G-kód nahoru [Ctrl-Up, Ctrl-PgUp]"
+
+#: bCNC/EditorPage.py:508
+msgid "Down"
+msgstr "Dolů"
+
+#: bCNC/EditorPage.py:516
+msgid "Move selected g-code down [Ctrl-Down, Ctrl-PgDn]"
+msgstr "Posunout vybraný G-kód dolů [Ctrl-Down, Ctrl-PgDn]"
+
+#: bCNC/EditorPage.py:533
+msgid "Invert cutting order of selected blocks"
+msgstr "Obrátit pořadí obrábění vybraných bloků"
+
+#: bCNC/EditorPage.py:542
+msgid "Transform"
+msgstr "Transformace"
+
+#: bCNC/EditorPage.py:550
+msgid "CW"
+msgstr "CW"
+
+#: bCNC/EditorPage.py:557
+msgid "Rotate selected gcode clock-wise (-90deg)"
+msgstr "Otočit vybraný G-kód ve směru hodinových ručiček (-90°)"
+
+#: bCNC/EditorPage.py:565
+msgid "Flip"
+msgstr "180°"
+
+#: bCNC/EditorPage.py:572
+msgid "Rotate selected gcode by 180deg"
+msgstr "Otočit vybraný G-kód o 180°"
+
+#: bCNC/EditorPage.py:580
+msgid "CCW"
+msgstr "CCW"
+
+#: bCNC/EditorPage.py:588
+msgid "Rotate selected gcode counter-clock-wise (90deg)"
+msgstr "Otočit vybraný G-kód proti směru hodinových ručiček (90°)"
+
+#: bCNC/EditorPage.py:596
+msgid "Horizontal"
+msgstr "Vodorovně"
+
+#: bCNC/EditorPage.py:603
+msgid "Mirror horizontally X=-X selected gcode"
+msgstr "Zrcadlit vybraný G-kód vodorovně X=-X"
+
+#: bCNC/EditorPage.py:611
+msgid "Vertical"
+msgstr "Svisle"
+
+#: bCNC/EditorPage.py:618
+msgid "Mirror vertically Y=-Y selected gcode"
+msgstr "Zrcadlit vybraný G-kód svisle Y=-Y"
+
+#: bCNC/EditorPage.py:627
+msgid "Route"
+msgstr "Dráha"
+
+#: bCNC/EditorPage.py:635
+msgid "Conventional"
+msgstr "Nesousledně"
+
+#: bCNC/EditorPage.py:645
+msgid "Change cut direction to conventional for selected gcode blocks"
+msgstr "Změnit směr frézování vybraných bloků na nesousledné"
+
+#: bCNC/EditorPage.py:654
+msgid "Climb"
+msgstr "Sousledně"
+
+#: bCNC/EditorPage.py:662
+msgid "Change cut direction to climb for selected gcode blocks"
+msgstr "Změnit směr frézování vybraných bloků na sousledné"
+
+#: bCNC/EditorPage.py:671
+msgid "Reverse"
+msgstr "Obrátit"
+
+#: bCNC/EditorPage.py:679
+msgid "Reverse cut direction for selected gcode blocks"
+msgstr "Obrátit směr obrábění vybraných bloků"
+
+#: bCNC/EditorPage.py:687
+msgid "Cut CW"
+msgstr "Řez CW"
+
+#: bCNC/EditorPage.py:695
+msgid "Change cut direction to CW for selected gcode blocks"
+msgstr "Změnit směr obrábění vybraných bloků na CW"
+
+#: bCNC/EditorPage.py:704
+msgid "Cut CCW"
+msgstr "Řez CCW"
+
+#: bCNC/EditorPage.py:712
+msgid "Change cut direction to CCW for selected gcode blocks"
+msgstr "Změnit směr obrábění vybraných bloků na CCW"
+
+#: bCNC/EditorPage.py:722 bCNC/EditorPage.py:745
+msgid "Info"
+msgstr "Info"
+
+#: bCNC/EditorPage.py:737
+msgid "Show statistics for enabled gcode"
+msgstr "Zobrazit statistiku povoleného G-kódu"
+
+#: bCNC/EditorPage.py:753
+msgid "Show cutting information on selected blocks [Ctrl-n]"
+msgstr "Zobrazit informace o obrábění vybraných bloků [Ctrl-n]"
+
+#: bCNC/EditorPage.py:783
+msgid "GCode editor"
+msgstr "Editor G-kódu"
+
+#: bCNC/EditorPage.py:784
+msgid "Editor"
+msgstr "Editor"
+
+#: bCNC/FilePage.py:79 bCNC/FilePage.py:464
+msgid "File"
+msgstr "Soubor"
+
+#: bCNC/FilePage.py:89
+msgid "New"
+msgstr "Nový"
+
+#: bCNC/FilePage.py:94
+msgid "New gcode/dxf file"
+msgstr "Nový soubor G-kódu/DXF"
+
+#: bCNC/FilePage.py:107
+msgid "Open existing gcode/dxf file [Ctrl-O]"
+msgstr "Otevřít existující soubor G-kódu/DXF [Ctrl-O]"
+
+#: bCNC/FilePage.py:120
+msgid "Open recent file"
+msgstr "Otevřít nedávný soubor"
+
+#: bCNC/FilePage.py:135
+msgid "Import gcode/dxf file"
+msgstr "Importovat soubor G-kódu/DXF"
+
+#: bCNC/FilePage.py:149
+msgid "Save gcode/dxf file [Ctrl-S]"
+msgstr "Uložit soubor G-kódu/DXF [Ctrl-S]"
+
+#: bCNC/FilePage.py:157 bCNC/lib/bFileDialog.py:970
+msgid "Save"
+msgstr "Uložit"
+
+#: bCNC/FilePage.py:163
+msgid "Save gcode/dxf AS"
+msgstr "Uložit G-kód/DXF JAKO"
+
+#: bCNC/FilePage.py:172
+msgid "Options"
+msgstr "Možnosti"
+
+#: bCNC/FilePage.py:179 bCNC/Utils.py:528
+msgid "Report"
+msgstr "Hlášení"
+
+#: bCNC/FilePage.py:187
+msgid "Send Error Report"
+msgstr "Odeslat hlášení o chybě"
+
+#: bCNC/FilePage.py:193
+msgid "Updates"
+msgstr "Aktualizace"
+
+#: bCNC/FilePage.py:201
+msgid "Check Updates"
+msgstr "Hledat aktualizace"
+
+#: bCNC/FilePage.py:206
+msgid "About"
+msgstr "O programu"
+
+#: bCNC/FilePage.py:214
+msgid "About the program"
+msgstr "O programu"
+
+#: bCNC/FilePage.py:236
+msgid "Start pendant"
+msgstr "Spustit ovladač"
+
+#: bCNC/FilePage.py:249
+msgid "Stop pendant"
+msgstr "Zastavit ovladač"
+
+#: bCNC/FilePage.py:262
+msgid "Exit"
+msgstr "Konec"
+
+#: bCNC/FilePage.py:270
+msgid "Close program [Ctrl-Q]"
+msgstr "Ukončit program [Ctrl-Q]"
+
+#: bCNC/FilePage.py:279
+msgid "Serial"
+msgstr "Sériový port"
+
+#: bCNC/FilePage.py:284
+msgid "Port:"
+msgstr "Port:"
+
+#: bCNC/FilePage.py:298
+msgid "Select (or manual enter) port to connect"
+msgstr "Vybrat (nebo ručně zadat) port pro připojení"
+
+#: bCNC/FilePage.py:307
+msgid "Baud:"
+msgstr "Rychlost:"
+
+#: bCNC/FilePage.py:314
+msgid "Select connection baud rate"
+msgstr "Vybrat přenosovou rychlost připojení"
+
+#: bCNC/FilePage.py:321
+msgid "Controller:"
+msgstr "Řídicí jednotka:"
+
+#: bCNC/FilePage.py:331
+msgid "Select controller board"
+msgstr "Vybrat typ řídicí jednotky"
+
+#: bCNC/FilePage.py:338
+msgid "Connect on startup"
+msgstr "Připojit při startu"
+
+#: bCNC/FilePage.py:342
+msgid "Connect to serial on startup of the program"
+msgstr "Připojit sériový port při spuštění programu"
+
+#: bCNC/FilePage.py:351
+msgid "Refresh"
+msgstr "Obnovit"
+
+#: bCNC/FilePage.py:357
+msgid "Refresh list of serial ports"
+msgstr "Obnovit seznam sériových portů"
+
+#: bCNC/FilePage.py:373
+msgid "Open/Close serial port"
+msgstr "Otevřít/zavřít sériový port"
+
+#: bCNC/FilePage.py:463
+msgid "File I/O and configuration"
+msgstr "Soubory a konfigurace"
+
+#: bCNC/ProbePage.py:58
+msgid "G38.2 stop on contact else error"
+msgstr "G38.2 stop při dotyku, jinak chyba"
+
+#: bCNC/ProbePage.py:59
+msgid "G38.3 stop on contact"
+msgstr "G38.3 stop při dotyku"
+
+#: bCNC/ProbePage.py:60
+msgid "G38.4 stop on loss contact else error"
+msgstr "G38.4 stop při ztrátě dotyku, jinak chyba"
+
+#: bCNC/ProbePage.py:61
+msgid "G38.5 stop on loss contact"
+msgstr "G38.5 stop při ztrátě dotyku"
+
+#: bCNC/ProbePage.py:72
+msgid "Send M6 commands"
+msgstr "Odesílat příkazy M6"
+
+#: bCNC/ProbePage.py:73
+msgid "Ignore M6 commands"
+msgstr "Ignorovat příkazy M6"
+
+#: bCNC/ProbePage.py:74
+msgid "Manual Tool Change (WCS)"
+msgstr "Ruční výměna nástroje (WCS)"
+
+#: bCNC/ProbePage.py:75
+msgid "Manual Tool Change (TLO)"
+msgstr "Ruční výměna nástroje (TLO)"
+
+#: bCNC/ProbePage.py:76
+msgid "Manual Tool Change (NoProbe)"
+msgstr "Ruční výměna nástroje (bez sondy)"
+
+#: bCNC/ProbePage.py:79
+msgid "ONLY before probing"
+msgstr "POUZE před měřením"
+
+#: bCNC/ProbePage.py:79
+msgid "BEFORE & AFTER probing"
+msgstr "PŘED i PO měření"
+
+#: bCNC/ProbePage.py:127
+msgid "Simple probing along a direction"
+msgstr "Jednoduché měření sondou v jednom směru"
+
+#: bCNC/ProbePage.py:141
+msgid "Autolevel Z surface"
+msgstr "Výšková mapa povrchu Z"
+
+#: bCNC/ProbePage.py:148 bCNC/ProbePage.py:1658 bCNC/ToolsPage.py:1340
+msgid "Camera"
+msgstr "Kamera"
+
+#: bCNC/ProbePage.py:155
+msgid "Work surface camera view and alignment"
+msgstr "Pohled kamery na pracovní plochu a zarovnání"
+
+#: bCNC/ProbePage.py:164
+msgid "Tool"
+msgstr "Nástroj"
+
+#: bCNC/ProbePage.py:171
+msgid "Setup probing for manual tool change"
+msgstr "Nastavit měření sondou pro ruční výměnu nástroje"
+
+#: bCNC/ProbePage.py:192
+msgid "Margins"
+msgstr "Okraje"
+
+#: bCNC/ProbePage.py:198
+msgid "Get margins from gcode file"
+msgstr "Převzít okraje ze souboru G-kódu"
+
+#: bCNC/ProbePage.py:208
+msgid "Zero"
+msgstr "Nula"
+
+#: bCNC/ProbePage.py:217
+msgid ""
+"Set current XY location as autoleveling Z-zero (recalculate probed data to "
+"be relative to this XY origin point)"
+msgstr ""
+"Nastavit aktuální polohu XY jako nulu Z výškové mapy (přepočítat naměřená "
+"data vzhledem k tomuto počátku XY)"
+
+#: bCNC/ProbePage.py:230 bCNC/ProbePage.py:793 bCNC/TerminalPage.py:45
+msgid "Clear"
+msgstr "Smazat"
+
+#: bCNC/ProbePage.py:236
+msgid "Clear probe data"
+msgstr "Smazat data sondy"
+
+#: bCNC/ProbePage.py:247 bCNC/ProbePage.py:277 bCNC/plugins/heightmap.py:67
+msgid "Scan"
+msgstr "Proměřit"
+
+#: bCNC/ProbePage.py:253
+msgid "Scan Autolevel Margins"
+msgstr "Objet okraje výškové mapy"
+
+#: bCNC/ProbePage.py:267
+msgid "Modify selected G-Code to match autolevel"
+msgstr "Upravit vybraný G-kód podle výškové mapy"
+
+#: bCNC/ProbePage.py:286
+msgid "Scan probed area for level information on Z plane"
+msgstr "Proměřit oblast sondou a získat výškový profil v ose Z"
+
+#: bCNC/ProbePage.py:301
+msgid "Common"
+msgstr "Společné"
+
+#: bCNC/ProbePage.py:312
+msgid "Fast Probe Feed:"
+msgstr "Rychlý posuv sondy:"
+
+#: bCNC/ProbePage.py:325
+msgid "Set initial probe feed rate for tool change and calibration"
+msgstr "Nastavit počáteční posuv sondy pro výměnu nástroje a kalibraci"
+
+#: bCNC/ProbePage.py:333
+msgid "Probe Feed:"
+msgstr "Posuv sondy:"
+
+#: bCNC/ProbePage.py:345
+msgid "Set probe feed rate"
+msgstr "Nastavit posuv sondy"
+
+#: bCNC/ProbePage.py:352
+msgid "TLO"
+msgstr "Korekce L"
+
+#: bCNC/ProbePage.py:359
+msgid "Set tool offset for probing"
+msgstr "Nastavit korekci nástroje pro sondování"
+
+#: bCNC/ProbePage.py:374
+msgid "Probe Command"
+msgstr "Příkaz sondy"
+
+#: bCNC/ProbePage.py:456
+msgid "Record"
+msgstr "Záznam"
+
+#: bCNC/ProbePage.py:468
+msgid "Record Z coordinate?"
+msgstr "Zaznamenat souřadnici Z?"
+
+#: bCNC/ProbePage.py:474
+msgid "RAPID"
+msgstr "RYCHLOPOSUV"
+
+#: bCNC/ProbePage.py:485
+msgid "FEED"
+msgstr "POSUV"
+
+#: bCNC/ProbePage.py:496
+msgid "POINT"
+msgstr "BOD"
+
+#: bCNC/ProbePage.py:507
+msgid "CIRCLE"
+msgstr "KRUH"
+
+#: bCNC/ProbePage.py:518
+msgid "FINISH"
+msgstr "KONEC"
+
+#: bCNC/ProbePage.py:530
+msgid "Circle radius"
+msgstr "Poloměr kruhu"
+
+#: bCNC/ProbePage.py:543 bCNC/ProbePage.py:2038
+msgid "Probe:"
+msgstr "Sonda:"
+
+#: bCNC/ProbePage.py:575
+msgid "Automatic GOTO after probing"
+msgstr "Automaticky najet po měření"
+
+#: bCNC/ProbePage.py:584
+msgid "Goto"
+msgstr "Najet"
+
+#: bCNC/ProbePage.py:592
+msgid "Rapid goto to last probe location"
+msgstr "Rychloposuvem najet na poslední měřený bod"
+
+#: bCNC/ProbePage.py:596
+msgid "Pos:"
+msgstr "Poloha:"
+
+#: bCNC/ProbePage.py:603
+msgid "Probe along X direction"
+msgstr "Měřit sondou ve směru X"
+
+#: bCNC/ProbePage.py:611
+msgid "Probe along Y direction"
+msgstr "Měřit sondou ve směru Y"
+
+#: bCNC/ProbePage.py:619
+msgid "Probe along Z direction"
+msgstr "Měřit sondou ve směru Z"
+
+#: bCNC/ProbePage.py:635
+msgid "Perform a single probe cycle"
+msgstr "Provést jeden měřicí cyklus"
+
+#: bCNC/ProbePage.py:654
+msgid "Probing ring internal diameter"
+msgstr "Vnitřní průměr měřeného kroužku"
+
+#: bCNC/ProbePage.py:670
+msgid "Center probing using a ring"
+msgstr "Měření středu pomocí kroužku"
+
+#: bCNC/ProbePage.py:682
+msgid "Markers:"
+msgstr "Značky:"
+
+#: bCNC/ProbePage.py:695
+msgid "Select orientation marker"
+msgstr "Vybrat orientační značku"
+
+#: bCNC/ProbePage.py:713
+msgid ""
+"Add an orientation marker. Jog first the machine to the marker position and "
+"then click on canvas to add the marker."
+msgstr ""
+"Přidat orientační značku. Nejprve najeďte strojem na polohu značky a poté "
+"kliknutím do plátna značku přidejte."
+
+#: bCNC/ProbePage.py:722
+msgid "Gcode:"
+msgstr "G-kód:"
+
+#: bCNC/ProbePage.py:732
+msgid "GCode X coordinate of orientation point"
+msgstr "Souřadnice X orientačního bodu v G-kódu"
+
+#: bCNC/ProbePage.py:743
+msgid "GCode Y coordinate of orientation point"
+msgstr "Souřadnice Y orientačního bodu v G-kódu"
+
+#: bCNC/ProbePage.py:758
+msgid "Delete current marker"
+msgstr "Smazat aktuální značku"
+
+#: bCNC/ProbePage.py:774
+msgid "Machine X coordinate of orientation point"
+msgstr "Strojní souřadnice X orientačního bodu"
+
+#: bCNC/ProbePage.py:786
+msgid "Machine Y coordinate of orientation point"
+msgstr "Strojní souřadnice Y orientačního bodu"
+
+#: bCNC/ProbePage.py:802 bCNC/ProbePage.py:1062
+msgid "Delete all markers"
+msgstr "Smazat všechny značky"
+
+#: bCNC/ProbePage.py:830
+msgid "Align GCode with the machine markers"
+msgstr "Zarovnat G-kód podle značek stroje"
+
+#: bCNC/ProbePage.py:835 bCNC/ProbePage.py:1738
+msgid "Offset:"
+msgstr "Posunutí:"
+
+#: bCNC/ProbePage.py:852
+msgid "Error:"
+msgstr "Chyba:"
+
+#: bCNC/ProbePage.py:903
+msgid "Probe connected?"
+msgstr "Sonda připojena?"
+
+#: bCNC/ProbePage.py:905
+msgid ""
+"Please verify that the probe is connected.\n"
+"\n"
+"Show this message again?"
+msgstr ""
+"Ověřte prosím, že je sonda připojena.\n"
+"\n"
+"Zobrazovat tuto zprávu znovu?"
+
+#: bCNC/ProbePage.py:923 bCNC/ProbePage.py:956 bCNC/ProbePage.py:1439
+#: bCNC/ProbePage.py:1448 bCNC/ProbePage.py:1463 bCNC/ProbePage.py:1472
+#: bCNC/ProbePage.py:1484 bCNC/ProbePage.py:1493 bCNC/ProbePage.py:1502
+msgid "Probe Error"
+msgstr "Chyba sondy"
+
+#: bCNC/ProbePage.py:924 bCNC/ProbePage.py:1503
+msgid "Invalid probe feed rate"
+msgstr "Neplatný posuv sondy"
+
+#: bCNC/ProbePage.py:957
+msgid "At least one probe direction should be specified"
+msgstr "Je nutné zadat alespoň jeden směr měření"
+
+#: bCNC/ProbePage.py:988
+msgid "Probe Center Error"
+msgstr "Chyba měření středu"
+
+#: bCNC/ProbePage.py:989
+msgid "Invalid diameter entered"
+msgstr "Zadán neplatný průměr"
+
+#: bCNC/ProbePage.py:1063
+msgid "Do you want to delete all orientation markers?"
+msgstr "Chcete smazat všechny orientační značky?"
+
+#: bCNC/ProbePage.py:1167
+msgid "Pointrec"
+msgstr "Záznam bodů"
+
+#: bCNC/ProbePage.py:1211
+msgid "Finished recording"
+msgstr "Záznam dokončen"
+
+#: bCNC/ProbePage.py:1234
+msgid "Step"
+msgstr "Krok"
+
+#: bCNC/ProbePage.py:1236
+msgid "N"
+msgstr "N"
+
+#: bCNC/ProbePage.py:1263
+msgid "X step"
+msgstr "Krok X"
+
+#: bCNC/ProbePage.py:1275
+msgid "X bins"
+msgstr "Body X"
+
+#: bCNC/ProbePage.py:1303
+msgid "Y step"
+msgstr "Krok Y"
+
+#: bCNC/ProbePage.py:1315
+msgid "Y bins"
+msgstr "Body Y"
+
+#: bCNC/ProbePage.py:1328
+msgid "Z Minimum depth to scan"
+msgstr "Minimální hloubka měření Z"
+
+#: bCNC/ProbePage.py:1336
+msgid "Z safe to move"
+msgstr "Bezpečná výška Z"
+
+#: bCNC/ProbePage.py:1346
+msgid "Color Map height scale:"
+msgstr "Měřítko výšky barevné mapy:"
+
+#: bCNC/ProbePage.py:1353
+msgid "Height scale of the Color Map. It only affects visualization."
+msgstr "Měřítko výšky barevné mapy. Ovlivňuje pouze zobrazení."
+
+#: bCNC/ProbePage.py:1440
+msgid "Invalid X probing region"
+msgstr "Neplatná oblast měření X"
+
+#: bCNC/ProbePage.py:1449
+msgid "Invalid X range [xmin>=xmax]"
+msgstr "Neplatný rozsah X [xmin>=xmax]"
+
+#: bCNC/ProbePage.py:1464
+msgid "Invalid Y probing region"
+msgstr "Neplatná oblast měření Y"
+
+#: bCNC/ProbePage.py:1473
+msgid "Invalid Y range [ymin>=ymax]"
+msgstr "Neplatný rozsah Y [ymin>=ymax]"
+
+#: bCNC/ProbePage.py:1485
+msgid "Invalid Z probing region"
+msgstr "Neplatná oblast měření Z"
+
+#: bCNC/ProbePage.py:1494
+msgid "Invalid Z range [zmin>=zmax]"
+msgstr "Neplatný rozsah Z [zmin>=zmax]"
+
+#: bCNC/ProbePage.py:1525
+msgid "Delete autolevel information"
+msgstr "Smazat výškovou mapu"
+
+#: bCNC/ProbePage.py:1526
+msgid "Do you want to delete all autolevel in formation?"
+msgstr "Chcete smazat všechna data výškové mapy?"
+
+#: bCNC/ProbePage.py:1571
+msgid "Switch To"
+msgstr "Přepnout"
+
+#: bCNC/ProbePage.py:1581
+msgid "Switch between camera and spindle"
+msgstr "Přepínat mezi kamerou a vřetenem"
+
+#: bCNC/ProbePage.py:1588
+msgid "Edge Detection"
+msgstr "Detekce hran"
+
+#: bCNC/ProbePage.py:1596
+msgid "Turn on/off edge detection"
+msgstr "Zapnout/vypnout detekci hran"
+
+#: bCNC/ProbePage.py:1603
+msgid "Freeze"
+msgstr "Zmrazit"
+
+#: bCNC/ProbePage.py:1611
+msgid "Turn on/off freeze image"
+msgstr "Zapnout/vypnout zmrazení obrazu"
+
+#: bCNC/ProbePage.py:1663
+msgid "Location:"
+msgstr "Umístění:"
+
+#: bCNC/ProbePage.py:1671
+msgid "Camera location inside canvas"
+msgstr "Umístění kamery v plátně"
+
+#: bCNC/ProbePage.py:1675
+msgid "Rotation:"
+msgstr "Natočení:"
+
+#: bCNC/ProbePage.py:1683
+msgid "Camera rotation [degrees]"
+msgstr "Natočení kamery [stupně]"
+
+#: bCNC/ProbePage.py:1687
+msgid "Haircross Offset:"
+msgstr "Posunutí kříže:"
+
+#: bCNC/ProbePage.py:1695
+msgid "Haircross X offset [unit]"
+msgstr "Posunutí kříže v X [jednotky]"
+
+#: bCNC/ProbePage.py:1704
+msgid "Haircross Y offset [unit]"
+msgstr "Posunutí kříže v Y [jednotky]"
+
+#: bCNC/ProbePage.py:1708
+msgid "Scale:"
+msgstr "Měřítko:"
+
+#: bCNC/ProbePage.py:1716
+msgid "Camera scale [pixels / unit]"
+msgstr "Měřítko kamery [pixely / jednotka]"
+
+#: bCNC/ProbePage.py:1720
+msgid "Crosshair:"
+msgstr "Záměrný kříž:"
+
+#: bCNC/ProbePage.py:1729
+msgid "Camera cross hair diameter [units]"
+msgstr "Průměr záměrného kříže kamery [jednotky]"
+
+#: bCNC/ProbePage.py:1732
+msgid "Get"
+msgstr "Převzít"
+
+#: bCNC/ProbePage.py:1734
+msgid "Get diameter from active endmill"
+msgstr "Převzít průměr z aktivní frézy"
+
+#: bCNC/ProbePage.py:1746 bCNC/ProbePage.py:1755
+msgid "Camera offset from gantry"
+msgstr "Posunutí kamery vůči portálu"
+
+#: bCNC/ProbePage.py:1765
+msgid "Spindle Z position when camera was registered"
+msgstr "Poloha Z vřetena při registraci kamery"
+
+#: bCNC/ProbePage.py:1768
+msgid "Register:"
+msgstr "Registrace:"
+
+#: bCNC/ProbePage.py:1770
+msgid "1. Spindle"
+msgstr "1. Vřeteno"
+
+#: bCNC/ProbePage.py:1773
+msgid "Mark spindle position for calculating offset"
+msgstr "Označit polohu vřetena pro výpočet posunutí"
+
+#: bCNC/ProbePage.py:1776
+msgid "2. Camera"
+msgstr "2. Kamera"
+
+#: bCNC/ProbePage.py:1780
+msgid "Mark camera position for calculating offset"
+msgstr "Označit polohu kamery pro výpočet posunutí"
+
+#: bCNC/ProbePage.py:1874
+msgid "Spindle position is registered"
+msgstr "Poloha vřetena je zaregistrována"
+
+#: bCNC/ProbePage.py:1882
+msgid "Spindle position is not registered"
+msgstr "Poloha vřetena není zaregistrována"
+
+#: bCNC/ProbePage.py:1883
+msgid "Spindle position must be registered before camera"
+msgstr "Poloha vřetena musí být zaregistrována před kamerou"
+
+#: bCNC/ProbePage.py:1890
+msgid "Camera offset is updated"
+msgstr "Posunutí kamery aktualizováno"
+
+#: bCNC/ProbePage.py:1907 bCNC/ProbePage.py:2113
+msgid "Calibrate"
+msgstr "Kalibrovat"
+
+#: bCNC/ProbePage.py:1916
+msgid "Perform a single a tool change cycle to set the calibration field"
+msgstr "Provést jeden cyklus výměny nástroje pro nastavení kalibrace"
+
+#: bCNC/ProbePage.py:1925
+msgid "Change"
+msgstr "Výměna"
+
+#: bCNC/ProbePage.py:1932
+msgid "Perform a tool change cycle"
+msgstr "Provést cyklus výměny nástroje"
+
+#: bCNC/ProbePage.py:1943
+msgid "Manual Tool Change"
+msgstr "Ruční výměna nástroje"
+
+#: bCNC/ProbePage.py:1948
+msgid "Policy:"
+msgstr "Postup:"
+
+#: bCNC/ProbePage.py:1960
+msgid "Tool change policy"
+msgstr "Způsob výměny nástroje"
+
+#: bCNC/ProbePage.py:1966
+msgid "Pause:"
+msgstr "Pauza:"
+
+#: bCNC/ProbePage.py:1983
+msgid "MX"
+msgstr "MX"
+
+#: bCNC/ProbePage.py:1985
+msgid "MY"
+msgstr "MY"
+
+#: bCNC/ProbePage.py:1987
+msgid "MZ"
+msgstr "MZ"
+
+#: bCNC/ProbePage.py:1992
+msgid "Change:"
+msgstr "Výměna:"
+
+#: bCNC/ProbePage.py:1999
+msgid "Manual tool change Machine X location"
+msgstr "Strojní poloha X pro ruční výměnu nástroje"
+
+#: bCNC/ProbePage.py:2010
+msgid "Manual tool change Machine Y location"
+msgstr "Strojní poloha Y pro ruční výměnu nástroje"
+
+#: bCNC/ProbePage.py:2021
+msgid "Manual tool change Machine Z location"
+msgstr "Strojní poloha Z pro ruční výměnu nástroje"
+
+#: bCNC/ProbePage.py:2028 bCNC/ProbePage.py:2073
+msgid "get"
+msgstr "převzít"
+
+#: bCNC/ProbePage.py:2031
+msgid "Get current gantry position as machine tool change location"
+msgstr "Převzít aktuální polohu portálu jako strojní polohu výměny nástroje"
+
+#: bCNC/ProbePage.py:2045
+msgid "Manual tool change Probing MX location"
+msgstr "Poloha MX měření sondou při ruční výměně nástroje"
+
+#: bCNC/ProbePage.py:2056
+msgid "Manual tool change Probing MY location"
+msgstr "Poloha MY měření sondou při ruční výměně nástroje"
+
+#: bCNC/ProbePage.py:2067
+msgid "Manual tool change Probing MZ location"
+msgstr "Poloha MZ měření sondou při ruční výměně nástroje"
+
+#: bCNC/ProbePage.py:2077
+msgid "Get current gantry position as machine tool probe location"
+msgstr "Převzít aktuální polohu portálu jako strojní polohu měření nástroje"
+
+#: bCNC/ProbePage.py:2092
+msgid "After a tool change distance to scan starting from ProbeZ"
+msgstr "Vzdálenost měření po výměně nástroje počínaje od ProbeZ"
+
+#: bCNC/ProbePage.py:2102
+msgid "Calibration:"
+msgstr "Kalibrace:"
+
+#: bCNC/ProbePage.py:2108
+msgid "Tool probe height"
+msgstr "Výška měření nástroje"
+
+#: bCNC/ProbePage.py:2116
+msgid "Perform a calibration probing to determine the height"
+msgstr "Provést kalibrační měření sondou pro zjištění výšky"
+
+#: bCNC/ProbePage.py:2177 bCNC/ProbePage.py:2189 bCNC/ProbePage.py:2199
+#: bCNC/ProbePage.py:2209 bCNC/ProbePage.py:2219
+msgid "Probe Tool Change Error"
+msgstr "Chyba měření při výměně nástroje"
+
+#: bCNC/ProbePage.py:2178
+msgid "Invalid tool change position"
+msgstr "Neplatná poloha výměny nástroje"
+
+#: bCNC/ProbePage.py:2190
+msgid "Invalid tool probe location"
+msgstr "Neplatná poloha měření nástroje"
+
+#: bCNC/ProbePage.py:2200 bCNC/ProbePage.py:2220
+msgid "Invalid tool scanning distance entered"
+msgstr "Zadána neplatná vzdálenost měření nástroje"
+
+#: bCNC/ProbePage.py:2210
+msgid "Invalid tool height or not calibrated"
+msgstr "Neplatná výška nástroje nebo nekalibrováno"
+
+#: bCNC/ProbePage.py:2326
+msgid "Probe configuration and probing"
+msgstr "Konfigurace sondy a měření"
+
+#: bCNC/Ribbon.py:555
+msgid "New file"
+msgstr "Nový soubor"
+
+#: bCNC/Ribbon.py:565
+msgid "Open file [Ctrl-O]"
+msgstr "Otevřít soubor [Ctrl-O]"
+
+#: bCNC/Ribbon.py:575
+msgid "Save all [Ctrl-S]"
+msgstr "Uložit vše [Ctrl-S]"
+
+#: bCNC/Ribbon.py:585
+msgid "Undo [Ctrl-Z]"
+msgstr "Zpět [Ctrl-Z]"
+
+#: bCNC/Ribbon.py:605
+msgid "Redo [Ctrl-Y]"
+msgstr "Znovu [Ctrl-Y]"
+
+#: bCNC/Ribbon.py:622
+msgid "Help [F1]"
+msgstr "Nápověda [F1]"
+
+#: bCNC/Sender.py:259
+msgid "unknown command"
+msgstr "neznámý příkaz"
+
+#: bCNC/Sender.py:259
+#, python-brace-format
+msgid "Invalid command {}"
+msgstr "Neplatný příkaz {}"
+
+#: bCNC/Sender.py:588
+msgid "Run ended"
+msgstr "Běh dokončen"
+
+#: bCNC/TerminalPage.py:38 bCNC/TerminalPage.py:189
+msgid "Terminal"
+msgstr "Terminál"
+
+#: bCNC/TerminalPage.py:50
+msgid "Clear terminal"
+msgstr "Vymazat terminál"
+
+#: bCNC/TerminalPage.py:61
+msgid "Commands"
+msgstr "Příkazy"
+
+#: bCNC/TerminalPage.py:64
+msgid "Restore Settings"
+msgstr "Obnovit nastavení"
+
+#: bCNC/TerminalPage.py:66
+msgid "Restore Workspace"
+msgstr "Obnovit souř. systémy"
+
+#: bCNC/TerminalPage.py:67
+msgid "Restore All"
+msgstr "Obnovit vše"
+
+#: bCNC/TerminalPage.py:80
+msgid "Settings"
+msgstr "Nastavení"
+
+#: bCNC/TerminalPage.py:88
+msgid "$$ Display settings of Grbl"
+msgstr "$$ Zobrazit nastavení Grbl"
+
+#: bCNC/TerminalPage.py:96
+msgid "Parameters"
+msgstr "Parametry"
+
+#: bCNC/TerminalPage.py:103
+msgid "$# Display parameters of Grbl"
+msgstr "$# Zobrazit parametry Grbl"
+
+#: bCNC/TerminalPage.py:117
+msgid "$G Display state of Grbl"
+msgstr "$G Zobrazit stav Grbl"
+
+#: bCNC/TerminalPage.py:126
+msgid "Build"
+msgstr "Sestavení"
+
+#: bCNC/TerminalPage.py:133
+msgid "$I Display build information of Grbl"
+msgstr "$I Zobrazit informace o sestavení Grbl"
+
+#: bCNC/TerminalPage.py:140
+msgid "Startup"
+msgstr "Start"
+
+#: bCNC/TerminalPage.py:148
+msgid "$N Display startup configuration of Grbl"
+msgstr "$N Zobrazit spouštěcí konfiguraci Grbl"
+
+#: bCNC/TerminalPage.py:157
+msgid "Check gcode"
+msgstr "Kontrola G-kódu"
+
+#: bCNC/TerminalPage.py:165
+msgid "$C Enable/Disable checking of gcode"
+msgstr "$C Zapnout/vypnout kontrolu G-kódu"
+
+#: bCNC/TerminalPage.py:175
+msgid "Help"
+msgstr "Nápověda"
+
+#: bCNC/TerminalPage.py:182
+msgid "$ Display build information of Grbl"
+msgstr "$ Zobrazit informace o sestavení Grbl"
+
+#: bCNC/TerminalPage.py:205
+msgid "Terminal communication with controller"
+msgstr "Terminálová komunikace s řídicí jednotkou"
+
+#: bCNC/TerminalPage.py:215
+msgid "Buffered commands"
+msgstr "Příkazy v bufferu"
+
+#: bCNC/TerminalPage.py:241
+msgid "Serial Terminal"
+msgstr "Sériový terminál"
+
+#: bCNC/ToolsPage.py:574
+msgid ""
+"Canvas and simulator display colors.\n"
+"Click a color cell to pick a color.\n"
+"Right-click clears blankable colors (e.g. rapid moves).\n"
+"Execute restores default colors."
+msgstr ""
+"Barvy plátna a simulátoru.\n"
+"Kliknutím na buňku zvolit barvu.\n"
+"Pravé kliknutí vymaže barvy, které lze vypnout (např. rychloposuvy).\n"
+"Provést obnoví výchozí barvy."
+
+#: bCNC/ToolsPage.py:632 bCNC/ToolsPage.py:644 bCNC/ToolsPage.py:656
+msgid "F1"
+msgstr "F1"
+
+#: bCNC/ToolsPage.py:633 bCNC/ToolsPage.py:645 bCNC/ToolsPage.py:657
+msgid "F2"
+msgstr "F2"
+
+#: bCNC/ToolsPage.py:634 bCNC/ToolsPage.py:646 bCNC/ToolsPage.py:658
+msgid "F3"
+msgstr "F3"
+
+#: bCNC/ToolsPage.py:635 bCNC/ToolsPage.py:647 bCNC/ToolsPage.py:659
+msgid "F4"
+msgstr "F4"
+
+#: bCNC/ToolsPage.py:636 bCNC/ToolsPage.py:648 bCNC/ToolsPage.py:660
+msgid "F5"
+msgstr "F5"
+
+#: bCNC/ToolsPage.py:637 bCNC/ToolsPage.py:649 bCNC/ToolsPage.py:661
+msgid "F6"
+msgstr "F6"
+
+#: bCNC/ToolsPage.py:638 bCNC/ToolsPage.py:650 bCNC/ToolsPage.py:662
+msgid "F7"
+msgstr "F7"
+
+#: bCNC/ToolsPage.py:639 bCNC/ToolsPage.py:651 bCNC/ToolsPage.py:663
+msgid "F8"
+msgstr "F8"
+
+#: bCNC/ToolsPage.py:640 bCNC/ToolsPage.py:652 bCNC/ToolsPage.py:664
+msgid "F9"
+msgstr "F9"
+
+#: bCNC/ToolsPage.py:641 bCNC/ToolsPage.py:653 bCNC/ToolsPage.py:665
+msgid "F10"
+msgstr "F10"
+
+#: bCNC/ToolsPage.py:642 bCNC/ToolsPage.py:654 bCNC/ToolsPage.py:666
+msgid "F11"
+msgstr "F11"
+
+#: bCNC/ToolsPage.py:643 bCNC/ToolsPage.py:655 bCNC/ToolsPage.py:667
+msgid "F12"
+msgstr "F12"
+
+#: bCNC/ToolsPage.py:644 bCNC/ToolsPage.py:645 bCNC/ToolsPage.py:646
+#: bCNC/ToolsPage.py:647 bCNC/ToolsPage.py:648 bCNC/ToolsPage.py:649
+#: bCNC/ToolsPage.py:650 bCNC/ToolsPage.py:651 bCNC/ToolsPage.py:652
+#: bCNC/ToolsPage.py:653 bCNC/ToolsPage.py:654 bCNC/ToolsPage.py:655
+msgid "Shift-"
+msgstr "Shift-"
+
+#: bCNC/ToolsPage.py:656 bCNC/ToolsPage.py:657 bCNC/ToolsPage.py:658
+#: bCNC/ToolsPage.py:659 bCNC/ToolsPage.py:660 bCNC/ToolsPage.py:661
+#: bCNC/ToolsPage.py:662 bCNC/ToolsPage.py:663 bCNC/ToolsPage.py:664
+#: bCNC/ToolsPage.py:665 bCNC/ToolsPage.py:666 bCNC/ToolsPage.py:667
+msgid "Control-"
+msgstr "Control-"
+
+#: bCNC/ToolsPage.py:682
+msgid "Align Camera"
+msgstr "Zarovnávací kamera"
+
+#: bCNC/ToolsPage.py:683
+msgid "Align Camera Width"
+msgstr "Šířka zarovnávací kamery"
+
+#: bCNC/ToolsPage.py:684
+msgid "Align Camera Height"
+msgstr "Výška zarovnávací kamery"
+
+#: bCNC/ToolsPage.py:685
+msgid "Align Camera Angle"
+msgstr "Úhel zarovnávací kamery"
+
+#: bCNC/ToolsPage.py:686
+msgid "Web Camera"
+msgstr "Webkamera"
+
+#: bCNC/ToolsPage.py:687
+msgid "Web Camera Width"
+msgstr "Šířka webkamery"
+
+#: bCNC/ToolsPage.py:688
+msgid "Web Camera Height"
+msgstr "Výška webkamery"
+
+#: bCNC/ToolsPage.py:689
+msgid "Web Camera Angle"
+msgstr "Úhel webkamery"
+
+#: bCNC/ToolsPage.py:701
+msgid "Units (inches)"
+msgstr "Jednotky (palce)"
+
+#: bCNC/ToolsPage.py:702
+msgid "Laser Cutter"
+msgstr "Laserová řezačka"
+
+#: bCNC/ToolsPage.py:703
+msgid "Laser Adaptive Power"
+msgstr "Adaptivní výkon laseru"
+
+#: bCNC/ToolsPage.py:704
+msgid "Double Size Icon"
+msgstr "Dvojnásobné ikony"
+
+#: bCNC/ToolsPage.py:705
+msgid "Enable 6 Axis Displays"
+msgstr "Zobrazení 6 os"
+
+#: bCNC/ToolsPage.py:706
+msgid "Acceleration x"
+msgstr "Zrychlení x"
+
+#: bCNC/ToolsPage.py:707
+msgid "Acceleration y"
+msgstr "Zrychlení y"
+
+#: bCNC/ToolsPage.py:708
+msgid "Acceleration z"
+msgstr "Zrychlení z"
+
+#: bCNC/ToolsPage.py:709
+msgid "Feed max x"
+msgstr "Max. posuv x"
+
+#: bCNC/ToolsPage.py:710
+msgid "Feed max y"
+msgstr "Max. posuv y"
+
+#: bCNC/ToolsPage.py:711
+msgid "Feed max z"
+msgstr "Max. posuv z"
+
+#: bCNC/ToolsPage.py:712
+msgid "Travel x"
+msgstr "Pojezd x"
+
+#: bCNC/ToolsPage.py:713
+msgid "Travel y"
+msgstr "Pojezd y"
+
+#: bCNC/ToolsPage.py:714
+msgid "Travel z"
+msgstr "Pojezd z"
+
+#: bCNC/ToolsPage.py:715
+msgid "Decimal digits"
+msgstr "Desetinná místa"
+
+#: bCNC/ToolsPage.py:716
+msgid "Plotting Arc accuracy"
+msgstr "Přesnost kreslení oblouků"
+
+#: bCNC/ToolsPage.py:717
+msgid "Start up"
+msgstr "Spuštění"
+
+#: bCNC/ToolsPage.py:718
+msgid "Spindle min (RPM)"
+msgstr "Min. otáčky (ot/min)"
+
+#: bCNC/ToolsPage.py:719
+msgid "Spindle max (RPM)"
+msgstr "Max. otáčky (ot/min)"
+
+#: bCNC/ToolsPage.py:720
+msgid "DRO Zero padding"
+msgstr "Úvodní nuly polohy"
+
+#: bCNC/ToolsPage.py:721
+msgid "Header gcode"
+msgstr "Úvodní G-kód"
+
+#: bCNC/ToolsPage.py:722
+msgid "Footer gcode"
+msgstr "Závěrečný G-kód"
+
+#: bCNC/ToolsPage.py:723
+msgid "Connection init string"
+msgstr "Inicializační řetězec"
+
+#: bCNC/ToolsPage.py:746 bCNC/ToolsPage.py:773 bCNC/ToolsPage.py:803
+#: bCNC/ToolsPage.py:1437 bCNC/lib/bFileDialog.py:303 bCNC/plugins/arcfit.py:31
+#: bCNC/plugins/bowl.py:112 bCNC/plugins/box.py:376
+#: bCNC/plugins/camProfile.py:111 bCNC/plugins/center.py:35
+#: bCNC/plugins/cut.py:335 bCNC/plugins/difference.py:39
+#: bCNC/plugins/dragknife.py:40 bCNC/plugins/driller.py:62
+#: bCNC/plugins/drillmark.py:38 bCNC/plugins/drill.py:157
+#: bCNC/plugins/endmilloffset.py:437 bCNC/plugins/flatten.py:287
+#: bCNC/plugins/function_plot.py:23 bCNC/plugins/halftone.py:37
+#: bCNC/plugins/heightmap.py:64 bCNC/plugins/Helical_Descent.py:74
+#: bCNC/plugins/hilbert.py:110 bCNC/plugins/intersection.py:40
+#: bCNC/plugins/involuteGear.py:234 bCNC/plugins/jigsaw.py:376
+#: bCNC/plugins/LaserCut.py:100 bCNC/plugins/linearize.py:31
+#: bCNC/plugins/midi2cnc.py:60 bCNC/plugins/pocket.py:85
+#: bCNC/plugins/pyrograph.py:37 bCNC/plugins/Random.py:28
+#: bCNC/plugins/scaling.py:35 bCNC/plugins/sketch.py:36
+#: bCNC/plugins/slicemesh.py:41 bCNC/plugins/spiral.py:467
+#: bCNC/plugins/spirograph.py:117 bCNC/plugins/stlSlicer.py:686
+#: bCNC/plugins/tabs.py:77 bCNC/plugins/text.py:39 bCNC/plugins/tile.py:26
+#: bCNC/plugins/trochoidal.py:42 bCNC/plugins/trochoidal_3D.py:45
+#: bCNC/plugins/trochoidPath.py:227 bCNC/plugins/zigzag.py:105
+msgid "Name"
+msgstr "Název"
+
+#: bCNC/ToolsPage.py:748 bCNC/plugins/cut.py:339 bCNC/plugins/scaling.py:40
+#: bCNC/plugins/trochoidal_3D.py:93
+msgid "Feed"
+msgstr "Posuv"
+
+#: bCNC/ToolsPage.py:749 bCNC/plugins/cut.py:340 bCNC/plugins/scaling.py:41
+#: bCNC/plugins/trochoidal_3D.py:94
+msgid "Plunge Feed"
+msgstr "Posuv zanoření"
+
+#: bCNC/ToolsPage.py:750 bCNC/plugins/cut.py:338
+#: bCNC/plugins/trochoidal_3D.py:88 bCNC/plugins/trochoidPath.py:244
+msgid "Depth Increment"
+msgstr "Hloubka záběru"
+
+#: bCNC/ToolsPage.py:775 bCNC/lib/bFileDialog.py:304
+msgid "Type"
+msgstr "Typ"
+
+#: bCNC/ToolsPage.py:776
+msgid "Shape"
+msgstr "Tvar"
+
+#: bCNC/ToolsPage.py:777 bCNC/ToolsPage.py:805 bCNC/ToolsPage.py:1074
+msgid "Material"
+msgstr "Materiál"
+
+#: bCNC/ToolsPage.py:778
+msgid "Coating"
+msgstr "Povlak"
+
+#: bCNC/ToolsPage.py:779 bCNC/plugins/bowl.py:113
+msgid "Diameter"
+msgstr "Průměr"
+
+#: bCNC/ToolsPage.py:780
+msgid "Mount Axis"
+msgstr "Průměr stopky"
+
+#: bCNC/ToolsPage.py:781
+msgid "Flutes"
+msgstr "Počet zubů"
+
+#: bCNC/ToolsPage.py:782
+msgid "Length"
+msgstr "Délka"
+
+#: bCNC/ToolsPage.py:783
+msgid "Angle"
+msgstr "Úhel"
+
+#: bCNC/ToolsPage.py:784
+msgid "Stepover %"
+msgstr "Boční záběr %"
+
+#: bCNC/ToolsPage.py:806
+msgid "Safe Z"
+msgstr "Bezpečná Z"
+
+#: bCNC/ToolsPage.py:807 bCNC/plugins/cut.py:336
+msgid "Surface Z"
+msgstr "Povrch Z"
+
+#: bCNC/ToolsPage.py:808
+msgid "Thickness"
+msgstr "Tloušťka"
+
+#: bCNC/ToolsPage.py:831
+msgid "$0 Step pulse time [us]"
+msgstr "$0 Délka krokového pulzu [us]"
+
+#: bCNC/ToolsPage.py:832
+msgid "$1 Step idle delay [ms]"
+msgstr "$1 Prodleva nečinnosti kroků [ms]"
+
+#: bCNC/ToolsPage.py:833
+msgid "$2 Step port invert [mask]"
+msgstr "$2 Inverze portu kroku [maska]"
+
+#: bCNC/ToolsPage.py:834
+msgid "$3 Direction port invert [mask]"
+msgstr "$3 Inverze portu směru [maska]"
+
+#: bCNC/ToolsPage.py:835
+msgid "$4 Step enable invert"
+msgstr "$4 Inverze povolení kroků"
+
+#: bCNC/ToolsPage.py:836
+msgid "$5 Limit pins invert"
+msgstr "$5 Inverze koncových spínačů"
+
+#: bCNC/ToolsPage.py:837
+msgid "$6 Probe pin invert"
+msgstr "$6 Inverze vstupu sondy"
+
+#: bCNC/ToolsPage.py:838
+msgid "$10 Status report [mask]"
+msgstr "$10 Hlášení stavu [maska]"
+
+#: bCNC/ToolsPage.py:839
+msgid "$11 Junction deviation [mm]"
+msgstr "$11 Odchylka na přechodu [mm]"
+
+#: bCNC/ToolsPage.py:840
+msgid "$12 Arc tolerance [mm]"
+msgstr "$12 Tolerance oblouku [mm]"
+
+#: bCNC/ToolsPage.py:841
+msgid "$13 Report inches"
+msgstr "$13 Hlášení v palcích"
+
+#: bCNC/ToolsPage.py:842
+msgid "$20 Soft limits"
+msgstr "$20 Softwarové limity"
+
+#: bCNC/ToolsPage.py:843
+msgid "$21 Hard limits"
+msgstr "$21 Koncové spínače"
+
+#: bCNC/ToolsPage.py:844
+msgid "$22 Homing cycle"
+msgstr "$22 Najetí do reference"
+
+#: bCNC/ToolsPage.py:845
+msgid "$23 Homing direction invert [mask]"
+msgstr "$23 Inverze směru reference [maska]"
+
+#: bCNC/ToolsPage.py:846
+msgid "$24 Homing feed [mm/min]"
+msgstr "$24 Posuv při referenci [mm/min]"
+
+#: bCNC/ToolsPage.py:847
+msgid "$25 Homing seek [mm/min]"
+msgstr "$25 Hledání reference [mm/min]"
+
+#: bCNC/ToolsPage.py:848
+msgid "$26 Homing debounce [ms]"
+msgstr "$26 Odrušení zákmitů ref. [ms]"
+
+#: bCNC/ToolsPage.py:849
+msgid "$27 Homing pull-off [mm]"
+msgstr "$27 Odjetí od reference [mm]"
+
+#: bCNC/ToolsPage.py:850
+msgid "$30 Max spindle speed [RPM]"
+msgstr "$30 Max. otáčky vřetena [ot/min]"
+
+#: bCNC/ToolsPage.py:851
+msgid "$31 Min spindle speed [RPM]"
+msgstr "$31 Min. otáčky vřetena [ot/min]"
+
+#: bCNC/ToolsPage.py:852
+msgid "$32 Laser mode enable"
+msgstr "$32 Režim laseru"
+
+#: bCNC/ToolsPage.py:853
+msgid "$100 X steps/mm"
+msgstr "$100 X kroků/mm"
+
+#: bCNC/ToolsPage.py:854
+msgid "$101 Y steps/mm"
+msgstr "$101 Y kroků/mm"
+
+#: bCNC/ToolsPage.py:855
+msgid "$102 Z steps/mm"
+msgstr "$102 Z kroků/mm"
+
+#: bCNC/ToolsPage.py:856
+msgid "$110 X max rate [mm/min]"
+msgstr "$110 X max. rychlost [mm/min]"
+
+#: bCNC/ToolsPage.py:857
+msgid "$111 Y max rate [mm/min]"
+msgstr "$111 Y max. rychlost [mm/min]"
+
+#: bCNC/ToolsPage.py:858
+msgid "$112 Z max rate [mm/min]"
+msgstr "$112 Z max. rychlost [mm/min]"
+
+#: bCNC/ToolsPage.py:859
+msgid "$120 X acceleration [mm/sec^2]"
+msgstr "$120 X zrychlení [mm/sec^2]"
+
+#: bCNC/ToolsPage.py:860
+msgid "$121 Y acceleration [mm/sec^2]"
+msgstr "$121 Y zrychlení [mm/sec^2]"
+
+#: bCNC/ToolsPage.py:861
+msgid "$122 Z acceleration [mm/sec^2]"
+msgstr "$122 Z zrychlení [mm/sec^2]"
+
+#: bCNC/ToolsPage.py:862
+msgid "$130 X max travel [mm]"
+msgstr "$130 X max. pojezd [mm]"
+
+#: bCNC/ToolsPage.py:863
+msgid "$131 Y max travel [mm]"
+msgstr "$131 Y max. pojezd [mm]"
+
+#: bCNC/ToolsPage.py:864
+msgid "$132 Z max travel [mm]"
+msgstr "$132 Z max. pojezd [mm]"
+
+#: bCNC/ToolsPage.py:865
+msgid "$140 X homing pull-off [mm]"
+msgstr "$140 X odjetí od reference [mm]"
+
+#: bCNC/ToolsPage.py:866
+msgid "$141 Y homing pull-off [mm]"
+msgstr "$141 Y odjetí od reference [mm]"
+
+#: bCNC/ToolsPage.py:867
+msgid "$142 Z homing pull-off [mm]"
+msgstr "$142 Z odjetí od reference [mm]"
+
+#: bCNC/ToolsPage.py:1050
+msgid "Database"
+msgstr "Databáze"
+
+#: bCNC/ToolsPage.py:1058
+msgid "Stock"
+msgstr "Polotovar"
+
+#: bCNC/ToolsPage.py:1066
+msgid "Stock material currently on machine"
+msgstr "Polotovar aktuálně upnutý na stroji"
+
+#: bCNC/ToolsPage.py:1082
+msgid "Editable database of material properties"
+msgstr "Upravitelná databáze vlastností materiálů"
+
+#: bCNC/ToolsPage.py:1098
+msgid "Editable database of EndMills properties"
+msgstr "Upravitelná databáze vlastností fréz"
+
+#: bCNC/ToolsPage.py:1108
+msgid "Rename"
+msgstr "Přejmenovat"
+
+#: bCNC/ToolsPage.py:1114
+msgid "Edit name of current operation/object"
+msgstr "Upravit název aktuální operace/objektu"
+
+#: bCNC/ToolsPage.py:1131
+msgid "Add a new operation/object"
+msgstr "Přidat novou operaci/objekt"
+
+#: bCNC/ToolsPage.py:1148
+msgid "Clone selected operation/object"
+msgstr "Klonovat vybranou operaci/objekt"
+
+#: bCNC/ToolsPage.py:1165
+msgid "Delete selected operation/object"
+msgstr "Smazat vybranou operaci/objekt"
+
+#: bCNC/ToolsPage.py:1179 bCNC/ToolsPage.py:1558
+msgid "CAM"
+msgstr "CAM"
+
+#: bCNC/ToolsPage.py:1265 bCNC/ToolsPage.py:1291
+msgid "Config"
+msgstr "Konfigurace"
+
+#: bCNC/ToolsPage.py:1280
+msgid "Change program language restart is required"
+msgstr "Změna jazyka programu vyžaduje restart"
+
+#: bCNC/ToolsPage.py:1299
+msgid "Machine configuration for bCNC"
+msgstr "Konfigurace stroje pro bCNC"
+
+#: bCNC/ToolsPage.py:1307
+msgid "Shortcuts"
+msgstr "Zkratky"
+
+#: bCNC/ToolsPage.py:1315
+msgid "Shortcuts configuration"
+msgstr "Konfigurace klávesových zkratek"
+
+#: bCNC/ToolsPage.py:1324
+msgid "Controller"
+msgstr "Řídicí jednotka"
+
+#: bCNC/ToolsPage.py:1332
+msgid "Controller (GRBL) configuration"
+msgstr "Konfigurace řídicí jednotky (GRBL)"
+
+#: bCNC/ToolsPage.py:1348
+msgid "Camera Configuration"
+msgstr "Konfigurace kamery"
+
+#: bCNC/ToolsPage.py:1367
+msgid "Language change"
+msgstr "Změna jazyka"
+
+#: bCNC/ToolsPage.py:1368
+msgid "Please restart the program."
+msgstr "Restartujte prosím program."
+
+#: bCNC/ToolsPage.py:1377
+msgid "User File"
+msgstr "Uživ. soubor"
+
+#: bCNC/ToolsPage.py:1383
+msgid "Events"
+msgstr "Události"
+
+#: bCNC/ToolsPage.py:1390
+msgid "Canvas colors"
+msgstr "Barvy plátna"
+
+#: bCNC/ToolsPage.py:1397
+msgid "Fonts"
+msgstr "Písma"
+
+#: bCNC/ToolsPage.py:1423
+msgid "Execute"
+msgstr "Provést"
+
+#: bCNC/ToolsPage.py:1437
+msgid "Value"
+msgstr "Hodnota"
+
+#: bCNC/ToolsPage.py:1557
+msgid "GCode manipulation tools and user plugins"
+msgstr "Nástroje pro úpravu G-kódu a uživatelské pluginy"
+
+#: bCNC/Updates.py:61
+msgid "Installed Version:"
+msgstr "Nainstalovaná verze:"
+
+#: bCNC/Updates.py:66
+msgid "Running version of bCNC"
+msgstr "Spuštěná verze bCNC"
+
+#: bCNC/Updates.py:68
+msgid "Latest PyPI Version:"
+msgstr "Poslední verze na PyPI:"
+
+#: bCNC/Updates.py:74
+msgid "Latest release version on PyPI"
+msgstr "Poslední vydaná verze na PyPI"
+
+#: bCNC/Updates.py:75
+msgid "Published at:"
+msgstr "Vydáno:"
+
+#: bCNC/Updates.py:81
+msgid "Published date of the latest PyPI release"
+msgstr "Datum vydání poslední verze na PyPI"
+
+#: bCNC/Updates.py:87
+msgid "Check Interval"
+msgstr "Interval kontroly"
+
+#: bCNC/Updates.py:90
+msgid "Last Check:"
+msgstr "Posl. kontrola:"
+
+#: bCNC/Updates.py:102
+msgid "Date last checked"
+msgstr "Datum poslední kontroly"
+
+#: bCNC/Updates.py:104
+msgid "Interval (days):"
+msgstr "Interval (dny):"
+
+#: bCNC/Updates.py:120
+msgid "Days-interval to remind again for checking"
+msgstr "Po kolika dnech znovu připomenout kontrolu"
+
+#: bCNC/Updates.py:136
+msgid "Check Now"
+msgstr "Zkontrolovat"
+
+#: bCNC/Updates.py:143
+msgid "Check the web site for new versions of bCNC"
+msgstr "Zkontrolovat nové verze bCNC na webu"
+
+#: bCNC/Updates.py:182
+msgid "Download"
+msgstr "Stáhnout"
+
+#: bCNC/Updates.py:186
+msgid "Open web browser to download bCNC"
+msgstr "Otevřít webový prohlížeč a stáhnout bCNC"
+
+#: bCNC/Updates.py:193
+#, python-brace-format
+msgid "Error {} in connection"
+msgstr "Chyba {} při připojení"
+
+#: bCNC/Utils.py:525
+msgid "Error Reporting"
+msgstr "Hlášení chyb"
+
+#: bCNC/Utils.py:533
+msgid ""
+"Review the report below. It will open a pre-filled GitHub issue in your web "
+"browser."
+msgstr ""
+"Zkontrolujte hlášení níže. Ve webovém prohlížeči se otevře předvyplněné "
+"hlášení (issue) na GitHubu."
+
+#: bCNC/Utils.py:553
+msgid "Show this dialog on exit after errors"
+msgstr "Zobrazit tento dialog při ukončení po chybách"
+
+#: bCNC/Utils.py:558
+msgid "Report on GitHub"
+msgstr "Nahlásit na GitHub"
+
+#: bCNC/controllers/_GenericController.py:178
+#, python-brace-format
+msgid "Set workspace {} to {}"
+msgstr "Nastavit souřadný systém {} na {}"
+
+#: bCNC/controllers/_GenericGRBL.py:11
+msgid "bCNC is currently sending a gcode program to Grbl"
+msgstr "bCNC právě odesílá program G-kódu do Grbl"
+
+#: bCNC/controllers/_GenericGRBL.py:12
+msgid "Grbl is in idle state and waiting for user commands"
+msgstr "Grbl je v klidovém stavu a čeká na příkazy uživatele"
+
+#: bCNC/controllers/_GenericGRBL.py:13
+msgid "Grbl is on hold state. Click on resume (pause) to continue"
+msgstr "Grbl je pozastaven. Pokračujte kliknutím na Pokračovat (Pauza)"
+
+#: bCNC/controllers/_GenericGRBL.py:15
+msgid ""
+"Alarm is an emergency state. Something has gone terribly wrong when these "
+"occur. Typically, they are caused by limit error when the machine has moved "
+"or wants to move outside the machine space and crash into something. They "
+"also report problems if Grbl is lost and can't guarantee positioning or a "
+"probe command has failed. Once in alarm-mode, Grbl will lock out and shut "
+"down everything until the user issues a reset. Even after a reset, Grbl will "
+"remain in alarm-mode, block all G-code from being executed, but allows the "
+"user to override the alarm manually. This is to ensure the user knows and "
+"acknowledges the problem and has taken steps to fix or account for it."
+msgstr ""
+"Alarm je nouzový stav. Pokud nastane, stalo se něco vážného. Obvykle je "
+"způsoben překročením limitu, když se stroj pohnul nebo se chce pohnout mimo "
+"pracovní prostor a narazit do něčeho. Hlásí také problémy, kdy Grbl ztratil "
+"polohu a nemůže zaručit polohování, nebo když selhal příkaz sondy. V režimu "
+"alarmu Grbl vše zablokuje a vypne, dokud uživatel neprovede reset. I po "
+"resetu zůstane Grbl v režimu alarmu a zablokuje provádění veškerého G-kódu, "
+"ale umožní uživateli alarm ručně zrušit. Tím je zajištěno, že uživatel o "
+"problému ví, potvrdil jej a podnikl kroky k jeho odstranění nebo zohlednění."
+
+#: bCNC/controllers/_GenericGRBL.py:18
+msgid ""
+"Grbl is in g-code check mode. If you send g-code to it, it will only check "
+"it without actually doing any motion. You can exit this by $C command (Or "
+"equivalent button in terminal tab)"
+msgstr ""
+"Grbl je v režimu kontroly G-kódu. Odeslaný G-kód bude pouze zkontrolován, "
+"bez provedení jakéhokoli pohybu. Režim ukončíte příkazem $C (nebo "
+"odpovídajícím tlačítkem na kartě terminálu)"
+
+#: bCNC/controllers/_GenericGRBL.py:20
+msgid "Grbl executes jogging motion"
+msgstr "Grbl provádí ruční pojezd"
+
+#: bCNC/controllers/_GenericGRBL.py:22
+msgid ""
+"Grbl is in sleep mode. Motors are disabled, so you can move them manually. "
+"That also means that your machine might have lost the position (or "
+"microsteps) and you may need to re-zero. Perform reset+unlock (or stop) to "
+"wake Grbl again."
+msgstr ""
+"Grbl je v režimu spánku. Motory jsou vypnuté, takže s nimi lze pohybovat "
+"ručně. To také znamená, že stroj mohl ztratit polohu (nebo mikrokroky) a "
+"může být nutné znovu nastavit nulu. Grbl probudíte provedením "
+"reset+odemknout (nebo stop)."
+
+#: bCNC/controllers/_GenericGRBL.py:25
+msgid ""
+"Grbl is in queue state. This also means you have relatively old GRBL "
+"version, there are even 0.9 versions newer than this."
+msgstr ""
+"Grbl je ve stavu fronty. To také znamená, že máte poměrně starou verzi GRBL, "
+"existují i novější verze 0.9."
+
+#: bCNC/controllers/_GenericGRBL.py:28
+msgid "Grbl is not connected. Please specify the correct port and click Open."
+msgstr "Grbl není připojen. Zadejte správný port a klikněte na Otevřít."
+
+#: bCNC/controllers/_GenericGRBL.py:30
+msgid "Connection is established with Grbl"
+msgstr "Spojení s Grbl navázáno"
+
+#: bCNC/controllers/_GenericGRBL.py:32
+msgid ""
+"All is good! Everything in the last line was understood by Grbl and was "
+"successfully processed and executed."
+msgstr ""
+"Vše v pořádku! Vše na posledním řádku Grbl porozuměl a úspěšně zpracoval a "
+"provedl."
+
+#: bCNC/controllers/_GenericGRBL.py:34
+msgid "G-code words consist of a letter and a value. Letter was not found."
+msgstr "Slova G-kódu se skládají z písmena a hodnoty. Písmeno nebylo nalezeno."
+
+#: bCNC/controllers/_GenericGRBL.py:35
+msgid "Numeric value format is not valid or missing an expected value."
+msgstr "Formát číselné hodnoty je neplatný nebo očekávaná hodnota chybí."
+
+#: bCNC/controllers/_GenericGRBL.py:36
+msgid "Grbl '$' system command was not recognized or supported."
+msgstr "Systémový příkaz Grbl '$' nebyl rozpoznán nebo není podporován."
+
+#: bCNC/controllers/_GenericGRBL.py:37
+msgid "Negative value received for an expected positive value."
+msgstr "Přijata záporná hodnota místo očekávané kladné hodnoty."
+
+#: bCNC/controllers/_GenericGRBL.py:38
+msgid "Homing cycle is not enabled via settings."
+msgstr "Referenční cyklus není v nastavení povolen."
+
+#: bCNC/controllers/_GenericGRBL.py:39
+msgid "Minimum step pulse time must be greater than 3usec"
+msgstr "Minimální délka krokového pulzu musí být větší než 3 us"
+
+#: bCNC/controllers/_GenericGRBL.py:40
+msgid "EEPROM read failed. Reset and restored to default values."
+msgstr "Čtení EEPROM selhalo. Reset a obnovení výchozích hodnot."
+
+#: bCNC/controllers/_GenericGRBL.py:42
+msgid ""
+"Grbl '$' command cannot be used unless Grbl is IDLE. Ensures smooth "
+"operation during a job."
+msgstr ""
+"Příkaz Grbl '$' lze použít pouze ve stavu IDLE. Zajišťuje plynulý chod během "
+"úlohy."
+
+#: bCNC/controllers/_GenericGRBL.py:44
+msgid "G-code locked out during alarm or jog state"
+msgstr "G-kód je zablokován během alarmu nebo ručního pojezdu"
+
+#: bCNC/controllers/_GenericGRBL.py:45
+msgid "Soft limits cannot be enabled without homing also enabled."
+msgstr "Softwarové limity nelze povolit bez povolení najetí do reference."
+
+#: bCNC/controllers/_GenericGRBL.py:47
+msgid "Max characters per line exceeded. Line was not processed and executed."
+msgstr ""
+"Překročen maximální počet znaků na řádek. Řádek nebyl zpracován ani proveden."
+
+#: bCNC/controllers/_GenericGRBL.py:50
+msgid ""
+"(Compile Option) Grbl '$' setting value exceeds the maximum step rate "
+"supported."
+msgstr ""
+"(Volba při kompilaci) Hodnota nastavení Grbl '$' překračuje maximální "
+"podporovanou krokovou frekvenci."
+
+#: bCNC/controllers/_GenericGRBL.py:52
+msgid "Safety door detected as opened and door state initiated."
+msgstr "Zjištěny otevřené bezpečnostní dveře, zahájen stav dveří."
+
+#: bCNC/controllers/_GenericGRBL.py:54
+msgid ""
+"(Grbl-Mega Only) Build info or startup line exceeded EEPROM line length "
+"limit."
+msgstr ""
+"(Pouze Grbl-Mega) Informace o sestavení nebo spouštěcí řádek překročily "
+"limit délky řádku v EEPROM."
+
+#: bCNC/controllers/_GenericGRBL.py:56
+msgid "Jog target exceeds machine travel. Command ignored."
+msgstr ""
+"Cíl ručního pojezdu překračuje rozsah pojezdu stroje. Příkaz ignorován."
+
+#: bCNC/controllers/_GenericGRBL.py:57
+msgid "Jog command with no '=' or contains prohibited g-code."
+msgstr "Příkaz ručního pojezdu bez '=' nebo obsahuje zakázaný G-kód."
+
+#: bCNC/controllers/_GenericGRBL.py:58
+msgid "Laser mode requires PWM output."
+msgstr "Režim laseru vyžaduje výstup PWM."
+
+#: bCNC/controllers/_GenericGRBL.py:59
+msgid "Unsupported or invalid g-code command found in block."
+msgstr "V bloku nalezen nepodporovaný nebo neplatný příkaz G-kódu."
+
+#: bCNC/controllers/_GenericGRBL.py:60
+msgid "More than one g-code command from same modal group found in block."
+msgstr "V bloku nalezeno více příkazů G-kódu ze stejné modální skupiny."
+
+#: bCNC/controllers/_GenericGRBL.py:61
+msgid "Feed rate has not yet been set or is undefined."
+msgstr "Rychlost posuvu dosud nebyla nastavena nebo není definována."
+
+#: bCNC/controllers/_GenericGRBL.py:62
+msgid "G-code command in block requires an integer value."
+msgstr "Příkaz G-kódu v bloku vyžaduje celočíselnou hodnotu."
+
+#: bCNC/controllers/_GenericGRBL.py:64
+msgid ""
+"Two G-code commands that both require the use of the XYZ axis words were "
+"detected in the block."
+msgstr ""
+"V bloku byly zjištěny dva příkazy G-kódu, které oba vyžadují adresy os XYZ."
+
+#: bCNC/controllers/_GenericGRBL.py:66
+msgid "A G-code word was repeated in the block."
+msgstr "Slovo G-kódu se v bloku opakuje."
+
+#: bCNC/controllers/_GenericGRBL.py:68
+msgid ""
+"A G-code command implicitly or explicitly requires XYZ axis words in the "
+"block, but none were detected."
+msgstr ""
+"Příkaz G-kódu implicitně nebo explicitně vyžaduje v bloku adresy os XYZ, ale "
+"žádné nebyly nalezeny."
+
+#: bCNC/controllers/_GenericGRBL.py:71
+msgid "N line number value is not within the valid range of 1 - 9,999,999."
+msgstr "Číslo řádku N není v platném rozsahu 1 - 9,999,999."
+
+#: bCNC/controllers/_GenericGRBL.py:74
+msgid ""
+"A G-code command was sent, but is missing some required P or L value words "
+"in the line."
+msgstr ""
+"Byl odeslán příkaz G-kódu, ale na řádku chybí požadované adresy P nebo L."
+
+#: bCNC/controllers/_GenericGRBL.py:77
+msgid ""
+"Grbl supports six work coordinate systems G54-G59. G59.1, G59.2, and G59.3 "
+"are not supported."
+msgstr ""
+"Grbl podporuje šest souřadných systémů obrobku G54-G59. G59.1, G59.2 a G59.3 "
+"nejsou podporovány."
+
+#: bCNC/controllers/_GenericGRBL.py:80
+msgid ""
+"The G53 G-code command requires either a G0 seek or G1 feed motion mode to "
+"be active. A different motion was active."
+msgstr ""
+"Příkaz G53 vyžaduje aktivní režim pohybu G0 (rychloposuv) nebo G1 (pracovní "
+"posuv). Byl aktivní jiný pohyb."
+
+#: bCNC/controllers/_GenericGRBL.py:83
+msgid ""
+"There are unused axis words in the block and G80 motion mode cancel is "
+"active."
+msgstr ""
+"V bloku jsou nevyužité adresy os a je aktivní zrušení režimu pohybu G80."
+
+#: bCNC/controllers/_GenericGRBL.py:86
+msgid ""
+"A G2 or G3 arc was commanded but there are no XYZ axis words in the selected "
+"plane to trace the arc."
+msgstr ""
+"Byl zadán oblouk G2 nebo G3, ale ve zvolené rovině nejsou adresy os XYZ pro "
+"vykreslení oblouku."
+
+#: bCNC/controllers/_GenericGRBL.py:89
+msgid ""
+"The motion command has an invalid target. G2, G3, and G38.2 generates this "
+"error, if the arc is impossible to generate or if the probe target is the "
+"current position."
+msgstr ""
+"Příkaz pohybu má neplatný cíl. G2, G3 a G38.2 vyvolají tuto chybu, pokud "
+"oblouk nelze vytvořit nebo pokud je cíl sondy aktuální polohou."
+
+#: bCNC/controllers/_GenericGRBL.py:92
+msgid ""
+"A G2 or G3 arc, traced with the radius definition, had a mathematical error "
+"when computing the arc geometry. Try either breaking up the arc into semi-"
+"circles or quadrants, or redefine them with the arc offset definition."
+msgstr ""
+"Oblouk G2 nebo G3 zadaný poloměrem vyvolal matematickou chybu při výpočtu "
+"geometrie oblouku. Zkuste oblouk rozdělit na půlkruhy nebo kvadranty, nebo "
+"jej zadat pomocí středu (I, J, K)."
+
+#: bCNC/controllers/_GenericGRBL.py:95
+msgid ""
+"A G2 or G3 arc, traced with the offset definition, is missing the IJK offset "
+"word in the selected plane to trace the arc."
+msgstr ""
+"Oblouku G2 nebo G3 zadanému středem chybí ve zvolené rovině adresa středu "
+"IJK pro vykreslení oblouku."
+
+#: bCNC/controllers/_GenericGRBL.py:98
+msgid ""
+"There are unused, leftover G-code words that aren't used by any command in "
+"the block."
+msgstr ""
+"V bloku jsou nevyužitá, přebývající slova G-kódu, která nepoužívá žádný "
+"příkaz."
+
+#: bCNC/controllers/_GenericGRBL.py:101
+msgid ""
+"The G43.1 dynamic tool length offset command cannot apply an offset to an "
+"axis other than its configured axis. The Grbl default axis is the Z-axis."
+msgstr ""
+"Příkaz dynamické korekce délky nástroje G43.1 nelze použít na jinou osu než "
+"nakonfigurovanou. Výchozí osou Grbl je osa Z."
+
+#: bCNC/controllers/_GenericGRBL.py:104
+msgid ""
+"Tool number greater than max supported value or undefined tool selected. "
+"(grblHAL)"
+msgstr ""
+"Číslo nástroje je větší než maximální podporovaná hodnota nebo byl zvolen "
+"nedefinovaný nástroj. (grblHAL)"
+
+#: bCNC/controllers/_GenericGRBL.py:106
+msgid "Value out of range. (grblHAL)"
+msgstr "Hodnota mimo rozsah. (grblHAL)"
+
+#: bCNC/controllers/_GenericGRBL.py:107
+msgid "G-code command not allowed when tool change is pending. (grblHAL)"
+msgstr "Příkaz G-kódu není povolen, dokud čeká výměna nástroje. (grblHAL)"
+
+#: bCNC/controllers/_GenericGRBL.py:109
+msgid ""
+"Spindle not running when motion commanded in CSS or spindle sync mode. "
+"(grblHAL)"
+msgstr ""
+"Vřeteno neběží při pohybu v režimu CSS nebo synchronizace vřetena. (grblHAL)"
+
+#: bCNC/controllers/_GenericGRBL.py:111
+msgid "Plane must be ZX for threading. (grblHAL)"
+msgstr "Pro řezání závitů musí být rovina ZX. (grblHAL)"
+
+#: bCNC/controllers/_GenericGRBL.py:112
+msgid "Max. feed rate exceeded. (grblHAL)"
+msgstr "Překročena max. rychlost posuvu. (grblHAL)"
+
+#: bCNC/controllers/_GenericGRBL.py:113
+msgid "RPM out of range. (grblHAL)"
+msgstr "Otáčky mimo rozsah. (grblHAL)"
+
+#: bCNC/controllers/_GenericGRBL.py:114
+msgid "Only homing is allowed when a limit switch is engaged. (grblHAL)"
+msgstr ""
+"Při sepnutém koncovém spínači je povoleno pouze najetí do reference. "
+"(grblHAL)"
+
+#: bCNC/controllers/_GenericGRBL.py:115
+msgid "Home machine to continue. (grblHAL)"
+msgstr "Najeďte do reference a pokračujte. (grblHAL)"
+
+#: bCNC/controllers/_GenericGRBL.py:116
+msgid "ATC: current tool is not set. Set current tool with M61. (grblHAL)"
+msgstr ""
+"ATC: aktuální nástroj není nastaven. Nastavte jej pomocí M61. (grblHAL)"
+
+#: bCNC/controllers/_GenericGRBL.py:117
+msgid "Value word conflict. (grblHAL)"
+msgstr "Konflikt adres hodnot. (grblHAL)"
+
+#: bCNC/controllers/_GenericGRBL.py:118
+msgid "Emergency stop active. (grblHAL)"
+msgstr "Aktivní nouzové zastavení. (grblHAL)"
+
+#: bCNC/controllers/_GenericGRBL.py:119
+msgid "(grblHAL internal)"
+msgstr "(interní grblHAL)"
+
+#: bCNC/controllers/_GenericGRBL.py:120
+msgid "SD Card mount failed. (grblHAL bdring)"
+msgstr "Připojení SD karty selhalo. (grblHAL bdring)"
+
+#: bCNC/controllers/_GenericGRBL.py:121
+msgid "SD Card file open/read failed. (grblHAL bdring)"
+msgstr "Otevření/čtení souboru na SD kartě selhalo. (grblHAL bdring)"
+
+#: bCNC/controllers/_GenericGRBL.py:122
+msgid "SD Card directory listing failed. (grblHAL bdring)"
+msgstr "Výpis adresáře SD karty selhal. (grblHAL bdring)"
+
+#: bCNC/controllers/_GenericGRBL.py:123
+msgid "SD Card directory not found. (grblHAL bdring)"
+msgstr "Adresář na SD kartě nenalezen. (grblHAL bdring)"
+
+#: bCNC/controllers/_GenericGRBL.py:124
+msgid "SD Card file empty. (grblHAL bdring)"
+msgstr "Soubor na SD kartě je prázdný. (grblHAL bdring)"
+
+#: bCNC/controllers/_GenericGRBL.py:125
+msgid "Bluetooth initialisation failed. (grblHAL bdring)"
+msgstr "Inicializace Bluetooth selhala. (grblHAL bdring)"
+
+#: bCNC/controllers/_GenericGRBL.py:127
+msgid ""
+"Hard limit triggered. Machine position is likely lost due to sudden and "
+"immediate halt. Re-homing is highly recommended."
+msgstr ""
+"Sepnut koncový spínač. Poloha stroje je kvůli náhlému okamžitému zastavení "
+"pravděpodobně ztracena. Důrazně se doporučuje znovu najet do reference."
+
+#: bCNC/controllers/_GenericGRBL.py:130
+msgid ""
+"G-code motion target exceeds machine travel. Machine position safely "
+"retained. Alarm may be unlocked."
+msgstr ""
+"Cíl pohybu G-kódu překračuje rozsah pojezdu stroje. Poloha stroje bezpečně "
+"zachována. Alarm lze odemknout."
+
+#: bCNC/controllers/_GenericGRBL.py:133
+msgid ""
+"Reset while in motion. Grbl cannot guarantee position. Lost steps are "
+"likely. Re-homing is highly recommended."
+msgstr ""
+"Reset během pohybu. Grbl nemůže zaručit polohu. Ztráta kroků je "
+"pravděpodobná. Důrazně se doporučuje znovu najet do reference."
+
+#: bCNC/controllers/_GenericGRBL.py:136
+msgid ""
+"Probe fail. The probe is not in the expected initial state before starting "
+"probe cycle, where G38.2 and G38.3 is not triggered and G38.4 and G38.5 is "
+"triggered."
+msgstr ""
+"Selhání sondy. Sonda není před zahájením měřicího cyklu v očekávaném "
+"počátečním stavu, kdy G38.2 a G38.3 není sepnuta a G38.4 a G38.5 je sepnuta."
+
+#: bCNC/controllers/_GenericGRBL.py:139
+msgid ""
+"Probe fail. Probe did not contact the workpiece within the programmed travel "
+"for G38.2 and G38.4."
+msgstr ""
+"Selhání sondy. Sonda se v naprogramované dráze pro G38.2 a G38.4 nedotkla "
+"obrobku."
+
+#: bCNC/controllers/_GenericGRBL.py:141
+msgid "Homing fail. Reset during active homing cycle."
+msgstr "Selhání reference. Reset během aktivního referenčního cyklu."
+
+#: bCNC/controllers/_GenericGRBL.py:142
+msgid "Homing fail. Safety door was opened during active homing cycle."
+msgstr ""
+"Selhání reference. Během aktivního referenčního cyklu byly otevřeny "
+"bezpečnostní dveře."
+
+#: bCNC/controllers/_GenericGRBL.py:144
+msgid ""
+"Homing fail. Cycle failed to clear limit switch when pulling off. Try "
+"increasing pull-off setting or check wiring."
+msgstr ""
+"Selhání reference. Při odjetí se nepodařilo uvolnit koncový spínač. Zkuste "
+"zvětšit hodnotu odjetí nebo zkontrolujte zapojení."
+
+#: bCNC/controllers/_GenericGRBL.py:147
+msgid ""
+"Homing fail. Could not find limit switch within search distance. Defined as "
+"1.5 * max_travel on search and 5 * pulloff on locate phases."
+msgstr ""
+"Selhání reference. Koncový spínač nebyl nalezen v rozsahu hledání. Ten je "
+"definován jako 1,5 * max_travel ve fázi hledání a 5 * pulloff ve fázi "
+"lokalizace."
+
+#: bCNC/controllers/_GenericGRBL.py:149
+msgid "EStop asserted. Clear and reset (grblHAL)"
+msgstr "Aktivováno nouzové zastavení. Uvolněte a resetujte (grblHAL)"
+
+#: bCNC/controllers/_GenericGRBL.py:151
+msgid "Homing required. Execute homing command ($H) to continue. (grblHAL)"
+msgstr ""
+"Vyžadováno najetí do reference. Pro pokračování proveďte příkaz ($H). "
+"(grblHAL)"
+
+#: bCNC/controllers/_GenericGRBL.py:153
+msgid "Limit switch engaged. Clear before continuing. (grblHAL)"
+msgstr "Sepnut koncový spínač. Před pokračováním uvolněte. (grblHAL)"
+
+#: bCNC/controllers/_GenericGRBL.py:154
+msgid "Probe protection triggered. Clear before continuing. (grblHAL)"
+msgstr "Aktivována ochrana sondy. Před pokračováním uvolněte. (grblHAL)"
+
+#: bCNC/controllers/_GenericGRBL.py:155
+msgid "Spindle at speed timeout. Clear before continuing. (grblHAL)"
+msgstr ""
+"Vypršel čas pro dosažení otáček vřetena. Před pokračováním uvolněte. "
+"(grblHAL)"
+
+#: bCNC/controllers/_GenericGRBL.py:157
+msgid ""
+"Homing fail. Could not find second limit switch for auto squared axis within "
+"search distances. Try increasing max travel, decreasing pull-off distance, "
+"or check wiring. (grblHAL)"
+msgstr ""
+"Selhání reference. Nebyl nalezen druhý koncový spínač pro automatické "
+"vyrovnání osy v rozsahu hledání. Zkuste zvětšit max. pojezd, zmenšit odjetí "
+"od spínače nebo zkontrolujte zapojení. (grblHAL)"
+
+#: bCNC/controllers/_GenericGRBL.py:159
+msgid "Hold complete. Ready to resume."
+msgstr "Pozastavení dokončeno. Připraveno pokračovat."
+
+#: bCNC/controllers/_GenericGRBL.py:160
+msgid "Hold in-progress. Reset will throw an alarm."
+msgstr "Probíhá pozastavení. Reset vyvolá alarm."
+
+#: bCNC/controllers/_GenericGRBL.py:161
+msgid "Door closed. Ready to resume."
+msgstr "Dveře zavřeny. Připraveno pokračovat."
+
+#: bCNC/controllers/_GenericGRBL.py:162
+msgid "Machine stopped. Door still ajar. Can't resume until closed."
+msgstr ""
+"Stroj zastaven. Dveře jsou stále pootevřené. Nelze pokračovat, dokud nebudou "
+"zavřeny."
+
+#: bCNC/controllers/_GenericGRBL.py:164
+msgid ""
+"Door opened. Hold (or parking retract) in-progress. Reset will throw an "
+"alarm."
+msgstr ""
+"Dveře otevřeny. Probíhá pozastavení (nebo odjetí do parkovací polohy). Reset "
+"vyvolá alarm."
+
+#: bCNC/controllers/_GenericGRBL.py:167
+msgid ""
+"Door closed and resuming. Restoring from park, if applicable. Reset will "
+"throw an alarm."
+msgstr ""
+"Dveře zavřeny, pokračuje se. Případný návrat z parkovací polohy. Reset "
+"vyvolá alarm."
+
+#: bCNC/lib/bFileDialog.py:274
+msgid "Directory:"
+msgstr "Adresář:"
+
+#: bCNC/lib/bFileDialog.py:305 bCNC/plugins/hilbert.py:111
+msgid "Size"
+msgstr "Velikost"
+
+#: bCNC/lib/bFileDialog.py:306
+msgid "Date"
+msgstr "Datum"
+
+#: bCNC/lib/bFileDialog.py:330
+msgid "File name:"
+msgstr "Název souboru:"
+
+#: bCNC/lib/bFileDialog.py:338
+msgid "Files of type:"
+msgstr "Typ souborů:"
+
+#: bCNC/lib/bFileDialog.py:575 bCNC/lib/bFileDialog.py:648
+#: bCNC/lib/bFileDialog.py:872 bCNC/lib/bFileDialog.py:900
+#: bCNC/lib/bFileDialog.py:924
+msgid "Error"
+msgstr "Chyba"
+
+#: bCNC/lib/bFileDialog.py:575
+#, python-brace-format
+msgid "Cannot access path \"{}\""
+msgstr "Nelze přistoupit k cestě \"{}\""
+
+#: bCNC/lib/bFileDialog.py:648
+#, python-brace-format
+msgid "Error listing folder \"{}\""
+msgstr "Chyba výpisu složky \"{}\""
+
+#: bCNC/lib/bFileDialog.py:856
+msgid "NewFolder"
+msgstr "NováSložka"
+
+#: bCNC/lib/bFileDialog.py:873
+#, python-brace-format
+msgid "Error creating folder \"{}\""
+msgstr "Chyba vytvoření složky \"{}\""
+
+#: bCNC/lib/bFileDialog.py:901
+#, python-brace-format
+msgid "Error renaming \"{}\" to \"{}\""
+msgstr "Chyba přejmenování \"{}\" na \"{}\""
+
+#: bCNC/lib/bFileDialog.py:924
+#, python-brace-format
+msgid "Error deleting file \"{}\""
+msgstr "Chyba smazání souboru \"{}\""
+
+#: bCNC/lib/bFileDialog.py:943 bCNC/lib/bFileDialog.py:954
+msgid "File does not exist"
+msgstr "Soubor neexistuje"
+
+#: bCNC/lib/bFileDialog.py:944 bCNC/lib/bFileDialog.py:955
+#, python-brace-format
+msgid "File \"{}\" does not exist"
+msgstr "Soubor \"{}\" neexistuje"
+
+#: bCNC/lib/bFileDialog.py:965
+msgid "Save As"
+msgstr "Uložit jako"
+
+#: bCNC/lib/bFileDialog.py:977
+msgid "File already exists"
+msgstr "Soubor již existuje"
+
+#: bCNC/lib/bFileDialog.py:978
+#, python-brace-format
+msgid "Overwrite existing file {}?"
+msgstr "Přepsat existující soubor {}?"
+
+#: bCNC/lib/bFileDialog.py:991
+msgid "Choose Directory"
+msgstr "Vybrat adresář"
+
+#: bCNC/plugins/arcfit.py:10
+msgid "ArcFit"
+msgstr "Oblouky"
+
+#: bCNC/plugins/arcfit.py:16
+msgid "G-Code arc-fit"
+msgstr "Proložení oblouky"
+
+#: bCNC/plugins/arcfit.py:37
+msgid "arc precision (mm)"
+msgstr "přesnost oblouku (mm)"
+
+#: bCNC/plugins/arcfit.py:38
+msgid "how precisely must arc fit. set to 0 to disable arc fitting"
+msgstr "jak přesně musí oblouk lícovat. 0 vypne prokládání oblouky"
+
+#: bCNC/plugins/arcfit.py:44
+msgid "line precision (mm)"
+msgstr "přesnost úsečky (mm)"
+
+#: bCNC/plugins/arcfit.py:46
+msgid ""
+"how precisely must line fit. set to 0 to disable line fitting, but at least "
+"some line fitting (0.001 to 0.01) might be needed to fix arcs, so they can "
+"be fit"
+msgstr ""
+"jak přesně musí úsečka lícovat. 0 vypne prokládání úsečkami, ale určité "
+"prokládání úsečkami (0.001 až 0.01) může být nutné pro opravu oblouků, aby "
+"je bylo možné proložit"
+
+#: bCNC/plugins/arcfit.py:49
+msgid "minimal number of segments to create arc"
+msgstr "minimální počet úseků pro vytvoření oblouku"
+
+#: bCNC/plugins/arcfit.py:93
+msgid "Generated: Arc fit"
+msgstr "Vygenerováno: oblouky"
+
+#: bCNC/plugins/bowl.py:14
+msgid "Bowl"
+msgstr "Miska"
+
+#: bCNC/plugins/bowl.py:105
+msgid "Generate a bowl cavity"
+msgstr "Generovat dutinu tvaru misky"
+
+#: bCNC/plugins/bowl.py:114
+msgid "Resolution (degrees)"
+msgstr "Rozlišení (stupně)"
+
+#: bCNC/plugins/bowl.py:115
+msgid "Progressive"
+msgstr "Postupně"
+
+#: bCNC/plugins/bowl.py:134
+msgid "Generated: BOWL"
+msgstr "Vygenerováno: MISKA"
+
+#: bCNC/plugins/bowl.py:136
+msgid "Error: Check the Bowl and End Mill parameters"
+msgstr "Chyba: zkontrolujte parametry misky a frézy"
+
+#: bCNC/plugins/box.py:18
+msgid "Box"
+msgstr "Krabice"
+
+#: bCNC/plugins/box.py:369
+msgid "Generate a finger box"
+msgstr "Generovat krabici s cinky"
+
+#: bCNC/plugins/box.py:377
+msgid "Internal Dimensions"
+msgstr "Vnitřní rozměry"
+
+#: bCNC/plugins/box.py:378
+msgid "Width Dx"
+msgstr "Šířka Dx"
+
+#: bCNC/plugins/box.py:379
+msgid "Depth Dy"
+msgstr "Hloubka Dy"
+
+#: bCNC/plugins/box.py:380
+msgid "Height Dz"
+msgstr "Výška Dz"
+
+#: bCNC/plugins/box.py:381
+msgid "Fingers Nx"
+msgstr "Cinky Nx"
+
+#: bCNC/plugins/box.py:382
+msgid "Fingers Ny"
+msgstr "Cinky Ny"
+
+#: bCNC/plugins/box.py:383
+msgid "Fingers Nz"
+msgstr "Cinky Nz"
+
+#: bCNC/plugins/box.py:384
+msgid "Profile"
+msgstr "Obrys"
+
+#: bCNC/plugins/box.py:385 bCNC/plugins/camProfile.py:131
+#: bCNC/plugins/trochoidal_3D.py:75 bCNC/plugins/trochoidPath.py:242
+msgid "Overcut"
+msgstr "Přeříznutí"
+
+#: bCNC/plugins/box.py:387
+msgid "Include Top Cover"
+msgstr "Včetně víka"
+
+#: bCNC/plugins/box.py:425
+msgid "Create finger BOX"
+msgstr "Vytvořit KRABICI s cinky"
+
+#: bCNC/plugins/box.py:427
+msgid "Generated: BOX with fingers"
+msgstr "Vygenerováno: KRABICE s cinky"
+
+#: bCNC/plugins/camProfile.py:103
+msgid "Perform a profile operation on selected code"
+msgstr "Provést frézování obrysu na vybraném kódu"
+
+#: bCNC/plugins/camProfile.py:117
+msgid "Size of this endmill will be used as offset distance"
+msgstr "Průměr této frézy se použije jako vzdálenost ekvidistanty"
+
+#: bCNC/plugins/camProfile.py:123 bCNC/plugins/pyrograph.py:46
+#: bCNC/plugins/trochoidal_3D.py:59 bCNC/plugins/trochoidPath.py:230
+msgid "Direction"
+msgstr "Směr"
+
+#: bCNC/plugins/camProfile.py:124
+msgid "Should we machine on inside or outside of the shape?"
+msgstr "Obrábět uvnitř, nebo vně tvaru?"
+
+#: bCNC/plugins/camProfile.py:126 bCNC/plugins/trochoidal_3D.py:64
+#: bCNC/plugins/trochoidPath.py:231
+msgid "Additional offset distance"
+msgstr "Dodatečné odsazení"
+
+#: bCNC/plugins/camProfile.py:132
+msgid "Sets if we want to overcut or not."
+msgstr "Určuje, zda přeříznout rohy."
+
+#: bCNC/plugins/camProfile.py:138
+msgid "Pocket"
+msgstr "Kapsa"
+
+#: bCNC/plugins/camProfile.py:140
+msgid ""
+"Generate pocket after profiling? Useful for making pockets with overcuts."
+msgstr "Generovat po obrysu kapsu? Užitečné pro kapsy s přeříznutím rohů."
+
+#: bCNC/plugins/camProfile.py:183
+msgid "Generate profile path"
+msgstr "Generovat obrysovou dráhu"
+
+#: bCNC/plugins/camProfile.py:241 bCNC/plugins/trochoidPath.py:211
+#, python-brace-format
+msgid "Profile block distance={:g}"
+msgstr "Obrys bloku, odsazení={:g}"
+
+#: bCNC/plugins/center.py:18
+msgid "Find center of bounding box"
+msgstr "Najít střed ohraničujícího obdélníku"
+
+#: bCNC/plugins/center.py:67
+msgid "Generated: Center"
+msgstr "Vygenerováno: střed"
+
+#: bCNC/plugins/closepath.py:11
+msgid "ClosePath"
+msgstr "Uzavřít dráhu"
+
+#: bCNC/plugins/closepath.py:41
+msgid "Close the path"
+msgstr "Uzavřít dráhu"
+
+#: bCNC/plugins/closepath.py:61
+msgid "Generated: Closepath"
+msgstr "Vygenerováno: uzavřená dráha"
+
+#: bCNC/plugins/cut.py:327
+msgid "Cut for the full stock thickness selected code"
+msgstr "Frézovat vybraný kód na celou tloušťku polotovaru"
+
+#: bCNC/plugins/cut.py:337 bCNC/plugins/driller.py:64 bCNC/plugins/drill.py:159
+#: bCNC/plugins/spirograph.py:121 bCNC/plugins/trochoidal_3D.py:81
+#: bCNC/plugins/trochoidPath.py:243
+msgid "Target Depth"
+msgstr "Cílová hloubka"
+
+#: bCNC/plugins/cut.py:345
+msgid "Cutting strategy"
+msgstr "Strategie obrábění"
+
+#: bCNC/plugins/cut.py:351
+msgid "Ramp length"
+msgstr "Délka rampy"
+
+#: bCNC/plugins/cut.py:353
+msgid ""
+"positive value = relative to tool diameter (5 to 10 probably makes sense), "
+"negative = absolute ramp distance (you probably don't need this). Also note "
+"that ramp can't currently be shorter than affected g-code segment."
+msgstr ""
+"kladná hodnota = relativně k průměru nástroje (5 až 10 má zřejmě smysl), "
+"záporná = absolutní délka rampy (zřejmě nepotřebujete). Pozor, rampa nyní "
+"nemůže být kratší než dotčený úsek G-kódu."
+
+#: bCNC/plugins/cut.py:360
+msgid "First cut at surface height"
+msgstr "První řez ve výšce povrchu"
+
+#: bCNC/plugins/cut.py:365
+msgid "Spring pass"
+msgstr "Bez přísuvu"
+
+#: bCNC/plugins/cut.py:367
+msgid ""
+"Do the last cut once more in opposite direction. Helix bottom is disabled in "
+"such case."
+msgstr ""
+"Poslední řez zopakovat v opačném směru. Spodní šroubovice je v tom případě "
+"vypnuta."
+
+#: bCNC/plugins/cut.py:375
+msgid "Exit strategy (useful for threads)"
+msgstr "Strategie výjezdu (pro závity)"
+
+#: bCNC/plugins/cut.py:377
+msgid "You should probably always use 'on path', unless you are threadmilling!"
+msgstr "Vždy použijte 'na dráze', pokud nefrézujete závity!"
+
+#: bCNC/plugins/cut.py:381
+msgid "Leave islands uncut"
+msgstr "Ostrovy nefrézovat"
+
+#: bCNC/plugins/cut.py:386
+msgid "Only leave selected islands uncut"
+msgstr "Nefrézovat jen vybrané ostrovy"
+
+#: bCNC/plugins/cut.py:392
+msgid "Compensate islands for cutter radius"
+msgstr "Korigovat ostrovy o poloměr frézy"
+
+#: bCNC/plugins/cut.py:394
+msgid ""
+"Add additional margin/offset around islands to compensate for endmill "
+"radius. This is automatically done for all islands if they are marked as "
+"tabs."
+msgstr ""
+"Přidat kolem ostrovů dodatečný přídavek/odsazení pro kompenzaci poloměru "
+"frézy. U ostrovů označených jako můstky se to provádí automaticky."
+
+#: bCNC/plugins/cut.py:399
+msgid "Cut contours of selected islands"
+msgstr "Frézovat obrysy vybraných ostrovů"
+
+#: bCNC/plugins/cut.py:431 bCNC/plugins/cut.py:492
+msgid "CUT selected paths"
+msgstr "FRÉZOVAT vybrané dráhy"
+
+#: bCNC/plugins/difference.py:17
+msgid "Difference"
+msgstr "Rozdíl"
+
+#: bCNC/plugins/difference.py:23
+msgid "Difference of two shapes"
+msgstr "Rozdíl dvou tvarů"
+
+#: bCNC/plugins/difference.py:97
+msgid "Generated: Diff"
+msgstr "Vygenerováno: rozdíl"
+
+#: bCNC/plugins/direction.py:86
+msgid "Change cut direction"
+msgstr "Změnit směr obrábění"
+
+#: bCNC/plugins/direction.py:99 bCNC/plugins/direction.py:114
+msgid "Direction command error"
+msgstr "Chyba příkazu směru"
+
+#: bCNC/plugins/direction.py:100 bCNC/plugins/direction.py:115
+#, python-brace-format
+msgid "Invalid direction {} specified"
+msgstr "Zadán neplatný směr {}"
+
+#: bCNC/plugins/dragknife.py:18
+msgid "DragKnife"
+msgstr "Tažný nůž"
+
+#: bCNC/plugins/dragknife.py:24
+msgid "Drag knife postprocessor"
+msgstr "Postprocesor pro tažný nůž"
+
+#: bCNC/plugins/dragknife.py:46
+msgid "dragknife offset"
+msgstr "posunutí nože"
+
+#: bCNC/plugins/dragknife.py:47
+msgid "distance from dragknife rotation center to the tip of the blade"
+msgstr "vzdálenost od osy otáčení tažného nože ke špičce čepele"
+
+#: bCNC/plugins/dragknife.py:53
+msgid "angle threshold"
+msgstr "mezní úhel"
+
+#: bCNC/plugins/dragknife.py:54
+msgid "do not perform pivot action for angles smaller than this"
+msgstr "neprovádět natočení u úhlů menších než tato hodnota"
+
+#: bCNC/plugins/dragknife.py:60
+msgid "swivel height"
+msgstr "výška natočení"
+
+#: bCNC/plugins/dragknife.py:62
+msgid ""
+"retract to this height for pivots (useful for thick materials, you should "
+"enter number slightly lower than material thickness)"
+msgstr ""
+"výška pro odjetí při natočení (užitečné u silných materiálů, zadejte číslo o "
+"něco menší než tloušťka materiálu)"
+
+#: bCNC/plugins/dragknife.py:69
+msgid "initial direction"
+msgstr "počáteční směr"
+
+#: bCNC/plugins/dragknife.py:71
+msgid ""
+"direction that knife blade is facing before and after cut. Eg.: if you set "
+"this to X+, then the knife's rotation axis should be on the right side of "
+"the tip. Meaning that the knife is ready to cut towards right immediately "
+"without pivoting. If you cut multiple shapes in single operation, it's "
+"important to have this set consistently across all of them."
+msgstr ""
+"směr, kterým čepel nože míří před řezem a po něm. Např.: nastavíte-li X+, "
+"měla by být osa otáčení nože vpravo od špičky. Nůž je tak ihned připraven "
+"řezat doprava bez natočení. Řežete-li v jedné operaci více tvarů, je "
+"důležité mít toto nastavení u všech stejné."
+
+#: bCNC/plugins/dragknife.py:74
+msgid "feedrate"
+msgstr "posuv"
+
+#: bCNC/plugins/dragknife.py:79
+msgid "path overcut"
+msgstr "přejetí dráhy"
+
+#: bCNC/plugins/dragknife.py:81
+msgid "continue along closed path start; helps close dragknife cuts"
+msgstr ""
+"pokračovat přes začátek uzavřené dráhy; pomáhá uzavřít řezy tažným nožem"
+
+#: bCNC/plugins/dragknife.py:88
+msgid "simulate"
+msgstr "simulovat"
+
+#: bCNC/plugins/dragknife.py:90
+msgid ""
+"Use this option to simulate cuting of dragknife path. Resulting shape will "
+"reflect what shape will actually be cut. This should reverse the dragknife "
+"procedure and give you back the original shape from g-code that was "
+"previously processed for dragknife."
+msgstr ""
+"Tato volba simuluje řezání dráhy tažného nože. Výsledný tvar odpovídá tomu, "
+"co se skutečně vyřízne. Mělo by to obrátit postup tažného nože a vrátit "
+"původní tvar z G-kódu, který byl dříve upraven pro tažný nůž."
+
+#: bCNC/plugins/dragknife.py:97
+msgid "simulation precision"
+msgstr "přesnost simulace"
+
+#: bCNC/plugins/dragknife.py:99
+msgid ""
+"Simulation is currently approximated by using lots of short lines. This is "
+"the length of these lines."
+msgstr ""
+"Simulace se nyní aproximuje mnoha krátkými úsečkami. Toto je jejich délka."
+
+#: bCNC/plugins/dragknife.py:106
+msgid "pause / dwell"
+msgstr "pauza / prodleva"
+
+#: bCNC/plugins/dragknife.py:108
+msgid ""
+"On some machines the solenoid that drops and lifts the knife simply isn't "
+"fast enough, which leaves uncut segments when the knife enters a cut and "
+"leaves scratches when the knife exits a cut. Use this variable to add delay "
+"after the knife is droppend/lifted to allow the solenoid to catch up."
+msgstr ""
+"Na některých strojích není solenoid, který spouští a zvedá nůž, dost rychlý, "
+"takže při vstupu nože do řezu zůstanou nevyříznuté úseky a při výstupu "
+"škrábance. Touto hodnotou přidáte prodlevu po spuštění/zvednutí nože, aby "
+"solenoid stihl reagovat."
+
+#: bCNC/plugins/dragknife.py:262
+msgid "Generated: Dragknife"
+msgstr "Vygenerováno: tažný nůž"
+
+#: bCNC/plugins/driller.py:19
+msgid "Driller"
+msgstr "Vrtání"
+
+#: bCNC/plugins/driller.py:54
+msgid "Create holes along selected blocks"
+msgstr "Vytvořit díry podél vybraných bloků"
+
+#: bCNC/plugins/driller.py:63
+msgid "Distance between holes"
+msgstr "Rozteč děr"
+
+#: bCNC/plugins/driller.py:65
+msgid "Peck, 0 means None"
+msgstr "Krok vrtání, 0 = vypnuto"
+
+#: bCNC/plugins/driller.py:66
+msgid "Dwell time, 0 means None"
+msgstr "Prodleva, 0 = vypnuto"
+
+#: bCNC/plugins/driller.py:67
+msgid "Use anchor"
+msgstr "Použít kotvu"
+
+#: bCNC/plugins/driller.py:68
+msgid "Excellon-File"
+msgstr "Soubor Excellon"
+
+#: bCNC/plugins/driller.py:69
+msgid "M3 for laser (settings below)"
+msgstr "M3 pro laser (nastavení níže)"
+
+#: bCNC/plugins/driller.py:74
+msgid "Feed rapid G0"
+msgstr "Rychloposuv G0"
+
+#: bCNC/plugins/driller.py:81
+msgid "Laser power minimum"
+msgstr "Minimální výkon laseru"
+
+#: bCNC/plugins/driller.py:88
+msgid "Laser power maximum"
+msgstr "Maximální výkon laseru"
+
+#: bCNC/plugins/driller.py:252
+msgid "Driller abort: Distance must be > 0"
+msgstr "Vrtání přerušeno: rozteč musí být > 0"
+
+#: bCNC/plugins/driller.py:256
+msgid "Driller abort: Peck must be >= 0"
+msgstr "Vrtání přerušeno: krok vrtání musí být >= 0"
+
+#: bCNC/plugins/driller.py:261
+msgid "Driller abort: Dwell time >= 0, here time runs only forward!"
+msgstr "Vrtání přerušeno: prodleva >= 0, čas tu běží jen dopředu!"
+
+#: bCNC/plugins/driller.py:269
+msgid "Driller abort: Excellon-File not a file"
+msgstr "Vrtání přerušeno: Excellon-File není soubor"
+
+#: bCNC/plugins/driller.py:279
+msgid "Driller abort: Please select some path"
+msgstr "Vrtání přerušeno: vyberte nějakou dráhu"
+
+#: bCNC/plugins/driller.py:417
+#, python-brace-format
+msgid "Generated Driller: {} holes"
+msgstr "Vygenerováno vrtání: {} děr"
+
+#: bCNC/plugins/drillmark.py:23
+msgid ""
+"This plugin is for creating drilling marks with a laser engraver\n"
+"        for manual drilling"
+msgstr ""
+"Tento plugin vytváří laserovým gravírovačem značky\n"
+"        pro ruční vrtání"
+
+#: bCNC/plugins/drillmark.py:44
+msgid "Drill mark size"
+msgstr "Velikost značky"
+
+#: bCNC/plugins/drillmark.py:46
+msgid "Mark X center"
+msgstr "Střed značky X"
+
+#: bCNC/plugins/drillmark.py:47
+msgid "Mark Y center"
+msgstr "Střed značky Y"
+
+#: bCNC/plugins/drillmark.py:48
+msgid "Burn time for drillmark"
+msgstr "Doba vypalování značky"
+
+#: bCNC/plugins/drillmark.py:49
+msgid "Burn power for drillmark"
+msgstr "Výkon vypalování značky"
+
+#: bCNC/plugins/drillmark.py:50
+msgid "Mark drawing power"
+msgstr "Výkon kreslení značky"
+
+#: bCNC/plugins/drillmark.py:56
+msgid "Type of the mark"
+msgstr "Typ značky"
+
+#: bCNC/plugins/drillmark.py:58
+msgid "Ring mark (d/2)"
+msgstr "Kroužek (d/2)"
+
+#: bCNC/plugins/drillmark.py:317
+msgid "Manual drill mark"
+msgstr "Značka pro ruční vrtání"
+
+#: bCNC/plugins/drillmark.py:319
+msgid "Generated: Manual drillmark"
+msgstr "Vygenerováno: značka pro ruční vrtání"
+
+#: bCNC/plugins/drill.py:149
+msgid "Insert a drill cycle on current objects/location"
+msgstr "Vložit vrtací cyklus na aktuální objekty/polohu"
+
+#: bCNC/plugins/drill.py:158
+msgid "Drill in center only"
+msgstr "Vrtat jen ve středu"
+
+#: bCNC/plugins/drill.py:160
+msgid "Peck depth"
+msgstr "Krok vrtání"
+
+#: bCNC/plugins/drill.py:161
+msgid "Dwell (s)"
+msgstr "Prodleva (s)"
+
+#: bCNC/plugins/drill.py:162
+msgid "Distance (mm)"
+msgstr "Vzdálenost (mm)"
+
+#: bCNC/plugins/drill.py:163
+msgid "Number"
+msgstr "Počet"
+
+#: bCNC/plugins/drill.py:217
+msgid "DRILL selected points"
+msgstr "VRTAT vybrané body"
+
+#: bCNC/plugins/endmilloffset.py:13
+msgid "Offset"
+msgstr "Odsazení"
+
+#: bCNC/plugins/endmilloffset.py:174 bCNC/plugins/endmilloffset.py:182
+#: bCNC/plugins/endmilloffset.py:190 bCNC/plugins/endmilloffset.py:198
+#: bCNC/plugins/endmilloffset.py:206 bCNC/plugins/endmilloffset.py:214
+#: bCNC/plugins/endmilloffset.py:222 bCNC/plugins/endmilloffset.py:573
+#: bCNC/plugins/pocket.py:121
+msgid "Generate pocket path"
+msgstr "Generovat dráhu kapsy"
+
+#: bCNC/plugins/endmilloffset.py:429
+msgid "Generate a pocket or profile for selected shape (regarding islands)"
+msgstr "Generovat kapsu nebo obrys pro vybraný tvar (s ohledem na ostrovy)"
+
+#: bCNC/plugins/endmilloffset.py:443
+msgid "Operation"
+msgstr "Operace"
+
+#: bCNC/plugins/endmilloffset.py:445
+msgid ""
+"indicates the number of profile passes (single,custom number,full pocket)"
+msgstr "určuje počet obrysových průchodů (jeden, vlastní počet, celá kapsa)"
+
+#: bCNC/plugins/endmilloffset.py:452
+msgid "Custom offset count"
+msgstr "Vlastní počet obrysů"
+
+#: bCNC/plugins/endmilloffset.py:454
+msgid ""
+"Number of contours (Custom offset count) : indicates the number of contours "
+"if custom selected. MAX:"
+msgstr ""
+"Počet obrysů (vlastní počet): určuje počet obrysů, je-li zvolen vlastní. MAX:"
+
+#: bCNC/plugins/endmilloffset.py:462
+msgid "Offset side"
+msgstr "Strana odsazení"
+
+#: bCNC/plugins/endmilloffset.py:463
+msgid "indicates the direction (inside / outside) for making profiles"
+msgstr "určuje stranu (uvnitř / vně) pro tvorbu obrysů"
+
+#: bCNC/plugins/endmilloffset.py:469
+msgid "Climb milling"
+msgstr "Sousledné frézování"
+
+#: bCNC/plugins/endmilloffset.py:471
+msgid ""
+"This can be used to switch between Conventional and Climb milling. If unsure "
+"use Convetional (default)."
+msgstr ""
+"Přepíná mezi nesousledným a sousledným frézováním. Pokud si nejste jisti, "
+"použijte nesousledné (výchozí)."
+
+#: bCNC/plugins/endmilloffset.py:478
+msgid "Additional offset (mm)"
+msgstr "Dodatečné odsazení (mm)"
+
+#: bCNC/plugins/endmilloffset.py:479
+msgid "acts like a tool corrector inside the profile"
+msgstr "funguje jako korekce nástroje uvnitř obrysu"
+
+#: bCNC/plugins/endmilloffset.py:485
+msgid "Overcut corners"
+msgstr "Přeříznutí rohů"
+
+#: bCNC/plugins/endmilloffset.py:487 bCNC/plugins/endmilloffset.py:496
+msgid ""
+"Tabs are always ignored. You can select if all islands are active, none, or "
+"only selected"
+msgstr ""
+"Můstky se vždy ignorují. Lze zvolit, zda jsou aktivní všechny ostrovy, "
+"žádné, nebo jen vybrané"
+
+#: bCNC/plugins/endmilloffset.py:494
+msgid "Island behaviour"
+msgstr "Chování ostrovů"
+
+#: bCNC/plugins/endmilloffset.py:503
+msgid "Link segments"
+msgstr "Propojit úseky"
+
+#: bCNC/plugins/endmilloffset.py:505
+msgid ""
+"Currently there is some weird behaviour sometimes when trying to link "
+"segments of pocket internally, so it can be disabled using this option. This "
+"workaround should be fixed and removed in future."
+msgstr ""
+"Při pokusu o vnitřní propojení úseků kapsy nyní někdy dochází k podivnému "
+"chování, proto lze tuto volbou vypnout. Toto obejití by mělo být v budoucnu "
+"opraveno a odstraněno."
+
+#: bCNC/plugins/endmilloffset.py:567 bCNC/plugins/pocket.py:115
+msgid "Open paths"
+msgstr "Otevřené dráhy"
+
+#: bCNC/plugins/endmilloffset.py:567 bCNC/plugins/pocket.py:115
+#, python-brace-format
+msgid "WARNING: {}"
+msgstr "UPOZORNĚNÍ: {}"
+
+#: bCNC/plugins/flatpath.py:11
+msgid "FlatPath"
+msgstr "Plochá dráha"
+
+#: bCNC/plugins/flatpath.py:17
+msgid "Flatten the path"
+msgstr "Zploštit dráhu"
+
+#: bCNC/plugins/flatpath.py:45
+msgid "Generated: Flat"
+msgstr "Vygenerováno: plochá"
+
+#: bCNC/plugins/flatten.py:13
+msgid "Flatten"
+msgstr "Zarovnat"
+
+#: bCNC/plugins/flatten.py:43
+msgid "Flatten abort: Cut Direction is undefined"
+msgstr "Zarovnání přerušeno: směr obrábění není definován"
+
+#: bCNC/plugins/flatten.py:47
+msgid "Flatten abort: Pocket Type is undefined"
+msgstr "Zarovnání přerušeno: typ kapsy není definován"
+
+#: bCNC/plugins/flatten.py:52
+msgid "Flatten abort: Flatten Area dimensions must be > 0"
+msgstr "Zarovnání přerušeno: rozměry oblasti musí být > 0"
+
+#: bCNC/plugins/flatten.py:58
+msgid "Flatten abort: Hey this is only for subtractive machine! Check depth!"
+msgstr ""
+"Zarovnání přerušeno: tohle je jen pro úběrové stroje! Zkontrolujte hloubku!"
+
+#: bCNC/plugins/flatten.py:98
+msgid "Flatten abort: Flatten area is too small for this End Mill."
+msgstr "Zarovnání přerušeno: oblast je pro tuto frézu příliš malá."
+
+#: bCNC/plugins/flatten.py:280
+msgid "Flatten an area in different ways"
+msgstr "Zarovnat plochu různými způsoby"
+
+#: bCNC/plugins/flatten.py:288 bCNC/plugins/spiral.py:468
+msgid "X start"
+msgstr "Začátek X"
+
+#: bCNC/plugins/flatten.py:289 bCNC/plugins/spiral.py:469
+msgid "Y start"
+msgstr "Začátek Y"
+
+#: bCNC/plugins/flatten.py:290
+msgid "Width to flatten"
+msgstr "Šířka zarovnání"
+
+#: bCNC/plugins/flatten.py:291
+msgid "Height to flatten"
+msgstr "Výška zarovnání"
+
+#: bCNC/plugins/flatten.py:292
+msgid "Depth to flatten"
+msgstr "Hloubka zarovnání"
+
+#: bCNC/plugins/flatten.py:293
+msgid "Raster border"
+msgstr "Okraj rastru"
+
+#: bCNC/plugins/flatten.py:297
+msgid "Cut Direction"
+msgstr "Směr obrábění"
+
+#: bCNC/plugins/flatten.py:298
+msgid "Pocket type"
+msgstr "Typ kapsy"
+
+#: bCNC/plugins/flatten.py:327
+msgid "Flatten: Generated flatten surface"
+msgstr "Zarovnání: vygenerována zarovnaná plocha"
+
+#: bCNC/plugins/function_plot.py:8
+msgid "Function"
+msgstr "Funkce"
+
+#: bCNC/plugins/function_plot.py:14
+msgid "Generates gcode from a formula"
+msgstr "Generuje G-kód podle vzorce"
+
+#: bCNC/plugins/function_plot.py:24
+msgid "Formula"
+msgstr "Vzorec"
+
+#: bCNC/plugins/function_plot.py:25
+msgid "Resolution"
+msgstr "Rozlišení"
+
+#: bCNC/plugins/function_plot.py:26
+msgid "Range of X"
+msgstr "Rozsah X"
+
+#: bCNC/plugins/function_plot.py:27
+msgid "Range of Y"
+msgstr "Rozsah Y"
+
+#: bCNC/plugins/function_plot.py:28
+msgid "Center X coordinate"
+msgstr "Souřadnice X středu"
+
+#: bCNC/plugins/function_plot.py:29
+msgid "Center Y coordinate"
+msgstr "Souřadnice Y středu"
+
+#: bCNC/plugins/function_plot.py:30
+msgid "X dimension"
+msgstr "Rozměr X"
+
+#: bCNC/plugins/function_plot.py:31
+msgid "Y dimension"
+msgstr "Rozměr Y"
+
+#: bCNC/plugins/function_plot.py:32
+msgid "X number line xpacing"
+msgstr "Rozteč čísel na ose X"
+
+#: bCNC/plugins/function_plot.py:33
+msgid "Y number line xpacing"
+msgstr "Rozteč čísel na ose Y"
+
+#: bCNC/plugins/function_plot.py:34
+msgid "Small line length"
+msgstr "Délka malé čárky"
+
+#: bCNC/plugins/function_plot.py:35
+msgid "Draw coordinate system?"
+msgstr "Kreslit souřadný systém?"
+
+#: bCNC/plugins/function_plot.py:110
+msgid "Warning: "
+msgstr "Upozornění: "
+
+#: bCNC/plugins/function_plot.py:273
+msgid "Generated function graph"
+msgstr "Vygenerován graf funkce"
+
+#: bCNC/plugins/halftone.py:15
+msgid "Halftone"
+msgstr "Polotón"
+
+#: bCNC/plugins/halftone.py:29
+msgid "Create halftone pattern from a picture"
+msgstr "Vytvořit polotónový vzor z obrázku"
+
+#: bCNC/plugins/halftone.py:38 bCNC/plugins/heightmap.py:78
+#: bCNC/plugins/pyrograph.py:48 bCNC/plugins/sketch.py:52
+msgid "Image to process"
+msgstr "Obrázek ke zpracování"
+
+#: bCNC/plugins/halftone.py:43 bCNC/plugins/sketch.py:57
+msgid "Channel to analyze"
+msgstr "Analyzovaný kanál"
+
+#: bCNC/plugins/halftone.py:45
+msgid "Invert Colors"
+msgstr "Invertovat barvy"
+
+#: bCNC/plugins/halftone.py:46
+msgid "Max draw size (Width or Height)"
+msgstr "Max. velikost kresby (šířka nebo výška)"
+
+#: bCNC/plugins/halftone.py:47
+msgid "Cell size"
+msgstr "Velikost buňky"
+
+#: bCNC/plugins/halftone.py:48
+msgid "Max diameter, cap limit"
+msgstr "Max. průměr, horní mez"
+
+#: bCNC/plugins/halftone.py:49
+msgid "Min diameter, cut off"
+msgstr "Min. průměr, oříznutí"
+
+#: bCNC/plugins/halftone.py:50
+msgid "Image rotation angle"
+msgstr "Úhel natočení obrázku"
+
+#: bCNC/plugins/halftone.py:51 bCNC/plugins/pyrograph.py:47
+#: bCNC/plugins/sketch.py:49
+msgid "Draw border"
+msgstr "Kreslit okraj"
+
+#: bCNC/plugins/halftone.py:52 bCNC/plugins/heightmap.py:65
+#: bCNC/plugins/pyrograph.py:39 bCNC/plugins/sketch.py:43
+#: bCNC/plugins/text.py:41
+msgid "Working Depth"
+msgstr "Pracovní hloubka"
+
+#: bCNC/plugins/halftone.py:53
+msgid "Generate for conical end mill"
+msgstr "Generovat pro kuželovou frézu"
+
+#: bCNC/plugins/halftone.py:109
+msgid "Halftone abort: This plugin requires PIL/Pillow to read image data"
+msgstr "Polotón přerušen: plugin vyžaduje PIL/Pillow ke čtení obrazových dat"
+
+#: bCNC/plugins/halftone.py:133
+msgid "Halftone abort: Size too small to draw anything!"
+msgstr "Polotón přerušen: příliš malá velikost, nelze nic nakreslit!"
+
+#: bCNC/plugins/halftone.py:138
+msgid "Halftone abort: Minimum diameter must be minor then Maximum"
+msgstr "Polotón přerušen: minimální průměr musí být menší než maximální"
+
+#: bCNC/plugins/halftone.py:144
+msgid "Halftone abort: Maximum diameter too small"
+msgstr "Polotón přerušen: maximální průměr je příliš malý"
+
+#: bCNC/plugins/halftone.py:148
+msgid "Halftone abort: Cell size too small"
+msgstr "Polotón přerušen: velikost buňky je příliš malá"
+
+#: bCNC/plugins/halftone.py:159
+msgid "Halftone abort: Angle in V-Cutting end mill is missing"
+msgstr "Polotón přerušen: chybí úhel V-frézy"
+
+#: bCNC/plugins/halftone.py:165
+msgid "Halftone abort: Conical path need V-Cutting end mill"
+msgstr "Polotón přerušen: kuželová dráha vyžaduje V-frézu"
+
+#: bCNC/plugins/halftone.py:173
+msgid "Halftone abort: Can't read image file"
+msgstr "Polotón přerušen: nelze načíst soubor obrázku"
+
+#: bCNC/plugins/halftone.py:285
+#, python-brace-format
+msgid "Generated Halftone size W={} x H={} x D={}, Total points: {}"
+msgstr "Vygenerován polotón, velikost Š={} x V={} x H={}, celkem bodů: {}"
+
+#: bCNC/plugins/heightmap.py:40
+msgid "Heightmap"
+msgstr "Reliéf"
+
+#: bCNC/plugins/heightmap.py:56
+msgid "Use a brightness map to create a variable Z path"
+msgstr "Vytvořit dráhu s proměnnou Z podle mapy jasu"
+
+#: bCNC/plugins/heightmap.py:66 bCNC/plugins/pyrograph.py:40
+#: bCNC/plugins/sketch.py:44
+msgid "Maximum size"
+msgstr "Maximální velikost"
+
+#: bCNC/plugins/heightmap.py:72
+msgid "ScanDir"
+msgstr "Směr sken."
+
+#: bCNC/plugins/heightmap.py:74
+msgid "Cut Top"
+msgstr "Frézovat vrch"
+
+#: bCNC/plugins/heightmap.py:75
+msgid "Cut Border"
+msgstr "Frézovat okraj"
+
+#: bCNC/plugins/heightmap.py:77
+msgid "Single pass"
+msgstr "Jeden průchod"
+
+#: bCNC/plugins/heightmap.py:89
+msgid "Heightmap abort: This plugin requires PIL/Pillow"
+msgstr "Reliéf přerušen: plugin vyžaduje PIL/Pillow"
+
+#: bCNC/plugins/heightmap.py:98
+msgid "Heightmap abort: Can't read image file"
+msgstr "Reliéf přerušen: nelze načíst soubor obrázku"
+
+#: bCNC/plugins/heightmap.py:102
+msgid "Heightmap abort: depth must be < 0"
+msgstr "Reliéf přerušen: hloubka musí být < 0"
+
+#: bCNC/plugins/heightmap.py:170
+msgid "Heightmap abort: angle not defined for selected End Mill"
+msgstr "Reliéf přerušen: pro vybranou frézu není definován úhel"
+
+#: bCNC/plugins/heightmap.py:400
+#, python-brace-format
+msgid "Generated Heightmap {} x {} x {}"
+msgstr "Vygenerován reliéf {} x {} x {}"
+
+#: bCNC/plugins/Helical_Descent.py:54
+msgid "This is my Helical Descent"
+msgstr "Šroubovicové zanoření"
+
+#: bCNC/plugins/Helical_Descent.py:76
+msgid "Selected Block"
+msgstr "Vybraný blok"
+
+#: bCNC/plugins/Helical_Descent.py:77
+msgid "X Initial"
+msgstr "Počáteční X"
+
+#: bCNC/plugins/Helical_Descent.py:78
+msgid "Y Initial"
+msgstr "Počáteční Y"
+
+#: bCNC/plugins/Helical_Descent.py:79
+msgid "Z Initial"
+msgstr "Počáteční Z"
+
+#: bCNC/plugins/Helical_Descent.py:80
+msgid "Diameter Cut"
+msgstr "Průměr řezu"
+
+#: bCNC/plugins/Helical_Descent.py:82
+msgid "Drop by lap"
+msgstr "Stoupání/ot."
+
+#: bCNC/plugins/Helical_Descent.py:83
+msgid "Final Depth"
+msgstr "Konečná hloubka"
+
+#: bCNC/plugins/Helical_Descent.py:84
+msgid "Z Feed Multiplier"
+msgstr "Násobitel posuvu Z"
+
+#: bCNC/plugins/Helical_Descent.py:90
+msgid "Helical Type"
+msgstr "Typ šroubovice"
+
+#: bCNC/plugins/Helical_Descent.py:92
+msgid "Entry and Exit"
+msgstr "Vstup a výstup"
+
+#: bCNC/plugins/Helical_Descent.py:93
+msgid "If Edge, Edge Clearance"
+msgstr "Při okraji: odstup od okraje"
+
+#: bCNC/plugins/Helical_Descent.py:94
+msgid "End in the Deep"
+msgstr "Skončit v hloubce"
+
+#: bCNC/plugins/Helical_Descent.py:170
+msgid "If block selected false, please make a value of x"
+msgstr "Není-li vybrán blok, zadejte hodnotu x"
+
+#: bCNC/plugins/Helical_Descent.py:174
+msgid "Helical Abort: Please select helical type"
+msgstr "Šroubovice přerušena: zvolte typ šroubovice"
+
+#: bCNC/plugins/Helical_Descent.py:178
+msgid "Helical Abort: Helix diameter must be greater than the end mill"
+msgstr "Šroubovice přerušena: průměr šroubovice musí být větší než fréza"
+
+#: bCNC/plugins/Helical_Descent.py:184
+msgid "Helical Abort: Helix diameter must be positive"
+msgstr "Šroubovice přerušena: průměr šroubovice musí být kladný"
+
+#: bCNC/plugins/Helical_Descent.py:188
+msgid "Helical Abort: Drop must be greater than 0"
+msgstr "Šroubovice přerušena: stoupání musí být větší než 0"
+
+#: bCNC/plugins/Helical_Descent.py:192
+msgid "Helical Abort: Z Feed Multiplier must be greater than 0"
+msgstr "Šroubovice přerušena: násobitel posuvu Z musí být větší než 0"
+
+#: bCNC/plugins/Helical_Descent.py:198
+msgid "Helical Abort: Please select Entry and Exit type"
+msgstr "Šroubovice přerušena: zvolte typ vstupu a výstupu"
+
+#: bCNC/plugins/Helical_Descent.py:203
+msgid "Helical Abort: Entry Edge Clearence may be positive"
+msgstr "Šroubovice přerušena: odstup od okraje při vstupu musí být kladný"
+
+#: bCNC/plugins/Helical_Descent.py:233
+msgid "Helical abort: Please select some path"
+msgstr "Šroubovice přerušena: vyberte nějakou dráhu"
+
+#: bCNC/plugins/Helical_Descent.py:450
+msgid "Generated: Helical_Descent Result"
+msgstr "Vygenerováno: šroubovicové zanoření"
+
+#: bCNC/plugins/hilbert.py:14
+msgid "Hilbert"
+msgstr "Hilbert"
+
+#: bCNC/plugins/hilbert.py:103
+msgid "Create a Hilbert path"
+msgstr "Vytvořit Hilbertovu křivku"
+
+#: bCNC/plugins/hilbert.py:113 bCNC/plugins/zigzag.py:111
+msgid "Depth"
+msgstr "Hloubka"
+
+#: bCNC/plugins/hilbert.py:130
+msgid "Hilbert abort: verify the size"
+msgstr "Hilbert přerušen: zkontrolujte velikost"
+
+#: bCNC/plugins/hilbert.py:135
+msgid "Hilbert abort: depth must be minor or equal to zero"
+msgstr "Hilbert přerušen: hloubka musí být menší nebo rovna nule"
+
+#: bCNC/plugins/hilbert.py:145
+msgid "Generated: Hilbert"
+msgstr "Vygenerováno: Hilbert"
+
+#: bCNC/plugins/inkscape.py:21
+msgid "Inkscape"
+msgstr "Inkscape"
+
+#: bCNC/plugins/inkscape.py:92
+msgid "Postprocess Inkscape g-code"
+msgstr "Upravit G-kód z Inkscape"
+
+#: bCNC/plugins/inkscape.py:107
+msgid "Postprocessed: Inkscape"
+msgstr "Upraveno: Inkscape"
+
+#: bCNC/plugins/intersection.py:17
+msgid "Intersection"
+msgstr "Průnik"
+
+#: bCNC/plugins/intersection.py:23
+msgid "Intersection of two shapes"
+msgstr "Průnik dvou tvarů"
+
+#: bCNC/plugins/intersection.py:73
+msgid "Generated: Intersect"
+msgstr "Vygenerováno: průnik"
+
+#: bCNC/plugins/involuteGear.py:16
+msgid "involuteGear"
+msgstr "Evolventní ozubení"
+
+#: bCNC/plugins/involuteGear.py:227
+msgid "Generate involute gears"
+msgstr "Generovat evolventní ozubená kola"
+
+#: bCNC/plugins/involuteGear.py:235
+msgid "No of teeth"
+msgstr "Počet zubů"
+
+#: bCNC/plugins/involuteGear.py:236
+msgid "Module"
+msgstr "Modul"
+
+#: bCNC/plugins/involuteGear.py:237
+msgid "x External Gear"
+msgstr "x vnější ozubení"
+
+#: bCNC/plugins/involuteGear.py:238
+msgid "use default parameters"
+msgstr "použít výchozí parametry"
+
+#: bCNC/plugins/involuteGear.py:239
+msgid "Pressure angle"
+msgstr "Úhel záběru"
+
+#: bCNC/plugins/involuteGear.py:240
+msgid "Addendum coeff"
+msgstr "Součinitel výšky hlavy"
+
+#: bCNC/plugins/involuteGear.py:241
+msgid "Dedendum coeff"
+msgstr "Součinitel výšky paty"
+
+#: bCNC/plugins/involuteGear.py:242
+msgid "fillet coeff"
+msgstr "souč. zaoblení"
+
+#: bCNC/plugins/involuteGear.py:243
+msgid "shiftCoeff"
+msgstr "souč. posunutí"
+
+#: bCNC/plugins/involuteGear.py:271
+msgid "Create involute GEAR"
+msgstr "Vytvořit evolventní KOLO"
+
+#: bCNC/plugins/involuteGear.py:273
+msgid "Generated: involute GEAR"
+msgstr "Vygenerováno: evolventní KOLO"
+
+#: bCNC/plugins/island.py:38
+msgid "Toggle island"
+msgstr "Přepnout ostrov"
+
+#: bCNC/plugins/jigsaw.py:369
+msgid "Jigsaw puzzle generator"
+msgstr "Generátor puzzle"
+
+#: bCNC/plugins/jigsaw.py:377
+msgid "Board width"
+msgstr "Šířka desky"
+
+#: bCNC/plugins/jigsaw.py:378
+msgid "Board height"
+msgstr "Výška desky"
+
+#: bCNC/plugins/jigsaw.py:379
+msgid "Piece count"
+msgstr "Počet dílků"
+
+#: bCNC/plugins/jigsaw.py:380
+msgid "Random seed"
+msgstr "Náhodné semínko"
+
+#: bCNC/plugins/jigsaw.py:381
+msgid "Difference between pieces"
+msgstr "Rozdíl mezi dílky"
+
+#: bCNC/plugins/jigsaw.py:385
+msgid "Shape of the tap"
+msgstr "Tvar zámku"
+
+#: bCNC/plugins/jigsaw.py:402
+msgid "Generating puzzle..."
+msgstr "Generuji puzzle..."
+
+#: bCNC/plugins/jigsaw.py:418
+#, python-brace-format
+msgid "Jigsaw puzzle generated in {}s"
+msgstr "Puzzle vygenerováno za {}s"
+
+#: bCNC/plugins/jigsaw.py:421
+msgid "Error: Check the parameters and your endmill config"
+msgstr "Chyba: zkontrolujte parametry a nastavení frézy"
+
+#: bCNC/plugins/LaserCut.py:11
+msgid "LaserCut"
+msgstr "Laser. řez"
+
+#: bCNC/plugins/LaserCut.py:87
+msgid "Set laser mode,feed rate and power level"
+msgstr "Nastavit režim laseru, rychlost posuvu a výkon"
+
+#: bCNC/plugins/LaserCut.py:101
+msgid "XYZ feed rate (F parm)"
+msgstr "Rychlost posuvu XYZ (parametr F)"
+
+#: bCNC/plugins/LaserCut.py:102
+msgid "Power level (S parm)"
+msgstr "Úroveň výkonu (parametr S)"
+
+#: bCNC/plugins/LaserCut.py:103
+msgid "Laser mode"
+msgstr "Režim laseru"
+
+#: bCNC/plugins/LaserCut.py:104
+msgid "Block count"
+msgstr "Počet bloků"
+
+#: bCNC/plugins/LaserCut.py:105
+msgid "Z start position"
+msgstr "Počáteční poloha Z"
+
+#: bCNC/plugins/LaserCut.py:106
+msgid "Z down step"
+msgstr "Krok Z dolů"
+
+#: bCNC/plugins/LaserCut.py:107
+msgid "Backup original blocks"
+msgstr "Zálohovat původní bloky"
+
+#: bCNC/plugins/LaserCut.py:316
+msgid "Processing block #"
+msgstr "Zpracovávám blok č."
+
+#: bCNC/plugins/LaserCut.py:404 bCNC/plugins/LaserCut.py:454
+msgid "Lasercut error"
+msgstr "Chyba laser. řezu"
+
+#: bCNC/plugins/LaserCut.py:404
+msgid ""
+"Please activate 'Laser Cutter' in the CNC configuration panel and restart "
+"bCNC."
+msgstr ""
+"Aktivujte prosím 'Laserová řezačka' v konfiguraci CNC a restartujte bCNC."
+
+#: bCNC/plugins/LaserCut.py:454
+msgid "No valid block selected."
+msgstr "Nebyl vybrán žádný platný blok."
+
+#: bCNC/plugins/LaserCut.py:462
+msgid " block(s) updated."
+msgstr " blok(ů) aktualizováno."
+
+#: bCNC/plugins/linearize.py:10
+msgid "Linearize"
+msgstr "Linearizace"
+
+#: bCNC/plugins/linearize.py:16
+msgid "G-Code linearizer"
+msgstr "Linearizace G-kódu"
+
+#: bCNC/plugins/linearize.py:37
+msgid "segment size"
+msgstr "velikost úseku"
+
+#: bCNC/plugins/linearize.py:39
+msgid ""
+"Maximal length of resulting lines, smaller number means more precise output "
+"and longer g-code. Length will be automatically truncated to be even across "
+"whole subdivided segment."
+msgstr ""
+"Maximální délka výsledných úseček; menší číslo znamená přesnější výstup a "
+"delší G-kód. Délka se automaticky zkrátí, aby byla rovnoměrná v celém "
+"děleném úseku."
+
+#: bCNC/plugins/linearize.py:46
+msgid "subdiv lines"
+msgstr "dělit úsečky"
+
+#: bCNC/plugins/linearize.py:48
+msgid ""
+"Also subdivide the lines. Otherwise only arcs and splines will be subdivided"
+msgstr "Dělit i úsečky. Jinak se dělí jen oblouky a spliny"
+
+#: bCNC/plugins/linearize.py:87
+msgid "Generated: Linearize"
+msgstr "Vygenerováno: linearizace"
+
+#: bCNC/plugins/midi2cnc.py:32
+msgid "Sound your machine from a midi file"
+msgstr "Rozeznít stroj podle souboru MIDI"
+
+#: bCNC/plugins/midi2cnc.py:61
+msgid "Pulse per unit for X"
+msgstr "Pulzů na jednotku pro X"
+
+#: bCNC/plugins/midi2cnc.py:62
+msgid "Pulse per unit for Y"
+msgstr "Pulzů na jednotku pro Y"
+
+#: bCNC/plugins/midi2cnc.py:63
+msgid "Pulse per unit for Z"
+msgstr "Pulzů na jednotku pro Z"
+
+#: bCNC/plugins/midi2cnc.py:64
+msgid "Maximum X travel"
+msgstr "Maximální pojezd X"
+
+#: bCNC/plugins/midi2cnc.py:65
+msgid "Maximum Y travel"
+msgstr "Maximální pojezd Y"
+
+#: bCNC/plugins/midi2cnc.py:66
+msgid "Maximum Z travel"
+msgstr "Maximální pojezd Z"
+
+#: bCNC/plugins/midi2cnc.py:70
+msgid "Axis to be used"
+msgstr "Použité osy"
+
+#: bCNC/plugins/midi2cnc.py:71
+msgid "Midi to process"
+msgstr "MIDI ke zpracování"
+
+#: bCNC/plugins/midi2cnc.py:116
+msgid "Error: This plugin requires midiparser.py"
+msgstr "Chyba: plugin vyžaduje midiparser.py"
+
+#: bCNC/plugins/midi2cnc.py:155
+msgid "Error: Sorry can't parse the Midi file."
+msgstr "Chyba: soubor MIDI bohužel nelze zpracovat."
+
+#: bCNC/plugins/midi2cnc.py:345
+msgid "Generated Midi2CNC, ready to play?"
+msgstr "Midi2CNC vygenerováno, přehrát?"
+
+#: bCNC/plugins/pocket.py:77
+msgid "Perform a pocket operation on selected code"
+msgstr "Provést frézování kapsy na vybraném kódu"
+
+#: bCNC/plugins/pyrograph.py:13
+msgid "Pyrograph"
+msgstr "Pyrograf"
+
+#: bCNC/plugins/pyrograph.py:29
+msgid "Create a variable feed path based upon image brightness"
+msgstr "Vytvořit dráhu s proměnným posuvem podle jasu obrázku"
+
+#: bCNC/plugins/pyrograph.py:38
+msgid "Pyrograph tip size"
+msgstr "Velikost hrotu pyrografu"
+
+#: bCNC/plugins/pyrograph.py:41
+msgid "Minimum feed"
+msgstr "Minimální posuv"
+
+#: bCNC/plugins/pyrograph.py:42
+msgid "Maximum feed"
+msgstr "Maximální posuv"
+
+#: bCNC/plugins/pyrograph.py:58
+msgid "Pyrograph abort: This plugin requires PIL/Pillow"
+msgstr "Pyrograf přerušen: plugin vyžaduje PIL/Pillow"
+
+#: bCNC/plugins/pyrograph.py:76
+msgid "Pyrograph abort: please define a scan Direction"
+msgstr "Pyrograf přerušen: zadejte směr skenování"
+
+#: bCNC/plugins/pyrograph.py:80
+msgid "Pyrograph abort: Tool Size must be > 0"
+msgstr "Pyrograf přerušen: velikost nástroje musí být > 0"
+
+#: bCNC/plugins/pyrograph.py:85
+msgid "Pyrograph abort: Please check feed rate parameters"
+msgstr "Pyrograf přerušen: zkontrolujte parametry posuvu"
+
+#: bCNC/plugins/pyrograph.py:97
+msgid "Pyrograph abort: Can't read image file"
+msgstr "Pyrograf přerušen: nelze načíst soubor obrázku"
+
+#: bCNC/plugins/pyrograph.py:212
+#, python-brace-format
+msgid "Generated Pyrograph W={:g} x H={:g} x D={:g}"
+msgstr "Vygenerován pyrograf Š={:g} x V={:g} x H={:g}"
+
+#: bCNC/plugins/Random.py:14
+msgid "Random"
+msgstr "Náhodné"
+
+#: bCNC/plugins/Random.py:21 bCNC/plugins/tile.py:19
+msgid "Generate replicas of selected code"
+msgstr "Generovat kopie vybraného kódu"
+
+#: bCNC/plugins/Random.py:43 bCNC/plugins/simpleRotate.py:47
+#: bCNC/plugins/simpleTranslate.py:45 bCNC/plugins/tile.py:43
+msgid "Tile error"
+msgstr "Chyba pole"
+
+#: bCNC/plugins/Random.py:44 bCNC/plugins/simpleRotate.py:48
+#: bCNC/plugins/simpleTranslate.py:46 bCNC/plugins/tile.py:43
+msgid "No g-code blocks selected"
+msgstr "Nejsou vybrány žádné bloky G-kódu"
+
+#: bCNC/plugins/Random.py:79 bCNC/plugins/tile.py:83
+msgid "Tiled selected blocks"
+msgstr "Z vybraných bloků vytvořeno pole"
+
+#: bCNC/plugins/reverse.py:47
+msgid "Reverse cut direction"
+msgstr "Obrátit směr obrábění"
+
+#: bCNC/plugins/scaling.py:19
+msgid "Scaling"
+msgstr "Měřítko"
+
+#: bCNC/plugins/scaling.py:27
+msgid "Scaling the selected block"
+msgstr "Změna měřítka vybraného bloku"
+
+#: bCNC/plugins/scaling.py:36
+msgid "X Scale"
+msgstr "Měřítko X"
+
+#: bCNC/plugins/scaling.py:37
+msgid "Y Scale"
+msgstr "Měřítko Y"
+
+#: bCNC/plugins/scaling.py:38
+msgid "Z Scale"
+msgstr "Měřítko Z"
+
+#: bCNC/plugins/scaling.py:39
+msgid "X Y Center"
+msgstr "Střed X Y"
+
+#: bCNC/plugins/scaling.py:42 bCNC/plugins/trochoidal_3D.py:92
+msgid "RPM"
+msgstr "ot/min"
+
+#: bCNC/plugins/scaling.py:90
+msgid "Scaling abort: Please select some path"
+msgstr "Změna měřítka přerušena: vyberte nějakou dráhu"
+
+#: bCNC/plugins/scaling.py:179
+msgid "Scaling Generated"
+msgstr "Měřítko změněno"
+
+#: bCNC/plugins/simpleArc.py:58
+msgid "Generate a simple Arc"
+msgstr "Generovat jednoduchý oblouk"
+
+#: bCNC/plugins/simpleArc.py:65
+msgid "Center X"
+msgstr "Střed X"
+
+#: bCNC/plugins/simpleArc.py:66
+msgid "Center Y"
+msgstr "Střed Y"
+
+#: bCNC/plugins/simpleArc.py:67
+msgid "Radius"
+msgstr "Poloměr"
+
+#: bCNC/plugins/simpleArc.py:68
+msgid "Start Angle in Degrees"
+msgstr "Počáteční úhel ve stupních"
+
+#: bCNC/plugins/simpleArc.py:69
+msgid "End Angle in Degrees "
+msgstr "Koncový úhel ve stupních "
+
+#: bCNC/plugins/simpleArc.py:89
+msgid "Create Simple Arc"
+msgstr "Vytvořit jednoduchý oblouk"
+
+#: bCNC/plugins/simpleArc.py:91
+msgid "Generated: Simple Arc"
+msgstr "Vygenerováno: jednoduchý oblouk"
+
+#: bCNC/plugins/simpleDrill.py:60
+msgid "Generate a simple Drill"
+msgstr "Generovat jednoduché vrtání"
+
+#: bCNC/plugins/simpleDrill.py:69
+msgid "Target z (negative under surface)"
+msgstr "Cílová Z (záporná pod povrchem)"
+
+#: bCNC/plugins/simpleDrill.py:70
+msgid "Peck depth (positive)"
+msgstr "Krok vrtání (kladný)"
+
+#: bCNC/plugins/simpleDrill.py:71
+msgid "Dwell time (s)"
+msgstr "Prodleva (s)"
+
+#: bCNC/plugins/simpleDrill.py:72
+msgid "Z feed for drilling"
+msgstr "Posuv Z při vrtání"
+
+#: bCNC/plugins/simpleDrill.py:73
+msgid "Safe z secu for G0"
+msgstr "Bezpečná Z pro G0"
+
+#: bCNC/plugins/simpleDrill.py:104
+msgid "Create Simple Drill"
+msgstr "Vytvořit jednoduché vrtání"
+
+#: bCNC/plugins/simpleDrill.py:106
+msgid "Generated: Simple Drill"
+msgstr "Vygenerováno: jednoduché vrtání"
+
+#: bCNC/plugins/simpleLine.py:44
+msgid "Generate a simple line"
+msgstr "Generovat jednoduchou úsečku"
+
+#: bCNC/plugins/simpleLine.py:51 bCNC/plugins/simpleRectangle.py:92
+msgid "xStart"
+msgstr "Začátek X"
+
+#: bCNC/plugins/simpleLine.py:52 bCNC/plugins/simpleRectangle.py:93
+msgid "xEnd"
+msgstr "Konec X"
+
+#: bCNC/plugins/simpleLine.py:53 bCNC/plugins/simpleRectangle.py:94
+msgid "yStart"
+msgstr "Začátek Y"
+
+#: bCNC/plugins/simpleLine.py:54 bCNC/plugins/simpleRectangle.py:95
+msgid "yEnd"
+msgstr "Konec Y"
+
+#: bCNC/plugins/simpleLine.py:73
+msgid "Create Simple Line"
+msgstr "Vytvořit jednoduchou úsečku"
+
+#: bCNC/plugins/simpleLine.py:75
+msgid "Generated: Simple Line"
+msgstr "Vygenerováno: jednoduchá úsečka"
+
+#: bCNC/plugins/simpleRectangle.py:85
+msgid "Generate a simple rectangle"
+msgstr "Generovat jednoduchý obdélník"
+
+#: bCNC/plugins/simpleRectangle.py:96
+msgid "Corner Radius"
+msgstr "Poloměr rohů"
+
+#: bCNC/plugins/simpleRectangle.py:97
+msgid "clockwise"
+msgstr "ve směru hodin"
+
+#: bCNC/plugins/simpleRectangle.py:118
+msgid "Create Simple Rectangle"
+msgstr "Vytvořit jednoduchý obdélník"
+
+#: bCNC/plugins/simpleRectangle.py:120
+msgid "Generated: Simple Rectangle"
+msgstr "Vygenerováno: jednoduchý obdélník"
+
+#: bCNC/plugins/simpleRotate.py:18
+msgid "Rotates a block to a new position"
+msgstr "Otočí blok do nové polohy"
+
+#: bCNC/plugins/simpleRotate.py:25
+msgid "x center"
+msgstr "střed x"
+
+#: bCNC/plugins/simpleRotate.py:26
+msgid "y center"
+msgstr "střed y"
+
+#: bCNC/plugins/simpleRotate.py:27
+msgid "angle step (degrees)"
+msgstr "krok úhlu (stupně)"
+
+#: bCNC/plugins/simpleRotate.py:28 bCNC/plugins/simpleTranslate.py:27
+msgid "nb repeat including original"
+msgstr "počet opakování vč. originálu"
+
+#: bCNC/plugins/simpleRotate.py:29
+msgid "Keep original yes/no"
+msgstr "Ponechat originál ano/ne"
+
+#: bCNC/plugins/simpleRotate.py:67
+msgid "Rotated selected blocks"
+msgstr "Vybrané bloky otočeny"
+
+#: bCNC/plugins/simpleTranslate.py:18
+msgid "Translates a block to a new position"
+msgstr "Posune blok do nové polohy"
+
+#: bCNC/plugins/simpleTranslate.py:25
+msgid "x increment"
+msgstr "přírůstek x"
+
+#: bCNC/plugins/simpleTranslate.py:26
+msgid "y increment"
+msgstr "přírůstek y"
+
+#: bCNC/plugins/simpleTranslate.py:28
+msgid "Keep original Yes/No"
+msgstr "Ponechat originál ano/ne"
+
+#: bCNC/plugins/simpleTranslate.py:67
+msgid "Moved selected blocks"
+msgstr "Vybrané bloky posunuty"
+
+#: bCNC/plugins/sketch.py:20
+msgid "Sketch"
+msgstr "Skica"
+
+#: bCNC/plugins/sketch.py:28
+msgid "Create sketch based on picture brightness"
+msgstr "Vytvořit skicu podle jasu obrázku"
+
+#: bCNC/plugins/sketch.py:41
+msgid "Grundgy, search radius"
+msgstr "Hrubost, poloměr hledání"
+
+#: bCNC/plugins/sketch.py:45
+msgid "Squiggle total count"
+msgstr "Celkový počet klikyháků"
+
+#: bCNC/plugins/sketch.py:46
+msgid "Squiggle Length"
+msgstr "Délka klikyháku"
+
+#: bCNC/plugins/sketch.py:47
+msgid "Fading force"
+msgstr "Síla slábnutí"
+
+#: bCNC/plugins/sketch.py:48
+msgid "Maximum light"
+msgstr "Maximální jas"
+
+#: bCNC/plugins/sketch.py:50
+msgid "Casual first point"
+msgstr "Náhodný první bod"
+
+#: bCNC/plugins/sketch.py:51
+msgid "Repetition of a point"
+msgstr "Opakování bodu"
+
+#: bCNC/plugins/sketch.py:201
+msgid "Sketch abort: This plugin requires PIL/Pillow to read image data"
+msgstr "Skica přerušena: plugin vyžaduje PIL/Pillow ke čtení obrazových dat"
+
+#: bCNC/plugins/sketch.py:235
+msgid "Sketch abort: Too small to draw anything!"
+msgstr "Skica přerušena: příliš malé, nelze nic nakreslit!"
+
+#: bCNC/plugins/sketch.py:240
+msgid "The maximum illumination shouldn't be more than 250!"
+msgstr "Maximální jas by neměl být větší než 250!"
+
+#: bCNC/plugins/sketch.py:245
+msgid "Sketch abort: Please let me draw at least 1 squiggle"
+msgstr "Skica přerušena: dovolte mi nakreslit aspoň 1 klikyhák"
+
+#: bCNC/plugins/sketch.py:249
+msgid "Sketch abort: Squiggle Length must be > 0"
+msgstr "Skica přerušena: délka klikyháku musí být > 0"
+
+#: bCNC/plugins/sketch.py:256
+msgid "Sketch abort: Can't read image file"
+msgstr "Skica přerušena: nelze načíst soubor obrázku"
+
+#: bCNC/plugins/sketch.py:362
+#, python-brace-format
+msgid ""
+"Generated Sketch size W={} x H={} x distance={}, Total line:{}, Total length:"
+"{}"
+msgstr ""
+"Vygenerována skica velikosti Š={} x V={} x vzdálenost={}, celkem čar:{}, "
+"celková délka:{}"
+
+#: bCNC/plugins/slicemesh.py:20
+msgid "slicemesh"
+msgstr "Řezy sítě"
+
+#: bCNC/plugins/slicemesh.py:26
+msgid "STL/PLY Slicer"
+msgstr "Řezání STL/PLY"
+
+#: bCNC/plugins/slicemesh.py:44
+msgid ".STL/.PLY file to slice"
+msgstr "Soubor .STL/.PLY k řezání"
+
+#: bCNC/plugins/slicemesh.py:49
+msgid "Get flat slice"
+msgstr "Plochý řez"
+
+#: bCNC/plugins/slicemesh.py:53
+msgid "3D slice (devel)"
+msgstr "3D řez (vývoj)"
+
+#: bCNC/plugins/slicemesh.py:54
+msgid "Flip upwards"
+msgstr "Překlopit vzhůru"
+
+#: bCNC/plugins/slicemesh.py:60 bCNC/plugins/stlSlicer.py:699
+msgid "scale factor"
+msgstr "měřítko"
+
+#: bCNC/plugins/slicemesh.py:63
+msgid "z offset"
+msgstr "posunutí z"
+
+#: bCNC/plugins/slicemesh.py:69
+msgid "layer height (0 = only single zmin)"
+msgstr "výška vrstvy (0 = jen jedna zmin)"
+
+#: bCNC/plugins/slicemesh.py:72
+msgid "minimum Z height"
+msgstr "minimální výška Z"
+
+#: bCNC/plugins/slicemesh.py:74
+msgid "maximum Z height"
+msgstr "maximální výška Z"
+
+#: bCNC/plugins/slicemesh.py:117
+#, python-brace-format
+msgid "Loading mesh: {}"
+msgstr "Načítám síť: {}"
+
+#: bCNC/plugins/slicemesh.py:159
+#, python-brace-format
+msgid "Slicing {} {:f} in {:f} -> {:f} of {}"
+msgstr "Řez {} {:f} v {:f} -> {:f} z {}"
+
+#: bCNC/plugins/slicemesh.py:174
+msgid "Mesh sliced"
+msgstr "Síť rozřezána"
+
+#: bCNC/plugins/slicemesh.py:255
+#, python-brace-format
+msgid ""
+"Calculating distance {} of {} (SciPy not installed => using SLOW fallback "
+"method)"
+msgstr ""
+"Výpočet vzdálenosti {} z {} (SciPy není nainstalován => POMALÁ náhradní "
+"metoda)"
+
+#: bCNC/plugins/spiral.py:18
+msgid "Spiral"
+msgstr "Spirála"
+
+#: bCNC/plugins/spiral.py:60
+msgid "Spiral abort: Rotary Axis is undefined"
+msgstr "Spirála přerušena: rotační osa není definována"
+
+#: bCNC/plugins/spiral.py:64
+msgid "Spiral abort: Spiral Type is undefined"
+msgstr "Spirála přerušena: typ spirály není definován"
+
+#: bCNC/plugins/spiral.py:69
+msgid "Spiral abort: Approach height must be greater than Z Start"
+msgstr "Spirála přerušena: výška přiblížení musí být větší než začátek Z"
+
+#: bCNC/plugins/spiral.py:74
+msgid "Spiral abort: Depth Reduction must be negative"
+msgstr "Spirála přerušena: zmenšení hloubky musí být záporné"
+
+#: bCNC/plugins/spiral.py:80
+msgid "Spiral abort: Step Over exceeds tool limits"
+msgstr "Spirála přerušena: boční záběr překračuje meze nástroje"
+
+#: bCNC/plugins/spiral.py:94
+msgid "Risk Accepted"
+msgstr "Riziko přijato"
+
+#: bCNC/plugins/spiral.py:100
+msgid "Spiral abort: Stock Length to cut must be positive"
+msgstr "Spirála přerušena: obráběná délka polotovaru musí být kladná"
+
+#: bCNC/plugins/spiral.py:124
+msgid "Spiral abort: Stock Length is too small for this End Mill."
+msgstr "Spirála přerušena: délka polotovaru je pro tuto frézu příliš malá."
+
+#: bCNC/plugins/spiral.py:156 bCNC/plugins/spiral.py:177
+#: bCNC/plugins/spiral.py:190 bCNC/plugins/spiral.py:218
+#: bCNC/plugins/spiral.py:282 bCNC/plugins/spiral.py:316
+#: bCNC/plugins/spiral.py:355 bCNC/plugins/spiral.py:377
+#: bCNC/plugins/spiral.py:426
+msgid "Spiral abort: Rotary Axis Not Assigned."
+msgstr "Spirála přerušena: rotační osa není přiřazena."
+
+#: bCNC/plugins/spiral.py:460
+msgid "Reduce Diameter of 4th Axis Stock"
+msgstr "Zmenšit průměr polotovaru ve 4. ose"
+
+#: bCNC/plugins/spiral.py:470
+msgid "Z start"
+msgstr "Začátek Z"
+
+#: bCNC/plugins/spiral.py:471
+msgid "Rotary Alignment Axis"
+msgstr "Osa zarovnání rotace"
+
+#: bCNC/plugins/spiral.py:472
+msgid "Rotary Axis"
+msgstr "Rotační osa"
+
+#: bCNC/plugins/spiral.py:473
+msgid "Length of Stock to Reduce"
+msgstr "Délka obráběného polotovaru"
+
+#: bCNC/plugins/spiral.py:474
+msgid "Depth to Reduce"
+msgstr "Hloubka úběru"
+
+#: bCNC/plugins/spiral.py:475
+msgid "Max Depth per Pass"
+msgstr "Max. hloubka záběru"
+
+#: bCNC/plugins/spiral.py:476
+msgid "Stepover (spiral=mm, lines=deg)"
+msgstr "Boční záběr (spirála=mm, čáry=°)"
+
+#: bCNC/plugins/spiral.py:477
+msgid "Approach Height (Safe Z)"
+msgstr "Výška přiblížení (bezpečná Z)"
+
+#: bCNC/plugins/spiral.py:478
+msgid "Cut Pattern"
+msgstr "Vzor obrábění"
+
+#: bCNC/plugins/spiral.py:479
+msgid "Cut in Both Directions"
+msgstr "Obrábět v obou směrech"
+
+#: bCNC/plugins/spiral.py:480
+msgid "Lift before rotate"
+msgstr "Zvednout před otočením"
+
+#: bCNC/plugins/spiral.py:514
+msgid "Spiral: Reduced 4th Axis Stock"
+msgstr "Spirála: zmenšen polotovar ve 4. ose"
+
+#: bCNC/plugins/spirograph.py:16
+msgid "Spirograph"
+msgstr "Spirograf"
+
+#: bCNC/plugins/spirograph.py:110
+msgid "Create a spirograph path"
+msgstr "Vytvořit dráhu spirografu"
+
+#: bCNC/plugins/spirograph.py:118
+msgid "External Radius"
+msgstr "Vnější poloměr"
+
+#: bCNC/plugins/spirograph.py:119
+msgid "Internal Radius"
+msgstr "Vnitřní poloměr"
+
+#: bCNC/plugins/spirograph.py:120
+msgid "Offset radius"
+msgstr "Poloměr posunutí"
+
+#: bCNC/plugins/spirograph.py:144
+msgid "Generated: Spirograph"
+msgstr "Vygenerováno: spirograf"
+
+#: bCNC/plugins/stlSlicer.py:29
+msgid "stl3DSlicer"
+msgstr "STL 3D řezání"
+
+#: bCNC/plugins/stlSlicer.py:469
+msgid "initializing"
+msgstr "inicializace"
+
+#: bCNC/plugins/stlSlicer.py:482
+#, python-format
+msgid "initializing %.02f"
+msgstr "inicializace %.02f"
+
+#: bCNC/plugins/stlSlicer.py:487
+msgid "init done"
+msgstr "inicializováno"
+
+#: bCNC/plugins/stlSlicer.py:679
+msgid "Generate 3d removal from Stl"
+msgstr "Generovat 3D úběr ze STL"
+
+#: bCNC/plugins/stlSlicer.py:687
+msgid ".STL binary file to slice"
+msgstr "Binární soubor .STL k řezání"
+
+#: bCNC/plugins/stlSlicer.py:689
+msgid "max x additional bound to model"
+msgstr "dodatečný přesah modelu max x"
+
+#: bCNC/plugins/stlSlicer.py:690
+msgid "min x additional bound to model"
+msgstr "dodatečný přesah modelu min x"
+
+#: bCNC/plugins/stlSlicer.py:691
+msgid "max y additional bound to model"
+msgstr "dodatečný přesah modelu max y"
+
+#: bCNC/plugins/stlSlicer.py:692
+msgid "min y additional bound to model"
+msgstr "dodatečný přesah modelu min y"
+
+#: bCNC/plugins/stlSlicer.py:693
+msgid "max Z height mm above model"
+msgstr "max. výška Z v mm nad modelem"
+
+#: bCNC/plugins/stlSlicer.py:694
+msgid "min Z height mm under model"
+msgstr "min. výška Z v mm pod modelem"
+
+#: bCNC/plugins/stlSlicer.py:695
+msgid "Set xmin to Zero"
+msgstr "Nastavit xmin na nulu"
+
+#: bCNC/plugins/stlSlicer.py:696
+msgid "Set ymin to Zero"
+msgstr "Nastavit ymin na nulu"
+
+#: bCNC/plugins/stlSlicer.py:697
+msgid "Set Zmax to Zero"
+msgstr "Nastavit Zmax na nulu"
+
+#: bCNC/plugins/stlSlicer.py:698
+msgid "main direction x or y"
+msgstr "hlavní směr x nebo y"
+
+#: bCNC/plugins/stlSlicer.py:698
+msgid "direction for Slice removal / Surface removal"
+msgstr "směr úběru po řezech / po povrchu"
+
+#: bCNC/plugins/stlSlicer.py:700
+msgid "layer height"
+msgstr "výška vrstvy"
+
+#: bCNC/plugins/stlSlicer.py:701
+msgid "tool step (-1: From tool database)"
+msgstr "boční záběr (-1: z databáze nástrojů)"
+
+#: bCNC/plugins/stlSlicer.py:702
+msgid "finish xyz feed"
+msgstr "dokončovací posuv xyz"
+
+#: bCNC/plugins/stlSlicer.py:703
+msgid "radius offset outside material (mm)"
+msgstr "odsazení poloměru mimo materiál (mm)"
+
+#: bCNC/plugins/stlSlicer.py:703
+msgid "acts like a tool corrector outside the material"
+msgstr "funguje jako korekce nástroje mimo materiál"
+
+#: bCNC/plugins/stlSlicer.py:705
+msgid "Operation Type"
+msgstr "Typ operace"
+
+#: bCNC/plugins/stlSlicer.py:748
+msgid "Loading file..."
+msgstr "Načítám soubor..."
+
+#: bCNC/plugins/stlSlicer.py:762
+msgid "Making offset..."
+msgstr "Vytvářím odsazení..."
+
+#: bCNC/plugins/stlSlicer.py:791
+msgid "Making slice...z="
+msgstr "Vytvářím řez...z="
+
+#: bCNC/plugins/stlSlicer.py:812
+msgid "BALL FINISH"
+msgstr "KULOVÉ DOKONČ."
+
+#: bCNC/plugins/stlSlicer.py:837
+msgid "Tool Length too short"
+msgstr "Délka nástroje je příliš krátká"
+
+#: bCNC/plugins/stlSlicer.py:838
+#, python-format
+msgid "WARNING: %s"
+msgstr "UPOZORNĚNÍ: %s"
+
+#: bCNC/plugins/stlSlicer.py:847
+msgid "Path Generated"
+msgstr "Dráha vygenerována"
+
+#: bCNC/plugins/tabs.py:69
+msgid "Insert holding tabs"
+msgstr "Vložit přidržovací můstky"
+
+#: bCNC/plugins/tabs.py:78
+msgid "Number of tabs"
+msgstr "Počet můstků"
+
+#: bCNC/plugins/tabs.py:79
+msgid "Min. Distance of tabs"
+msgstr "Min. rozteč můstků"
+
+#: bCNC/plugins/tabs.py:81
+msgid "Height"
+msgstr "Výška"
+
+#: bCNC/plugins/tabs.py:151
+msgid "Tabs error"
+msgstr "Chyba můstků"
+
+#: bCNC/plugins/tabs.py:152
+msgid "You cannot have both the number of tabs or distance equal to zero"
+msgstr "Počet můstků ani rozteč nemohou být současně nulové"
+
+#: bCNC/plugins/tabs.py:158
+msgid "Create tabs on blocks"
+msgstr "Vytvořit můstky na blocích"
+
+#: bCNC/plugins/text.py:31
+msgid "Create text using a ttf font"
+msgstr "Vytvořit text pomocí písma TTF"
+
+#: bCNC/plugins/text.py:40
+msgid "Text to generate"
+msgstr "Text ke generování"
+
+#: bCNC/plugins/text.py:42
+msgid "Font size"
+msgstr "Velikost písma"
+
+#: bCNC/plugins/text.py:43
+msgid "Font file"
+msgstr "Soubor písma"
+
+#: bCNC/plugins/text.py:44
+msgid "Close Contours"
+msgstr "Uzavřít obrysy"
+
+#: bCNC/plugins/text.py:45
+msgid "Dotted font (drill holes)"
+msgstr "Tečkované písmo (vrtané díry)"
+
+#: bCNC/plugins/text.py:46
+msgid "Image to Ascii"
+msgstr "Obrázek do ASCII"
+
+#: bCNC/plugins/text.py:47
+msgid "Image chars width"
+msgstr "Šířka obrázku ve znacích"
+
+#: bCNC/plugins/text.py:66
+msgid "Text abort: please input a Font size > 0"
+msgstr "Text přerušen: zadejte velikost písma > 0"
+
+#: bCNC/plugins/text.py:69
+msgid "Text abort: please select a font file"
+msgstr "Text přerušen: vyberte soubor písma"
+
+#: bCNC/plugins/text.py:99 bCNC/plugins/text.py:164
+msgid "Text abort: That's embarrassing, I can't read this font file!"
+msgstr "Text přerušen: to je trapné, tento soubor písma nedokážu přečíst!"
+
+#: bCNC/plugins/tile.py:12
+msgid "Tile"
+msgstr "Pole"
+
+#: bCNC/plugins/trochoidal.py:17
+msgid "Trochoidal"
+msgstr "Trochoidní"
+
+#: bCNC/plugins/trochoidal.py:23
+msgid "Trochoidal g-code postprocessor"
+msgstr "Postprocesor trochoidního G-kódu"
+
+#: bCNC/plugins/trochoidal.py:44 bCNC/plugins/trochoidal_3D.py:91
+msgid "Clockwise"
+msgstr "Ve směru hodin"
+
+#: bCNC/plugins/trochoidal.py:45
+msgid "Circular"
+msgstr "Kruhová"
+
+#: bCNC/plugins/trochoidal.py:46
+msgid "Even spacing across segment"
+msgstr "Rovnoměrné rozestupy v úseku"
+
+#: bCNC/plugins/trochoidal.py:48
+msgid "Trochoid entry (prepare for helicut)"
+msgstr "Vstup trochoidy (příprava na šroubovici)"
+
+#: bCNC/plugins/trochoidal.py:50
+msgid "Radial depth of cut (<= cutter D * 0.4)"
+msgstr "Radiální hloubka řezu (<= D frézy * 0.4)"
+
+#: bCNC/plugins/trochoidal.py:51
+msgid "Trochoid diameter (<= cutter D)"
+msgstr "Průměr trochoidy (<= D frézy)"
+
+#: bCNC/plugins/trochoidal.py:52
+msgid "Feedrate"
+msgstr "Posuv"
+
+#: bCNC/plugins/trochoidal.py:172
+msgid "Generated: Trochoidal"
+msgstr "Vygenerováno: trochoidní"
+
+#: bCNC/plugins/trochoidal_3D.py:29
+msgid "Trochoidcut"
+msgstr "Trochoidní řez"
+
+#: bCNC/plugins/trochoidal_3D.py:37
+msgid "Create trochoids along selected blocks"
+msgstr "Vytvořit trochoidy podél vybraných bloků"
+
+#: bCNC/plugins/trochoidal_3D.py:46
+msgid "Trochoid Cut Diameter"
+msgstr "Průměr trochoidního řezu"
+
+#: bCNC/plugins/trochoidal_3D.py:49
+msgid "Trochoids Advance"
+msgstr "Krok trochoid"
+
+#: bCNC/plugins/trochoidal_3D.py:55
+msgid "Type of Splice"
+msgstr "Typ napojení"
+
+#: bCNC/plugins/trochoidal_3D.py:71 bCNC/plugins/trochoidPath.py:238
+msgid "Adaptative"
+msgstr "Adaptivní"
+
+#: bCNC/plugins/trochoidal_3D.py:99
+msgid "splice steps every 360 degrees"
+msgstr "kroky napojení na každých 360 stupňů"
+
+#: bCNC/plugins/trochoidal_3D.py:230
+msgid "Trochoid abort: Please select some path"
+msgstr "Trochoida přerušena: vyberte nějakou dráhu"
+
+#: bCNC/plugins/trochoidal_3D.py:235
+msgid "Trochoid Cut Diameter has to be greater than End mill"
+msgstr "Průměr trochoidního řezu musí být větší než fréza"
+
+#: bCNC/plugins/trochoidal_3D.py:240
+msgid "Helical Descent Diameter has to be greater than End mill"
+msgstr "Průměr šroubovicového zanoření musí být větší než fréza"
+
+#: bCNC/plugins/trochoidal_3D.py:244
+msgid "Feed has to be greater than 0"
+msgstr "Posuv musí být větší než 0"
+
+#: bCNC/plugins/trochoidal_3D.py:248
+msgid "Plunge Feed has to be greater than 0"
+msgstr "Posuv zanoření musí být větší než 0"
+
+#: bCNC/plugins/trochoidal_3D.py:253
+msgid "Minimum Adaptative Feed has to be greater than 0"
+msgstr "Minimální adaptivní posuv musí být větší než 0"
+
+#: bCNC/plugins/trochoidal_3D.py:1271
+msgid "Trochoid Generated"
+msgstr "Trochoida vygenerována"
+
+#: bCNC/plugins/trochoidPath.py:27
+msgid "Trochoidal Path"
+msgstr "Trochoidní dráha"
+
+#: bCNC/plugins/trochoidPath.py:219
+msgid "Create a trochoid route along selected blocks"
+msgstr "Vytvořit trochoidní dráhu podél vybraných bloků"
+
+#: bCNC/plugins/trochoidPath.py:228
+msgid "Cut Diameter"
+msgstr "Průměr řezu"
+
+#: bCNC/plugins/trochoidPath.py:249
+msgid "Number of Tabs 0 = Not Tabs"
+msgstr "Počet můstků, 0 = bez můstků"
+
+#: bCNC/plugins/trochoidPath.py:252
+msgid "Tabs Diameter"
+msgstr "Průměr můstků"
+
+#: bCNC/plugins/trochoidPath.py:253
+msgid "Tabs Height"
+msgstr "Výška můstků"
+
+#: bCNC/plugins/trochoidPath.py:296
+msgid "Generated path for trochoidal cutting"
+msgstr "Vygenerována dráha pro trochoidní frézování"
+
+#: bCNC/plugins/zigzag.py:15
+msgid "Zig-Zag"
+msgstr "Cik-cak"
+
+#: bCNC/plugins/zigzag.py:98
+msgid "Create a Zig-Zag path"
+msgstr "Vytvořit dráhu cik-cak"
+
+#: bCNC/plugins/zigzag.py:106
+msgid "Number of lines"
+msgstr "Počet čar"
+
+#: bCNC/plugins/zigzag.py:107
+msgid "Line length"
+msgstr "Délka čáry"
+
+#: bCNC/plugins/zigzag.py:108
+msgid "Additional length at start/end"
+msgstr "Přídavná délka na začátku/konci"
+
+#: bCNC/plugins/zigzag.py:109
+msgid "Step distance"
+msgstr "Rozteč kroku"
+
+#: bCNC/plugins/zigzag.py:110
+msgid "Corner resolution"
+msgstr "Rozlišení rohů"
+
+#: bCNC/plugins/zigzag.py:131
+msgid "Zig-Zag abort: verify Nlines > 0"
+msgstr "Cik-cak přerušen: ověřte Nlines > 0"
+
+#: bCNC/plugins/zigzag.py:135
+msgid "Zig-Zag abort: verify LineLen > 0"
+msgstr "Cik-cak přerušen: ověřte LineLen > 0"
+
+#: bCNC/plugins/zigzag.py:139
+msgid "Zig-Zag abort: verify Step > 0"
+msgstr "Cik-cak přerušen: ověřte Step > 0"
+
+#: bCNC/plugins/zigzag.py:143
+msgid "Zig-Zag abort: verify CornerRes >= 0"
+msgstr "Cik-cak přerušen: ověřte CornerRes >= 0"
+
+#: bCNC/plugins/zigzag.py:148
+msgid "Zig-Zag abort: depth must be minor or equal to zero"
+msgstr "Cik-cak přerušen: hloubka musí být menší nebo rovna nule"
+
+#: bCNC/plugins/zigzag.py:158
+msgid "Generated: Zig-Zag"
+msgstr "Vygenerováno: cik-cak"

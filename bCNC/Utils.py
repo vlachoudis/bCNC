@@ -91,6 +91,7 @@ def N_(message):
 
 LANGUAGES = {
     "": "<system>",
+    "cs": "\u010ce\u0161tina",
     "de": "Deutsch",
     "en": "English",
     "es": "Espa\u00f1ol",
