@@ -52,6 +52,7 @@ class Segment:
     CW = 2
     CCW = 3
     _TYPES = ["LINE", "CW  ", "CCW "]
+    tag = None  # user data (e.g. the path it was made from), kept by split()
 
     # ----------------------------------------------------------------------
     def __init__(self, t, s, e, c=None):  # , r=None): #, sPhi=None, ePhi=None):
@@ -719,6 +720,7 @@ class Segment:
             return None
 
         new = Segment(self.type, P, self.B)
+        new.tag = self.tag
         new._cross = self._cross
         self._cross = True
         self.B = P
