@@ -386,7 +386,7 @@ class CNC:
 
     # ----------------------------------------------------------------------
     @staticmethod
-    def gcode(g, pairs):
+    def gformat(g, pairs):
         s = f"g{int(g)}"
         for c, v in pairs:
             s += f" {c[0]}{round(v, CNC.digits):g}"
@@ -457,12 +457,12 @@ class CNC:
         pairs = list(zip("xyz", v))
         if feed is not None:
             pairs.append(("f", feed))
-        return CNC.gcode(g, pairs)
+        return CNC.gformat(g, pairs)
 
     # ----------------------------------------------------------------------
     @staticmethod
     def garcv(g, v, ijk):
-        return CNC.gcode(g, list(zip("xyz", v)) + list(zip("ij", ijk[:2])))
+        return CNC.gformat(g, list(zip("xyz", v)) + list(zip("ij", ijk[:2])))
 
     # ----------------------------------------------------------------------
     @staticmethod

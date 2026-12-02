@@ -107,7 +107,7 @@ class Tool(Plugin):
 
     def shxtoGcode(self,path,block,depth,app):
         block.append(CNC.zsafe())
-        block.append(CNC.gcode(1, [("f", CNC.vars["cutfeed"])]))
+        block.append(CNC.gformat(1, [("f", CNC.vars["cutfeed"])]))
         last_element = []
         for element in path:
             if element is None:
@@ -121,13 +121,13 @@ class Tool(Plugin):
                 if len(last_element) == 2:
                     block.append(CNC.grapid(element[0], element[1]))
                 block.append(CNC.zenter(depth))
-                block.append(CNC.gcode(1, [("f", CNC.vars["cutfeed"])]))
+                block.append(CNC.gformat(1, [("f", CNC.vars["cutfeed"])]))
                 block.append(CNC.gline(element[2],element[3]))
             elif len(element) == 6:
                 if len(last_element) == 2:
                     block.append(CNC.grapid(element[0], element[1]))
                 block.append(CNC.zenter(depth))
-                block.append(CNC.gcode(1, [("f", CNC.vars["cutfeed"])]))
+                block.append(CNC.gformat(1, [("f", CNC.vars["cutfeed"])]))
                 x0 = element[0]
                 y0 = element[1]
                 x1 = element[2]
@@ -232,7 +232,7 @@ class Tool(Plugin):
         block.append(
             CNC.grapid(xO + cont[0].x * scale, yO + cont[0].y * scale))
         block.append(CNC.zenter(depth))
-        block.append(CNC.gcode(1, [("f", CNC.vars["cutfeed"])]))
+        block.append(CNC.gformat(1, [("f", CNC.vars["cutfeed"])]))
         for p in cont:
             block.append(CNC.gline(xO + p.x * scale, yO + p.y * scale))
 
@@ -245,7 +245,7 @@ class Tool(Plugin):
         x = (xMin + xMax) / 2
         y = (yMin + yMax) / 2
         block.append(CNC.grapid(xO + x * scale, yO + y * scale))
-        block.append(CNC.gcode(1, [("f", CNC.vars["cutfeed"])]))
+        block.append(CNC.gformat(1, [("f", CNC.vars["cutfeed"])]))
         block.append(CNC.zenter(depth))
         block.append(CNC.zsafe())
 

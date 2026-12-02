@@ -321,7 +321,7 @@ class Tool(Plugin):
                     duration = (
                         ((note[0] - last_time) + 0.0) / (midi.division + 0.0)
                     ) * (tempo / 1000000.0)
-                    block.append(CNC.gcode(4, [("P", duration)]))
+                    block.append(CNC.gformat(4, [("P", duration)]))
 
                 # finally, set this absolute time as the new starting time
                 last_time = note[0]
