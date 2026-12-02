@@ -14,7 +14,7 @@ from ToolsPage import Plugin
 __author__ = "@DodoLaSaumure  (Pierre Klein)"
 
 __name__ = _("Offset")
-__version__ = "0.0.3"
+__version__ = "0.0.4"
 
 
 # =============================================================================
@@ -81,6 +81,7 @@ def pocket(
         # One offset pass after the other, each working on the contours left
         # by the previous one, until nothing is left to cut
         pieces = []  # (order, path, original contour or None)
+        excursions = []  # (contour, point on it, gap piece) see attachGaps()
         outpaths, islands = outpathslist, islandslist
         previous = None  # contours of the previous pass
         depth = 0
@@ -96,10 +97,14 @@ def pocket(
                 # the stepover, where the full one is missing
                 half = offsetPass(outpaths, islands, depth, stepover / 2.0,
                                   False, **options)
-                pieces.extend(
-                    (2 * depth - 1, path, None)
-                    for path in halfPassGaps(half.contours, step.contours,
-                                             diameter * stepover, diameter))
+                for path in halfPassGaps(half.contours, step.contours,
+                                         diameter * stepover, diameter):
+                    tie = gapTie(path, previous, step.contours) \
+                        if allowG1 else None
+                    if tie:
+                        excursions.append((2 * depth - 1,) + tie)
+                    else:
+                        pieces.append((2 * depth - 1, path, None))
             if not step.contours:
                 break
             if allowG1:
@@ -118,6 +123,7 @@ def pocket(
             depth += 1
 
         if allowG1:
+            attachGaps(pieces, excursions)
             newpathList = joinPaths(schedule(pieces))
         else:
             newpathList = [path for order, path, original in pieces]
@@ -297,6 +303,73 @@ def _box(seg):
                 min(seg.A[1], seg.B[1]), max(seg.A[1], seg.B[1]))
     return (seg.C[0] - seg.radius, seg.C[0] + seg.radius,
             seg.C[1] - seg.radius, seg.C[1] + seg.radius)
+
+
+# ----------------------------------------------------------------------------
+# A gap piece of the half stepover pass runs along the contour it was offset
+# from, half a stepover inside. Instead of a retract, cut it as an excursion
+# from that contour: when the contour gets to the point next to the end of
+# the piece, tie over to it, cut the piece backwards, come back along it and
+# tie back to continue the contour. The contour next to the whole piece is
+# cut by then, so the piece cuts no more than a stepover.
+# @return (contour, point on it, piece) or None when the tie isn't safe
+# ----------------------------------------------------------------------------
+def gapTie(piece, contours, nextContours):
+    E = piece[-1].B
+    source = piece[-1].tag
+    if not any(source is path for path in contours):
+        return None
+    F = min((_nearestPoint(seg, E) for seg in source),
+            key=lambda P: (P[0] - E[0]) ** 2 + (P[1] - E[1]) ** 2)
+    tie = Segment(Segment.LINE, F, E)
+    # it may not cross other contours, like the linking segments
+    if not all(path.isSegInside(tie) != 0 for path in contours + nextContours):
+        return None
+    return source, F, piece
+
+
+# Splice the excursions into the paths of the contours they start from
+def attachGaps(pieces, excursions):
+    index = {id(original): i for i, (order, path, original) in
+             enumerate(pieces) if original is not None}
+    inserted = set()  # segments of the excursions already in place
+    for gapOrder, source, F, piece in excursions:
+        if id(source) not in index:  # contour not cut as is (overcut)
+            pieces.append((gapOrder, piece, None))
+            continue
+        order, path, original = pieces[index[id(source)]]
+        i = min((i for i, seg in enumerate(path) if id(seg) not in inserted),
+                key=lambda i: path[i].distance(F))
+        seg = copy(path[i])
+        second = seg.split(F)
+        back = [copy(s) for s in reversed(piece)]
+        for s in back:
+            s.invert()
+        excursion = ([Segment(Segment.LINE, F, piece[-1].B)] + back
+                     + list(piece) + [Segment(Segment.LINE, piece[-1].B, F)])
+        inserted.update(id(s) for s in excursion)
+        if second is None and eq(F, path[i].A, EPSV):
+            path[i:i] = excursion  # F at the start of the segment
+        elif second is None:
+            path[i + 1:i + 1] = excursion  # F at its end
+        else:
+            path[i:i + 1] = [seg] + excursion + [second]
+
+
+# Nearest point of a segment to P
+def _nearestPoint(seg, P):
+    if seg.type == Segment.LINE:
+        AB = seg.B - seg.A
+        t = ((P[0] - seg.A[0]) * AB[0] + (P[1] - seg.A[1]) * AB[1]) \
+            / max(AB[0] ** 2 + AB[1] ** 2, 1e-30)
+        return seg.A + AB * min(1.0, max(0.0, t))
+    CP = Vector(P[0] - seg.C[0], P[1] - seg.C[1])
+    if CP.length() > 1e-12:
+        Q = seg.C + CP * (seg.radius / CP.length())
+        if seg.distance(Q) < EPSV:
+            return Q  # on the arc
+    return min((seg.A, seg.B),
+               key=lambda X: (X[0] - P[0]) ** 2 + (X[1] - P[1]) ** 2)
 
 
 # ----------------------------------------------------------------------------
