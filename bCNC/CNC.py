@@ -1064,6 +1064,7 @@ class CNC:
               and self.feed > 0):
             block.time += length / self.feed
             self.totalTime += length / self.feed
+            block.length += length
         else:
             t = 0.0
             try:
