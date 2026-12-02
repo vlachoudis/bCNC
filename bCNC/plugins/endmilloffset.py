@@ -265,6 +265,7 @@ class PocketIsland:
             opathCopy = path.offset(self.profiledir
                                     * self.offset
                                     * float(direct))
+            opathCopy.intersectSelf()
             opathCopy.removeExcluded(path, abs(self.offset))
             if (
                 len(opathCopy) > 0
