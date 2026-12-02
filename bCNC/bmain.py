@@ -579,7 +579,7 @@ class Application(Tk, Sender):
         to_=None,
     ):
         d = tkDialogs.InputDialog(
-            self, title, message, input, type_, from_, to_)
+            self, title, message, input_, type_, from_, to_)
         v = d.show()
 
         if isinstance(v, (str, bytes)):
