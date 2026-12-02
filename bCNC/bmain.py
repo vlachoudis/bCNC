@@ -1760,6 +1760,7 @@ class Application(Tk, Sender):
 
     def cmdUser(self, args, oline=None):
         n = Utils.getInt("Buttons", "n", 6)
+        idx = -1  # stays invalid if no button name matches
         try:
             idx = int(args[1])
         except Exception:
