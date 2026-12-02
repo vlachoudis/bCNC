@@ -59,6 +59,11 @@ except ImportError:
 
 import Utils
 
+# Load configuration before anything else
+# and if needed replace the  translate function _()
+# before any string is initialized
+Utils.loadConfiguration()
+
 import bFileDialog
 import CNCCanvas
 
@@ -66,9 +71,6 @@ import rexx
 import Updates
 import tkDialogs
 import tkExtra
-# Load configuration before anything else
-# and if needed replace the  translate function _()
-# before any string is initialized
 from CNC import CNC, WAIT
 from GCode import GCode
 import Ribbon
@@ -81,8 +83,6 @@ from ProbePage import ProbePage
 from Sender import NOT_CONNECTED, STATECOLOR, STATECOLORDEF, Sender
 from TerminalPage import TerminalPage
 from ToolsPage import Tools, ToolsPage
-
-Utils.loadConfiguration()
 
 if not (sys.version_info.major == 3 and sys.version_info.minor >= 8):
     print("ERROR: Python3.8 or newer is required to run bCNC!!")

@@ -61,6 +61,13 @@ PROBE_CMD = [
     _("G38.5 stop on loss contact"),
 ]
 
+
+def probeCode(text):
+    # "G38.x" g-code at the start of a (translated) PROBE_CMD entry.
+    # Not split() as some translations have no space after it.
+    return text[:5]
+
+
 TOOL_POLICY = [
     _("Send M6 commands"),  # 0
     _("Ignore M6 commands"),  # 1
@@ -397,8 +404,7 @@ class ProbeCommonFrame(CNCRibbon.PageFrame):
             CNC.vars["fastprbfeed"] = float(
                 ProbeCommonFrame.fastProbeFeed.get())
             CNC.vars["prbfeed"] = float(ProbeCommonFrame.probeFeed.get())
-            CNC.vars["prbcmd"] = str(
-                ProbeCommonFrame.probeCmd.get().split()[0])
+            CNC.vars["prbcmd"] = probeCode(ProbeCommonFrame.probeCmd.get())
             return False
         except Exception:
             return True
@@ -421,7 +427,7 @@ class ProbeCommonFrame(CNCRibbon.PageFrame):
         Utils.setFloat("Probe", "feed", ProbeCommonFrame.probeFeed.get())
         Utils.setFloat("Probe", "tlo", ProbeCommonFrame.tlo.get())
         Utils.setFloat("Probe", "cmd",
-                       ProbeCommonFrame.probeCmd.get().split()[0])
+                       probeCode(ProbeCommonFrame.probeCmd.get()))
 
     # -----------------------------------------------------------------------
     def loadConfig(self):
@@ -430,7 +436,7 @@ class ProbeCommonFrame(CNCRibbon.PageFrame):
         ProbeCommonFrame.tlo.set(Utils.getFloat("Probe", "tlo"))
         cmd = Utils.getStr("Probe", "cmd")
         for p in PROBE_CMD:
-            if p.split()[0] == cmd:
+            if probeCode(p) == cmd:
                 ProbeCommonFrame.probeCmd.set(p)
                 break
 
