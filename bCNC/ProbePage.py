@@ -1623,9 +1623,9 @@ class CameraGroup(CNCRibbon.ButtonGroup):
             self.sendGCode("G92.1")
             self.app.canvas.cameraSwitch = False
         if z is None:
-            self.sendGCode(f"G0X{wx:g}Y{wy:g}")
+            self.sendGCode(f"G90G0X{wx:g}Y{wy:g}")
         else:
-            self.sendGCode(f"G0X{wx:g}Y{wy:g}Z{z:g}")
+            self.sendGCode(f"G90G0X{wx:g}Y{wy:g}Z{z:g}")
 
     # -----------------------------------------------------------------------
     def switchCamera(self, event=None):
