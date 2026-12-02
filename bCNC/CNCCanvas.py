@@ -4652,7 +4652,7 @@ class CanvasFrame(Frame):
 
         self.view.set(Utils.getStr("Canvas", "view", VIEWS[0]))
 
-        DRAW_TIME = Utils.getInt("Canvas", "drawtime", DRAW_TIME)
+        DRAW_TIME = Utils.getFloat("Canvas", "drawtime", DRAW_TIME)
 
         for key, info in customColors.items():
             default = globals()["DEFAULT_" + info["color"]]
@@ -4692,7 +4692,7 @@ class CanvasFrame(Frame):
 
     # ----------------------------------------------------------------------
     def saveConfig(self):
-        Utils.setInt("Canvas", "drawtime", DRAW_TIME)
+        Utils.setStr("Canvas", "drawtime", f"{DRAW_TIME:g}")
         Utils.setStr("Canvas", "view", self.view.get())
         Utils.setBool("Canvas", "axes", self.draw_axes.get())
         Utils.setBool("Canvas", "grid", self.draw_grid.get())
@@ -4909,7 +4909,7 @@ class CanvasFrame(Frame):
         tkExtra.Balloon.set(self.drawTime, _("Draw timeout in seconds"))
         self.drawTime.fill(
             ["inf", "1", "2", "3", "5", "10", "20", "30", "60", "120"])
-        self.drawTime.set(DRAW_TIME)
+        self.drawTime.set(f"{DRAW_TIME:g}")
         self.drawTime.pack(side=RIGHT)
         Label(toolbar, text=_("Timeout:")).pack(side=RIGHT)
 
@@ -5065,7 +5065,7 @@ class CanvasFrame(Frame):
     def drawTimeChange(self):
         global DRAW_TIME
         try:
-            DRAW_TIME = int(self.drawTime.get())
+            DRAW_TIME = float(self.drawTime.get())
         except ValueError:
             DRAW_TIME = 5 * 60
         self.viewChange()
