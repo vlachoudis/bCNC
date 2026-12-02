@@ -1,0 +1,76 @@
+name: Screenshot
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+
+jobs:
+  screenshot:
+    runs-on: ubuntu-latest
+    env:
+      DISPLAY: ":99"
+      LIBGL_ALWAYS_SOFTWARE: "1"
+      GALLIUM_DRIVER: llvmpipe
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - name: Install Xvfb, Mesa and ImageMagick
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            xvfb \
+            libgl1 \
+            libglx-mesa0 \
+            libgl1-mesa-dri \
+            imagemagick \
+            fonts-dejavu-core
+
+      - name: Install bCNC
+        run: pip install -e .
+
+      - name: Prepare user config
+        # Fixed window size matching the virtual screen, and disable the
+        # first-run "check for updates" dialog.
+        run: |
+          cat > ~/.bCNC <<'EOF'
+          [bCNC]
+          width = 1280
+          height = 800
+          checkinterval = 0
+          EOF
+
+      - name: Start Xvfb
+        run: |
+          Xvfb :99 -screen 0 1280x800x24 +extension GLX +render -nolisten tcp &
+          sleep 2
+
+      - name: Launch bCNC and take screenshot
+        run: |
+          mkdir -p screenshots
+          python -m bCNC "$PWD/tests/static/sample.gcode" > screenshots/bCNC.log 2>&1 &
+          BCNC_PID=$!
+          sleep 20
+          if ! kill -0 "$BCNC_PID" 2>/dev/null; then
+            echo "bCNC exited prematurely:"
+            cat screenshots/bCNC.log
+            exit 1
+          fi
+          import -window root screenshots/bCNC.png
+          kill "$BCNC_PID" || true
+          cat screenshots/bCNC.log
+
+      - name: Upload screenshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshot
+          path: screenshots/
