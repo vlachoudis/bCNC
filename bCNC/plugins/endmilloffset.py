@@ -177,6 +177,7 @@ def offsetPass(outpaths, islands, depth, stepover, overcut,
             links.append(Segment(Segment.LINE, path[0].A, opath[0].A))
         return opath
 
+    previous = outpaths + islands
     islands = [island for island in islands for path in outpaths
                if island.isPathInside(path) >= 0]
     links = []
@@ -217,6 +218,11 @@ def offsetPass(outpaths, islands, depth, stepover, overcut,
                         and not path2.isidentical(path)
                         and path2 not in inner):
                     inner.append(path2)
+    # a linking segment must stay in the strip between the previous and
+    # this pass, it may not cross any of their contours (e.g. an island)
+    links = [link for link in links
+             if all(path.isSegInside(link) != 0
+                    for path in previous + contours)]
     return Pass(contours, links,
                 [path for path in contours if path not in inner], inner)
 
