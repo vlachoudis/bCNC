@@ -1783,6 +1783,7 @@ class Path(list):
         while i < len(self):
             if self[i].length() < eps:
                 start = self[i].A
+                end = self[i].B
                 # Delete it, together with following tiny segments that would
                 # shrink to a point when joined (an arc would turn into a full
                 # circle). Longer runs of tiny segments get merged instead.
@@ -1792,10 +1793,15 @@ class Path(list):
                     and self[i].length() < eps
                     and (self[i].B - start).length() < eps
                 ):
+                    end = self[i].B
                     del self[i]
-                # Join segments
-                if i < len(self):
+                # Join segments, but only within a chain: after
+                # removeExcluded() the path can consist of several chains,
+                # and the next segment may start a different one
+                if i < len(self) and (self[i].A - end).length() < eps:
                     self[i].setStart(start)
+                elif i > 0 and (self[i - 1].B - start).length() < eps:
+                    self[i - 1].setEnd(end)
                 continue
 
             # Convert to line segments ones with small saggita

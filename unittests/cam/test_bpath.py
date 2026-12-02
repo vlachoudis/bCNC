@@ -103,6 +103,16 @@ class TestRemoveZeroLength(unittest.TestCase):
         self.assertEqual(len(path), 3)
         self.assertTrue(path.isClosed())
 
+    def test_tiny_segment_at_chain_end_keeps_next_chain(self):
+        # after removeExcluded() a path can hold several separate chains;
+        # a tiny segment ending one must not move the start of the next
+        path = polyline([(0, 0), (10, 0), (10.001, 0)], closed=False)
+        path.extend(polyline([(20, 0), (30, 0), (30, 10)], closed=False))
+        path.removeZeroLength(0.01)
+        self.assertEqual(len(path), 3)
+        self.assertEqual(tuple(path[0].B), (10.001, 0))  # chain end kept
+        self.assertEqual(tuple(path[1].A), (20, 0))  # next chain untouched
+
 
 def reference_inside(points, P):
     """Textbook even-odd crossing test, for polygons only."""
