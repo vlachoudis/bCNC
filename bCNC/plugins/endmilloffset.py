@@ -13,7 +13,7 @@ from ToolsPage import Plugin
 __author__ = "@DodoLaSaumure  (Pierre Klein)"
 
 __name__ = _("Offset")
-__version__ = "0.0.2"
+__version__ = "0.0.3"
 
 
 # =============================================================================
