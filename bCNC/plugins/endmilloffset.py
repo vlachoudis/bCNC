@@ -4,7 +4,7 @@
 from copy import deepcopy
 from tkinter import messagebox
 
-from bpath import Path, Segment
+from bpath import EPSV, Path, Segment, eq
 from ToolsPage import Plugin
 
 __author__ = "@DodoLaSaumure  (Pierre Klein)"
@@ -99,7 +99,8 @@ def pocket(
             MyPocket = offsetPass(outpaths, islands, depth, Overcuts)
             if not MyPocket.getfullpath():
                 break
-            newpathList.extend(MyPocket.getfullpath())
+            level = MyPocket.getfullpath()
+            newpathList.extend(linkLevel(level) if allowG1 else level)
             if depth == 0 and Overcuts:
                 # Overcut moves (only on the first pass) must not be offset
                 # into the next passes, continue from the plain contour
@@ -107,13 +108,8 @@ def pocket(
             outpaths = MyPocket.childrenOutpath
             islands = MyPocket.childrenIslands
             depth += 1
-        # concatenate newpath in a single list and split2contours
         if allowG1:
-            MyFullPath = Path("Pocket")
-            for path in newpathList:
-                for seg in path:
-                    MyFullPath.append(seg)
-            newpathList = MyFullPath.split2contours()
+            newpathList = joinPaths(newpathList)
         if newpathList:
             # remember length to shift all new blocks
             # the are inserted before
@@ -130,6 +126,44 @@ def pocket(
     del selectedblocks[:]
     selectedblocks.extend(newblocks)
     return msg
+
+
+# ----------------------------------------------------------------------------
+# Put the G1 linking segments of one offset pass in front of the contours
+# they lead to. The passes must stay in their order (and the contours in
+# their direction): a contour cut before the passes outside of it would cut
+# a full slot.
+# ----------------------------------------------------------------------------
+def linkLevel(paths):
+    links = [p[0] for p in paths if p.name == "SegPath"]
+    result = []
+    for path in paths:
+        if path.name == "SegPath":
+            continue
+        for link in links:
+            if eq(link.B, path[0].A, EPSV):
+                linked = Path(path.name)
+                linked.append(link)
+                linked.extend(path)
+                path = linked
+                links.remove(link)
+                break
+        result.append(path)
+    return result
+
+
+# ----------------------------------------------------------------------------
+# Join consecutive paths where one ends at the start of the next
+# ----------------------------------------------------------------------------
+def joinPaths(paths):
+    result = []
+    for path in paths:
+        if result and eq(result[-1][-1].B, path[0].A, EPSV):
+            result[-1].extend(path)
+        else:
+            result.append(Path(path.name))
+            result[-1].extend(path)
+    return result
 
 
 class PocketIsland:
