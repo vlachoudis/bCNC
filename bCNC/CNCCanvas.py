@@ -383,9 +383,12 @@ class CNCCanvas(GLCanvas):
 
         # Print OpenGL version info
         print("================================ OpenGL ========================================")
-        print("OpenGL version :", glGetString(GL_VERSION).decode())
-        print("OpenGL renderer:", glGetString(GL_RENDERER).decode())
-        print("GLSL version   :", glGetString(GL_SHADING_LANGUAGE_VERSION).decode())
+        Utils.openglInfo = (
+            f"OpenGL version : {glGetString(GL_VERSION).decode()}\n"
+            f"OpenGL renderer: {glGetString(GL_RENDERER).decode()}\n"
+            f"GLSL version   : {glGetString(GL_SHADING_LANGUAGE_VERSION).decode()}"
+        )
+        print(Utils.openglInfo)
 
         try:
             profile_mask = glGetIntegerv(GL_CONTEXT_PROFILE_MASK)

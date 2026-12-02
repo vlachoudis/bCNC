@@ -118,6 +118,7 @@ language = ""
 
 _errorReport = True
 errors = []
+openglInfo = ""
 _maxRecent = 10
 
 _FONT_SECTION = "Font"
@@ -570,6 +571,8 @@ class ReportDialog(Toplevel):
             f"TkVersion   : {TkVersion}",
             f"TclVersion  : {TclVersion}",
         ]
+        if openglInfo:
+            txt.extend(openglInfo.splitlines())
         if errors:
             txt.append("\nTraceback:")
             txt.extend(e.rstrip("\n") for e in errors)
