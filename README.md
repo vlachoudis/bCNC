@@ -13,7 +13,7 @@ An advanced fully featured g-code sender for grblHAL (formerly GRBL). bCNC is a 
 
 [![CI](https://github.com/vlachoudis/bCNC/actions/workflows/ci.yml/badge.svg)](https://github.com/vlachoudis/bCNC/actions/workflows/ci.yml)
 [![CodeFactor](https://www.codefactor.io/repository/github/vlachoudis/bcnc/badge)](https://www.codefactor.io/repository/github/vlachoudis/bcnc)
-[![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/vlachoudis/bCNC)
+[![Ask DeepWiki](https://img.shields.io/badge/Ask-DeepWiki-blue)](https://deepwiki.com/vlachoudis/bCNC)
 
 All pull requests that do change GUI should have attached screenshots of GUI before and after the changes.
 Please note that all pull requests should pass the GitHub Actions CI build in order to get merged.
