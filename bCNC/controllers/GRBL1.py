@@ -268,7 +268,8 @@ class Controller(_GenericGRBL):
                 CNC.updateG()
                 self.master._gUpdate = True
             elif word[0] == "TLO":
-                CNC.vars[word[0]] = word[1]
+                # [TLO:z] or [TLO:x,y,z] (grblHAL), Z is always last
+                CNC.vars[word[0]] = word[-1]
                 self.master._probeUpdate = True
                 self.master._gUpdate = True
             else:
