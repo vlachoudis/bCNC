@@ -2359,13 +2359,12 @@ class GCode:
                         else:  # the rest leave unchanged
                             newcmd.append(cmd)
                         present += c
-                    # Append motion commands if not exist and changed
+                    # Append axes added by func, which are missing in line
                     check = "XYZ"
                     if "I" in new or "J" in new or "K" in new:
                         check += "IJK"
                     for c in check:
-                        # Append missing axis only when new has a changed value
-                        if c not in present and c in new and new[c] != old.get(c):
+                        if c not in present and c in new:
                             newcmd.append(
                                 self.fmt(c, new[c] / self.cnc.unit))
                     undoinfo.append(
