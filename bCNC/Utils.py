@@ -211,7 +211,7 @@ def saveConfiguration():
 def cleanConfiguration():
     global config
     newconfig = config  # Remember config
-    config = configparser.ConfigParser()
+    config = configparser.ConfigParser(interpolation=None)
 
     loadConfiguration(True)
 
