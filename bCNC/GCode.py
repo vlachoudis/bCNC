@@ -2117,8 +2117,10 @@ class GCode:
                 continue
 
             self.cnc.motionStart(cmds)
+            # G53 moves are in machine coordinates, never autolevel them
             if (autolevel and self.cnc.gcode in (0, 1, 2, 3)
-                    and self.cnc.mval == 0):
+                    and self.cnc.mval == 0
+                    and "G53" not in [c.upper() for c in cmds]):
                 xyz = self.cnc.motionPath()
                 if not xyz:
                     # while auto-levelling, do not ignore non-movement
@@ -2647,8 +2649,10 @@ class GCode:
                         cmds.append(
                             self.fmt("F", self.cnc.feed / self.cnc.unit))
 
+                # G53 moves are in machine coordinates, never autolevel them
                 if (autolevel and self.cnc.gcode in (0, 1, 2, 3)
-                        and self.cnc.mval == 0):
+                        and self.cnc.mval == 0
+                        and "G53" not in [c.upper() for c in cmds]):
                     xyz = self.cnc.motionPath()
                     if not xyz:
                         # while auto-levelling, do not ignore non-movement
