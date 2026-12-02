@@ -2724,8 +2724,7 @@ class CNCCanvas(GLCanvas):
                 else:
                     ef = 0.0
                     sf = 2.0 * math.pi
-
-            elif closed is None:
+            else:  # empty block or multiple paths
                 continue
 
             n = 64
