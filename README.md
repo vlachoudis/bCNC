@@ -34,6 +34,14 @@ You can use any of these commands (you need only one):
     pip install . #in git directory
     python -m pip install --upgrade bCNC
 
+On newer Linux distributions (e.g. Ubuntu 24.04+, Debian 12+) pip refuses to install
+into the system Python ("externally-managed-environment"). Use pipx instead,
+which installs bCNC into its own virtual environment:
+
+    pipx install bCNC
+
+and then launch it with the `bCNC` command (not `python -m bCNC`).
+
 This is how you launch bCNC:
 
     python -m bCNC
