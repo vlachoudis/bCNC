@@ -2,8 +2,11 @@
 # Date: 9 feb 2021
 
 from copy import deepcopy
+
+import numpy
 from tkinter import messagebox
 
+from bmath import Vector
 from bpath import EPSV, Path, Segment, eq
 from ToolsPage import Plugin
 
@@ -95,16 +98,29 @@ def pocket(
         newpathList = []
         depth = 0
         outpaths, islands = outpathslist, islandslist
+        previous = None  # contours of the previous pass
         while True:
             MyPocket = offsetPass(outpaths, islands, depth, Overcuts)
-            if not MyPocket.getfullpath():
-                break
             level = MyPocket.getfullpath()
+            contours = [p for p in getattr(MyPocket, "CleanPath", [])
+                        if p.name != "SegPath"]
+            if previous and RecursiveDepth == "Full pocket":
+                # Where fronts met, the offsets cancelled each other out
+                # between the previous contours: clear the gap left there
+                # with a line along its middle, before the next pass
+                newpathList.extend(
+                    medialLines(previous, contours, diameter * stepover,
+                                diameter))
+            if not level:
+                break
             newpathList.extend(linkLevel(level) if allowG1 else level)
             if depth == 0 and Overcuts:
                 # Overcut moves (only on the first pass) must not be offset
                 # into the next passes, continue from the plain contour
                 MyPocket = offsetPass(outpaths, islands, depth, False)
+                contours = [p for p in MyPocket.CleanPath
+                            if p.name != "SegPath"]
+            previous = contours
             outpaths = MyPocket.childrenOutpath
             islands = MyPocket.childrenIslands
             depth += 1
@@ -126,6 +142,155 @@ def pocket(
     del selectedblocks[:]
     selectedblocks.extend(newblocks)
     return msg
+
+
+# ----------------------------------------------------------------------------
+# Lines along the middle of the gaps left between two fronts of contours.
+#
+# When two fronts of offset contours approach each other (from two islands,
+# or an island and the outer profile), their next offsets overlap and
+# cancel each other out, leaving a gap up to two stepovers wide without any
+# pass in it. Find the points of the contours that the next pass does not
+# come within a stepover of, pair each with the nearest point across the gap
+# on the opposite front and cut along the midpoints (an approximation of the
+# medial axis / Voronoi line of the gap).
+# ----------------------------------------------------------------------------
+def medialLines(contours, nextContours, step, minlength):
+    h = step / 4.0  # sampling distance
+    P, cid, pos, L = _samplePaths(contours, h)
+    if len(P) < 2:
+        return []
+
+    # points of the contours not reached by the next pass
+    gap = numpy.ones(len(P), bool)
+    Q = _samplePaths(nextContours, h)[0]
+    if len(Q):
+        far = step * 1.05
+        grid = _Grid(Q, far)
+        for n, near in grid.query(P, 1):
+            if len(near):
+                gap[n] = numpy.min(numpy.hypot(*(Q[near] - P[n]).T)) > far
+    idx = numpy.flatnonzero(gap)
+    if not len(idx):
+        return []
+
+    # pair them with the nearest point across the gap, take the midpoint
+    width = 2.0 * step * 1.05
+    grid = _Grid(P, width / 2.0)
+    mids = []
+    for n, near in grid.query(P[idx], 2):
+        i = idx[n]
+        d = numpy.hypot(*(P[near] - P[i]).T)
+        # exclude the neighbourhood on the same contour (corners)
+        along = numpy.abs(pos[near] - pos[i])
+        along = numpy.minimum(along, L[cid[near]] - along)
+        d[(cid[near] == cid[i]) & (along <= 2.0 * d)] = numpy.inf
+        if len(d) and d.min() < width:
+            mids.append((P[i] + P[near[numpy.argmin(d)]]) / 2.0)
+    if not mids:
+        return []
+    M = numpy.array(mids)
+    M = M[_inside(M, [P[cid == k] for k in range(len(L))])]  # safe for tool
+
+    # drop the duplicates from the other side of the gap
+    grid = _Grid(M, h)
+    keep = numpy.ones(len(M), bool)
+    for n, near in grid.query(M, 1):
+        if keep[n]:
+            close = near[(near > n)
+                         & (numpy.hypot(*(M[near] - M[n]).T) < 0.7 * h)]
+            keep[close] = False
+    M = M[keep]
+
+    # chain the points into lines, starting from line ends
+    grid = _Grid(M, 2.5 * h)
+    neighbours = [near[(near != n)
+                       & (numpy.hypot(*(M[near] - M[n]).T) < 2.5 * h)]
+                  for n, near in grid.query(M, 1)]
+    left = numpy.ones(len(M), bool)
+    paths = []
+    while left.any():
+        free = numpy.flatnonzero(left)
+        n = free[numpy.argmin([left[neighbours[k]].sum() for k in free])]
+        line = [n]
+        left[n] = False
+        while True:
+            near = neighbours[line[-1]]
+            near = near[left[near]]
+            if not len(near):
+                break
+            n = near[numpy.argmin(numpy.hypot(*(M[near] - M[line[-1]]).T))]
+            line.append(n)
+            left[n] = False
+        if len(line) < 2:
+            continue
+        path = Path("Medial")
+        for a, b in zip(line, line[1:]):
+            path.append(Segment(Segment.LINE, Vector(*M[a]), Vector(*M[b])))
+        if path.length() >= minlength:  # ignore tiny bits
+            paths.append(path.mergeLines(h / 10.0))
+    return paths
+
+
+# Sample closed paths every h: points, path index, position along the path
+# and the path lengths
+def _samplePaths(paths, h):
+    pts, cid, pos, lens = [], [], [], []
+    for k, path in enumerate(paths):
+        s = 0.0
+        for seg in path:
+            length = seg.length()
+            n = max(1, int(length / h))
+            t = numpy.arange(n) / n
+            if seg.type == Segment.LINE:
+                x = seg.A[0] + (seg.B[0] - seg.A[0]) * t
+                y = seg.A[1] + (seg.B[1] - seg.A[1]) * t
+            else:
+                phi = seg.startPhi + (seg.endPhi - seg.startPhi) * t
+                x = seg.C[0] + seg.radius * numpy.cos(phi)
+                y = seg.C[1] + seg.radius * numpy.sin(phi)
+            pts.append(numpy.c_[x, y])
+            cid.append(numpy.full(n, k))
+            pos.append(s + length * t)
+            s += length
+        lens.append(s)
+    if not pts:
+        return numpy.empty((0, 2)), None, None, None
+    return (numpy.concatenate(pts), numpy.concatenate(cid),
+            numpy.concatenate(pos), numpy.array(lens))
+
+
+# Even-odd point in polygons test for an array of points
+def _inside(M, polygons):
+    count = numpy.zeros(len(M), int)
+    for poly in polygons:
+        if len(poly) < 3:
+            continue
+        A, B = poly, numpy.roll(poly, -1, axis=0)
+        for i in range(0, len(M), 256):
+            X, Y = M[i:i + 256, :1], M[i:i + 256, 1:]
+            cross = (A[:, 1] > Y) != (B[:, 1] > Y)
+            with numpy.errstate(divide="ignore", invalid="ignore"):
+                x = A[:, 0] + (Y - A[:, 1]) * (B[:, 0] - A[:, 0]) \
+                    / (B[:, 1] - A[:, 1])
+            count[i:i + 256] += numpy.count_nonzero(cross & (x > X), 1)
+    return count % 2 == 1
+
+
+# Points bucketed in square cells, to find the near ones quickly
+class _Grid:
+    def __init__(self, points, cell):
+        self.cell = cell
+        self.cells = {}
+        for n, key in enumerate(map(tuple, numpy.floor(points / cell).astype(int))):
+            self.cells.setdefault(key, []).append(n)
+
+    # yield (index, indices of points in the cells up to r cells around)
+    def query(self, points, r):
+        for n, (x, y) in enumerate(numpy.floor(points / self.cell).astype(int)):
+            near = [k for dx in range(-r, r + 1) for dy in range(-r, r + 1)
+                    for k in self.cells.get((x + dx, y + dy), ())]
+            yield n, numpy.array(near, int)
 
 
 # ----------------------------------------------------------------------------
