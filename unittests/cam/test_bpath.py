@@ -103,6 +103,22 @@ class TestRemoveZeroLength(unittest.TestCase):
         self.assertEqual(len(path), 3)
         self.assertTrue(path.isClosed())
 
+    def test_sagitta_tolerance(self):
+        # 10 degree arc, radius 10: sagitta 0.038 mm
+        def arc():
+            path = Path("arc")
+            path.append(Segment(Segment.CCW, Vector(10, 0),
+                                Vector(10 * math.cos(math.radians(10)),
+                                       10 * math.sin(math.radians(10))),
+                                Vector(0, 0)))
+            return path
+        path = arc()
+        path.removeZeroLength(0.01)  # default: flatter than 0.05 mm
+        self.assertEqual(path[0].type, Segment.LINE)
+        path = arc()
+        path.removeZeroLength(0.01, 0.001)
+        self.assertEqual(path[0].type, Segment.CCW)
+
     def test_tiny_segment_at_chain_end_keeps_next_chain(self):
         # after removeExcluded() a path can hold several separate chains;
         # a tiny segment ending one must not move the start of the next

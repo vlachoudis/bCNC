@@ -1777,7 +1777,10 @@ class Path(list):
     # Remove zero length segments
     # Replace small arcs with lines
     # ----------------------------------------------------------------------
-    def removeZeroLength(self, eps=EPSV):
+    def removeZeroLength(self, eps=EPSV, sagitta=None):
+        # arcs bulging less than sagitta become lines
+        if sagitta is None:
+            sagitta = eps * 5
         closed = self.isClosed()
         i = 0
         while i < len(self):
@@ -1811,8 +1814,7 @@ class Path(list):
                 else:
                     df = self[i].startPhi - self[i].endPhi
                 if df < pi / 2.0:
-                    sagitta = self[i].radius * (1.0 - cos(df / 2.0))
-                    if sagitta < eps * 5:
+                    if self[i].radius * (1.0 - cos(df / 2.0)) < sagitta:
                         self[i].change2Line()
             i += 1
 

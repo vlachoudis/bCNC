@@ -621,8 +621,10 @@ class PocketIsland:
             opath.intersectSelf()
             if len(opath) > 0:
                 opath.removeExcluded(path, abs(offset))
-            opath.removeZeroLength(abs(self.diameter) / 100.0)
-            opath.convert2Lines(abs(self.diameter) / 10.0)
+            # keep the arcs: an arc flattened to a line would be offset to
+            # two new arcs by the next pass, doubling the lines every pass
+            opath.removeZeroLength(abs(self.diameter) / 100.0,
+                                   abs(self.diameter) / 2000.0)
             if self.depth == 0 and self.Overcuts:
                 opath.overcut(self.profiledir * self.offset * float(direct),
                               path)
@@ -646,8 +648,8 @@ class PocketIsland:
             offIsl.intersectSelf()
             if len(offIsl) > 0:
                 offIsl.removeExcluded(island, abs(self.offset))
-            offIsl.removeZeroLength(abs(self.diameter) / 100.0)
-            offIsl.convert2Lines(abs(self.diameter) / 10.0)
+            offIsl.removeZeroLength(abs(self.diameter) / 100.0,
+                                    abs(self.diameter) / 2000.0)
             if len(offIsl) > 0:
                 p4 = offIsl[0].A
             if self.depth > 0 and p3 is not None and p4 is not None:
