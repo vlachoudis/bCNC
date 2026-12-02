@@ -33,8 +33,8 @@ setup(
         "pyobjc-framework-Quartz; sys_platform == 'darwin'",
         # Windows XP can't handle pyserial newer than 3.0.1
         #   (it can be installed, but does not work)
-        "pyserial>=3.5 ; sys_platform != 'win32'",
-        "pyserial<=3.0.1 ; sys_platform == 'win32'",
+        "pyserial>=3.5 ; sys_platform != 'win32' or platform_release != 'XP'",
+        "pyserial<=3.0.1 ; sys_platform == 'win32' and platform_release == 'XP'",
         "numpy>=1.21",
         "svgelements>=1,<2",
         "shxparser>=0.0.2",
