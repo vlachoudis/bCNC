@@ -30,7 +30,6 @@ def pocket(
     allowG1,
     diameter,
     stepover,
-    name,
     gcode,
     app,
 ):
@@ -80,8 +79,8 @@ def pocket(
 
         # One offset pass after the other, each working on the contours left
         # by the previous one, until nothing is left to cut
-        pieces = []  # (order, path, original contour or None)
-        excursions = []  # (contour, point on it, gap piece) see attachGaps()
+        pieces = []  # (order, path): passes 0, 2, 4.. their gaps 1, 3..
+        excursions = []  # (order, contour, point on it, gap piece)
         outpaths, islands = outpathslist, islandslist
         previous = None  # contours of the previous pass
         depth = 0
@@ -104,15 +103,10 @@ def pocket(
                     if tie:
                         excursions.append((2 * depth - 1,) + tie)
                     else:
-                        pieces.append((2 * depth - 1, path, None))
+                        pieces.append((2 * depth - 1, path))
             if not step.contours:
                 break
-            if allowG1:
-                linked = linkContours(step.contours, step.links)
-            else:
-                linked = [(path, path) for path in step.contours]
-            pieces.extend((2 * depth, path, original)
-                          for path, original in linked)
+            pieces.extend((2 * depth, path) for path in step.contours)
             if depth == 0 and Overcuts:
                 # Overcut moves (only on the first pass) must not be offset
                 # into the next passes, continue from the plain contours
@@ -126,7 +120,7 @@ def pocket(
             attachGaps(pieces, excursions)
             newpathList = joinPaths(schedule(pieces))
         else:
-            newpathList = [path for order, path, original in pieces]
+            newpathList = [path for order, path in pieces]
         if newpathList:
             # remember length to shift all new blocks
             # the are inserted before
@@ -145,10 +139,10 @@ def pocket(
     return msg
 
 
-# One offset pass: the contours to cut, the linking segments leading to them
-# from the previous contours, and the contours the next pass works on (outer
-# ones and islands)
-Pass = namedtuple("Pass", "contours links outer islands")
+# One offset pass: the contours to cut (each with its linking segment from
+# the previous contours, contour.link or None) and the contours the next pass
+# works on (outer ones and islands)
+Pass = namedtuple("Pass", "contours outer islands")
 
 
 # ----------------------------------------------------------------------------
@@ -229,8 +223,13 @@ def offsetPass(outpaths, islands, depth, stepover, overcut,
     links = [link for link in links
              if all(path.isSegInside(link) != 0
                     for path in previous + contours)]
-    return Pass(contours, links,
-                [path for path in contours if path not in inner], inner)
+    for path in contours:
+        path.link = next((link for link in links
+                          if eq(link.B, path[0].A, EPSV)), None)
+        if path.link:
+            links.remove(path.link)
+    return Pass(contours, [path for path in contours if path not in inner],
+                inner)
 
 
 def _offset(path, distance):
@@ -268,25 +267,16 @@ def halfPassGaps(half, nextContours, step, minlength):
             n = max(1, int(length / (step / 2.0)) + 1)
             gaps = [all(other.distance(seg.distPoint(length * (k + 0.5) / n))
                         >= far for other in near) for k in range(n)]
-            rest = copy(seg)  # shallow: keep the tag (made from) as is
-            done = 0
-            for k in range(1, n + 1):
-                if k < n and gaps[k] == gaps[k - 1]:
-                    continue
-                piece = rest
-                if k < n:
-                    second = rest.split(rest.distPoint(
-                        rest.length() * (k - done) / (n - done)))
-                    if second is not None:
-                        rest = second
-                    done = k
-                if gaps[k - 1]:
-                    if current is None:
-                        current = Path("Gap")
-                        runs.append(current)
-                    current.append(piece)
-                else:
+            cuts = [k for k in range(1, n) if gaps[k] != gaps[k - 1]]
+            for piece, gap in zip(_splitAt(seg, cuts, n),
+                                  [gaps[k] for k in [0] + cuts]):
+                if not gap:
                     current = None
+                    continue
+                if current is None:
+                    current = Path("Gap")
+                    runs.append(current)
+                current.append(piece)
         # a closed path may start in the middle of a run
         if (len(runs) > 1 and path.isClosed()
                 and eq(runs[-1][-1].B, runs[0][0].A, EPSV)):
@@ -294,6 +284,20 @@ def halfPassGaps(half, nextContours, step, minlength):
             del runs[0]
         result.extend(run for run in runs if run.length() >= minlength)
     return result
+
+
+# Split a segment into n equal parts, at the parts in cuts
+def _splitAt(seg, cuts, n):
+    rest = copy(seg)  # shallow: keep the tag (made from) as is
+    done = 0
+    for k in cuts:
+        second = rest.split(
+            rest.distPoint(rest.length() * (k - done) / (n - done)))
+        if second is not None:
+            yield rest
+            rest = second
+            done = k
+    yield rest
 
 
 # Bounding box of a segment: x0, x1, y0, y1
@@ -330,14 +334,13 @@ def gapTie(piece, contours, nextContours):
 
 # Splice the excursions into the paths of the contours they start from
 def attachGaps(pieces, excursions):
-    index = {id(original): i for i, (order, path, original) in
-             enumerate(pieces) if original is not None}
+    index = {id(path): i for i, (order, path) in enumerate(pieces)}
     inserted = set()  # segments of the excursions already in place
     for gapOrder, source, F, piece in excursions:
         if id(source) not in index:  # contour not cut as is (overcut)
-            pieces.append((gapOrder, piece, None))
+            pieces.append((gapOrder, piece))
             continue
-        order, path, original = pieces[index[id(source)]]
+        path = source
         i = min((i for i, seg in enumerate(path) if id(seg) not in inserted),
                 key=lambda i: path[i].distance(F))
         seg = copy(path[i])
@@ -373,27 +376,6 @@ def _nearestPoint(seg, P):
 
 
 # ----------------------------------------------------------------------------
-# Put the G1 linking segments of one offset pass in front of the contours
-# they lead to: [(path, original contour)]
-# ----------------------------------------------------------------------------
-def linkContours(contours, links):
-    links = list(links)
-    result = []
-    for path in contours:
-        for link in links:
-            if eq(link.B, path[0].A, EPSV):
-                links.remove(link)
-                linked = Path(path.name)
-                linked.append(link)
-                linked.extend(path)
-                result.append((linked, path))
-                break
-        else:
-            result.append((path, path))
-    return result
-
-
-# ----------------------------------------------------------------------------
 # Order the pieces (offset passes and the half stepover gaps) to keep the
 # tool moves between them short. A piece may be cut once the contours it was
 # offset from (its segments are tagged with them) are cut; it doesn't have to
@@ -402,10 +384,9 @@ def linkContours(contours, links):
 # the contour just cut), otherwise the one starting nearest to the tool.
 # ----------------------------------------------------------------------------
 def schedule(pieces):
-    index = {id(original): i for i, (order, path, original) in
-             enumerate(pieces) if original is not None}
+    index = {id(path): i for i, (order, path) in enumerate(pieces)}
     after = []  # pieces to be cut before each piece
-    for order, path, original in pieces:
+    for order, path in pieces:
         deps = set()
         for seg in path:
             if seg.tag is not None:
@@ -417,6 +398,17 @@ def schedule(pieces):
                     deps.add(i)
         after.append(deps)
 
+    # with the linking segment in front, where there is one
+    paths = []
+    for order, path in pieces:
+        link = getattr(path, "link", None)
+        if link:
+            linked = Path(path.name)
+            linked.append(link)
+            linked.extend(path)
+            path = linked
+        paths.append(path)
+
     done = set()
     result = []
     left = set(range(len(pieces)))
@@ -427,11 +419,11 @@ def schedule(pieces):
             i = min(ready, key=lambda i: (pieces[i][0], i))
         else:
             i = min(ready, key=lambda i: (
-                not eq(pieces[i][1][0].A, position, EPSV),
-                (pieces[i][1][0].A[0] - position[0]) ** 2
-                + (pieces[i][1][0].A[1] - position[1]) ** 2, i))
-        result.append(pieces[i][1])
-        position = pieces[i][1][-1].B
+                not eq(paths[i][0].A, position, EPSV),
+                (paths[i][0].A[0] - position[0]) ** 2
+                + (paths[i][0].A[1] - position[1]) ** 2, i))
+        result.append(paths[i])
+        position = paths[i][-1].B
         done.add(i)
         left.discard(i)
     return result
@@ -508,9 +500,7 @@ class Tool(Plugin):
                 "bool",
                 False,
                 _("Overcut corners"),
-                _(
-                    "Tabs are always ignored. You can select if all islands are active, none, or only selected"
-                ),
+                _("Move into sharp inside corners until the tool reaches them"),
             ),
             (
                 "ignoreIslands",
@@ -527,7 +517,7 @@ class Tool(Plugin):
                 True,
                 _("Link segments"),
                 _(
-                    "Currently there is some weird behaviour sometimes when trying to link segments of pocket internally, so it can be disabled using this option. This workaround should be fixed and removed in future."
+                    "Connect the passes with cutting moves where safe instead of retracting"
                 ),
             ),
         ]
@@ -552,38 +542,25 @@ Grey is simulation of how part will look after machining
     def execute(self, app):
         if self["endmill"]:
             self.master["endmill"].makeCurrent(self["endmill"])
-        RecursiveDepth = self["RecursiveDepth"]
-        ProfileDir = self["ProfileDir"]
-        CutDir = self["CutDir"]
-        AdditionalCut = self["AdditionalCut"]
-        Overcuts = self["Overcuts"]
-        CustomRecursiveDepth = self["CustomRecursiveDepth"]
-        ignoreIslands = self["ignoreIslands"]
-        allowG1 = self["allowG1"]
-        name = self["name"]
-        if name == "default" or name == "":
-            name = None
-        tool = app.tools["EndMill"]
-        diameter = app.tools.fromMm(tool["diameter"])
+        endmill = app.tools["EndMill"]
         try:
-            stepover = tool["stepover"] / 100.0
+            stepover = endmill["stepover"] / 100.0
         except TypeError:
             stepover = 0.0
         app.busy()
         selectedblocks = app.editor.getSelectedBlocks()
         msg = pocket(
             selectedblocks,
-            RecursiveDepth,
-            ProfileDir,
-            CutDir,
-            AdditionalCut,
-            Overcuts,
-            CustomRecursiveDepth,
-            ignoreIslands,
-            bool(allowG1),
-            diameter,
+            self["RecursiveDepth"],
+            self["ProfileDir"],
+            self["CutDir"],
+            self["AdditionalCut"],
+            self["Overcuts"],
+            self["CustomRecursiveDepth"],
+            self["ignoreIslands"],
+            bool(self["allowG1"]),
+            app.tools.fromMm(endmill["diameter"]),
             stepover,
-            name,
             app.gcode,
             app,
         )
