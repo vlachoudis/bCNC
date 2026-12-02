@@ -639,6 +639,20 @@ class Sender:
             self._jobDonePending = True
 
     # ----------------------------------------------------------------------
+    # Parse one line received from the controller
+    # ----------------------------------------------------------------------
+    def parseReceived(self, line, cline, sline):
+        try:
+            if self.mcontrol.parseLine(line, cline, sline):
+                return
+        except (ValueError, IndexError):
+            # Garbled line (e.g. noise on the wire), just log it. Letting it
+            # reach serialIO's exception handler would drop the line being
+            # sent while it is already counted in cline/sline.
+            pass
+        self.log.put((Sender.MSG_RECEIVE, line))
+
+    # ----------------------------------------------------------------------
     # thread performing I/O on serial line
     # ----------------------------------------------------------------------
     def serialIO(self):
@@ -755,12 +769,7 @@ class Sender:
                 if self.serial.inWaiting() or tosend is None:
                     line = str(self.serial.readline().decode("ascii", "ignore")).strip()
 
-                    if not line:
-                        pass
-                    elif self.mcontrol.parseLine(line, cline, sline):
-                        pass
-                    else:
-                        self.log.put((Sender.MSG_RECEIVE, line))
+                    self.parseReceived(line, cline, sline)
 
                 # Received external message to stop
                 if self._stop:
