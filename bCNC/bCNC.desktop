@@ -7,3 +7,4 @@ Comment=bCNC Controller
 Exec=bCNC
 Icon=bCNC
 Keywords=CNC;PCB;
+StartupWMClass=bCNC

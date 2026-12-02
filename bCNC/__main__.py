@@ -166,7 +166,7 @@ def _main():
         elif opt == "--run":
             run = True
 
-    application = bmain.Application(className=f"  {Utils.__prg__}  ")
+    application = bmain.Application(className=Utils.__prg__)
 
     palette = {"background": application.cget("background")}
 
