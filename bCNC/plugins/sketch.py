@@ -64,8 +64,8 @@ class Tool(Plugin):
         most = 0
         if casual:
             for e in range(1, 500):
-                x = random.randint(2, self.imgWidth - 3)
-                y = random.randint(2, self.imgHeight - 3)
+                x = random.randint(3, self.imgWidth - 4)
+                y = random.randint(3, self.imgHeight - 4)
                 val = pix[x, y]
                 if most == 0:
                     most = val
@@ -80,11 +80,11 @@ class Tool(Plugin):
                     bestX = x
                     bestY = y
         else:
-            most = pix[2, 2]
-            bestX = 2
-            bestY = 2
-            for x in range(2, self.imgWidth - 2):
-                for y in range(2, self.imgHeight - 2):
+            most = pix[3, 3]
+            bestX = 3
+            bestY = 3
+            for x in range(3, self.imgWidth - 3):
+                for y in range(3, self.imgHeight - 3):
                     val = pix[x, y]
                     if val < most:
                         most = val
@@ -96,10 +96,11 @@ class Tool(Plugin):
 
     # ----------------------------------------------------------------------
     def findInRange(self, startX, startY, pix, maxRange):
-        xmin = int(max(2, startX - maxRange))
-        xmax = int(min(self.imgWidth - 2, startX + maxRange))
-        ymin = int(max(2, startY - maxRange))
-        ymax = int(min(self.imgHeight - 2, startY + maxRange))
+        # fadePixel() touches pixels up to 3 away, stay 3 from the edge
+        xmin = int(max(3, startX - maxRange))
+        xmax = int(min(self.imgWidth - 3, startX + maxRange))
+        ymin = int(max(3, startY - maxRange))
+        ymax = int(min(self.imgHeight - 3, startY + maxRange))
 
         bestX = startX
         bestY = startY
