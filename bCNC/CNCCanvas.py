@@ -2487,14 +2487,13 @@ class CNCCanvas(GLCanvas):
 
     # ----------------------------------------------------------------------
     def wheel(self, event):
-        # In windows, each wheel step counts 120
-        if self.windowing_system == "win32":
-            wheel_step = 120
-        else:
-            wheel_step = 1
+        # Only the direction matters, the delta size differs between
+        # platforms (Windows 120 per notch, macOS 1, touchpads anything)
+        if event.delta > 0:
+            self.mouseZoomIn(event)
+        elif event.delta < 0:
+            self.mouseZoomOut(event)
 
-        self.zoomCanvas(event.x, event.y, pow(ZOOM, (event.delta // wheel_step)))
-    
     # ----------------------------------------------------------------------
     # Zoom in/out with shift+midbutton
     # ----------------------------------------------------------------------
