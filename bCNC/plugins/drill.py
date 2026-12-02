@@ -66,14 +66,18 @@ def apply_drill(
         # drill point
         if peck is None:
             lines.append(CNC.zenter(depth))
+            if dwell:
+                lines.append(f"g4 {gcode.fmt('p', dwell)}")
             lines.append(CNC.zsafe())
         else:
             z = gcode.cnc["surface"]
             while z > depth:
                 z = max(z - peck, depth)
                 lines.append(CNC.zenter(z))
+                if dwell:  # at the bottom
+                    lines.append(f"g4 {gcode.fmt('p', dwell)}")
                 lines.append(CNC.zsafe())
-                if dwell:
+                if dwell:  # at lifted height
                     lines.append(f"g4 {gcode.fmt('p', dwell)}")
 
     for bid in items:
