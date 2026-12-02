@@ -1,0 +1,5592 @@
+# Polish translation of bCNC.
+# Machine-translated (Claude) on 2026-12-02; needs native review.
+msgid ""
+msgstr ""
+"Project-Id-Version: bCNC\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-02 13:46+0100\n"
+"PO-Revision-Date: 2026-12-02 14:00+0100\n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: pl\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#: bCNC/bmain.py:104
+msgid "All accepted"
+msgstr "Obsługiwane"
+
+#: bCNC/bmain.py:118 bCNC/bmain.py:2113
+msgid "G-Code"
+msgstr "G-kod"
+
+#: bCNC/bmain.py:119
+msgid "G-Code clean"
+msgstr "Czysty G-kod"
+
+#: bCNC/bmain.py:122 bCNC/ProbePage.py:112 bCNC/ProbePage.py:120
+#: bCNC/ProbePage.py:539 bCNC/ProbePage.py:627
+msgid "Probe"
+msgstr "Sonda"
+
+#: bCNC/bmain.py:123 bCNC/ProbePage.py:676 bCNC/ProbePage.py:821
+msgid "Orient"
+msgstr "Orientacja"
+
+#: bCNC/bmain.py:125 bCNC/EditorPage.py:106
+msgid "All"
+msgstr "Wszystko"
+
+#: bCNC/bmain.py:191
+msgid "Controller buffer fill"
+msgstr "Wypełnienie bufora sterownika"
+
+#: bCNC/bmain.py:204 bCNC/ControlPage.py:263
+msgid "Command:"
+msgstr "Polecenie:"
+
+#: bCNC/bmain.py:220
+msgid "MDI Command line: Accept g-code commands or macro commands (RESET/HOME...) or editor commands (move,inkscape, round...) [Space or Ctrl-Space]"
+msgstr "Wiersz poleceń MDI: przyjmuje polecenia G-kodu, makropolecenia (RESET/HOME...) lub polecenia edytora (move, inkscape, round...) [Spacja lub Ctrl-Spacja]"
+
+#: bCNC/bmain.py:619
+msgid "Running"
+msgstr "Działa"
+
+#: bCNC/bmain.py:620
+msgid "CNC is currently running, please stop it before."
+msgstr "CNC jest obecnie uruchomione — najpierw je zatrzymaj."
+
+#: bCNC/bmain.py:688
+msgid "python serial missing"
+msgstr "brak modułu python serial"
+
+#: bCNC/bmain.py:690
+msgid ""
+"ERROR: Please install the python pyserial module\n"
+"Windows:\n"
+"\tC:\\PythonXX\\Scripts\\easy_install pyserial\n"
+"Mac:\tpip install pyserial\n"
+"Linux:\tsudo apt-get install python-serial\n"
+"\tor yum install python-serial\n"
+"\tor dnf install python-pyserial"
+msgstr ""
+"BŁĄD: Zainstaluj moduł pyserial dla Pythona\n"
+"Windows:\n"
+"\tC:\\PythonXX\\Scripts\\easy_install pyserial\n"
+"Mac:\tpip install pyserial\n"
+"Linux:\tsudo apt-get install python-serial\n"
+"\tlub yum install python-serial\n"
+"\tlub dnf install python-pyserial"
+
+#: bCNC/bmain.py:837
+msgid "About {} v{}"
+msgstr "O programie {} v{}"
+
+#: bCNC/bmain.py:865
+msgid ""
+"bCNC/\tAn advanced fully featured\n"
+"\tg-code sender for GRBL."
+msgstr ""
+"bCNC/\tZaawansowany, pełnofunkcyjny\n"
+"\tnadajnik G-kodu dla GRBL."
+
+#: bCNC/bmain.py:1062 bCNC/bmain.py:1286 bCNC/bmain.py:2180
+#: bCNC/FilePage.py:257 bCNC/Updates.py:127 bCNC/Utils.py:557
+msgid "Close"
+msgstr "Zamknij"
+
+#: bCNC/bmain.py:1099 bCNC/EditorPage.py:730
+msgid "Statistics"
+msgstr "Statystyka"
+
+#: bCNC/bmain.py:1120
+msgid "Enabled GCode"
+msgstr "Włączony G-kod"
+
+#: bCNC/bmain.py:1125 bCNC/bmain.py:1206
+msgid "Margins X:"
+msgstr "Marginesy X:"
+
+#: bCNC/bmain.py:1161 bCNC/bmain.py:1242
+msgid "# Blocks:"
+msgstr "Liczba bloków:"
+
+#: bCNC/bmain.py:1170 bCNC/bmain.py:1256
+msgid "Length:"
+msgstr "Długość:"
+
+#: bCNC/bmain.py:1179
+msgid "Rapid:"
+msgstr "Szybki:"
+
+#: bCNC/bmain.py:1188 bCNC/bmain.py:1267
+msgid "Time:"
+msgstr "Czas:"
+
+#: bCNC/bmain.py:1201
+msgid "All GCode"
+msgstr "Cały G-kod"
+
+#: bCNC/bmain.py:1517
+msgid "Evaluation error"
+msgstr "Błąd obliczenia"
+
+#: bCNC/bmain.py:1663 bCNC/EditorPage.py:474
+msgid "Optimize"
+msgstr "Optymalizuj"
+
+#: bCNC/bmain.py:1664
+msgid "Please select the blocks of gcode you want to optimize."
+msgstr "Wybierz bloki G-kodu do optymalizacji."
+
+#: bCNC/bmain.py:1759
+msgid "EndMill: {} {}"
+msgstr "Frez: {} {}"
+
+#: bCNC/bmain.py:1777
+msgid "Invalid user command {}"
+msgstr "Nieprawidłowe polecenie użytkownika {}"
+
+#: bCNC/bmain.py:1841
+msgid "Nothing to do"
+msgstr "Nic do zrobienia"
+
+#: bCNC/bmain.py:1842
+msgid "Operation requires some gcode to be selected"
+msgstr "Operacja wymaga zaznaczenia G-kodu"
+
+#: bCNC/bmain.py:1852
+msgid "Operation error"
+msgstr "Błąd operacji"
+
+#: bCNC/bmain.py:1971
+msgid "Open file"
+msgstr "Otwórz plik"
+
+#: bCNC/bmain.py:1992
+msgid "Save file"
+msgstr "Zapisz plik"
+
+#: bCNC/bmain.py:2004
+msgid "File modified"
+msgstr "Plik zmodyfikowany"
+
+#: bCNC/bmain.py:2005
+msgid "Gcode was modified do you want to save it first?"
+msgstr "G-kod został zmieniony — czy najpierw go zapisać?"
+
+#: bCNC/bmain.py:2016
+msgid "Probe File modified"
+msgstr "Zmodyfikowany plik sondy"
+
+#: bCNC/bmain.py:2017
+msgid "Probe was modified do you want to save it first?"
+msgstr "Dane sondy zostały zmienione — czy najpierw je zapisać?"
+
+#: bCNC/bmain.py:2043
+msgid "Existing Autolevel"
+msgstr "Istniejąca mapa wysokości"
+
+#: bCNC/bmain.py:2044
+msgid ""
+"Autolevel/probe information already exists.\n"
+"Delete it?"
+msgstr ""
+"Informacje o mapie wysokości / sondzie już istnieją.\n"
+"Usunąć je?"
+
+#: bCNC/bmain.py:2050
+msgid "Loading: {} ..."
+msgstr "Wczytywanie: {} ..."
+
+#: bCNC/bmain.py:2072
+msgid "'{}' reloaded at '{}'"
+msgstr "'{}' wczytano ponownie o '{}'"
+
+#: bCNC/bmain.py:2076
+msgid "'{}' loaded"
+msgstr "'{}' wczytano"
+
+#: bCNC/bmain.py:2085
+msgid "'{}' saved"
+msgstr "'{}' zapisano"
+
+#: bCNC/bmain.py:2108
+msgid "Import Gcode/DXF file"
+msgstr "Importuj plik G-kodu/DXF"
+
+#: bCNC/bmain.py:2150
+msgid "Warning"
+msgstr "Ostrzeżenie"
+
+#: bCNC/bmain.py:2152
+msgid ""
+"Gcode file {} was changed since editing started\n"
+"Reload new version?"
+msgstr ""
+"Plik G-kodu {} został zmieniony od rozpoczęcia edycji\n"
+"Wczytać nową wersję?"
+
+#: bCNC/bmain.py:2172 bCNC/FilePage.py:114 bCNC/FilePage.py:365
+#: bCNC/lib/bFileDialog.py:335 bCNC/lib/bFileDialog.py:931
+#: bCNC/lib/bFileDialog.py:1055
+msgid "Open"
+msgstr "Otwórz"
+
+#: bCNC/bmain.py:2194
+msgid "Error opening serial"
+msgstr "Błąd otwarcia portu"
+
+#: bCNC/bmain.py:2225
+msgid "Serial Error"
+msgstr "Błąd portu"
+
+#: bCNC/bmain.py:2225
+msgid "Serial is not connected"
+msgstr "Port szeregowy nie jest podłączony"
+
+#: bCNC/bmain.py:2233
+msgid "Already running"
+msgstr "Już działa"
+
+#: bCNC/bmain.py:2233
+msgid "Please stop before"
+msgstr "Najpierw zatrzymaj"
+
+#: bCNC/bmain.py:2267
+msgid "Empty gcode"
+msgstr "Pusty G-kod"
+
+#: bCNC/bmain.py:2268
+msgid "Not gcode file was loaded"
+msgstr "Nie wczytano pliku G-kodu"
+
+#: bCNC/bmain.py:2291
+msgid "Running..."
+msgstr "Działa..."
+
+#: bCNC/bmain.py:2309 bCNC/bmain.py:2315 bCNC/bmain.py:2329
+#: bCNC/FilePage.py:222
+msgid "Pendant"
+msgstr "Pilot"
+
+#: bCNC/bmain.py:2310
+msgid ""
+"Pendant started:\n"
+msgstr ""
+"Uruchomiono pilota:\n"
+
+#: bCNC/bmain.py:2316
+msgid ""
+"Pendant already started:\n"
+msgstr ""
+"Pilot już uruchomiony:\n"
+
+#: bCNC/bmain.py:2318
+msgid ""
+"\n"
+"Would you like open it locally?"
+msgstr ""
+"\n"
+"Otworzyć lokalnie?"
+
+#: bCNC/bmain.py:2330
+msgid "Pendant stopped"
+msgstr "Pilot zatrzymany"
+
+#: bCNC/CNCCanvas.py:1405
+msgid "Select objects with mouse"
+msgstr "Zaznacz obiekty myszą"
+
+#: bCNC/CNCCanvas.py:1410
+msgid "Pan viewport"
+msgstr "Przesuń widok"
+
+#: bCNC/CNCCanvas.py:1416
+msgid "Click to set the origin (zero)"
+msgstr "Kliknij, aby ustawić punkt zerowy"
+
+#: bCNC/CNCCanvas.py:1421
+msgid "Move selected objects horizontally (Hold SHIFT Key to move in Z)"
+msgstr "Przesuń zaznaczone obiekty poziomo (SHIFT — oś Z)"
+
+#: bCNC/CNCCanvas.py:1426
+msgid "Move CNC gantry to mouse location"
+msgstr "Najedź portalem CNC na pozycję myszy"
+
+#: bCNC/CNCCanvas.py:1432
+msgid "Set mouse location as current machine position (X/Y only)"
+msgstr "Ustaw pozycję myszy jako bieżącą pozycję maszyny (tylko X/Y)"
+
+#: bCNC/CNCCanvas.py:1437
+msgid "Drag a ruler to measure distances"
+msgstr "Przeciągnij linijkę, aby zmierzyć odległości"
+
+#: bCNC/CNCCanvas.py:1442
+msgid "Add an orientation marker"
+msgstr "Dodaj znacznik orientacji"
+
+#: bCNC/CNCCanvas.py:1454
+msgid "ERROR: Cannot set Gantry location with the current view (Too parallel to the XY plane)"
+msgstr "BŁĄD: Nie można ustawić pozycji portalu w bieżącym widoku (zbyt równoległy do płaszczyzny XY)"
+
+#: bCNC/CNCCanvas.py:1468
+msgid "ERROR: Cannot set WPOS with the current view (Too parallel to the XY plane)"
+msgstr "BŁĄD: Nie można ustawić WPos w bieżącym widoku (zbyt równoległy do płaszczyzny XY)"
+
+#: bCNC/CNCCanvas.py:1486
+msgid "ERROR: Cannot set X-Y marker with the current view (Too parallel to the XY plane)"
+msgstr "BŁĄD: Nie można ustawić znacznika X-Y w bieżącym widoku (zbyt równoległy do płaszczyzny XY)"
+
+#: bCNC/CNCCanvas.py:1495
+msgid "X-Y marker created."
+msgstr "Utworzono znacznik X-Y."
+
+#: bCNC/CNCCanvas.py:1627
+msgid "origin {:g} {:g} {:g}"
+msgstr "punkt zerowy {:g} {:g} {:g}"
+
+#: bCNC/CNCCanvas.py:1631
+msgid "ERROR: Cannot set Origin with the current view (Too parallel to the XY plane)"
+msgstr "BŁĄD: Nie można ustawić punktu zerowego w bieżącym widoku (zbyt równoległy do płaszczyzny XY)"
+
+#: bCNC/CNCCanvas.py:1772 bCNC/CNCCanvas.py:1818
+msgid "dx={:g}  dy={:g}  dz={:g}  length={:g}  dxy={:g}  angleXY={:g}"
+msgstr "dx={:g}  dy={:g}  dz={:g}  długość={:g}  dxy={:g}  kątXY={:g}"
+
+#: bCNC/CNCCanvas.py:1978
+msgid "Move by {:g}, {:g}, {:g}"
+msgstr "Przesuń o {:g}, {:g}, {:g}"
+
+#: bCNC/CNCCanvas.py:4014
+msgid ""
+">>> ERROR: {}\n"
+msgstr ""
+">>> BŁĄD: {}\n"
+
+#: bCNC/CNCCanvas.py:4016
+msgid ""
+"     line: {}\n"
+msgstr ""
+"     wiersz: {}\n"
+
+#: bCNC/CNCCanvas.py:4441
+msgid "Stock dimensions"
+msgstr "Wymiary materiału"
+
+#: bCNC/CNCCanvas.py:4447 bCNC/ProbePage.py:1230
+msgid "Min"
+msgstr "Min"
+
+#: bCNC/CNCCanvas.py:4449 bCNC/ProbePage.py:1232
+msgid "Max"
+msgstr "Max"
+
+#: bCNC/CNCCanvas.py:4454 bCNC/ProbePage.py:1241
+msgid "X:"
+msgstr "X:"
+
+#: bCNC/CNCCanvas.py:4458 bCNC/ProbePage.py:1247
+msgid "X minimum"
+msgstr "X minimum"
+
+#: bCNC/CNCCanvas.py:4464 bCNC/ProbePage.py:1255
+msgid "X maximum"
+msgstr "X maximum"
+
+#: bCNC/CNCCanvas.py:4470 bCNC/ProbePage.py:1281
+msgid "Y:"
+msgstr "Y:"
+
+#: bCNC/CNCCanvas.py:4474 bCNC/ProbePage.py:1287
+msgid "Y minimum"
+msgstr "Y minimum"
+
+#: bCNC/CNCCanvas.py:4480 bCNC/ProbePage.py:1295
+msgid "Y maximum"
+msgstr "Y maximum"
+
+#: bCNC/CNCCanvas.py:4486 bCNC/ProbePage.py:1322
+msgid "Z:"
+msgstr "Z:"
+
+#: bCNC/CNCCanvas.py:4490
+msgid "Z minimum"
+msgstr "Z minimum"
+
+#: bCNC/CNCCanvas.py:4496
+msgid "Z maximum"
+msgstr "Z maximum"
+
+#: bCNC/CNCCanvas.py:4503
+msgid "Relative to G-code bounds"
+msgstr "Względem zakresu G-kodu"
+
+#: bCNC/CNCCanvas.py:4510
+msgid "Update"
+msgstr "Aktualizuj"
+
+#: bCNC/CNCCanvas.py:4519 bCNC/ToolsPage.py:1090
+#: bCNC/plugins/camProfile.py:116
+#: bCNC/plugins/endmilloffset.py:438 bCNC/plugins/Helical_Descent.py:81
+#: bCNC/plugins/pocket.py:86 bCNC/plugins/stlSlicer.py:688
+#: bCNC/plugins/trochoidal_3D.py:47 bCNC/plugins/trochoidPath.py:233
+msgid "End Mill"
+msgstr "Frez"
+
+#: bCNC/CNCCanvas.py:4523
+msgid "Type of End Mill"
+msgstr "Typ freza"
+
+#: bCNC/CNCCanvas.py:4528 bCNC/ProbePage.py:648
+msgid "Diameter:"
+msgstr "Średnica:"
+
+#: bCNC/CNCCanvas.py:4531
+msgid "Mill Diameter"
+msgstr "Średnica freza"
+
+#: bCNC/CNCCanvas.py:4537 bCNC/ProbePage.py:807
+msgid "Angle:"
+msgstr "Kąt:"
+
+#: bCNC/CNCCanvas.py:4541
+msgid "V-bit included tip angle (degrees)"
+msgstr "Kąt wierzchołkowy freza V (stopnie)"
+
+#: bCNC/CNCCanvas.py:4546
+msgid "Opacity:"
+msgstr "Krycie:"
+
+#: bCNC/CNCCanvas.py:4558
+msgid "Mill selected paths only"
+msgstr "Frezeruj tylko zaznaczone ścieżki"
+
+#: bCNC/CNCCanvas.py:4561
+msgid "Run simulation"
+msgstr "Uruchom symulację"
+
+#: bCNC/CNCCanvas.py:4728
+msgid "Change viewing angle"
+msgstr "Zmień kąt widoku"
+
+#: bCNC/CNCCanvas.py:4734
+msgid "Zoom In [Ctrl-=]"
+msgstr "Przybliż [Ctrl-=]"
+
+#: bCNC/CNCCanvas.py:4741
+msgid "Zoom Out [Ctrl--]"
+msgstr "Oddal [Ctrl--]"
+
+#: bCNC/CNCCanvas.py:4748
+msgid "Fit to screen [F]"
+msgstr "Dopasuj do ekranu [F]"
+
+#: bCNC/CNCCanvas.py:4751 bCNC/ControlPage.py:2101
+msgid "Tool:"
+msgstr "Narzędzie:"
+
+#: bCNC/CNCCanvas.py:4766
+msgid "Select tool [S]"
+msgstr "Wybierz narzędzie [S]"
+
+#: bCNC/CNCCanvas.py:4778
+msgid "Pan viewport [X]"
+msgstr "Przesuń widok [X]"
+
+#: bCNC/CNCCanvas.py:4789
+msgid "Ruler [R]"
+msgstr "Linijka [R]"
+
+#: bCNC/CNCCanvas.py:4795
+msgid "Draw:"
+msgstr "Rysuj:"
+
+#: bCNC/CNCCanvas.py:4807
+msgid "Toggle display of axes"
+msgstr "Przełącz wyświetlanie osi"
+
+#: bCNC/CNCCanvas.py:4817
+msgid "Toggle display of grid lines"
+msgstr "Przełącz wyświetlanie siatki"
+
+#: bCNC/CNCCanvas.py:4827
+msgid "Toggle display of margins"
+msgstr "Przełącz wyświetlanie marginesów"
+
+#: bCNC/CNCCanvas.py:4838
+msgid "Toggle display of probe"
+msgstr "Przełącz wyświetlanie sondy"
+
+#: bCNC/CNCCanvas.py:4848
+msgid "Toggle display of paths (G1,G2,G3)"
+msgstr "Przełącz wyświetlanie ścieżek (G1,G2,G3)"
+
+#: bCNC/CNCCanvas.py:4858
+msgid "Toggle display of rapid motion (G0)"
+msgstr "Przełącz wyświetlanie ruchów szybkich (G0)"
+
+#: bCNC/CNCCanvas.py:4868
+msgid "Toggle display of workarea"
+msgstr "Przełącz wyświetlanie obszaru roboczego"
+
+#: bCNC/CNCCanvas.py:4878
+msgid "Toggle display of camera"
+msgstr "Przełącz wyświetlanie kamery"
+
+#: bCNC/CNCCanvas.py:4885
+msgid "Redraw display [Ctrl-R]"
+msgstr "Odśwież widok [Ctrl-R]"
+
+#: bCNC/CNCCanvas.py:4890
+msgid "Set Canvas colors"
+msgstr "Ustaw kolory płótna"
+
+#: bCNC/CNCCanvas.py:4902
+msgid "Show 3D simulation. --- REQUIRES ABOUT 500MB OF FREE GPU MEMORY ---"
+msgstr "Pokaż symulację 3D. --- WYMAGA OK. 500 MB WOLNEJ PAMIĘCI GPU ---"
+
+#: bCNC/CNCCanvas.py:4909
+msgid "Draw timeout in seconds"
+msgstr "Limit czasu rysowania w sekundach"
+
+#: bCNC/CNCCanvas.py:4914
+msgid "Timeout:"
+msgstr "Limit czasu:"
+
+#: bCNC/CNCCanvas.py:4923
+msgid "3D Simulation"
+msgstr "Symulacja 3D"
+
+#: bCNC/CNCCanvas.py:4924
+msgid ""
+"Failed to initialize 3D simulation.\n"
+"\n"
+"{}"
+msgstr ""
+"Nie udało się zainicjować symulacji 3D.\n"
+"\n"
+"{}"
+
+#: bCNC/CNCList.py:93 bCNC/EditorPage.py:64 bCNC/plugins/box.py:386
+msgid "Cut"
+msgstr "Wytnij"
+
+#: bCNC/CNCList.py:94 bCNC/EditorPage.py:80
+msgid "Copy"
+msgstr "Kopiuj"
+
+#: bCNC/CNCList.py:95 bCNC/EditorPage.py:49
+msgid "Paste"
+msgstr "Wklej"
+
+#: bCNC/CNCList.py:97 bCNC/EditorPage.py:244 bCNC/ProbePage.py:701
+#: bCNC/ToolsPage.py:1125
+msgid "Add"
+msgstr "Dodaj"
+
+#: bCNC/CNCList.py:98 bCNC/EditorPage.py:262 bCNC/ToolsPage.py:1142
+msgid "Clone"
+msgstr "Klonuj"
+
+#: bCNC/CNCList.py:99 bCNC/EditorPage.py:278 bCNC/ProbePage.py:749
+#: bCNC/ToolsPage.py:1159
+msgid "Delete"
+msgstr "Usuń"
+
+#: bCNC/CNCList.py:101 bCNC/EditorPage.py:306
+msgid "Enable"
+msgstr "Włącz"
+
+#: bCNC/CNCList.py:102 bCNC/EditorPage.py:311
+msgid "Disable"
+msgstr "Wyłącz"
+
+#: bCNC/CNCList.py:103 bCNC/EditorPage.py:335
+msgid "Expand"
+msgstr "Rozwiń"
+
+#: bCNC/CNCList.py:104 bCNC/EditorPage.py:354 bCNC/ToolsPage.py:747
+#: bCNC/ToolsPage.py:774 bCNC/ToolsPage.py:804
+msgid "Comment"
+msgstr "Komentarz"
+
+#: bCNC/CNCList.py:105 bCNC/EditorPage.py:370
+msgid "Join"
+msgstr "Połącz"
+
+#: bCNC/CNCList.py:106 bCNC/EditorPage.py:385
+msgid "Split"
+msgstr "Podziel"
+
+#: bCNC/CNCList.py:107 bCNC/CNCList.py:802 bCNC/EditorPage.py:203
+msgid "Color"
+msgstr "Kolor"
+
+#: bCNC/CNCList.py:109
+msgid "Select all"
+msgstr "Zaznacz wszystko"
+
+#: bCNC/CNCList.py:110
+msgid "Select none"
+msgstr "Odznacz wszystko"
+
+#: bCNC/CNCList.py:111
+msgid "Invert selection"
+msgstr "Odwróć zaznaczenie"
+
+#: bCNC/CNCList.py:112
+msgid "Select layer"
+msgstr "Zaznacz warstwę"
+
+#: bCNC/CNCList.py:114
+msgid "Order up"
+msgstr "Kolejność w górę"
+
+#: bCNC/CNCList.py:115
+msgid "Order down"
+msgstr "Kolejność w dół"
+
+#: bCNC/ControlPage.py:84 bCNC/ControlPage.py:124
+msgid "Connection"
+msgstr "Połączenie"
+
+#: bCNC/ControlPage.py:86
+msgid "Hard Reset"
+msgstr "Twardy reset"
+
+#: bCNC/ControlPage.py:95
+msgid "Home"
+msgstr "Baza"
+
+#: bCNC/ControlPage.py:102
+msgid "Perform a homing cycle [$H] now"
+msgstr "Wykonaj cykl bazowania [$H]"
+
+#: bCNC/ControlPage.py:110
+msgid "Unlock"
+msgstr "Odblokuj"
+
+#: bCNC/ControlPage.py:117
+msgid "Unlock controller [$X]"
+msgstr "Odblokuj sterownik [$X]"
+
+#: bCNC/ControlPage.py:131
+msgid "Open/Close connection"
+msgstr "Otwórz/zamknij połączenie"
+
+#: bCNC/ControlPage.py:138 bCNC/ControlPage.py:2231
+msgid "Reset"
+msgstr "Reset"
+
+#: bCNC/ControlPage.py:145
+msgid "Software reset of controller [ctrl-x]"
+msgstr "Programowy reset sterownika [ctrl-x]"
+
+#: bCNC/ControlPage.py:225
+msgid "User configurable button"
+msgstr "Konfigurowalny przycisk użytkownika"
+
+#: bCNC/ControlPage.py:231
+msgid "Name:"
+msgstr "Nazwa:"
+
+#: bCNC/ControlPage.py:235
+msgid "Name to appear on button"
+msgstr "Nazwa na przycisku"
+
+#: bCNC/ControlPage.py:239
+msgid "Icon:"
+msgstr "Ikona:"
+
+#: bCNC/ControlPage.py:250
+msgid "Icon to appear on button"
+msgstr "Ikona na przycisku"
+
+#: bCNC/ControlPage.py:254
+msgid "Tool Tip:"
+msgstr "Podpowiedź:"
+
+#: bCNC/ControlPage.py:259
+msgid "Tooltip for button"
+msgstr "Podpowiedź przycisku"
+
+#: bCNC/ControlPage.py:278 bCNC/lib/bFileDialog.py:359
+msgid "Cancel"
+msgstr "Anuluj"
+
+#: bCNC/ControlPage.py:279
+msgid "Ok"
+msgstr "OK"
+
+#: bCNC/ControlPage.py:352 bCNC/FilePage.py:228
+msgid "Start"
+msgstr "Start"
+
+#: bCNC/ControlPage.py:358
+msgid "Run g-code commands from editor to controller"
+msgstr "Wyślij polecenia G-kodu z edytora do sterownika"
+
+#: bCNC/ControlPage.py:366
+msgid "Pause"
+msgstr "Pauza"
+
+#: bCNC/ControlPage.py:373
+msgid "Pause running program. Sends either FEED_HOLD ! or CYCLE_START ~"
+msgstr "Wstrzymaj program. Wysyła FEED_HOLD ! lub CYCLE_START ~"
+
+#: bCNC/ControlPage.py:382 bCNC/FilePage.py:241
+msgid "Stop"
+msgstr "Stop"
+
+#: bCNC/ControlPage.py:388
+msgid "Pause running program and soft reset controller to empty the buffer."
+msgstr "Wstrzymaj program i zresetuj sterownik programowo (opróżnienie bufora)."
+
+#: bCNC/ControlPage.py:410
+msgid "Status:"
+msgstr "Status:"
+
+#: bCNC/ControlPage.py:425
+msgid ""
+"Show current state of the machine\n"
+"Click to see details\n"
+"Right-Click to clear alarm/errors"
+msgstr ""
+"Pokazuje bieżący stan maszyny\n"
+"Kliknij, aby zobaczyć szczegóły\n"
+"PPM — wyczyść alarm/błędy"
+
+#: bCNC/ControlPage.py:434 bCNC/ProbePage.py:764
+msgid "WPos:"
+msgstr "WPos:"
+
+#: bCNC/ControlPage.py:447
+msgid "X work position (click to set)"
+msgstr "Pozycja X obróbki (kliknij, aby ustawić)"
+
+#: bCNC/ControlPage.py:463
+msgid "Y work position (click to set)"
+msgstr "Pozycja Y obróbki (kliknij, aby ustawić)"
+
+#: bCNC/ControlPage.py:479
+msgid "Z work position (click to set)"
+msgstr "Pozycja Z obróbki (kliknij, aby ustawić)"
+
+#: bCNC/ControlPage.py:487 bCNC/ControlPage.py:858
+msgid "MPos:"
+msgstr "MPos:"
+
+#: bCNC/ControlPage.py:522
+msgid "X=0"
+msgstr "X=0"
+
+#: bCNC/ControlPage.py:530
+msgid "Set X coordinate to zero (or to typed coordinate in WPos)"
+msgstr "Ustaw współrzędną X na zero (lub na wartość z WPos)"
+
+#: bCNC/ControlPage.py:538
+msgid "Y=0"
+msgstr "Y=0"
+
+#: bCNC/ControlPage.py:546
+msgid "Set Y coordinate to zero (or to typed coordinate in WPos)"
+msgstr "Ustaw współrzędną Y na zero (lub na wartość z WPos)"
+
+#: bCNC/ControlPage.py:554
+msgid "Z=0"
+msgstr "Z=0"
+
+#: bCNC/ControlPage.py:562
+msgid "Set Z coordinate to zero (or to typed coordinate in WPos)"
+msgstr "Ustaw współrzędną Z na zero (lub na wartość z WPos)"
+
+#: bCNC/ControlPage.py:572
+msgid "XY=0"
+msgstr "XY=0"
+
+#: bCNC/ControlPage.py:580
+msgid "Set XY coordinate to zero (or to typed coordinate in WPos)"
+msgstr "Ustaw współrzędne XY na zero (lub na wartości z WPos)"
+
+#: bCNC/ControlPage.py:588
+msgid "XYZ=0"
+msgstr "XYZ=0"
+
+#: bCNC/ControlPage.py:597
+msgid "Set XYZ coordinate to zero (or to typed coordinate in WPos)"
+msgstr "Ustaw współrzędne XYZ na zero (lub na wartości z WPos)"
+
+#: bCNC/ControlPage.py:609
+msgid "Set WPOS"
+msgstr "Ustaw WPos"
+
+#: bCNC/ControlPage.py:618
+msgid "Set WPOS to mouse location"
+msgstr "Ustaw WPos na pozycję myszy"
+
+#: bCNC/ControlPage.py:623
+msgid "Move Gantry"
+msgstr "Najedź portalem"
+
+#: bCNC/ControlPage.py:632
+msgid "Move gantry to mouse location [g]"
+msgstr "Najedź portalem na pozycję myszy [g]"
+
+#: bCNC/ControlPage.py:644
+msgid "Show Info"
+msgstr "Info"
+
+#: bCNC/ControlPage.py:650
+msgid "Clear Message"
+msgstr "Wyczyść komunikat"
+
+#: bCNC/ControlPage.py:658
+msgid "Feed hold"
+msgstr "Zatrzymaj posuw"
+
+#: bCNC/ControlPage.py:664
+msgid "Resume"
+msgstr "Wznów"
+
+#: bCNC/ControlPage.py:768 bCNC/ControlPage.py:1070
+msgid ""
+"Last error: {}\n"
+msgstr ""
+"Ostatni błąd: {}\n"
+
+#: bCNC/ControlPage.py:774 bCNC/ControlPage.py:1076
+msgid ""
+"No info available.\n"
+"Please contact the author."
+msgstr ""
+"Brak dostępnych informacji.\n"
+"Skontaktuj się z autorem."
+
+#: bCNC/ControlPage.py:776 bCNC/ControlPage.py:1078
+msgid "State: {}"
+msgstr "Stan: {}"
+
+#: bCNC/ControlPage.py:790
+msgid "abcDRO"
+msgstr "Pozycja ABC"
+
+#: bCNC/ControlPage.py:802
+msgid "abcWPos:"
+msgstr "WPos:"
+
+#: bCNC/ControlPage.py:816
+msgid "A work position (click to set)"
+msgstr "Pozycja A obróbki (kliknij, aby ustawić)"
+
+#: bCNC/ControlPage.py:833
+msgid "B work position (click to set)"
+msgstr "Pozycja B obróbki (kliknij, aby ustawić)"
+
+#: bCNC/ControlPage.py:850
+msgid "C work position (click to set)"
+msgstr "Pozycja C obróbki (kliknij, aby ustawić)"
+
+#: bCNC/ControlPage.py:892
+msgid "A=0"
+msgstr "A=0"
+
+#: bCNC/ControlPage.py:900
+msgid "Set A coordinate to zero (or to typed coordinate in WPos)"
+msgstr "Ustaw współrzędną A na zero (lub na wartość z WPos)"
+
+#: bCNC/ControlPage.py:908
+msgid "B=0"
+msgstr "B=0"
+
+#: bCNC/ControlPage.py:916
+msgid "Set B coordinate to zero (or to typed coordinate in WPos)"
+msgstr "Ustaw współrzędną B na zero (lub na wartość z WPos)"
+
+#: bCNC/ControlPage.py:924
+msgid "C=0"
+msgstr "C=0"
+
+#: bCNC/ControlPage.py:932
+msgid "Set C coordinate to zero (or to typed coordinate in WPos)"
+msgstr "Ustaw współrzędną C na zero (lub na wartość z WPos)"
+
+#: bCNC/ControlPage.py:942
+msgid "BC=0"
+msgstr "BC=0"
+
+#: bCNC/ControlPage.py:950
+msgid "Set BC coordinate to zero (or to typed coordinate in WPos)"
+msgstr "Ustaw współrzędne BC na zero (lub na wartości z WPos)"
+
+#: bCNC/ControlPage.py:958
+msgid "ABC=0"
+msgstr "ABC=0"
+
+#: bCNC/ControlPage.py:966
+msgid "Set ABC coordinate to zero (or to typed coordinate in WPos)"
+msgstr "Ustaw współrzędne ABC na zero (lub na wartości z WPos)"
+
+#: bCNC/ControlPage.py:1087 bCNC/ControlPage.py:2513
+msgid "Control"
+msgstr "Sterowanie"
+
+#: bCNC/ControlPage.py:1093 bCNC/ProbePage.py:462
+msgid "Z"
+msgstr "Z"
+
+#: bCNC/ControlPage.py:1096 bCNC/plugins/simpleDrill.py:68
+msgid "Y"
+msgstr "Y"
+
+#: bCNC/ControlPage.py:1114
+msgid "Move +Z"
+msgstr "Ruch +Z"
+
+#: bCNC/ControlPage.py:1127
+msgid "Move -X +Y"
+msgstr "Ruch -X +Y"
+
+#: bCNC/ControlPage.py:1140
+msgid "Move +Y"
+msgstr "Ruch +Y"
+
+#: bCNC/ControlPage.py:1152
+msgid "Move +X +Y"
+msgstr "Ruch +X +Y"
+
+#: bCNC/ControlPage.py:1161 bCNC/ControlPage.py:1633
+msgid "Multiply step by 10"
+msgstr "Pomnóż krok przez 10"
+
+#: bCNC/ControlPage.py:1165 bCNC/ControlPage.py:1638
+msgid "+"
+msgstr "+"
+
+#: bCNC/ControlPage.py:1168 bCNC/ControlPage.py:1640
+msgid "Increase step by 1 unit"
+msgstr "Zwiększ krok o 1 jednostkę"
+
+#: bCNC/ControlPage.py:1175 bCNC/plugins/simpleDrill.py:67
+msgid "X"
+msgstr "X"
+
+#: bCNC/ControlPage.py:1188
+msgid "Move -X"
+msgstr "Ruch -X"
+
+#: bCNC/ControlPage.py:1205
+msgid ""
+"Move to Origin.\n"
+"User configurable button.\n"
+"Right click to configure."
+msgstr ""
+"Najedź do punktu zerowego.\n"
+"Konfigurowalny przycisk użytkownika.\n"
+"PPM — konfiguracja."
+
+#: bCNC/ControlPage.py:1220
+msgid "Move +X"
+msgstr "Ruch +X"
+
+#: bCNC/ControlPage.py:1235 bCNC/ControlPage.py:1702
+msgid "Step for every move operation"
+msgstr "Krok dla każdego ruchu"
+
+#: bCNC/ControlPage.py:1250
+msgid "Step for Z move operation"
+msgstr "Krok dla ruchu w osi Z"
+
+#: bCNC/ControlPage.py:1284
+msgid "Move -Z"
+msgstr "Ruch -Z"
+
+#: bCNC/ControlPage.py:1297
+msgid "Move -X -Y"
+msgstr "Ruch -X -Y"
+
+#: bCNC/ControlPage.py:1310
+msgid "Move -Y"
+msgstr "Ruch -Y"
+
+#: bCNC/ControlPage.py:1323
+msgid "Move +X -Y"
+msgstr "Ruch +X -Y"
+
+#: bCNC/ControlPage.py:1330 bCNC/ControlPage.py:1798
+msgid "Divide step by 10"
+msgstr "Podziel krok przez 10"
+
+#: bCNC/ControlPage.py:1334 bCNC/ControlPage.py:1802
+msgid "-"
+msgstr "-"
+
+#: bCNC/ControlPage.py:1336 bCNC/ControlPage.py:1804
+msgid "Decrease step by 1 unit"
+msgstr "Zmniejsz krok o 1 jednostkę"
+
+#: bCNC/ControlPage.py:1423 bCNC/ControlPage.py:1892
+msgid "Step: {:g}"
+msgstr "Krok: {:g}"
+
+#: bCNC/ControlPage.py:1427
+msgid "Step: {:g}  Zstep: {:g} "
+msgstr "Krok: {:g}  Krok Z: {:g} "
+
+#: bCNC/ControlPage.py:1556
+msgid "abcControl"
+msgstr "Sterowanie ABC"
+
+#: bCNC/ControlPage.py:1563
+msgid "A"
+msgstr "A"
+
+#: bCNC/ControlPage.py:1566
+msgid "C"
+msgstr "C"
+
+#: bCNC/ControlPage.py:1584
+msgid "Move +A"
+msgstr "Ruch +A"
+
+#: bCNC/ControlPage.py:1598
+msgid "Move -B +C"
+msgstr "Ruch -B +C"
+
+#: bCNC/ControlPage.py:1611
+msgid "Move +C"
+msgstr "Ruch +C"
+
+#: bCNC/ControlPage.py:1624
+msgid "Move +B +C"
+msgstr "Ruch +B +C"
+
+#: bCNC/ControlPage.py:1647
+msgid "B"
+msgstr "B"
+
+#: bCNC/ControlPage.py:1660
+msgid "Move -B"
+msgstr "Ruch -B"
+
+#: bCNC/ControlPage.py:1673
+msgid "Return ABC to 0."
+msgstr "Wróć ABC do 0."
+
+#: bCNC/ControlPage.py:1686
+msgid "Move +B"
+msgstr "Ruch +B"
+
+#: bCNC/ControlPage.py:1718
+msgid "Step for A move operation"
+msgstr "Krok dla ruchu w osi A"
+
+#: bCNC/ControlPage.py:1752
+msgid "Move -A"
+msgstr "Ruch -A"
+
+#: bCNC/ControlPage.py:1765
+msgid "Move -B -C"
+msgstr "Ruch -B -C"
+
+#: bCNC/ControlPage.py:1778
+msgid "Move -C"
+msgstr "Ruch -C"
+
+#: bCNC/ControlPage.py:1791
+msgid "Move +B -C"
+msgstr "Ruch +B -C"
+
+#: bCNC/ControlPage.py:1896
+msgid "Step: {:g}   Astep:{:g} "
+msgstr "Krok: {:g}   Krok A:{:g} "
+
+#: bCNC/ControlPage.py:2028 bCNC/TerminalPage.py:110
+msgid "State"
+msgstr "Stan"
+
+#: bCNC/ControlPage.py:2055
+msgid "Switch to workspace {}"
+msgstr "Przełącz na układ współrzędnych {}"
+
+#: bCNC/ControlPage.py:2061 bCNC/ProbePage.py:2084
+msgid "Distance:"
+msgstr "Współrzędne:"
+
+#: bCNC/ControlPage.py:2072
+msgid "Distance Mode [G90,G91]"
+msgstr "Tryb współrzędnych [G90,G91]"
+
+#: bCNC/ControlPage.py:2082
+msgid "Units:"
+msgstr "Jednostki:"
+
+#: bCNC/ControlPage.py:2093
+msgid "Units [G20, G21]"
+msgstr "Jednostki [G20, G21]"
+
+#: bCNC/ControlPage.py:2108
+msgid "Tool number [T#]"
+msgstr "Numer narzędzia [T#]"
+
+#: bCNC/ControlPage.py:2112 bCNC/ControlPage.py:2154
+#: bCNC/ControlPage.py:2196
+#: bCNC/ProbePage.py:365
+msgid "set"
+msgstr "ustaw"
+
+#: bCNC/ControlPage.py:2118
+msgid "Plane:"
+msgstr "Płaszczyzna:"
+
+#: bCNC/ControlPage.py:2129
+msgid "Plane [G17,G18,G19]"
+msgstr "Płaszczyzna robocza [G17,G18,G19]"
+
+#: bCNC/ControlPage.py:2138
+msgid "Feed:"
+msgstr "Posuw:"
+
+#: bCNC/ControlPage.py:2150
+msgid "Feed Rate [F#]"
+msgstr "Prędkość posuwu [F#]"
+
+#: bCNC/ControlPage.py:2160
+msgid "Mode:"
+msgstr "Tryb:"
+
+#: bCNC/ControlPage.py:2172
+msgid "Feed Mode [G93, G94, G95]"
+msgstr "Tryb posuwu [G93, G94, G95]"
+
+#: bCNC/ControlPage.py:2180
+msgid "TLO:"
+msgstr "TLO:"
+
+#: bCNC/ControlPage.py:2192
+msgid "Tool length offset [G43.1#]"
+msgstr "Offset długości narzędzia [G43.1#]"
+
+#: bCNC/ControlPage.py:2202
+msgid "G92:"
+msgstr "G92:"
+
+#: bCNC/ControlPage.py:2207
+msgid "Set position [G92 X# Y# Z#]"
+msgstr "Ustaw pozycję [G92 X# Y# Z#]"
+
+#: bCNC/ControlPage.py:2229
+msgid "Select override type."
+msgstr "Wybierz typ korekcji."
+
+#: bCNC/ControlPage.py:2233
+msgid "Reset override to 100%"
+msgstr "Przywróć korekcję do 100%"
+
+#: bCNC/ControlPage.py:2252
+msgid "Set Feed/Rapid/Spindle Override. Right or Double click to reset."
+msgstr "Ustaw korekcję posuwu/szybkiego/wrzeciona. PPM lub dwuklik — reset."
+
+#: bCNC/ControlPage.py:2263
+msgid "Spindle"
+msgstr "Wrzeciono"
+
+#: bCNC/ControlPage.py:2272
+msgid "Start/Stop spindle (M3/M5)"
+msgstr "Start/Stop wrzeciona (M3/M5)"
+
+#: bCNC/ControlPage.py:2286
+msgid "Set spindle RPM"
+msgstr "Obroty wrzeciona"
+
+#: bCNC/ControlPage.py:2300
+msgid "Coolant:"
+msgstr "Chłodzenie:"
+
+#: bCNC/ControlPage.py:2305
+msgid "OFF"
+msgstr "WYŁ"
+
+#: bCNC/ControlPage.py:2312
+msgid "Stop cooling (M9)"
+msgstr "Wyłącz chłodzenie (M9)"
+
+#: bCNC/ControlPage.py:2319
+msgid "Flood"
+msgstr "Ciecz"
+
+#: bCNC/ControlPage.py:2326
+msgid "Start flood (M8)"
+msgstr "Chłodzenie cieczą (M8)"
+
+#: bCNC/ControlPage.py:2333
+msgid "Mist"
+msgstr "Mgła"
+
+#: bCNC/ControlPage.py:2340
+msgid "Start mist (M7)"
+msgstr "Chłodzenie mgłą (M7)"
+
+#: bCNC/ControlPage.py:2512
+msgid "CNC communication and control"
+msgstr "Komunikacja i sterowanie CNC"
+
+#: bCNC/EditorPage.py:40
+msgid "Clipboard"
+msgstr "Schowek"
+
+#: bCNC/EditorPage.py:55
+msgid "Paste [Ctrl-V]"
+msgstr "Wklej [Ctrl-V]"
+
+#: bCNC/EditorPage.py:70
+msgid "Cut [Ctrl-X]"
+msgstr "Wytnij [Ctrl-X]"
+
+#: bCNC/EditorPage.py:86
+msgid "Copy [Ctrl-C]"
+msgstr "Kopiuj [Ctrl-C]"
+
+#: bCNC/EditorPage.py:96
+msgid "Select"
+msgstr "Zaznacz"
+
+#: bCNC/EditorPage.py:112
+msgid "Select all blocks [Ctrl-A]"
+msgstr "Zaznacz wszystkie bloki [Ctrl-A]"
+
+#: bCNC/EditorPage.py:122
+msgid "None"
+msgstr "Nic"
+
+#: bCNC/EditorPage.py:128
+msgid "Unselect all blocks [Ctrl-Shift-A]"
+msgstr "Odznacz wszystkie bloki [Ctrl-Shift-A]"
+
+#: bCNC/EditorPage.py:138 bCNC/EditorPage.py:527
+#: bCNC/plugins/heightmap.py:76
+msgid "Invert"
+msgstr "Odwróć"
+
+#: bCNC/EditorPage.py:144
+msgid "Invert selection [Ctrl-I]"
+msgstr "Odwróć zaznaczenie [Ctrl-I]"
+
+#: bCNC/EditorPage.py:154
+msgid "Layer"
+msgstr "Warstwa"
+
+#: bCNC/EditorPage.py:160
+msgid "Select all blocks from current layer"
+msgstr "Zaznacz wszystkie bloki z bieżącej warstwy"
+
+#: bCNC/EditorPage.py:167
+msgid "Filter"
+msgstr "Filtr"
+
+#: bCNC/EditorPage.py:175
+msgid "Filter blocks"
+msgstr "Filtruj bloki"
+
+#: bCNC/EditorPage.py:194
+msgid "Edit"
+msgstr "Edycja"
+
+#: bCNC/EditorPage.py:198 bCNC/ProbePage.py:134 bCNC/ProbePage.py:260
+#: bCNC/ProbePage.py:1221
+msgid "Autolevel"
+msgstr "Mapa wysokości"
+
+#: bCNC/EditorPage.py:207 bCNC/FilePage.py:130
+msgid "Import"
+msgstr "Importuj"
+
+#: bCNC/EditorPage.py:208
+msgid "Round"
+msgstr "Zaokrąglij"
+
+#: bCNC/EditorPage.py:225 bCNC/EditorPage.py:252
+msgid "Insert a new block or line of code [Ins or Ctrl-Enter]"
+msgstr "Wstaw nowy blok lub wiersz kodu [Ins lub Ctrl-Enter]"
+
+#: bCNC/EditorPage.py:231
+msgid "Line"
+msgstr "Wiersz"
+
+#: bCNC/EditorPage.py:236
+msgid "Block"
+msgstr "Blok"
+
+#: bCNC/EditorPage.py:268
+msgid "Clone selected lines or blocks [Ctrl-D]"
+msgstr "Klonuj zaznaczone wiersze lub bloki [Ctrl-D]"
+
+#: bCNC/EditorPage.py:284
+msgid "Delete selected lines or blocks [Del]"
+msgstr "Usuń zaznaczone wiersze lub bloki [Del]"
+
+#: bCNC/EditorPage.py:300
+msgid "Toggle enable/disable block of g-code [Ctrl-L]"
+msgstr "Przełącz włączenie bloku G-kodu [Ctrl-L]"
+
+#: bCNC/EditorPage.py:319
+msgid "Active"
+msgstr "Aktywny"
+
+#: bCNC/EditorPage.py:326
+msgid "Enable or disable blocks of gcode"
+msgstr "Włącz lub wyłącz bloki G-kodu"
+
+#: bCNC/EditorPage.py:343
+msgid "Toggle expand/collapse blocks of gcode [Ctrl-E]"
+msgstr "Rozwiń/zwiń bloki G-kodu [Ctrl-E]"
+
+#: bCNC/EditorPage.py:360
+msgid "(Un)Comment selected lines"
+msgstr "Zakomentuj/odkomentuj zaznaczone wiersze"
+
+#: bCNC/EditorPage.py:376
+msgid "Join selected blocks"
+msgstr "Połącz zaznaczone bloki"
+
+#: bCNC/EditorPage.py:391
+msgid "Split selected blocks"
+msgstr "Podziel zaznaczone bloki"
+
+#: bCNC/EditorPage.py:400 bCNC/EditorPage.py:408
+msgid "Move"
+msgstr "Przesuń"
+
+#: bCNC/EditorPage.py:417
+msgid "Move objects [M]"
+msgstr "Przesuń obiekty [M]"
+
+#: bCNC/EditorPage.py:425
+msgid "Origin"
+msgstr "Punkt zerowy"
+
+#: bCNC/EditorPage.py:435
+msgid "Move all gcode such as origin is on mouse location [O]"
+msgstr "Przesuń cały G-kod tak, by punkt zerowy był na pozycji myszy [O]"
+
+#: bCNC/EditorPage.py:443
+msgid "Top-Left"
+msgstr "Lewy górny"
+
+#: bCNC/EditorPage.py:444
+msgid "Left"
+msgstr "Lewo"
+
+#: bCNC/EditorPage.py:445
+msgid "Bottom-Left"
+msgstr "Lewy dolny"
+
+#: bCNC/EditorPage.py:446
+msgid "Top"
+msgstr "Góra"
+
+#: bCNC/EditorPage.py:447 bCNC/ProbePage.py:645 bCNC/ProbePage.py:661
+#: bCNC/plugins/center.py:12
+msgid "Center"
+msgstr "Środek"
+
+#: bCNC/EditorPage.py:448
+msgid "Bottom"
+msgstr "Dół"
+
+#: bCNC/EditorPage.py:449
+msgid "Top-Right"
+msgstr "Prawy górny"
+
+#: bCNC/EditorPage.py:450
+msgid "Right"
+msgstr "Prawo"
+
+#: bCNC/EditorPage.py:451
+msgid "Bottom-Right"
+msgstr "Prawy dolny"
+
+#: bCNC/EditorPage.py:470 bCNC/plugins/hilbert.py:112
+msgid "Order"
+msgstr "Kolejność"
+
+#: bCNC/EditorPage.py:489
+msgid "Up"
+msgstr "W górę"
+
+#: bCNC/EditorPage.py:497
+msgid "Move selected g-code up [Ctrl-Up, Ctrl-PgUp]"
+msgstr "Przesuń zaznaczony G-kod w górę [Ctrl-Up, Ctrl-PgUp]"
+
+#: bCNC/EditorPage.py:508
+msgid "Down"
+msgstr "W dół"
+
+#: bCNC/EditorPage.py:516
+msgid "Move selected g-code down [Ctrl-Down, Ctrl-PgDn]"
+msgstr "Przesuń zaznaczony G-kod w dół [Ctrl-Down, Ctrl-PgDn]"
+
+#: bCNC/EditorPage.py:533
+msgid "Invert cutting order of selected blocks"
+msgstr "Odwróć kolejność obróbki zaznaczonych bloków"
+
+#: bCNC/EditorPage.py:542
+msgid "Transform"
+msgstr "Transformacja"
+
+#: bCNC/EditorPage.py:550
+msgid "CW"
+msgstr "CW"
+
+#: bCNC/EditorPage.py:557
+msgid "Rotate selected gcode clock-wise (-90deg)"
+msgstr "Obróć zaznaczony G-kod zgodnie z ruchem wskazówek zegara (−90°)"
+
+#: bCNC/EditorPage.py:565
+msgid "Flip"
+msgstr "180°"
+
+#: bCNC/EditorPage.py:572
+msgid "Rotate selected gcode by 180deg"
+msgstr "Obróć zaznaczony G-kod o 180°"
+
+#: bCNC/EditorPage.py:580
+msgid "CCW"
+msgstr "CCW"
+
+#: bCNC/EditorPage.py:588
+msgid "Rotate selected gcode counter-clock-wise (90deg)"
+msgstr "Obróć zaznaczony G-kod przeciwnie do ruchu wskazówek zegara (90°)"
+
+#: bCNC/EditorPage.py:596
+msgid "Horizontal"
+msgstr "Poziomo"
+
+#: bCNC/EditorPage.py:603
+msgid "Mirror horizontally X=-X selected gcode"
+msgstr "Odbij zaznaczony G-kod poziomo X=−X"
+
+#: bCNC/EditorPage.py:611
+msgid "Vertical"
+msgstr "Pionowo"
+
+#: bCNC/EditorPage.py:618
+msgid "Mirror vertically Y=-Y selected gcode"
+msgstr "Odbij zaznaczony G-kod pionowo Y=−Y"
+
+#: bCNC/EditorPage.py:627
+msgid "Route"
+msgstr "Ścieżka"
+
+#: bCNC/EditorPage.py:635
+msgid "Conventional"
+msgstr "Przeciwbieżnie"
+
+#: bCNC/EditorPage.py:645
+msgid "Change cut direction to conventional for selected gcode blocks"
+msgstr "Zmień kierunek frezowania zaznaczonych bloków na przeciwbieżny"
+
+#: bCNC/EditorPage.py:654
+msgid "Climb"
+msgstr "Współbieżnie"
+
+#: bCNC/EditorPage.py:662
+msgid "Change cut direction to climb for selected gcode blocks"
+msgstr "Zmień kierunek frezowania zaznaczonych bloków na współbieżny"
+
+#: bCNC/EditorPage.py:671
+msgid "Reverse"
+msgstr "Odwróć"
+
+#: bCNC/EditorPage.py:679
+msgid "Reverse cut direction for selected gcode blocks"
+msgstr "Odwróć kierunek obróbki zaznaczonych bloków"
+
+#: bCNC/EditorPage.py:687
+msgid "Cut CW"
+msgstr "Cięcie CW"
+
+#: bCNC/EditorPage.py:695
+msgid "Change cut direction to CW for selected gcode blocks"
+msgstr "Zmień kierunek obróbki zaznaczonych bloków na CW"
+
+#: bCNC/EditorPage.py:704
+msgid "Cut CCW"
+msgstr "Cięcie CCW"
+
+#: bCNC/EditorPage.py:712
+msgid "Change cut direction to CCW for selected gcode blocks"
+msgstr "Zmień kierunek obróbki zaznaczonych bloków na CCW"
+
+#: bCNC/EditorPage.py:722 bCNC/EditorPage.py:745
+msgid "Info"
+msgstr "Info"
+
+#: bCNC/EditorPage.py:737
+msgid "Show statistics for enabled gcode"
+msgstr "Pokaż statystykę włączonego G-kodu"
+
+#: bCNC/EditorPage.py:753
+msgid "Show cutting information on selected blocks [Ctrl-n]"
+msgstr "Pokaż informacje o obróbce zaznaczonych bloków [Ctrl-n]"
+
+#: bCNC/EditorPage.py:783
+msgid "GCode editor"
+msgstr "Edytor G-kodu"
+
+#: bCNC/EditorPage.py:784
+msgid "Editor"
+msgstr "Edytor"
+
+#: bCNC/FilePage.py:79 bCNC/FilePage.py:464
+msgid "File"
+msgstr "Plik"
+
+#: bCNC/FilePage.py:89
+msgid "New"
+msgstr "Nowy"
+
+#: bCNC/FilePage.py:94
+msgid "New gcode/dxf file"
+msgstr "Nowy plik G-kodu/DXF"
+
+#: bCNC/FilePage.py:107
+msgid "Open existing gcode/dxf file [Ctrl-O]"
+msgstr "Otwórz istniejący plik G-kodu/DXF [Ctrl-O]"
+
+#: bCNC/FilePage.py:120
+msgid "Open recent file"
+msgstr "Otwórz ostatni plik"
+
+#: bCNC/FilePage.py:135
+msgid "Import gcode/dxf file"
+msgstr "Importuj plik G-kodu/DXF"
+
+#: bCNC/FilePage.py:149
+msgid "Save gcode/dxf file [Ctrl-S]"
+msgstr "Zapisz plik G-kodu/DXF [Ctrl-S]"
+
+#: bCNC/FilePage.py:157 bCNC/lib/bFileDialog.py:970
+msgid "Save"
+msgstr "Zapisz"
+
+#: bCNC/FilePage.py:163
+msgid "Save gcode/dxf AS"
+msgstr "Zapisz G-kod/DXF jako"
+
+#: bCNC/FilePage.py:172
+msgid "Options"
+msgstr "Opcje"
+
+#: bCNC/FilePage.py:179 bCNC/Utils.py:528
+msgid "Report"
+msgstr "Raport"
+
+#: bCNC/FilePage.py:187
+msgid "Send Error Report"
+msgstr "Wyślij raport o błędzie"
+
+#: bCNC/FilePage.py:193
+msgid "Updates"
+msgstr "Aktualizacje"
+
+#: bCNC/FilePage.py:201
+msgid "Check Updates"
+msgstr "Sprawdź aktualizacje"
+
+#: bCNC/FilePage.py:206
+msgid "About"
+msgstr "O programie"
+
+#: bCNC/FilePage.py:214
+msgid "About the program"
+msgstr "O programie"
+
+#: bCNC/FilePage.py:236
+msgid "Start pendant"
+msgstr "Uruchom pilota"
+
+#: bCNC/FilePage.py:249
+msgid "Stop pendant"
+msgstr "Zatrzymaj pilota"
+
+#: bCNC/FilePage.py:262
+msgid "Exit"
+msgstr "Zakończ"
+
+#: bCNC/FilePage.py:270
+msgid "Close program [Ctrl-Q]"
+msgstr "Zamknij program [Ctrl-Q]"
+
+#: bCNC/FilePage.py:279
+msgid "Serial"
+msgstr "Port szeregowy"
+
+#: bCNC/FilePage.py:284
+msgid "Port:"
+msgstr "Port:"
+
+#: bCNC/FilePage.py:298
+msgid "Select (or manual enter) port to connect"
+msgstr "Wybierz (lub wpisz ręcznie) port do połączenia"
+
+#: bCNC/FilePage.py:307
+msgid "Baud:"
+msgstr "Prędkość:"
+
+#: bCNC/FilePage.py:314
+msgid "Select connection baud rate"
+msgstr "Wybierz prędkość transmisji"
+
+#: bCNC/FilePage.py:321
+msgid "Controller:"
+msgstr "Sterownik:"
+
+#: bCNC/FilePage.py:331
+msgid "Select controller board"
+msgstr "Wybierz płytę sterownika"
+
+#: bCNC/FilePage.py:338
+msgid "Connect on startup"
+msgstr "Połącz przy starcie"
+
+#: bCNC/FilePage.py:342
+msgid "Connect to serial on startup of the program"
+msgstr "Połącz port szeregowy przy uruchomieniu programu"
+
+#: bCNC/FilePage.py:351
+msgid "Refresh"
+msgstr "Odśwież"
+
+#: bCNC/FilePage.py:357
+msgid "Refresh list of serial ports"
+msgstr "Odśwież listę portów szeregowych"
+
+#: bCNC/FilePage.py:373
+msgid "Open/Close serial port"
+msgstr "Otwórz/zamknij port szeregowy"
+
+#: bCNC/FilePage.py:463
+msgid "File I/O and configuration"
+msgstr "Pliki i konfiguracja"
+
+#: bCNC/ProbePage.py:58
+msgid "G38.2 stop on contact else error"
+msgstr "G38.2 stop przy kontakcie, inaczej błąd"
+
+#: bCNC/ProbePage.py:59
+msgid "G38.3 stop on contact"
+msgstr "G38.3 stop przy kontakcie"
+
+#: bCNC/ProbePage.py:60
+msgid "G38.4 stop on loss contact else error"
+msgstr "G38.4 stop przy utracie kontaktu, inaczej błąd"
+
+#: bCNC/ProbePage.py:61
+msgid "G38.5 stop on loss contact"
+msgstr "G38.5 stop przy utracie kontaktu"
+
+#: bCNC/ProbePage.py:72
+msgid "Send M6 commands"
+msgstr "Wysyłaj polecenia M6"
+
+#: bCNC/ProbePage.py:73
+msgid "Ignore M6 commands"
+msgstr "Ignoruj polecenia M6"
+
+#: bCNC/ProbePage.py:74
+msgid "Manual Tool Change (WCS)"
+msgstr "Ręczna wymiana narzędzia (WCS)"
+
+#: bCNC/ProbePage.py:75
+msgid "Manual Tool Change (TLO)"
+msgstr "Ręczna wymiana narzędzia (TLO)"
+
+#: bCNC/ProbePage.py:76
+msgid "Manual Tool Change (NoProbe)"
+msgstr "Ręczna wymiana narzędzia (bez sondy)"
+
+#: bCNC/ProbePage.py:79
+msgid "ONLY before probing"
+msgstr "TYLKO przed sondowaniem"
+
+#: bCNC/ProbePage.py:79
+msgid "BEFORE & AFTER probing"
+msgstr "PRZED i PO sondowaniu"
+
+#: bCNC/ProbePage.py:127
+msgid "Simple probing along a direction"
+msgstr "Proste sondowanie w jednym kierunku"
+
+#: bCNC/ProbePage.py:141
+msgid "Autolevel Z surface"
+msgstr "Mapa wysokości powierzchni Z"
+
+#: bCNC/ProbePage.py:148 bCNC/ProbePage.py:1658 bCNC/ToolsPage.py:1340
+msgid "Camera"
+msgstr "Kamera"
+
+#: bCNC/ProbePage.py:155
+msgid "Work surface camera view and alignment"
+msgstr "Widok kamery powierzchni roboczej i wyrównanie"
+
+#: bCNC/ProbePage.py:164
+msgid "Tool"
+msgstr "Narzędzie"
+
+#: bCNC/ProbePage.py:171
+msgid "Setup probing for manual tool change"
+msgstr "Ustaw sondowanie do ręcznej wymiany narzędzia"
+
+#: bCNC/ProbePage.py:192
+msgid "Margins"
+msgstr "Marginesy"
+
+#: bCNC/ProbePage.py:198
+msgid "Get margins from gcode file"
+msgstr "Pobierz marginesy z pliku G-kodu"
+
+#: bCNC/ProbePage.py:208
+msgid "Zero"
+msgstr "Zero"
+
+#: bCNC/ProbePage.py:217
+msgid "Set current XY location as autoleveling Z-zero (recalculate probed data to be relative to this XY origin point)"
+msgstr "Ustaw bieżącą pozycję XY jako zero Z mapy wysokości (przelicz dane sondy względem tego punktu XY)"
+
+#: bCNC/ProbePage.py:230 bCNC/ProbePage.py:793 bCNC/TerminalPage.py:45
+msgid "Clear"
+msgstr "Wyczyść"
+
+#: bCNC/ProbePage.py:236
+msgid "Clear probe data"
+msgstr "Wyczyść dane sondy"
+
+#: bCNC/ProbePage.py:247 bCNC/ProbePage.py:277 bCNC/plugins/heightmap.py:67
+msgid "Scan"
+msgstr "Skanuj"
+
+#: bCNC/ProbePage.py:253
+msgid "Scan Autolevel Margins"
+msgstr "Skanuj marginesy mapy wysokości"
+
+#: bCNC/ProbePage.py:267
+msgid "Modify selected G-Code to match autolevel"
+msgstr "Dostosuj zaznaczony G-kod do mapy wysokości"
+
+#: bCNC/ProbePage.py:286
+msgid "Scan probed area for level information on Z plane"
+msgstr "Skanuj obszar sondą, aby uzyskać profil wysokości w osi Z"
+
+#: bCNC/ProbePage.py:301
+msgid "Common"
+msgstr "Wspólne"
+
+#: bCNC/ProbePage.py:312
+msgid "Fast Probe Feed:"
+msgstr "Szybki posuw sondy:"
+
+#: bCNC/ProbePage.py:325
+msgid "Set initial probe feed rate for tool change and calibration"
+msgstr "Ustaw początkowy posuw sondy do wymiany narzędzia i kalibracji"
+
+#: bCNC/ProbePage.py:333
+msgid "Probe Feed:"
+msgstr "Posuw sondy:"
+
+#: bCNC/ProbePage.py:345
+msgid "Set probe feed rate"
+msgstr "Ustaw posuw sondy"
+
+#: bCNC/ProbePage.py:352
+msgid "TLO"
+msgstr "TLO"
+
+#: bCNC/ProbePage.py:359
+msgid "Set tool offset for probing"
+msgstr "Ustaw offset narzędzia do sondowania"
+
+#: bCNC/ProbePage.py:374
+msgid "Probe Command"
+msgstr "Polecenie sondy"
+
+#: bCNC/ProbePage.py:456
+msgid "Record"
+msgstr "Zapis"
+
+#: bCNC/ProbePage.py:468
+msgid "Record Z coordinate?"
+msgstr "Zapisać współrzędną Z?"
+
+#: bCNC/ProbePage.py:474
+msgid "RAPID"
+msgstr "SZYBKI"
+
+#: bCNC/ProbePage.py:485
+msgid "FEED"
+msgstr "POSUW"
+
+#: bCNC/ProbePage.py:496
+msgid "POINT"
+msgstr "PUNKT"
+
+#: bCNC/ProbePage.py:507
+msgid "CIRCLE"
+msgstr "OKRĄG"
+
+#: bCNC/ProbePage.py:518
+msgid "FINISH"
+msgstr "KONIEC"
+
+#: bCNC/ProbePage.py:530
+msgid "Circle radius"
+msgstr "Promień okręgu"
+
+#: bCNC/ProbePage.py:543 bCNC/ProbePage.py:2038
+msgid "Probe:"
+msgstr "Sonda:"
+
+#: bCNC/ProbePage.py:575
+msgid "Automatic GOTO after probing"
+msgstr "Automatyczny najazd po sondowaniu"
+
+#: bCNC/ProbePage.py:584
+msgid "Goto"
+msgstr "Najedź"
+
+#: bCNC/ProbePage.py:592
+msgid "Rapid goto to last probe location"
+msgstr "Ruchem szybkim najedź na ostatni punkt sondy"
+
+#: bCNC/ProbePage.py:596
+msgid "Pos:"
+msgstr "Poz:"
+
+#: bCNC/ProbePage.py:603
+msgid "Probe along X direction"
+msgstr "Sonduj w kierunku X"
+
+#: bCNC/ProbePage.py:611
+msgid "Probe along Y direction"
+msgstr "Sonduj w kierunku Y"
+
+#: bCNC/ProbePage.py:619
+msgid "Probe along Z direction"
+msgstr "Sonduj w kierunku Z"
+
+#: bCNC/ProbePage.py:635
+msgid "Perform a single probe cycle"
+msgstr "Wykonaj pojedynczy cykl sondowania"
+
+#: bCNC/ProbePage.py:654
+msgid "Probing ring internal diameter"
+msgstr "Średnica wewnętrzna pierścienia pomiarowego"
+
+#: bCNC/ProbePage.py:670
+msgid "Center probing using a ring"
+msgstr "Sondowanie środka za pomocą pierścienia"
+
+#: bCNC/ProbePage.py:682
+msgid "Markers:"
+msgstr "Znaczniki:"
+
+#: bCNC/ProbePage.py:695
+msgid "Select orientation marker"
+msgstr "Wybierz znacznik orientacji"
+
+#: bCNC/ProbePage.py:713
+msgid "Add an orientation marker. Jog first the machine to the marker position and then click on canvas to add the marker."
+msgstr "Dodaj znacznik orientacji. Najpierw najedź maszyną na pozycję znacznika, potem kliknij na płótnie."
+
+#: bCNC/ProbePage.py:722
+msgid "Gcode:"
+msgstr "G-kod:"
+
+#: bCNC/ProbePage.py:732
+msgid "GCode X coordinate of orientation point"
+msgstr "Współrzędna X punktu orientacji w G-kodzie"
+
+#: bCNC/ProbePage.py:743
+msgid "GCode Y coordinate of orientation point"
+msgstr "Współrzędna Y punktu orientacji w G-kodzie"
+
+#: bCNC/ProbePage.py:758
+msgid "Delete current marker"
+msgstr "Usuń bieżący znacznik"
+
+#: bCNC/ProbePage.py:774
+msgid "Machine X coordinate of orientation point"
+msgstr "Maszynowa współrzędna X punktu orientacji"
+
+#: bCNC/ProbePage.py:786
+msgid "Machine Y coordinate of orientation point"
+msgstr "Maszynowa współrzędna Y punktu orientacji"
+
+#: bCNC/ProbePage.py:802 bCNC/ProbePage.py:1062
+msgid "Delete all markers"
+msgstr "Usuń wszystkie znaczniki"
+
+#: bCNC/ProbePage.py:830
+msgid "Align GCode with the machine markers"
+msgstr "Wyrównaj G-kod według znaczników maszyny"
+
+#: bCNC/ProbePage.py:835 bCNC/ProbePage.py:1738
+msgid "Offset:"
+msgstr "Offset:"
+
+#: bCNC/ProbePage.py:852
+msgid "Error:"
+msgstr "Błąd:"
+
+#: bCNC/ProbePage.py:903
+msgid "Probe connected?"
+msgstr "Sonda podłączona?"
+
+#: bCNC/ProbePage.py:905
+msgid ""
+"Please verify that the probe is connected.\n"
+"\n"
+"Show this message again?"
+msgstr ""
+"Sprawdź, czy sonda jest podłączona.\n"
+"\n"
+"Pokazywać ten komunikat ponownie?"
+
+#: bCNC/ProbePage.py:923 bCNC/ProbePage.py:956 bCNC/ProbePage.py:1439
+#: bCNC/ProbePage.py:1448 bCNC/ProbePage.py:1463 bCNC/ProbePage.py:1472
+#: bCNC/ProbePage.py:1484 bCNC/ProbePage.py:1493 bCNC/ProbePage.py:1502
+msgid "Probe Error"
+msgstr "Błąd sondy"
+
+#: bCNC/ProbePage.py:924 bCNC/ProbePage.py:1503
+msgid "Invalid probe feed rate"
+msgstr "Nieprawidłowy posuw sondy"
+
+#: bCNC/ProbePage.py:957
+msgid "At least one probe direction should be specified"
+msgstr "Należy podać co najmniej jeden kierunek sondowania"
+
+#: bCNC/ProbePage.py:988
+msgid "Probe Center Error"
+msgstr "Błąd sondowania środka"
+
+#: bCNC/ProbePage.py:989
+msgid "Invalid diameter entered"
+msgstr "Podano nieprawidłową średnicę"
+
+#: bCNC/ProbePage.py:1063
+msgid "Do you want to delete all orientation markers?"
+msgstr "Usunąć wszystkie znaczniki orientacji?"
+
+#: bCNC/ProbePage.py:1167
+msgid "Pointrec"
+msgstr "Zapis punktów"
+
+#: bCNC/ProbePage.py:1211
+msgid "Finished recording"
+msgstr "Zapis zakończony"
+
+#: bCNC/ProbePage.py:1234
+msgid "Step"
+msgstr "Krok"
+
+#: bCNC/ProbePage.py:1236
+msgid "N"
+msgstr "N"
+
+#: bCNC/ProbePage.py:1263
+msgid "X step"
+msgstr "Krok X"
+
+#: bCNC/ProbePage.py:1275
+msgid "X bins"
+msgstr "Punkty X"
+
+#: bCNC/ProbePage.py:1303
+msgid "Y step"
+msgstr "Krok Y"
+
+#: bCNC/ProbePage.py:1315
+msgid "Y bins"
+msgstr "Punkty Y"
+
+#: bCNC/ProbePage.py:1328
+msgid "Z Minimum depth to scan"
+msgstr "Minimalna głębokość skanowania Z"
+
+#: bCNC/ProbePage.py:1336
+msgid "Z safe to move"
+msgstr "Bezpieczna wysokość Z"
+
+#: bCNC/ProbePage.py:1346
+msgid "Color Map height scale:"
+msgstr "Skala wysokości mapy kolorów:"
+
+#: bCNC/ProbePage.py:1353
+msgid "Height scale of the Color Map. It only affects visualization."
+msgstr "Skala wysokości mapy kolorów. Wpływa tylko na wizualizację."
+
+#: bCNC/ProbePage.py:1440
+msgid "Invalid X probing region"
+msgstr "Nieprawidłowy obszar sondowania X"
+
+#: bCNC/ProbePage.py:1449
+msgid "Invalid X range [xmin>=xmax]"
+msgstr "Nieprawidłowy zakres X [xmin>=xmax]"
+
+#: bCNC/ProbePage.py:1464
+msgid "Invalid Y probing region"
+msgstr "Nieprawidłowy obszar sondowania Y"
+
+#: bCNC/ProbePage.py:1473
+msgid "Invalid Y range [ymin>=ymax]"
+msgstr "Nieprawidłowy zakres Y [ymin>=ymax]"
+
+#: bCNC/ProbePage.py:1485
+msgid "Invalid Z probing region"
+msgstr "Nieprawidłowy obszar sondowania Z"
+
+#: bCNC/ProbePage.py:1494
+msgid "Invalid Z range [zmin>=zmax]"
+msgstr "Nieprawidłowy zakres Z [zmin>=zmax]"
+
+#: bCNC/ProbePage.py:1525
+msgid "Delete autolevel information"
+msgstr "Usuń mapę wysokości"
+
+#: bCNC/ProbePage.py:1526
+msgid "Do you want to delete all autolevel in formation?"
+msgstr "Usunąć wszystkie dane mapy wysokości?"
+
+#: bCNC/ProbePage.py:1571
+msgid "Switch To"
+msgstr "Przełącz"
+
+#: bCNC/ProbePage.py:1581
+msgid "Switch between camera and spindle"
+msgstr "Przełączaj między kamerą a wrzecionem"
+
+#: bCNC/ProbePage.py:1588
+msgid "Edge Detection"
+msgstr "Detekcja krawędzi"
+
+#: bCNC/ProbePage.py:1596
+msgid "Turn on/off edge detection"
+msgstr "Włącz/wyłącz detekcję krawędzi"
+
+#: bCNC/ProbePage.py:1603
+msgid "Freeze"
+msgstr "Zatrzymaj obraz"
+
+#: bCNC/ProbePage.py:1611
+msgid "Turn on/off freeze image"
+msgstr "Włącz/wyłącz zatrzymanie obrazu"
+
+#: bCNC/ProbePage.py:1663
+msgid "Location:"
+msgstr "Położenie:"
+
+#: bCNC/ProbePage.py:1671
+msgid "Camera location inside canvas"
+msgstr "Położenie kamery na płótnie"
+
+#: bCNC/ProbePage.py:1675
+msgid "Rotation:"
+msgstr "Obrót:"
+
+#: bCNC/ProbePage.py:1683
+msgid "Camera rotation [degrees]"
+msgstr "Obrót kamery [stopnie]"
+
+#: bCNC/ProbePage.py:1687
+msgid "Haircross Offset:"
+msgstr "Offset krzyża:"
+
+#: bCNC/ProbePage.py:1695
+msgid "Haircross X offset [unit]"
+msgstr "Offset krzyża w X [jednostki]"
+
+#: bCNC/ProbePage.py:1704
+msgid "Haircross Y offset [unit]"
+msgstr "Offset krzyża w Y [jednostki]"
+
+#: bCNC/ProbePage.py:1708
+msgid "Scale:"
+msgstr "Skala:"
+
+#: bCNC/ProbePage.py:1716
+msgid "Camera scale [pixels / unit]"
+msgstr "Skala kamery [piksele / jednostka]"
+
+#: bCNC/ProbePage.py:1720
+msgid "Crosshair:"
+msgstr "Celownik:"
+
+#: bCNC/ProbePage.py:1729
+msgid "Camera cross hair diameter [units]"
+msgstr "Średnica celownika kamery [jednostki]"
+
+#: bCNC/ProbePage.py:1732
+msgid "Get"
+msgstr "Pobierz"
+
+#: bCNC/ProbePage.py:1734
+msgid "Get diameter from active endmill"
+msgstr "Pobierz średnicę z aktywnego freza"
+
+#: bCNC/ProbePage.py:1746 bCNC/ProbePage.py:1755
+msgid "Camera offset from gantry"
+msgstr "Offset kamery względem portalu"
+
+#: bCNC/ProbePage.py:1765
+msgid "Spindle Z position when camera was registered"
+msgstr "Pozycja Z wrzeciona przy rejestracji kamery"
+
+#: bCNC/ProbePage.py:1768
+msgid "Register:"
+msgstr "Rejestracja:"
+
+#: bCNC/ProbePage.py:1770
+msgid "1. Spindle"
+msgstr "1. Wrzeciono"
+
+#: bCNC/ProbePage.py:1773
+msgid "Mark spindle position for calculating offset"
+msgstr "Oznacz pozycję wrzeciona do obliczenia offsetu"
+
+#: bCNC/ProbePage.py:1776
+msgid "2. Camera"
+msgstr "2. Kamera"
+
+#: bCNC/ProbePage.py:1780
+msgid "Mark camera position for calculating offset"
+msgstr "Oznacz pozycję kamery do obliczenia offsetu"
+
+#: bCNC/ProbePage.py:1874
+msgid "Spindle position is registered"
+msgstr "Pozycja wrzeciona jest zarejestrowana"
+
+#: bCNC/ProbePage.py:1882
+msgid "Spindle position is not registered"
+msgstr "Pozycja wrzeciona nie jest zarejestrowana"
+
+#: bCNC/ProbePage.py:1883
+msgid "Spindle position must be registered before camera"
+msgstr "Pozycja wrzeciona musi być zarejestrowana przed kamerą"
+
+#: bCNC/ProbePage.py:1890
+msgid "Camera offset is updated"
+msgstr "Zaktualizowano offset kamery"
+
+#: bCNC/ProbePage.py:1907 bCNC/ProbePage.py:2113
+msgid "Calibrate"
+msgstr "Kalibruj"
+
+#: bCNC/ProbePage.py:1916
+msgid "Perform a single a tool change cycle to set the calibration field"
+msgstr "Wykonaj pojedynczy cykl wymiany narzędzia, aby ustawić kalibrację"
+
+#: bCNC/ProbePage.py:1925
+msgid "Change"
+msgstr "Wymiana"
+
+#: bCNC/ProbePage.py:1932
+msgid "Perform a tool change cycle"
+msgstr "Wykonaj cykl wymiany narzędzia"
+
+#: bCNC/ProbePage.py:1943
+msgid "Manual Tool Change"
+msgstr "Ręczna wymiana narzędzia"
+
+#: bCNC/ProbePage.py:1948
+msgid "Policy:"
+msgstr "Polityka:"
+
+#: bCNC/ProbePage.py:1960
+msgid "Tool change policy"
+msgstr "Polityka wymiany narzędzia"
+
+#: bCNC/ProbePage.py:1966
+msgid "Pause:"
+msgstr "Pauza:"
+
+#: bCNC/ProbePage.py:1983
+msgid "MX"
+msgstr "MX"
+
+#: bCNC/ProbePage.py:1985
+msgid "MY"
+msgstr "MY"
+
+#: bCNC/ProbePage.py:1987
+msgid "MZ"
+msgstr "MZ"
+
+#: bCNC/ProbePage.py:1992
+msgid "Change:"
+msgstr "Wymiana:"
+
+#: bCNC/ProbePage.py:1999
+msgid "Manual tool change Machine X location"
+msgstr "Maszynowa pozycja X do ręcznej wymiany narzędzia"
+
+#: bCNC/ProbePage.py:2010
+msgid "Manual tool change Machine Y location"
+msgstr "Maszynowa pozycja Y do ręcznej wymiany narzędzia"
+
+#: bCNC/ProbePage.py:2021
+msgid "Manual tool change Machine Z location"
+msgstr "Maszynowa pozycja Z do ręcznej wymiany narzędzia"
+
+#: bCNC/ProbePage.py:2028 bCNC/ProbePage.py:2073
+msgid "get"
+msgstr "pobierz"
+
+#: bCNC/ProbePage.py:2031
+msgid "Get current gantry position as machine tool change location"
+msgstr "Pobierz bieżącą pozycję portalu jako maszynową pozycję wymiany narzędzia"
+
+#: bCNC/ProbePage.py:2045
+msgid "Manual tool change Probing MX location"
+msgstr "Pozycja MX sondowania przy ręcznej wymianie narzędzia"
+
+#: bCNC/ProbePage.py:2056
+msgid "Manual tool change Probing MY location"
+msgstr "Pozycja MY sondowania przy ręcznej wymianie narzędzia"
+
+#: bCNC/ProbePage.py:2067
+msgid "Manual tool change Probing MZ location"
+msgstr "Pozycja MZ sondowania przy ręcznej wymianie narzędzia"
+
+#: bCNC/ProbePage.py:2077
+msgid "Get current gantry position as machine tool probe location"
+msgstr "Pobierz bieżącą pozycję portalu jako maszynową pozycję sondy narzędzia"
+
+#: bCNC/ProbePage.py:2092
+msgid "After a tool change distance to scan starting from ProbeZ"
+msgstr "Odległość skanowania po wymianie narzędzia od ProbeZ"
+
+#: bCNC/ProbePage.py:2102
+msgid "Calibration:"
+msgstr "Kalibracja:"
+
+#: bCNC/ProbePage.py:2108
+msgid "Tool probe height"
+msgstr "Wysokość pomiaru narzędzia"
+
+#: bCNC/ProbePage.py:2116
+msgid "Perform a calibration probing to determine the height"
+msgstr "Wykonaj kalibracyjne sondowanie w celu ustalenia wysokości"
+
+#: bCNC/ProbePage.py:2177 bCNC/ProbePage.py:2189 bCNC/ProbePage.py:2199
+#: bCNC/ProbePage.py:2209 bCNC/ProbePage.py:2219
+msgid "Probe Tool Change Error"
+msgstr "Błąd sondowania przy wymianie narzędzia"
+
+#: bCNC/ProbePage.py:2178
+msgid "Invalid tool change position"
+msgstr "Nieprawidłowa pozycja wymiany narzędzia"
+
+#: bCNC/ProbePage.py:2190
+msgid "Invalid tool probe location"
+msgstr "Nieprawidłowa pozycja sondy narzędzia"
+
+#: bCNC/ProbePage.py:2200 bCNC/ProbePage.py:2220
+msgid "Invalid tool scanning distance entered"
+msgstr "Podano nieprawidłową odległość skanowania narzędzia"
+
+#: bCNC/ProbePage.py:2210
+msgid "Invalid tool height or not calibrated"
+msgstr "Nieprawidłowa wysokość narzędzia lub brak kalibracji"
+
+#: bCNC/ProbePage.py:2326
+msgid "Probe configuration and probing"
+msgstr "Konfiguracja sondy i sondowanie"
+
+#: bCNC/Ribbon.py:555
+msgid "New file"
+msgstr "Nowy plik"
+
+#: bCNC/Ribbon.py:565
+msgid "Open file [Ctrl-O]"
+msgstr "Otwórz plik [Ctrl-O]"
+
+#: bCNC/Ribbon.py:575
+msgid "Save all [Ctrl-S]"
+msgstr "Zapisz wszystko [Ctrl-S]"
+
+#: bCNC/Ribbon.py:585
+msgid "Undo [Ctrl-Z]"
+msgstr "Cofnij [Ctrl-Z]"
+
+#: bCNC/Ribbon.py:605
+msgid "Redo [Ctrl-Y]"
+msgstr "Ponów [Ctrl-Y]"
+
+#: bCNC/Ribbon.py:622
+msgid "Help [F1]"
+msgstr "Pomoc [F1]"
+
+#: bCNC/Sender.py:259
+msgid "unknown command"
+msgstr "nieznane polecenie"
+
+#: bCNC/Sender.py:259
+msgid "Invalid command {}"
+msgstr "Nieprawidłowe polecenie {}"
+
+#: bCNC/Sender.py:588
+msgid "Run ended"
+msgstr "Zakończono przebieg"
+
+#: bCNC/TerminalPage.py:38 bCNC/TerminalPage.py:189
+msgid "Terminal"
+msgstr "Terminal"
+
+#: bCNC/TerminalPage.py:50
+msgid "Clear terminal"
+msgstr "Wyczyść terminal"
+
+#: bCNC/TerminalPage.py:61
+msgid "Commands"
+msgstr "Polecenia"
+
+#: bCNC/TerminalPage.py:64
+msgid "Restore Settings"
+msgstr "Przywróć ustawienia"
+
+#: bCNC/TerminalPage.py:66
+msgid "Restore Workspace"
+msgstr "Przywróć WCS"
+
+#: bCNC/TerminalPage.py:67
+msgid "Restore All"
+msgstr "Przywróć wszystko"
+
+#: bCNC/TerminalPage.py:80
+msgid "Settings"
+msgstr "Ustawienia"
+
+#: bCNC/TerminalPage.py:88
+msgid "$$ Display settings of Grbl"
+msgstr "$$ Wyświetl ustawienia Grbl"
+
+#: bCNC/TerminalPage.py:96
+msgid "Parameters"
+msgstr "Parametry"
+
+#: bCNC/TerminalPage.py:103
+msgid "$# Display parameters of Grbl"
+msgstr "$# Wyświetl parametry Grbl"
+
+#: bCNC/TerminalPage.py:117
+msgid "$G Display state of Grbl"
+msgstr "$G Wyświetl stan Grbl"
+
+#: bCNC/TerminalPage.py:126
+msgid "Build"
+msgstr "Kompilacja"
+
+#: bCNC/TerminalPage.py:133
+msgid "$I Display build information of Grbl"
+msgstr "$I Wyświetl informacje o kompilacji Grbl"
+
+#: bCNC/TerminalPage.py:140
+msgid "Startup"
+msgstr "Start"
+
+#: bCNC/TerminalPage.py:148
+msgid "$N Display startup configuration of Grbl"
+msgstr "$N Wyświetl konfigurację startową Grbl"
+
+#: bCNC/TerminalPage.py:157
+msgid "Check gcode"
+msgstr "Kontrola G-kodu"
+
+#: bCNC/TerminalPage.py:165
+msgid "$C Enable/Disable checking of gcode"
+msgstr "$C Włącz/wyłącz kontrolę G-kodu"
+
+#: bCNC/TerminalPage.py:175
+msgid "Help"
+msgstr "Pomoc"
+
+#: bCNC/TerminalPage.py:182
+msgid "$ Display build information of Grbl"
+msgstr "$ Wyświetl informacje o kompilacji Grbl"
+
+#: bCNC/TerminalPage.py:205
+msgid "Terminal communication with controller"
+msgstr "Komunikacja terminalowa ze sterownikiem"
+
+#: bCNC/TerminalPage.py:215
+msgid "Buffered commands"
+msgstr "Polecenia w buforze"
+
+#: bCNC/TerminalPage.py:241
+msgid "Serial Terminal"
+msgstr "Terminal szeregowy"
+
+#: bCNC/ToolsPage.py:574
+msgid ""
+"Canvas and simulator display colors.\n"
+"Click a color cell to pick a color.\n"
+"Right-click clears blankable colors (e.g. rapid moves).\n"
+"Execute restores default colors."
+msgstr ""
+"Kolory płótna i symulatora.\n"
+"Kliknij komórkę, aby wybrać kolor.\n"
+"PPM czyści kolory wyłączalne (np. ruchy szybkie).\n"
+"Wykonaj przywraca kolory domyślne."
+
+#: bCNC/ToolsPage.py:632 bCNC/ToolsPage.py:644 bCNC/ToolsPage.py:656
+msgid "F1"
+msgstr "F1"
+
+#: bCNC/ToolsPage.py:633 bCNC/ToolsPage.py:645 bCNC/ToolsPage.py:657
+msgid "F2"
+msgstr "F2"
+
+#: bCNC/ToolsPage.py:634 bCNC/ToolsPage.py:646 bCNC/ToolsPage.py:658
+msgid "F3"
+msgstr "F3"
+
+#: bCNC/ToolsPage.py:635 bCNC/ToolsPage.py:647 bCNC/ToolsPage.py:659
+msgid "F4"
+msgstr "F4"
+
+#: bCNC/ToolsPage.py:636 bCNC/ToolsPage.py:648 bCNC/ToolsPage.py:660
+msgid "F5"
+msgstr "F5"
+
+#: bCNC/ToolsPage.py:637 bCNC/ToolsPage.py:649 bCNC/ToolsPage.py:661
+msgid "F6"
+msgstr "F6"
+
+#: bCNC/ToolsPage.py:638 bCNC/ToolsPage.py:650 bCNC/ToolsPage.py:662
+msgid "F7"
+msgstr "F7"
+
+#: bCNC/ToolsPage.py:639 bCNC/ToolsPage.py:651 bCNC/ToolsPage.py:663
+msgid "F8"
+msgstr "F8"
+
+#: bCNC/ToolsPage.py:640 bCNC/ToolsPage.py:652 bCNC/ToolsPage.py:664
+msgid "F9"
+msgstr "F9"
+
+#: bCNC/ToolsPage.py:641 bCNC/ToolsPage.py:653 bCNC/ToolsPage.py:665
+msgid "F10"
+msgstr "F10"
+
+#: bCNC/ToolsPage.py:642 bCNC/ToolsPage.py:654 bCNC/ToolsPage.py:666
+msgid "F11"
+msgstr "F11"
+
+#: bCNC/ToolsPage.py:643 bCNC/ToolsPage.py:655 bCNC/ToolsPage.py:667
+msgid "F12"
+msgstr "F12"
+
+#: bCNC/ToolsPage.py:644 bCNC/ToolsPage.py:645 bCNC/ToolsPage.py:646
+#: bCNC/ToolsPage.py:647 bCNC/ToolsPage.py:648 bCNC/ToolsPage.py:649
+#: bCNC/ToolsPage.py:650 bCNC/ToolsPage.py:651 bCNC/ToolsPage.py:652
+#: bCNC/ToolsPage.py:653 bCNC/ToolsPage.py:654 bCNC/ToolsPage.py:655
+msgid "Shift-"
+msgstr "Shift-"
+
+#: bCNC/ToolsPage.py:656 bCNC/ToolsPage.py:657 bCNC/ToolsPage.py:658
+#: bCNC/ToolsPage.py:659 bCNC/ToolsPage.py:660 bCNC/ToolsPage.py:661
+#: bCNC/ToolsPage.py:662 bCNC/ToolsPage.py:663 bCNC/ToolsPage.py:664
+#: bCNC/ToolsPage.py:665 bCNC/ToolsPage.py:666 bCNC/ToolsPage.py:667
+msgid "Control-"
+msgstr "Control-"
+
+#: bCNC/ToolsPage.py:682
+msgid "Align Camera"
+msgstr "Kamera wyrównania"
+
+#: bCNC/ToolsPage.py:683
+msgid "Align Camera Width"
+msgstr "Szerokość kamery wyrównania"
+
+#: bCNC/ToolsPage.py:684
+msgid "Align Camera Height"
+msgstr "Wysokość kamery wyrównania"
+
+#: bCNC/ToolsPage.py:685
+msgid "Align Camera Angle"
+msgstr "Kąt kamery wyrównania"
+
+#: bCNC/ToolsPage.py:686
+msgid "Web Camera"
+msgstr "Kamera internetowa"
+
+#: bCNC/ToolsPage.py:687
+msgid "Web Camera Width"
+msgstr "Szerokość kamery"
+
+#: bCNC/ToolsPage.py:688
+msgid "Web Camera Height"
+msgstr "Wysokość kamery"
+
+#: bCNC/ToolsPage.py:689
+msgid "Web Camera Angle"
+msgstr "Kąt kamery internetowej"
+
+#: bCNC/ToolsPage.py:701
+msgid "Units (inches)"
+msgstr "Jednostki (cale)"
+
+#: bCNC/ToolsPage.py:702
+msgid "Laser Cutter"
+msgstr "Wycinarka laserowa"
+
+#: bCNC/ToolsPage.py:703
+msgid "Laser Adaptive Power"
+msgstr "Adaptacyjna moc lasera"
+
+#: bCNC/ToolsPage.py:704
+msgid "Double Size Icon"
+msgstr "Podwójne ikony"
+
+#: bCNC/ToolsPage.py:705
+msgid "Enable 6 Axis Displays"
+msgstr "Wyświetlanie 6 osi"
+
+#: bCNC/ToolsPage.py:706
+msgid "Acceleration x"
+msgstr "Przyspieszenie x"
+
+#: bCNC/ToolsPage.py:707
+msgid "Acceleration y"
+msgstr "Przyspieszenie y"
+
+#: bCNC/ToolsPage.py:708
+msgid "Acceleration z"
+msgstr "Przyspieszenie z"
+
+#: bCNC/ToolsPage.py:709
+msgid "Feed max x"
+msgstr "Maks. posuw x"
+
+#: bCNC/ToolsPage.py:710
+msgid "Feed max y"
+msgstr "Maks. posuw y"
+
+#: bCNC/ToolsPage.py:711
+msgid "Feed max z"
+msgstr "Maks. posuw z"
+
+#: bCNC/ToolsPage.py:712
+msgid "Travel x"
+msgstr "Przesuw x"
+
+#: bCNC/ToolsPage.py:713
+msgid "Travel y"
+msgstr "Przesuw y"
+
+#: bCNC/ToolsPage.py:714
+msgid "Travel z"
+msgstr "Przesuw z"
+
+#: bCNC/ToolsPage.py:715
+msgid "Decimal digits"
+msgstr "Miejsca dziesiętne"
+
+#: bCNC/ToolsPage.py:716
+msgid "Plotting Arc accuracy"
+msgstr "Dokładność rysowania łuków"
+
+#: bCNC/ToolsPage.py:717
+msgid "Start up"
+msgstr "Uruchomienie"
+
+#: bCNC/ToolsPage.py:718
+msgid "Spindle min (RPM)"
+msgstr "Min. obroty (RPM)"
+
+#: bCNC/ToolsPage.py:719
+msgid "Spindle max (RPM)"
+msgstr "Maks. obroty (RPM)"
+
+#: bCNC/ToolsPage.py:720
+msgid "DRO Zero padding"
+msgstr "Dopełnianie zer DRO"
+
+#: bCNC/ToolsPage.py:721
+msgid "Header gcode"
+msgstr "Nagłówek G-kodu"
+
+#: bCNC/ToolsPage.py:722
+msgid "Footer gcode"
+msgstr "Stopka G-kodu"
+
+#: bCNC/ToolsPage.py:723
+msgid "Connection init string"
+msgstr "Ciąg inicjalizacji połączenia"
+
+#: bCNC/ToolsPage.py:746 bCNC/ToolsPage.py:773 bCNC/ToolsPage.py:803
+#: bCNC/ToolsPage.py:1437 bCNC/lib/bFileDialog.py:303
+#: bCNC/plugins/arcfit.py:31
+#: bCNC/plugins/bowl.py:112 bCNC/plugins/box.py:376
+#: bCNC/plugins/camProfile.py:111 bCNC/plugins/center.py:35
+#: bCNC/plugins/cut.py:335 bCNC/plugins/difference.py:39
+#: bCNC/plugins/dragknife.py:40 bCNC/plugins/driller.py:62
+#: bCNC/plugins/drillmark.py:38 bCNC/plugins/drill.py:157
+#: bCNC/plugins/endmilloffset.py:437 bCNC/plugins/flatten.py:287
+#: bCNC/plugins/function_plot.py:23 bCNC/plugins/halftone.py:37
+#: bCNC/plugins/heightmap.py:64 bCNC/plugins/Helical_Descent.py:74
+#: bCNC/plugins/hilbert.py:110 bCNC/plugins/intersection.py:40
+#: bCNC/plugins/involuteGear.py:234 bCNC/plugins/jigsaw.py:376
+#: bCNC/plugins/LaserCut.py:100 bCNC/plugins/linearize.py:31
+#: bCNC/plugins/midi2cnc.py:60 bCNC/plugins/pocket.py:85
+#: bCNC/plugins/pyrograph.py:37 bCNC/plugins/Random.py:28
+#: bCNC/plugins/scaling.py:35 bCNC/plugins/sketch.py:36
+#: bCNC/plugins/slicemesh.py:41 bCNC/plugins/spiral.py:467
+#: bCNC/plugins/spirograph.py:117 bCNC/plugins/stlSlicer.py:686
+#: bCNC/plugins/tabs.py:77 bCNC/plugins/text.py:39 bCNC/plugins/tile.py:26
+#: bCNC/plugins/trochoidal.py:42 bCNC/plugins/trochoidal_3D.py:45
+#: bCNC/plugins/trochoidPath.py:227 bCNC/plugins/zigzag.py:105
+msgid "Name"
+msgstr "Nazwa"
+
+#: bCNC/ToolsPage.py:748 bCNC/plugins/cut.py:339 bCNC/plugins/scaling.py:40
+#: bCNC/plugins/trochoidal_3D.py:93
+msgid "Feed"
+msgstr "Posuw"
+
+#: bCNC/ToolsPage.py:749 bCNC/plugins/cut.py:340 bCNC/plugins/scaling.py:41
+#: bCNC/plugins/trochoidal_3D.py:94
+msgid "Plunge Feed"
+msgstr "Posuw zagłębiania"
+
+#: bCNC/ToolsPage.py:750 bCNC/plugins/cut.py:338
+#: bCNC/plugins/trochoidal_3D.py:88 bCNC/plugins/trochoidPath.py:244
+msgid "Depth Increment"
+msgstr "Przyrost głębokości"
+
+#: bCNC/ToolsPage.py:775 bCNC/lib/bFileDialog.py:304
+msgid "Type"
+msgstr "Typ"
+
+#: bCNC/ToolsPage.py:776
+msgid "Shape"
+msgstr "Kształt"
+
+#: bCNC/ToolsPage.py:777 bCNC/ToolsPage.py:805 bCNC/ToolsPage.py:1074
+msgid "Material"
+msgstr "Materiał"
+
+#: bCNC/ToolsPage.py:778
+msgid "Coating"
+msgstr "Powłoka"
+
+#: bCNC/ToolsPage.py:779 bCNC/plugins/bowl.py:113
+msgid "Diameter"
+msgstr "Średnica"
+
+#: bCNC/ToolsPage.py:780
+msgid "Mount Axis"
+msgstr "Oś mocowania"
+
+#: bCNC/ToolsPage.py:781
+msgid "Flutes"
+msgstr "Liczba ostrzy"
+
+#: bCNC/ToolsPage.py:782
+msgid "Length"
+msgstr "Długość"
+
+#: bCNC/ToolsPage.py:783
+msgid "Angle"
+msgstr "Kąt"
+
+#: bCNC/ToolsPage.py:784
+msgid "Stepover %"
+msgstr "Zakrok %"
+
+#: bCNC/ToolsPage.py:806
+msgid "Safe Z"
+msgstr "Bezpieczna Z"
+
+#: bCNC/ToolsPage.py:807 bCNC/plugins/cut.py:336
+msgid "Surface Z"
+msgstr "Powierzchnia Z"
+
+#: bCNC/ToolsPage.py:808
+msgid "Thickness"
+msgstr "Grubość"
+
+#: bCNC/ToolsPage.py:831
+msgid "$0 Step pulse time [us]"
+msgstr "$0 Czas impulsu kroku [us]"
+
+#: bCNC/ToolsPage.py:832
+msgid "$1 Step idle delay [ms]"
+msgstr "$1 Opóźnienie bezczynności kroków [ms]"
+
+#: bCNC/ToolsPage.py:833
+msgid "$2 Step port invert [mask]"
+msgstr "$2 Inwersja portu kroku [maska]"
+
+#: bCNC/ToolsPage.py:834
+msgid "$3 Direction port invert [mask]"
+msgstr "$3 Inwersja portu kierunku [maska]"
+
+#: bCNC/ToolsPage.py:835
+msgid "$4 Step enable invert"
+msgstr "$4 Inwersja włączenia kroków"
+
+#: bCNC/ToolsPage.py:836
+msgid "$5 Limit pins invert"
+msgstr "$5 Inwersja pinów limitów"
+
+#: bCNC/ToolsPage.py:837
+msgid "$6 Probe pin invert"
+msgstr "$6 Inwersja pinu sondy"
+
+#: bCNC/ToolsPage.py:838
+msgid "$10 Status report [mask]"
+msgstr "$10 Raport statusu [maska]"
+
+#: bCNC/ToolsPage.py:839
+msgid "$11 Junction deviation [mm]"
+msgstr "$11 Odchylenie na łączniku [mm]"
+
+#: bCNC/ToolsPage.py:840
+msgid "$12 Arc tolerance [mm]"
+msgstr "$12 Tolerancja łuku [mm]"
+
+#: bCNC/ToolsPage.py:841
+msgid "$13 Report inches"
+msgstr "$13 Raport w calach"
+
+#: bCNC/ToolsPage.py:842
+msgid "$20 Soft limits"
+msgstr "$20 Limit programowy"
+
+#: bCNC/ToolsPage.py:843
+msgid "$21 Hard limits"
+msgstr "$21 Limit sprzętowy"
+
+#: bCNC/ToolsPage.py:844
+msgid "$22 Homing cycle"
+msgstr "$22 Cykl bazowania"
+
+#: bCNC/ToolsPage.py:845
+msgid "$23 Homing direction invert [mask]"
+msgstr "$23 Inwersja kierunku bazowania [maska]"
+
+#: bCNC/ToolsPage.py:846
+msgid "$24 Homing feed [mm/min]"
+msgstr "$24 Posuw bazowania [mm/min]"
+
+#: bCNC/ToolsPage.py:847
+msgid "$25 Homing seek [mm/min]"
+msgstr "$25 Szukanie bazy [mm/min]"
+
+#: bCNC/ToolsPage.py:848
+msgid "$26 Homing debounce [ms]"
+msgstr "$26 Debounce bazowania [ms]"
+
+#: bCNC/ToolsPage.py:849
+msgid "$27 Homing pull-off [mm]"
+msgstr "$27 Odsunięcie od bazy [mm]"
+
+#: bCNC/ToolsPage.py:850
+msgid "$30 Max spindle speed [RPM]"
+msgstr "$30 Maks. obroty wrzeciona [RPM]"
+
+#: bCNC/ToolsPage.py:851
+msgid "$31 Min spindle speed [RPM]"
+msgstr "$31 Min. obroty wrzeciona [RPM]"
+
+#: bCNC/ToolsPage.py:852
+msgid "$32 Laser mode enable"
+msgstr "$32 Tryb lasera"
+
+#: bCNC/ToolsPage.py:853
+msgid "$100 X steps/mm"
+msgstr "$100 X kroków/mm"
+
+#: bCNC/ToolsPage.py:854
+msgid "$101 Y steps/mm"
+msgstr "$101 Y kroków/mm"
+
+#: bCNC/ToolsPage.py:855
+msgid "$102 Z steps/mm"
+msgstr "$102 Z kroków/mm"
+
+#: bCNC/ToolsPage.py:856
+msgid "$110 X max rate [mm/min]"
+msgstr "$110 X maks. prędkość [mm/min]"
+
+#: bCNC/ToolsPage.py:857
+msgid "$111 Y max rate [mm/min]"
+msgstr "$111 Y maks. prędkość [mm/min]"
+
+#: bCNC/ToolsPage.py:858
+msgid "$112 Z max rate [mm/min]"
+msgstr "$112 Z maks. prędkość [mm/min]"
+
+#: bCNC/ToolsPage.py:859
+msgid "$120 X acceleration [mm/sec^2]"
+msgstr "$120 X przyspieszenie [mm/sec^2]"
+
+#: bCNC/ToolsPage.py:860
+msgid "$121 Y acceleration [mm/sec^2]"
+msgstr "$121 Y przyspieszenie [mm/sec^2]"
+
+#: bCNC/ToolsPage.py:861
+msgid "$122 Z acceleration [mm/sec^2]"
+msgstr "$122 Z przyspieszenie [mm/sec^2]"
+
+#: bCNC/ToolsPage.py:862
+msgid "$130 X max travel [mm]"
+msgstr "$130 X maks. przesuw [mm]"
+
+#: bCNC/ToolsPage.py:863
+msgid "$131 Y max travel [mm]"
+msgstr "$131 Y maks. przesuw [mm]"
+
+#: bCNC/ToolsPage.py:864
+msgid "$132 Z max travel [mm]"
+msgstr "$132 Z maks. przesuw [mm]"
+
+#: bCNC/ToolsPage.py:865
+msgid "$140 X homing pull-off [mm]"
+msgstr "$140 X odsunięcie od bazy [mm]"
+
+#: bCNC/ToolsPage.py:866
+msgid "$141 Y homing pull-off [mm]"
+msgstr "$141 Y odsunięcie od bazy [mm]"
+
+#: bCNC/ToolsPage.py:867
+msgid "$142 Z homing pull-off [mm]"
+msgstr "$142 Z odsunięcie od bazy [mm]"
+
+#: bCNC/ToolsPage.py:1050
+msgid "Database"
+msgstr "Baza danych"
+
+#: bCNC/ToolsPage.py:1058
+msgid "Stock"
+msgstr "Materiał"
+
+#: bCNC/ToolsPage.py:1066
+msgid "Stock material currently on machine"
+msgstr "Materiał obecnie zamocowany na maszynie"
+
+#: bCNC/ToolsPage.py:1082
+msgid "Editable database of material properties"
+msgstr "Edytowalna baza właściwości materiałów"
+
+#: bCNC/ToolsPage.py:1098
+msgid "Editable database of EndMills properties"
+msgstr "Edytowalna baza właściwości frezów"
+
+#: bCNC/ToolsPage.py:1108
+msgid "Rename"
+msgstr "Zmień nazwę"
+
+#: bCNC/ToolsPage.py:1114
+msgid "Edit name of current operation/object"
+msgstr "Edytuj nazwę bieżącej operacji/obiektu"
+
+#: bCNC/ToolsPage.py:1131
+msgid "Add a new operation/object"
+msgstr "Dodaj nową operację/obiekt"
+
+#: bCNC/ToolsPage.py:1148
+msgid "Clone selected operation/object"
+msgstr "Klonuj zaznaczoną operację/obiekt"
+
+#: bCNC/ToolsPage.py:1165
+msgid "Delete selected operation/object"
+msgstr "Usuń zaznaczoną operację/obiekt"
+
+#: bCNC/ToolsPage.py:1179 bCNC/ToolsPage.py:1558
+msgid "CAM"
+msgstr "CAM"
+
+#: bCNC/ToolsPage.py:1265 bCNC/ToolsPage.py:1291
+msgid "Config"
+msgstr "Konfiguracja"
+
+#: bCNC/ToolsPage.py:1280
+msgid "Change program language restart is required"
+msgstr "Zmiana języka programu wymaga restartu"
+
+#: bCNC/ToolsPage.py:1299
+msgid "Machine configuration for bCNC"
+msgstr "Konfiguracja maszyny dla bCNC"
+
+#: bCNC/ToolsPage.py:1307
+msgid "Shortcuts"
+msgstr "Skróty"
+
+#: bCNC/ToolsPage.py:1315
+msgid "Shortcuts configuration"
+msgstr "Konfiguracja skrótów klawiszowych"
+
+#: bCNC/ToolsPage.py:1324
+msgid "Controller"
+msgstr "Sterownik"
+
+#: bCNC/ToolsPage.py:1332
+msgid "Controller (GRBL) configuration"
+msgstr "Konfiguracja sterownika (GRBL)"
+
+#: bCNC/ToolsPage.py:1348
+msgid "Camera Configuration"
+msgstr "Konfiguracja kamery"
+
+#: bCNC/ToolsPage.py:1367
+msgid "Language change"
+msgstr "Zmiana języka"
+
+#: bCNC/ToolsPage.py:1368
+msgid "Please restart the program."
+msgstr "Uruchom ponownie program."
+
+#: bCNC/ToolsPage.py:1377
+msgid "User File"
+msgstr "Plik użytkownika"
+
+#: bCNC/ToolsPage.py:1383
+msgid "Events"
+msgstr "Zdarzenia"
+
+#: bCNC/ToolsPage.py:1390
+msgid "Canvas colors"
+msgstr "Kolory płótna"
+
+#: bCNC/ToolsPage.py:1397
+msgid "Fonts"
+msgstr "Czcionki"
+
+#: bCNC/ToolsPage.py:1423
+msgid "Execute"
+msgstr "Wykonaj"
+
+#: bCNC/ToolsPage.py:1437
+msgid "Value"
+msgstr "Wartość"
+
+#: bCNC/ToolsPage.py:1557
+msgid "GCode manipulation tools and user plugins"
+msgstr "Narzędzia do edycji G-kodu i wtyczki użytkownika"
+
+#: bCNC/Updates.py:61
+msgid "Installed Version:"
+msgstr "Zainstalowana wersja:"
+
+#: bCNC/Updates.py:66
+msgid "Running version of bCNC"
+msgstr "Uruchomiona wersja bCNC"
+
+#: bCNC/Updates.py:68
+msgid "Latest PyPI Version:"
+msgstr "Najnowsza wersja PyPI:"
+
+#: bCNC/Updates.py:74
+msgid "Latest release version on PyPI"
+msgstr "Najnowsza wersja wydana na PyPI"
+
+#: bCNC/Updates.py:75
+msgid "Published at:"
+msgstr "Opublikowano:"
+
+#: bCNC/Updates.py:81
+msgid "Published date of the latest PyPI release"
+msgstr "Data publikacji najnowszego wydania PyPI"
+
+#: bCNC/Updates.py:87
+msgid "Check Interval"
+msgstr "Interwał sprawdzania"
+
+#: bCNC/Updates.py:90
+msgid "Last Check:"
+msgstr "Ost. sprawdzenie:"
+
+#: bCNC/Updates.py:102
+msgid "Date last checked"
+msgstr "Data ostatniego sprawdzenia"
+
+#: bCNC/Updates.py:104
+msgid "Interval (days):"
+msgstr "Interwał (dni):"
+
+#: bCNC/Updates.py:120
+msgid "Days-interval to remind again for checking"
+msgstr "Po ilu dniach ponownie przypomnieć o sprawdzeniu"
+
+#: bCNC/Updates.py:136
+msgid "Check Now"
+msgstr "Sprawdź teraz"
+
+#: bCNC/Updates.py:143
+msgid "Check the web site for new versions of bCNC"
+msgstr "Sprawdź na stronie nowe wersje bCNC"
+
+#: bCNC/Updates.py:182
+msgid "Download"
+msgstr "Pobierz"
+
+#: bCNC/Updates.py:186
+msgid "Open web browser to download bCNC"
+msgstr "Otwórz przeglądarkę, aby pobrać bCNC"
+
+#: bCNC/Updates.py:193
+msgid "Error {} in connection"
+msgstr "Błąd {} przy połączeniu"
+
+#: bCNC/Utils.py:525
+msgid "Error Reporting"
+msgstr "Zgłaszanie błędów"
+
+#: bCNC/Utils.py:533
+msgid "Review the report below. It will open a pre-filled GitHub issue in your web browser."
+msgstr "Przejrzyj raport poniżej. W przeglądarce otworzy się wstępnie wypełnione zgłoszenie (issue) na GitHubie."
+
+#: bCNC/Utils.py:553
+msgid "Show this dialog on exit after errors"
+msgstr "Pokaż to okno przy wyjściu po błędach"
+
+#: bCNC/Utils.py:558
+msgid "Report on GitHub"
+msgstr "Zgłoś na GitHub"
+
+#: bCNC/controllers/_GenericController.py:178
+msgid "Set workspace {} to {}"
+msgstr "Ustaw układ współrzędnych {} na {}"
+
+#: bCNC/controllers/_GenericGRBL.py:11
+msgid "bCNC is currently sending a gcode program to Grbl"
+msgstr "bCNC właśnie wysyła program G-kodu do Grbl"
+
+#: bCNC/controllers/_GenericGRBL.py:12
+msgid "Grbl is in idle state and waiting for user commands"
+msgstr "Grbl jest w stanie bezczynności i czeka na polecenia użytkownika"
+
+#: bCNC/controllers/_GenericGRBL.py:13
+msgid "Grbl is on hold state. Click on resume (pause) to continue"
+msgstr "Grbl jest wstrzymany. Kliknij Wznów (Pauza), aby kontynuować"
+
+#: bCNC/controllers/_GenericGRBL.py:15
+msgid "Alarm is an emergency state. Something has gone terribly wrong when these occur. Typically, they are caused by limit error when the machine has moved or wants to move outside the machine space and crash into something. They also report problems if Grbl is lost and can't guarantee positioning or a probe command has failed. Once in alarm-mode, Grbl will lock out and shut down everything until the user issues a reset. Even after a reset, Grbl will remain in alarm-mode, block all G-code from being executed, but allows the user to override the alarm manually. This is to ensure the user knows and acknowledges the problem and has taken steps to fix or account for it."
+msgstr "Alarm to stan awaryjny. Gdy wystąpi, stało się coś poważnego. Zwykle powoduje go przekroczenie limitu, gdy maszyna się przemieściła lub chce wyjść poza przestrzeń roboczą i w coś uderzyć. Zgłasza też problemy, gdy Grbl utracił pozycję i nie może zagwarantować pozycjonowania albo gdy nie powiodło się polecenie sondy. W trybie alarmu Grbl blokuje i wyłącza wszystko, aż użytkownik wykona reset. Nawet po resecie Grbl pozostaje w trybie alarmu, blokuje wykonywanie całego G-kodu, ale pozwala ręcznie zdjąć alarm. Dzięki temu użytkownik wie o problemie, potwierdza go i podejmuje kroki naprawcze."
+
+#: bCNC/controllers/_GenericGRBL.py:18
+msgid "Grbl is in g-code check mode. If you send g-code to it, it will only check it without actually doing any motion. You can exit this by $C command (Or equivalent button in terminal tab)"
+msgstr "Grbl jest w trybie kontroli G-kodu. Wysłany G-kod będzie tylko sprawdzany, bez żadnego ruchu. Wyjdź poleceniem $C (lub odpowiednim przyciskiem na karcie terminala)"
+
+#: bCNC/controllers/_GenericGRBL.py:20
+msgid "Grbl executes jogging motion"
+msgstr "Grbl wykonuje ruch ręczny (jog)"
+
+#: bCNC/controllers/_GenericGRBL.py:22
+msgid "Grbl is in sleep mode. Motors are disabled, so you can move them manually. That also means that your machine might have lost the position (or microsteps) and you may need to re-zero. Perform reset+unlock (or stop) to wake Grbl again."
+msgstr "Grbl jest w trybie uśpienia. Silniki są wyłączone, więc można nimi ruszać ręcznie. To też oznacza, że maszyna mogła utracić pozycję (lub mikrokroki) i może być konieczne ponowne ustawienie zera. Obudź Grbl przez reset+odblokuj (lub stop)."
+
+#: bCNC/controllers/_GenericGRBL.py:25
+msgid "Grbl is in queue state. This also means you have relatively old GRBL version, there are even 0.9 versions newer than this."
+msgstr "Grbl jest w stanie kolejki. Oznacza to też stosunkowo starą wersję GRBL — istnieją nowsze wersje 0.9."
+
+#: bCNC/controllers/_GenericGRBL.py:28
+msgid "Grbl is not connected. Please specify the correct port and click Open."
+msgstr "Grbl nie jest podłączony. Podaj prawidłowy port i kliknij Otwórz."
+
+#: bCNC/controllers/_GenericGRBL.py:30
+msgid "Connection is established with Grbl"
+msgstr "Nawiązano połączenie z Grbl"
+
+#: bCNC/controllers/_GenericGRBL.py:32
+msgid "All is good! Everything in the last line was understood by Grbl and was successfully processed and executed."
+msgstr "Wszystko w porządku! Cały ostatni wiersz został zrozumiany przez Grbl oraz pomyślnie przetworzony i wykonany."
+
+#: bCNC/controllers/_GenericGRBL.py:34
+msgid "G-code words consist of a letter and a value. Letter was not found."
+msgstr "Słowa G-kodu składają się z litery i wartości. Nie znaleziono litery."
+
+#: bCNC/controllers/_GenericGRBL.py:35
+msgid "Numeric value format is not valid or missing an expected value."
+msgstr "Format wartości liczbowej jest nieprawidłowy lub brakuje oczekiwanej wartości."
+
+#: bCNC/controllers/_GenericGRBL.py:36
+msgid "Grbl '$' system command was not recognized or supported."
+msgstr "Polecenie systemowe Grbl '$' nie zostało rozpoznane lub nie jest obsługiwane."
+
+#: bCNC/controllers/_GenericGRBL.py:37
+msgid "Negative value received for an expected positive value."
+msgstr "Otrzymano wartość ujemną zamiast oczekiwanej dodatniej."
+
+#: bCNC/controllers/_GenericGRBL.py:38
+msgid "Homing cycle is not enabled via settings."
+msgstr "Cykl bazowania nie jest włączony w ustawieniach."
+
+#: bCNC/controllers/_GenericGRBL.py:39
+msgid "Minimum step pulse time must be greater than 3usec"
+msgstr "Minimalny czas impulsu kroku musi być większy niż 3 µs"
+
+#: bCNC/controllers/_GenericGRBL.py:40
+msgid "EEPROM read failed. Reset and restored to default values."
+msgstr "Odczyt EEPROM nie powiódł się. Reset i przywrócenie wartości domyślnych."
+
+#: bCNC/controllers/_GenericGRBL.py:42
+msgid "Grbl '$' command cannot be used unless Grbl is IDLE. Ensures smooth operation during a job."
+msgstr "Polecenie Grbl '$' można użyć tylko w stanie IDLE. Zapewnia płynną pracę podczas zadania."
+
+#: bCNC/controllers/_GenericGRBL.py:44
+msgid "G-code locked out during alarm or jog state"
+msgstr "G-kod jest zablokowany podczas alarmu lub ruchu ręcznego"
+
+#: bCNC/controllers/_GenericGRBL.py:45
+msgid "Soft limits cannot be enabled without homing also enabled."
+msgstr "Limitów programowych nie można włączyć bez włączonego bazowania."
+
+#: bCNC/controllers/_GenericGRBL.py:47
+msgid "Max characters per line exceeded. Line was not processed and executed."
+msgstr "Przekroczono maksymalną liczbę znaków w wierszu. Wiersz nie został przetworzony ani wykonany."
+
+#: bCNC/controllers/_GenericGRBL.py:50
+msgid "(Compile Option) Grbl '$' setting value exceeds the maximum step rate supported."
+msgstr "(Opcja kompilacji) Wartość ustawienia Grbl '$' przekracza maksymalną obsługiwaną częstotliwość kroków."
+
+#: bCNC/controllers/_GenericGRBL.py:52
+msgid "Safety door detected as opened and door state initiated."
+msgstr "Wykryto otwarte drzwi bezpieczeństwa, rozpoczęto stan drzwi."
+
+#: bCNC/controllers/_GenericGRBL.py:54
+msgid "(Grbl-Mega Only) Build info or startup line exceeded EEPROM line length limit."
+msgstr "(Tylko Grbl-Mega) Informacja o kompilacji lub wiersz startowy przekroczyły limit długości wiersza w EEPROM."
+
+#: bCNC/controllers/_GenericGRBL.py:56
+msgid "Jog target exceeds machine travel. Command ignored."
+msgstr "Cel ruchu ręcznego przekracza zakres przesuwu maszyny. Polecenie zignorowane."
+
+#: bCNC/controllers/_GenericGRBL.py:57
+msgid "Jog command with no '=' or contains prohibited g-code."
+msgstr "Polecenie ruchu ręcznego bez '=' lub zawiera zabroniony G-kod."
+
+#: bCNC/controllers/_GenericGRBL.py:58
+msgid "Laser mode requires PWM output."
+msgstr "Tryb lasera wymaga wyjścia PWM."
+
+#: bCNC/controllers/_GenericGRBL.py:59
+msgid "Unsupported or invalid g-code command found in block."
+msgstr "W bloku znaleziono nieobsługiwane lub nieprawidłowe polecenie G-kodu."
+
+#: bCNC/controllers/_GenericGRBL.py:60
+msgid "More than one g-code command from same modal group found in block."
+msgstr "W bloku znaleziono więcej niż jedno polecenie G-kodu z tej samej grupy modalnej."
+
+#: bCNC/controllers/_GenericGRBL.py:61
+msgid "Feed rate has not yet been set or is undefined."
+msgstr "Prędkość posuwu nie została jeszcze ustawiona lub jest niezdefiniowana."
+
+#: bCNC/controllers/_GenericGRBL.py:62
+msgid "G-code command in block requires an integer value."
+msgstr "Polecenie G-kodu w bloku wymaga wartości całkowitej."
+
+#: bCNC/controllers/_GenericGRBL.py:64
+msgid "Two G-code commands that both require the use of the XYZ axis words were detected in the block."
+msgstr "W bloku wykryto dwa polecenia G-kodu, które oba wymagają adresów osi XYZ."
+
+#: bCNC/controllers/_GenericGRBL.py:66
+msgid "A G-code word was repeated in the block."
+msgstr "Słowo G-kodu powtórzono w bloku."
+
+#: bCNC/controllers/_GenericGRBL.py:68
+msgid "A G-code command implicitly or explicitly requires XYZ axis words in the block, but none were detected."
+msgstr "Polecenie G-kodu niejawnie lub jawnie wymaga w bloku adresów osi XYZ, ale żadnych nie wykryto."
+
+#: bCNC/controllers/_GenericGRBL.py:71
+msgid "N line number value is not within the valid range of 1 - 9,999,999."
+msgstr "Numer wiersza N nie mieści się w zakresie 1 - 9,999,999."
+
+#: bCNC/controllers/_GenericGRBL.py:74
+msgid "A G-code command was sent, but is missing some required P or L value words in the line."
+msgstr "Wysłano polecenie G-kodu, ale w wierszu brakuje wymaganych adresów P lub L."
+
+#: bCNC/controllers/_GenericGRBL.py:77
+msgid "Grbl supports six work coordinate systems G54-G59. G59.1, G59.2, and G59.3 are not supported."
+msgstr "Grbl obsługuje sześć układów współrzędnych obróbki G54-G59. G59.1, G59.2 i G59.3 nie są obsługiwane."
+
+#: bCNC/controllers/_GenericGRBL.py:80
+msgid "The G53 G-code command requires either a G0 seek or G1 feed motion mode to be active. A different motion was active."
+msgstr "Polecenie G53 wymaga aktywnego trybu ruchu G0 (szybki) lub G1 (posuw). Aktywny był inny ruch."
+
+#: bCNC/controllers/_GenericGRBL.py:83
+msgid "There are unused axis words in the block and G80 motion mode cancel is active."
+msgstr "W bloku są niewykorzystane adresy osi i aktywne jest anulowanie trybu ruchu G80."
+
+#: bCNC/controllers/_GenericGRBL.py:86
+msgid "A G2 or G3 arc was commanded but there are no XYZ axis words in the selected plane to trace the arc."
+msgstr "Zadano łuk G2 lub G3, ale w wybranej płaszczyźnie nie ma adresów osi XYZ do wykreślenia łuku."
+
+#: bCNC/controllers/_GenericGRBL.py:89
+msgid "The motion command has an invalid target. G2, G3, and G38.2 generates this error, if the arc is impossible to generate or if the probe target is the current position."
+msgstr "Polecenie ruchu ma nieprawidłowy cel. G2, G3 i G38.2 generują ten błąd, jeśli łuku nie da się utworzyć lub cel sondy jest bieżącą pozycją."
+
+#: bCNC/controllers/_GenericGRBL.py:92
+msgid "A G2 or G3 arc, traced with the radius definition, had a mathematical error when computing the arc geometry. Try either breaking up the arc into semi-circles or quadrants, or redefine them with the arc offset definition."
+msgstr "Łuk G2 lub G3 zadany promieniem spowodował błąd matematyczny przy obliczaniu geometrii. Spróbuj podzielić łuk na półokręgi lub ćwiartki albo zdefiniować go środkiem (I, J, K)."
+
+#: bCNC/controllers/_GenericGRBL.py:95
+msgid "A G2 or G3 arc, traced with the offset definition, is missing the IJK offset word in the selected plane to trace the arc."
+msgstr "Łukowi G2 lub G3 zadanemu offsetem brakuje w wybranej płaszczyźnie adresu IJK do wykreślenia łuku."
+
+#: bCNC/controllers/_GenericGRBL.py:98
+msgid "There are unused, leftover G-code words that aren't used by any command in the block."
+msgstr "W bloku są niewykorzystane, zbędne słowa G-kodu, których nie używa żadne polecenie."
+
+#: bCNC/controllers/_GenericGRBL.py:101
+msgid "The G43.1 dynamic tool length offset command cannot apply an offset to an axis other than its configured axis. The Grbl default axis is the Z-axis."
+msgstr "Polecenia dynamicznego offsetu długości narzędzia G43.1 nie można zastosować do osi innej niż skonfigurowana. Domyślna oś Grbl to Z."
+
+#: bCNC/controllers/_GenericGRBL.py:104
+msgid "Tool number greater than max supported value or undefined tool selected. (grblHAL)"
+msgstr "Numer narzędzia większy niż maksymalna obsługiwana wartość lub wybrano niezdefiniowane narzędzie. (grblHAL)"
+
+#: bCNC/controllers/_GenericGRBL.py:106
+msgid "Value out of range. (grblHAL)"
+msgstr "Wartość poza zakresem. (grblHAL)"
+
+#: bCNC/controllers/_GenericGRBL.py:107
+msgid "G-code command not allowed when tool change is pending. (grblHAL)"
+msgstr "Polecenie G-kodu niedozwolone, gdy trwa oczekiwanie na wymianę narzędzia. (grblHAL)"
+
+#: bCNC/controllers/_GenericGRBL.py:109
+msgid "Spindle not running when motion commanded in CSS or spindle sync mode. (grblHAL)"
+msgstr "Wrzeciono nie pracuje przy ruchu w trybie CSS lub synchronizacji wrzeciona. (grblHAL)"
+
+#: bCNC/controllers/_GenericGRBL.py:111
+msgid "Plane must be ZX for threading. (grblHAL)"
+msgstr "Dla gwintowania płaszczyzna musi być ZX. (grblHAL)"
+
+#: bCNC/controllers/_GenericGRBL.py:112
+msgid "Max. feed rate exceeded. (grblHAL)"
+msgstr "Przekroczono maks. prędkość posuwu. (grblHAL)"
+
+#: bCNC/controllers/_GenericGRBL.py:113
+msgid "RPM out of range. (grblHAL)"
+msgstr "RPM poza zakresem. (grblHAL)"
+
+#: bCNC/controllers/_GenericGRBL.py:114
+msgid "Only homing is allowed when a limit switch is engaged. (grblHAL)"
+msgstr "Przy załączonym wyłączniku krańcowym dozwolone jest tylko bazowanie. (grblHAL)"
+
+#: bCNC/controllers/_GenericGRBL.py:115
+msgid "Home machine to continue. (grblHAL)"
+msgstr "Wykonaj bazowanie maszyny, aby kontynuować. (grblHAL)"
+
+#: bCNC/controllers/_GenericGRBL.py:116
+msgid "ATC: current tool is not set. Set current tool with M61. (grblHAL)"
+msgstr "ATC: bieżące narzędzie nie jest ustawione. Ustaw je poleceniem M61. (grblHAL)"
+
+#: bCNC/controllers/_GenericGRBL.py:117
+msgid "Value word conflict. (grblHAL)"
+msgstr "Konflikt słów wartości. (grblHAL)"
+
+#: bCNC/controllers/_GenericGRBL.py:118
+msgid "Emergency stop active. (grblHAL)"
+msgstr "Aktywny stop awaryjny. (grblHAL)"
+
+#: bCNC/controllers/_GenericGRBL.py:119
+msgid "(grblHAL internal)"
+msgstr "(wewnętrzne grblHAL)"
+
+#: bCNC/controllers/_GenericGRBL.py:120
+msgid "SD Card mount failed. (grblHAL bdring)"
+msgstr "Montaż karty SD nie powiódł się. (grblHAL bdring)"
+
+#: bCNC/controllers/_GenericGRBL.py:121
+msgid "SD Card file open/read failed. (grblHAL bdring)"
+msgstr "Otwarcie/odczyt pliku na karcie SD nie powiódł się. (grblHAL bdring)"
+
+#: bCNC/controllers/_GenericGRBL.py:122
+msgid "SD Card directory listing failed. (grblHAL bdring)"
+msgstr "Listowanie katalogu karty SD nie powiodło się. (grblHAL bdring)"
+
+#: bCNC/controllers/_GenericGRBL.py:123
+msgid "SD Card directory not found. (grblHAL bdring)"
+msgstr "Nie znaleziono katalogu na karcie SD. (grblHAL bdring)"
+
+#: bCNC/controllers/_GenericGRBL.py:124
+msgid "SD Card file empty. (grblHAL bdring)"
+msgstr "Plik na karcie SD jest pusty. (grblHAL bdring)"
+
+#: bCNC/controllers/_GenericGRBL.py:125
+msgid "Bluetooth initialisation failed. (grblHAL bdring)"
+msgstr "Inicjalizacja Bluetooth nie powiodła się. (grblHAL bdring)"
+
+#: bCNC/controllers/_GenericGRBL.py:127
+msgid "Hard limit triggered. Machine position is likely lost due to sudden and immediate halt. Re-homing is highly recommended."
+msgstr "Wyzwolono limit sprzętowy. Pozycja maszyny prawdopodobnie utracona z powodu nagłego zatrzymania. Zdecydowanie zaleca się ponowne bazowanie."
+
+#: bCNC/controllers/_GenericGRBL.py:130
+msgid "G-code motion target exceeds machine travel. Machine position safely retained. Alarm may be unlocked."
+msgstr "Cel ruchu G-kodu przekracza zakres przesuwu maszyny. Pozycja maszyny bezpiecznie zachowana. Alarm można odblokować."
+
+#: bCNC/controllers/_GenericGRBL.py:133
+msgid "Reset while in motion. Grbl cannot guarantee position. Lost steps are likely. Re-homing is highly recommended."
+msgstr "Reset podczas ruchu. Grbl nie może zagwarantować pozycji. Prawdopodobna utrata kroków. Zdecydowanie zaleca się ponowne bazowanie."
+
+#: bCNC/controllers/_GenericGRBL.py:136
+msgid "Probe fail. The probe is not in the expected initial state before starting probe cycle, where G38.2 and G38.3 is not triggered and G38.4 and G38.5 is triggered."
+msgstr "Błąd sondy. Sonda nie jest w oczekiwanym stanie początkowym przed cyklem: G38.2 i G38.3 nie wyzwolone, a G38.4 i G38.5 wyzwolone."
+
+#: bCNC/controllers/_GenericGRBL.py:139
+msgid "Probe fail. Probe did not contact the workpiece within the programmed travel for G38.2 and G38.4."
+msgstr "Błąd sondy. Sonda nie zetknęła się z obrabianym przedmiotem w zaprogramowanym przesuwie dla G38.2 i G38.4."
+
+#: bCNC/controllers/_GenericGRBL.py:141
+msgid "Homing fail. Reset during active homing cycle."
+msgstr "Błąd bazowania. Reset podczas aktywnego cyklu bazowania."
+
+#: bCNC/controllers/_GenericGRBL.py:142
+msgid "Homing fail. Safety door was opened during active homing cycle."
+msgstr "Błąd bazowania. Otwarto drzwi bezpieczeństwa podczas aktywnego cyklu bazowania."
+
+#: bCNC/controllers/_GenericGRBL.py:144
+msgid "Homing fail. Cycle failed to clear limit switch when pulling off. Try increasing pull-off setting or check wiring."
+msgstr "Błąd bazowania. Nie udało się zwolnić wyłącznika krańcowego przy odsunięciu. Zwiększ ustawienie odsunięcia lub sprawdź okablowanie."
+
+#: bCNC/controllers/_GenericGRBL.py:147
+msgid "Homing fail. Could not find limit switch within search distance. Defined as 1.5 * max_travel on search and 5 * pulloff on locate phases."
+msgstr "Błąd bazowania. Nie znaleziono wyłącznika krańcowego w odległości wyszukiwania. Zdefiniowane jako 1.5 * max_travel przy wyszukiwaniu i 5 * pulloff przy lokalizacji."
+
+#: bCNC/controllers/_GenericGRBL.py:149
+msgid "EStop asserted. Clear and reset (grblHAL)"
+msgstr "Aktywowany stop awaryjny. Zwolnij i zresetuj (grblHAL)"
+
+#: bCNC/controllers/_GenericGRBL.py:151
+msgid "Homing required. Execute homing command ($H) to continue. (grblHAL)"
+msgstr "Wymagane bazowanie. Wykonaj polecenie ($H), aby kontynuować. (grblHAL)"
+
+#: bCNC/controllers/_GenericGRBL.py:153
+msgid "Limit switch engaged. Clear before continuing. (grblHAL)"
+msgstr "Załączony wyłącznik krańcowy. Zwolnij przed kontynuacją. (grblHAL)"
+
+#: bCNC/controllers/_GenericGRBL.py:154
+msgid "Probe protection triggered. Clear before continuing. (grblHAL)"
+msgstr "Wyzwolona ochrona sondy. Zwolnij przed kontynuacją. (grblHAL)"
+
+#: bCNC/controllers/_GenericGRBL.py:155
+msgid "Spindle at speed timeout. Clear before continuing. (grblHAL)"
+msgstr "Przekroczono czas osiągnięcia obrotów wrzeciona. Zwolnij przed kontynuacją. (grblHAL)"
+
+#: bCNC/controllers/_GenericGRBL.py:157
+msgid "Homing fail. Could not find second limit switch for auto squared axis within search distances. Try increasing max travel, decreasing pull-off distance, or check wiring. (grblHAL)"
+msgstr "Błąd bazowania. Nie znaleziono drugiego wyłącznika krańcowego dla osi z auto-wyprostowaniem w odległości wyszukiwania. Zwiększ maks. przesuw, zmniejsz odsunięcie lub sprawdź okablowanie. (grblHAL)"
+
+#: bCNC/controllers/_GenericGRBL.py:159
+msgid "Hold complete. Ready to resume."
+msgstr "Wstrzymanie zakończone. Gotowe do wznowienia."
+
+#: bCNC/controllers/_GenericGRBL.py:160
+msgid "Hold in-progress. Reset will throw an alarm."
+msgstr "Trwa wstrzymanie. Reset wywoła alarm."
+
+#: bCNC/controllers/_GenericGRBL.py:161
+msgid "Door closed. Ready to resume."
+msgstr "Drzwi zamknięte. Gotowe do wznowienia."
+
+#: bCNC/controllers/_GenericGRBL.py:162
+msgid "Machine stopped. Door still ajar. Can't resume until closed."
+msgstr "Maszyna zatrzymana. Drzwi nadal uchylone. Nie można wznowić, dopóki nie zostaną zamknięte."
+
+#: bCNC/controllers/_GenericGRBL.py:164
+msgid "Door opened. Hold (or parking retract) in-progress. Reset will throw an alarm."
+msgstr "Drzwi otwarte. Trwa wstrzymanie (lub wycofanie do parkowania). Reset wywoła alarm."
+
+#: bCNC/controllers/_GenericGRBL.py:167
+msgid "Door closed and resuming. Restoring from park, if applicable. Reset will throw an alarm."
+msgstr "Drzwi zamknięte, wznawianie. Przywracanie z parkowania, jeśli dotyczy. Reset wywoła alarm."
+
+#: bCNC/lib/bFileDialog.py:274
+msgid "Directory:"
+msgstr "Katalog:"
+
+#: bCNC/lib/bFileDialog.py:305 bCNC/plugins/hilbert.py:111
+msgid "Size"
+msgstr "Rozmiar"
+
+#: bCNC/lib/bFileDialog.py:306
+msgid "Date"
+msgstr "Data"
+
+#: bCNC/lib/bFileDialog.py:330
+msgid "File name:"
+msgstr "Nazwa pliku:"
+
+#: bCNC/lib/bFileDialog.py:338
+msgid "Files of type:"
+msgstr "Typ plików:"
+
+#: bCNC/lib/bFileDialog.py:575 bCNC/lib/bFileDialog.py:648
+#: bCNC/lib/bFileDialog.py:872 bCNC/lib/bFileDialog.py:900
+#: bCNC/lib/bFileDialog.py:924
+msgid "Error"
+msgstr "Błąd"
+
+#: bCNC/lib/bFileDialog.py:575
+msgid "Cannot access path \"{}\""
+msgstr "Nie można uzyskać dostępu do ścieżki \"{}\""
+
+#: bCNC/lib/bFileDialog.py:648
+msgid "Error listing folder \"{}\""
+msgstr "Błąd listowania folderu \"{}\""
+
+#: bCNC/lib/bFileDialog.py:856
+msgid "NewFolder"
+msgstr "NowyFolder"
+
+#: bCNC/lib/bFileDialog.py:873
+msgid "Error creating folder \"{}\""
+msgstr "Błąd tworzenia folderu \"{}\""
+
+#: bCNC/lib/bFileDialog.py:901
+msgid "Error renaming \"{}\" to \"{}\""
+msgstr "Błąd zmiany nazwy \"{}\" na \"{}\""
+
+#: bCNC/lib/bFileDialog.py:924
+msgid "Error deleting file \"{}\""
+msgstr "Błąd usuwania pliku \"{}\""
+
+#: bCNC/lib/bFileDialog.py:943 bCNC/lib/bFileDialog.py:954
+msgid "File does not exist"
+msgstr "Plik nie istnieje"
+
+#: bCNC/lib/bFileDialog.py:944 bCNC/lib/bFileDialog.py:955
+msgid "File \"{}\" does not exist"
+msgstr "Plik \"{}\" nie istnieje"
+
+#: bCNC/lib/bFileDialog.py:965
+msgid "Save As"
+msgstr "Zapisz jako"
+
+#: bCNC/lib/bFileDialog.py:977
+msgid "File already exists"
+msgstr "Plik już istnieje"
+
+#: bCNC/lib/bFileDialog.py:978
+msgid "Overwrite existing file {}?"
+msgstr "Nadpisać istniejący plik {}?"
+
+#: bCNC/lib/bFileDialog.py:991
+msgid "Choose Directory"
+msgstr "Wybierz katalog"
+
+#: bCNC/plugins/arcfit.py:10
+msgid "ArcFit"
+msgstr "Łuki"
+
+#: bCNC/plugins/arcfit.py:16
+msgid "G-Code arc-fit"
+msgstr "Dopasowanie łuków G-kodu"
+
+#: bCNC/plugins/arcfit.py:37
+msgid "arc precision (mm)"
+msgstr "dokładność łuku (mm)"
+
+#: bCNC/plugins/arcfit.py:38
+msgid "how precisely must arc fit. set to 0 to disable arc fitting"
+msgstr "jak precyzyjnie musi pasować łuk; 0 wyłącza dopasowanie łuków"
+
+#: bCNC/plugins/arcfit.py:44
+msgid "line precision (mm)"
+msgstr "dokładność odcinka (mm)"
+
+#: bCNC/plugins/arcfit.py:46
+msgid "how precisely must line fit. set to 0 to disable line fitting, but at least some line fitting (0.001 to 0.01) might be needed to fix arcs, so they can be fit"
+msgstr "jak precyzyjnie musi pasować odcinek; 0 wyłącza dopasowanie, ale niewielkie (0.001–0.01) może być potrzebne do naprawy łuków"
+
+#: bCNC/plugins/arcfit.py:49
+msgid "minimal number of segments to create arc"
+msgstr "minimalna liczba segmentów do utworzenia łuku"
+
+#: bCNC/plugins/arcfit.py:93
+msgid "Generated: Arc fit"
+msgstr "Wygenerowano: łuki"
+
+#: bCNC/plugins/bowl.py:14
+msgid "Bowl"
+msgstr "Miska"
+
+#: bCNC/plugins/bowl.py:105
+msgid "Generate a bowl cavity"
+msgstr "Generuj wnękę w kształcie miski"
+
+#: bCNC/plugins/bowl.py:114
+msgid "Resolution (degrees)"
+msgstr "Rozdzielczość (stopnie)"
+
+#: bCNC/plugins/bowl.py:115
+msgid "Progressive"
+msgstr "Progresywnie"
+
+#: bCNC/plugins/bowl.py:134
+msgid "Generated: BOWL"
+msgstr "Wygenerowano: MISKA"
+
+#: bCNC/plugins/bowl.py:136
+msgid "Error: Check the Bowl and End Mill parameters"
+msgstr "Błąd: sprawdź parametry miski i freza"
+
+#: bCNC/plugins/box.py:18
+msgid "Box"
+msgstr "Skrzynka"
+
+#: bCNC/plugins/box.py:369
+msgid "Generate a finger box"
+msgstr "Generuj skrzynkę z zamkiem palcowym"
+
+#: bCNC/plugins/box.py:377
+msgid "Internal Dimensions"
+msgstr "Wymiary wewnętrzne"
+
+#: bCNC/plugins/box.py:378
+msgid "Width Dx"
+msgstr "Szerokość Dx"
+
+#: bCNC/plugins/box.py:379
+msgid "Depth Dy"
+msgstr "Głębokość Dy"
+
+#: bCNC/plugins/box.py:380
+msgid "Height Dz"
+msgstr "Wysokość Dz"
+
+#: bCNC/plugins/box.py:381
+msgid "Fingers Nx"
+msgstr "Palce Nx"
+
+#: bCNC/plugins/box.py:382
+msgid "Fingers Ny"
+msgstr "Palce Ny"
+
+#: bCNC/plugins/box.py:383
+msgid "Fingers Nz"
+msgstr "Palce Nz"
+
+#: bCNC/plugins/box.py:384
+msgid "Profile"
+msgstr "Kontur"
+
+#: bCNC/plugins/box.py:385 bCNC/plugins/camProfile.py:131
+#: bCNC/plugins/trochoidal_3D.py:75 bCNC/plugins/trochoidPath.py:242
+msgid "Overcut"
+msgstr "Nadcięcie"
+
+#: bCNC/plugins/box.py:387
+msgid "Include Top Cover"
+msgstr "Z pokrywą górną"
+
+#: bCNC/plugins/box.py:425
+msgid "Create finger BOX"
+msgstr "Utwórz SKRZYNKĘ z palcami"
+
+#: bCNC/plugins/box.py:427
+msgid "Generated: BOX with fingers"
+msgstr "Wygenerowano: SKRZYNKA z palcami"
+
+#: bCNC/plugins/camProfile.py:103
+msgid "Perform a profile operation on selected code"
+msgstr "Wykonaj operację konturu na zaznaczonym kodzie"
+
+#: bCNC/plugins/camProfile.py:117
+msgid "Size of this endmill will be used as offset distance"
+msgstr "Rozmiar tego freza zostanie użyty jako odległość offsetu"
+
+#: bCNC/plugins/camProfile.py:123 bCNC/plugins/pyrograph.py:46
+#: bCNC/plugins/trochoidal_3D.py:59 bCNC/plugins/trochoidPath.py:230
+msgid "Direction"
+msgstr "Kierunek"
+
+#: bCNC/plugins/camProfile.py:124
+msgid "Should we machine on inside or outside of the shape?"
+msgstr "Obrabiać wewnątrz czy na zewnątrz kształtu?"
+
+#: bCNC/plugins/camProfile.py:126 bCNC/plugins/trochoidal_3D.py:64
+#: bCNC/plugins/trochoidPath.py:231
+msgid "Additional offset distance"
+msgstr "Dodatkowa odległość offsetu"
+
+#: bCNC/plugins/camProfile.py:132
+msgid "Sets if we want to overcut or not."
+msgstr "Określa, czy nadcinać naroża."
+
+#: bCNC/plugins/camProfile.py:138
+msgid "Pocket"
+msgstr "Kieszeń"
+
+#: bCNC/plugins/camProfile.py:140
+msgid "Generate pocket after profiling? Useful for making pockets with overcuts."
+msgstr "Generować kieszeń po konturze? Przydatne do kieszeni z nadcięciami."
+
+#: bCNC/plugins/camProfile.py:183
+msgid "Generate profile path"
+msgstr "Generuj ścieżkę konturu"
+
+#: bCNC/plugins/camProfile.py:241 bCNC/plugins/trochoidPath.py:211
+msgid "Profile block distance={:g}"
+msgstr "Kontur bloku, offset={:g}"
+
+#: bCNC/plugins/center.py:18
+msgid "Find center of bounding box"
+msgstr "Znajdź środek ramki ograniczającej"
+
+#: bCNC/plugins/center.py:67
+msgid "Generated: Center"
+msgstr "Wygenerowano: środek"
+
+#: bCNC/plugins/closepath.py:11
+msgid "ClosePath"
+msgstr "Zamknij ścieżkę"
+
+#: bCNC/plugins/closepath.py:41
+msgid "Close the path"
+msgstr "Zamknij ścieżkę"
+
+#: bCNC/plugins/closepath.py:61
+msgid "Generated: Closepath"
+msgstr "Wygenerowano: zamknięta ścieżka"
+
+#: bCNC/plugins/cut.py:327
+msgid "Cut for the full stock thickness selected code"
+msgstr "Cięcie zaznaczonego kodu na pełną grubość materiału"
+
+#: bCNC/plugins/cut.py:337 bCNC/plugins/driller.py:64
+#: bCNC/plugins/drill.py:159
+#: bCNC/plugins/spirograph.py:121 bCNC/plugins/trochoidal_3D.py:81
+#: bCNC/plugins/trochoidPath.py:243
+msgid "Target Depth"
+msgstr "Głębokość docelowa"
+
+#: bCNC/plugins/cut.py:345
+msgid "Cutting strategy"
+msgstr "Strategia obróbki"
+
+#: bCNC/plugins/cut.py:351
+msgid "Ramp length"
+msgstr "Długość rampy"
+
+#: bCNC/plugins/cut.py:353
+msgid "positive value = relative to tool diameter (5 to 10 probably makes sense), negative = absolute ramp distance (you probably don't need this). Also note that ramp can't currently be shorter than affected g-code segment."
+msgstr "wartość dodatnia = względem średnicy narzędzia (5–10 ma zwykle sens), ujemna = bezwzględna długość rampy (raczej niepotrzebna). Rampa nie może obecnie być krótsza niż dany odcinek G-kodu."
+
+#: bCNC/plugins/cut.py:360
+msgid "First cut at surface height"
+msgstr "Pierwsze cięcie na wysokości powierzchni"
+
+#: bCNC/plugins/cut.py:365
+msgid "Spring pass"
+msgstr "Przejazd wykańczający"
+
+#: bCNC/plugins/cut.py:367
+msgid "Do the last cut once more in opposite direction. Helix bottom is disabled in such case."
+msgstr "Powtórz ostatnie cięcie w przeciwnym kierunku. Helisa na dnie jest wtedy wyłączona."
+
+#: bCNC/plugins/cut.py:375
+msgid "Exit strategy (useful for threads)"
+msgstr "Strategia wyjścia (przydatne do gwintów)"
+
+#: bCNC/plugins/cut.py:377
+msgid "You should probably always use 'on path', unless you are threadmilling!"
+msgstr "Zawsze używaj „na ścieżce”, chyba że frezujesz gwinty!"
+
+#: bCNC/plugins/cut.py:381
+msgid "Leave islands uncut"
+msgstr "Pozostaw wyspy nieobrobione"
+
+#: bCNC/plugins/cut.py:386
+msgid "Only leave selected islands uncut"
+msgstr "Pozostaw nieobrobione tylko zaznaczone wyspy"
+
+#: bCNC/plugins/cut.py:392
+msgid "Compensate islands for cutter radius"
+msgstr "Kompensuj wyspy o promień freza"
+
+#: bCNC/plugins/cut.py:394
+msgid "Add additional margin/offset around islands to compensate for endmill radius. This is automatically done for all islands if they are marked as tabs."
+msgstr "Dodaj dodatkowy margines/offset wokół wysp dla kompensacji promienia freza. Dla wysp oznaczonych jako mostki robi się to automatycznie."
+
+#: bCNC/plugins/cut.py:399
+msgid "Cut contours of selected islands"
+msgstr "Obrabiaj kontury zaznaczonych wysp"
+
+#: bCNC/plugins/cut.py:431 bCNC/plugins/cut.py:492
+msgid "CUT selected paths"
+msgstr "OBRÓB zaznaczone ścieżki"
+
+#: bCNC/plugins/difference.py:17
+msgid "Difference"
+msgstr "Różnica"
+
+#: bCNC/plugins/difference.py:23
+msgid "Difference of two shapes"
+msgstr "Różnica dwóch kształtów"
+
+#: bCNC/plugins/difference.py:97
+msgid "Generated: Diff"
+msgstr "Wygenerowano: różnica"
+
+#: bCNC/plugins/direction.py:86
+msgid "Change cut direction"
+msgstr "Zmień kierunek obróbki"
+
+#: bCNC/plugins/direction.py:99 bCNC/plugins/direction.py:114
+msgid "Direction command error"
+msgstr "Błąd polecenia kierunku"
+
+#: bCNC/plugins/direction.py:100 bCNC/plugins/direction.py:115
+msgid "Invalid direction {} specified"
+msgstr "Podano nieprawidłowy kierunek {}"
+
+#: bCNC/plugins/dragknife.py:18
+msgid "DragKnife"
+msgstr "Nóż ciągniony"
+
+#: bCNC/plugins/dragknife.py:24
+msgid "Drag knife postprocessor"
+msgstr "Postprocesor noża ciągnionego"
+
+#: bCNC/plugins/dragknife.py:46
+msgid "dragknife offset"
+msgstr "offset noża ciągnionego"
+
+#: bCNC/plugins/dragknife.py:47
+msgid "distance from dragknife rotation center to the tip of the blade"
+msgstr "odległość od osi obrotu noża ciągnionego do ostrza"
+
+#: bCNC/plugins/dragknife.py:53
+msgid "angle threshold"
+msgstr "próg kąta"
+
+#: bCNC/plugins/dragknife.py:54
+msgid "do not perform pivot action for angles smaller than this"
+msgstr "nie wykonuj obrotu dla kątów mniejszych niż ta wartość"
+
+#: bCNC/plugins/dragknife.py:60
+msgid "swivel height"
+msgstr "wysokość obrotu"
+
+#: bCNC/plugins/dragknife.py:62
+msgid "retract to this height for pivots (useful for thick materials, you should enter number slightly lower than material thickness)"
+msgstr "wycofaj na tę wysokość przy obrotach (przydatne przy grubych materiałach; podaj wartość nieco mniejszą niż grubość)"
+
+#: bCNC/plugins/dragknife.py:69
+msgid "initial direction"
+msgstr "kierunek początkowy"
+
+#: bCNC/plugins/dragknife.py:71
+msgid "direction that knife blade is facing before and after cut. Eg.: if you set this to X+, then the knife's rotation axis should be on the right side of the tip. Meaning that the knife is ready to cut towards right immediately without pivoting. If you cut multiple shapes in single operation, it's important to have this set consistently across all of them."
+msgstr "kierunek ostrza przed i po cięciu. Np.: przy X+ oś obrotu noża powinna być po prawej stronie ostrza — nóż jest gotowy ciąć w prawo bez obrotu. Przy wielu kształtach w jednej operacji ustawienie musi być spójne."
+
+#: bCNC/plugins/dragknife.py:74
+msgid "feedrate"
+msgstr "posuw"
+
+#: bCNC/plugins/dragknife.py:79
+msgid "path overcut"
+msgstr "nadcięcie ścieżki"
+
+#: bCNC/plugins/dragknife.py:81
+msgid "continue along closed path start; helps close dragknife cuts"
+msgstr "kontynuuj wzdłuż początku zamkniętej ścieżki; pomaga domknąć cięcia nożem ciągnionym"
+
+#: bCNC/plugins/dragknife.py:88
+msgid "simulate"
+msgstr "symuluj"
+
+#: bCNC/plugins/dragknife.py:90
+msgid "Use this option to simulate cuting of dragknife path. Resulting shape will reflect what shape will actually be cut. This should reverse the dragknife procedure and give you back the original shape from g-code that was previously processed for dragknife."
+msgstr "Symuluje cięcie ścieżki nożem ciągnionym. Wynikowy kształt odpowiada faktycznemu cięciu. Odwraca procedurę i przywraca oryginalny kształt z G-kodu wcześniej przetworzonego pod nóż ciągniony."
+
+#: bCNC/plugins/dragknife.py:97
+msgid "simulation precision"
+msgstr "dokładność symulacji"
+
+#: bCNC/plugins/dragknife.py:99
+msgid "Simulation is currently approximated by using lots of short lines. This is the length of these lines."
+msgstr "Symulacja jest przybliżana wieloma krótkimi odcinkami. To jest ich długość."
+
+#: bCNC/plugins/dragknife.py:106
+msgid "pause / dwell"
+msgstr "pauza / zatrzymanie"
+
+#: bCNC/plugins/dragknife.py:108
+msgid "On some machines the solenoid that drops and lifts the knife simply isn't fast enough, which leaves uncut segments when the knife enters a cut and leaves scratches when the knife exits a cut. Use this variable to add delay after the knife is droppend/lifted to allow the solenoid to catch up."
+msgstr "Na niektórych maszynach solenoid opuszczający i podnoszący nóż jest zbyt wolny — zostają nieprzecięte odcinki przy wejściu i rysy przy wyjściu. Ta wartość dodaje opóźnienie po opuszczeniu/podniesieniu noża."
+
+#: bCNC/plugins/dragknife.py:262
+msgid "Generated: Dragknife"
+msgstr "Wygenerowano: nóż ciągniony"
+
+#: bCNC/plugins/driller.py:19
+msgid "Driller"
+msgstr "Wiercenie"
+
+#: bCNC/plugins/driller.py:54
+msgid "Create holes along selected blocks"
+msgstr "Utwórz otwory wzdłuż zaznaczonych bloków"
+
+#: bCNC/plugins/driller.py:63
+msgid "Distance between holes"
+msgstr "Odległość między otworami"
+
+#: bCNC/plugins/driller.py:65
+msgid "Peck, 0 means None"
+msgstr "Peck, 0 = wyłączone"
+
+#: bCNC/plugins/driller.py:66
+msgid "Dwell time, 0 means None"
+msgstr "Czas postoju, 0 = wyłączone"
+
+#: bCNC/plugins/driller.py:67
+msgid "Use anchor"
+msgstr "Użyj kotwicy"
+
+#: bCNC/plugins/driller.py:68
+msgid "Excellon-File"
+msgstr "Plik Excellon"
+
+#: bCNC/plugins/driller.py:69
+msgid "M3 for laser (settings below)"
+msgstr "M3 dla lasera (ustawienia poniżej)"
+
+#: bCNC/plugins/driller.py:74
+msgid "Feed rapid G0"
+msgstr "Ruch szybki G0"
+
+#: bCNC/plugins/driller.py:81
+msgid "Laser power minimum"
+msgstr "Minimalna moc lasera"
+
+#: bCNC/plugins/driller.py:88
+msgid "Laser power maximum"
+msgstr "Maksymalna moc lasera"
+
+#: bCNC/plugins/driller.py:252
+msgid "Driller abort: Distance must be > 0"
+msgstr "Wiercenie przerwane: odległość musi być > 0"
+
+#: bCNC/plugins/driller.py:256
+msgid "Driller abort: Peck must be >= 0"
+msgstr "Wiercenie przerwane: peck musi być >= 0"
+
+#: bCNC/plugins/driller.py:261
+msgid "Driller abort: Dwell time >= 0, here time runs only forward!"
+msgstr "Wiercenie przerwane: czas postoju >= 0, czas biegnie tylko do przodu!"
+
+#: bCNC/plugins/driller.py:269
+msgid "Driller abort: Excellon-File not a file"
+msgstr "Wiercenie przerwane: Excellon-File nie jest plikiem"
+
+#: bCNC/plugins/driller.py:279
+msgid "Driller abort: Please select some path"
+msgstr "Wiercenie przerwane: wybierz jakąś ścieżkę"
+
+#: bCNC/plugins/driller.py:417
+msgid "Generated Driller: {} holes"
+msgstr "Wygenerowano wiercenie: {} otworów"
+
+#: bCNC/plugins/drillmark.py:23
+msgid ""
+"This plugin is for creating drilling marks with a laser engraver\n"
+"        for manual drilling"
+msgstr ""
+"Ta wtyczka tworzy znaczniki wiercenia grawerką laserową\n"
+"        do wiercenia ręcznego"
+
+#: bCNC/plugins/drillmark.py:44
+msgid "Drill mark size"
+msgstr "Rozmiar znacznika"
+
+#: bCNC/plugins/drillmark.py:46
+msgid "Mark X center"
+msgstr "Środek znacznika X"
+
+#: bCNC/plugins/drillmark.py:47
+msgid "Mark Y center"
+msgstr "Środek znacznika Y"
+
+#: bCNC/plugins/drillmark.py:48
+msgid "Burn time for drillmark"
+msgstr "Czas wypalania znacznika"
+
+#: bCNC/plugins/drillmark.py:49
+msgid "Burn power for drillmark"
+msgstr "Moc wypalania znacznika"
+
+#: bCNC/plugins/drillmark.py:50
+msgid "Mark drawing power"
+msgstr "Moc rysowania znacznika"
+
+#: bCNC/plugins/drillmark.py:56
+msgid "Type of the mark"
+msgstr "Typ znacznika"
+
+#: bCNC/plugins/drillmark.py:58
+msgid "Ring mark (d/2)"
+msgstr "Pierścień (d/2)"
+
+#: bCNC/plugins/drillmark.py:317
+msgid "Manual drill mark"
+msgstr "Znacznik ręcznego wiercenia"
+
+#: bCNC/plugins/drillmark.py:319
+msgid "Generated: Manual drillmark"
+msgstr "Wygenerowano: znacznik wiercenia ręcznego"
+
+#: bCNC/plugins/drill.py:149
+msgid "Insert a drill cycle on current objects/location"
+msgstr "Wstaw cykl wiercenia na bieżące obiekty/pozycję"
+
+#: bCNC/plugins/drill.py:158
+msgid "Drill in center only"
+msgstr "Wierć tylko w środku"
+
+#: bCNC/plugins/drill.py:160
+msgid "Peck depth"
+msgstr "Głębokość peck"
+
+#: bCNC/plugins/drill.py:161
+msgid "Dwell (s)"
+msgstr "Postój (s)"
+
+#: bCNC/plugins/drill.py:162
+msgid "Distance (mm)"
+msgstr "Odległość (mm)"
+
+#: bCNC/plugins/drill.py:163
+msgid "Number"
+msgstr "Liczba"
+
+#: bCNC/plugins/drill.py:217
+msgid "DRILL selected points"
+msgstr "WIERĆ zaznaczone punkty"
+
+#: bCNC/plugins/endmilloffset.py:13
+msgid "Offset"
+msgstr "Offset"
+
+#: bCNC/plugins/endmilloffset.py:174 bCNC/plugins/endmilloffset.py:182
+#: bCNC/plugins/endmilloffset.py:190 bCNC/plugins/endmilloffset.py:198
+#: bCNC/plugins/endmilloffset.py:206 bCNC/plugins/endmilloffset.py:214
+#: bCNC/plugins/endmilloffset.py:222 bCNC/plugins/endmilloffset.py:573
+#: bCNC/plugins/pocket.py:121
+msgid "Generate pocket path"
+msgstr "Generuj ścieżkę kieszeni"
+
+#: bCNC/plugins/endmilloffset.py:429
+msgid "Generate a pocket or profile for selected shape (regarding islands)"
+msgstr "Generuj kieszeń lub kontur dla zaznaczonego kształtu (z uwzględnieniem wysp)"
+
+#: bCNC/plugins/endmilloffset.py:443
+msgid "Operation"
+msgstr "Operacja"
+
+#: bCNC/plugins/endmilloffset.py:445
+msgid "indicates the number of profile passes (single,custom number,full pocket)"
+msgstr "określa liczbę przejść konturu (jedno, własna liczba, pełna kieszeń)"
+
+#: bCNC/plugins/endmilloffset.py:452
+msgid "Custom offset count"
+msgstr "Własna liczba offsetów"
+
+#: bCNC/plugins/endmilloffset.py:454
+msgid "Number of contours (Custom offset count) : indicates the number of contours if custom selected. MAX:"
+msgstr "Liczba konturów (własna liczba offsetów): gdy wybrano własną. MAX:"
+
+#: bCNC/plugins/endmilloffset.py:462
+msgid "Offset side"
+msgstr "Strona offsetu"
+
+#: bCNC/plugins/endmilloffset.py:463
+msgid "indicates the direction (inside / outside) for making profiles"
+msgstr "określa kierunek (do wewnątrz / na zewnątrz) tworzenia konturów"
+
+#: bCNC/plugins/endmilloffset.py:469
+msgid "Climb milling"
+msgstr "Frezowanie współbieżne"
+
+#: bCNC/plugins/endmilloffset.py:471
+msgid "This can be used to switch between Conventional and Climb milling. If unsure use Convetional (default)."
+msgstr "Przełącza między frezowaniem przeciwbieżnym a współbieżnym. W razie wątpliwości użyj przeciwbieżnego (domyślne)."
+
+#: bCNC/plugins/endmilloffset.py:478
+msgid "Additional offset (mm)"
+msgstr "Dodatkowy offset (mm)"
+
+#: bCNC/plugins/endmilloffset.py:479
+msgid "acts like a tool corrector inside the profile"
+msgstr "działa jak korektor narzędzia wewnątrz konturu"
+
+#: bCNC/plugins/endmilloffset.py:485
+msgid "Overcut corners"
+msgstr "Nadcięcie naroży"
+
+#: bCNC/plugins/endmilloffset.py:487 bCNC/plugins/endmilloffset.py:496
+msgid "Tabs are always ignored. You can select if all islands are active, none, or only selected"
+msgstr "Mostki są zawsze ignorowane. Można wybrać, czy aktywne są wszystkie wyspy, żadne, czy tylko zaznaczone"
+
+#: bCNC/plugins/endmilloffset.py:494
+msgid "Island behaviour"
+msgstr "Zachowanie wysp"
+
+#: bCNC/plugins/endmilloffset.py:503
+msgid "Link segments"
+msgstr "Łącz segmenty"
+
+#: bCNC/plugins/endmilloffset.py:505
+msgid "Currently there is some weird behaviour sometimes when trying to link segments of pocket internally, so it can be disabled using this option. This workaround should be fixed and removed in future."
+msgstr "Przy próbie wewnętrznego łączenia segmentów kieszeni bywa dziwne zachowanie — można to wyłączyć. To obejście powinno zostać naprawione i usunięte."
+
+#: bCNC/plugins/endmilloffset.py:567 bCNC/plugins/pocket.py:115
+msgid "Open paths"
+msgstr "Otwarte ścieżki"
+
+#: bCNC/plugins/endmilloffset.py:567 bCNC/plugins/pocket.py:115
+msgid "WARNING: {}"
+msgstr "OSTRZEŻENIE: {}"
+
+#: bCNC/plugins/flatpath.py:11
+msgid "FlatPath"
+msgstr "Płaska ścieżka"
+
+#: bCNC/plugins/flatpath.py:17
+msgid "Flatten the path"
+msgstr "Spłaszcz ścieżkę"
+
+#: bCNC/plugins/flatpath.py:45
+msgid "Generated: Flat"
+msgstr "Wygenerowano: płaska"
+
+#: bCNC/plugins/flatten.py:13
+msgid "Flatten"
+msgstr "Wyrównaj"
+
+#: bCNC/plugins/flatten.py:43
+msgid "Flatten abort: Cut Direction is undefined"
+msgstr "Wyrównanie przerwane: kierunek obróbki niezdefiniowany"
+
+#: bCNC/plugins/flatten.py:47
+msgid "Flatten abort: Pocket Type is undefined"
+msgstr "Wyrównanie przerwane: typ kieszeni niezdefiniowany"
+
+#: bCNC/plugins/flatten.py:52
+msgid "Flatten abort: Flatten Area dimensions must be > 0"
+msgstr "Wyrównanie przerwane: wymiary obszaru muszą być > 0"
+
+#: bCNC/plugins/flatten.py:58
+msgid "Flatten abort: Hey this is only for subtractive machine! Check depth!"
+msgstr "Wyrównanie przerwane: to tylko dla obróbki ubytkowej! Sprawdź głębokość!"
+
+#: bCNC/plugins/flatten.py:98
+msgid "Flatten abort: Flatten area is too small for this End Mill."
+msgstr "Wyrównanie przerwane: obszar zbyt mały dla tego freza."
+
+#: bCNC/plugins/flatten.py:280
+msgid "Flatten an area in different ways"
+msgstr "Wyrównaj powierzchnię na różne sposoby"
+
+#: bCNC/plugins/flatten.py:288 bCNC/plugins/spiral.py:468
+msgid "X start"
+msgstr "Start X"
+
+#: bCNC/plugins/flatten.py:289 bCNC/plugins/spiral.py:469
+msgid "Y start"
+msgstr "Start Y"
+
+#: bCNC/plugins/flatten.py:290
+msgid "Width to flatten"
+msgstr "Szerokość wyrównania"
+
+#: bCNC/plugins/flatten.py:291
+msgid "Height to flatten"
+msgstr "Wysokość wyrównania"
+
+#: bCNC/plugins/flatten.py:292
+msgid "Depth to flatten"
+msgstr "Głębokość wyrównania"
+
+#: bCNC/plugins/flatten.py:293
+msgid "Raster border"
+msgstr "Obramowanie rastra"
+
+#: bCNC/plugins/flatten.py:297
+msgid "Cut Direction"
+msgstr "Kierunek obróbki"
+
+#: bCNC/plugins/flatten.py:298
+msgid "Pocket type"
+msgstr "Typ kieszeni"
+
+#: bCNC/plugins/flatten.py:327
+msgid "Flatten: Generated flatten surface"
+msgstr "Wyrównanie: wygenerowano wyrównaną powierzchnię"
+
+#: bCNC/plugins/function_plot.py:8
+msgid "Function"
+msgstr "Funkcja"
+
+#: bCNC/plugins/function_plot.py:14
+msgid "Generates gcode from a formula"
+msgstr "Generuje G-kod ze wzoru"
+
+#: bCNC/plugins/function_plot.py:24
+msgid "Formula"
+msgstr "Wzór"
+
+#: bCNC/plugins/function_plot.py:25
+msgid "Resolution"
+msgstr "Rozdzielczość"
+
+#: bCNC/plugins/function_plot.py:26
+msgid "Range of X"
+msgstr "Zakres X"
+
+#: bCNC/plugins/function_plot.py:27
+msgid "Range of Y"
+msgstr "Zakres Y"
+
+#: bCNC/plugins/function_plot.py:28
+msgid "Center X coordinate"
+msgstr "Współrzędna X środka"
+
+#: bCNC/plugins/function_plot.py:29
+msgid "Center Y coordinate"
+msgstr "Współrzędna Y środka"
+
+#: bCNC/plugins/function_plot.py:30
+msgid "X dimension"
+msgstr "Wymiar X"
+
+#: bCNC/plugins/function_plot.py:31
+msgid "Y dimension"
+msgstr "Wymiar Y"
+
+#: bCNC/plugins/function_plot.py:32
+msgid "X number line xpacing"
+msgstr "Rozstaw liczb na osi X"
+
+#: bCNC/plugins/function_plot.py:33
+msgid "Y number line xpacing"
+msgstr "Rozstaw liczb na osi Y"
+
+#: bCNC/plugins/function_plot.py:34
+msgid "Small line length"
+msgstr "Długość małej kreski"
+
+#: bCNC/plugins/function_plot.py:35
+msgid "Draw coordinate system?"
+msgstr "Rysować układ współrzędnych?"
+
+#: bCNC/plugins/function_plot.py:110
+msgid "Warning: "
+msgstr "Ostrzeżenie: "
+
+#: bCNC/plugins/function_plot.py:273
+msgid "Generated function graph"
+msgstr "Wygenerowano wykres funkcji"
+
+#: bCNC/plugins/halftone.py:15
+msgid "Halftone"
+msgstr "Półtony"
+
+#: bCNC/plugins/halftone.py:29
+msgid "Create halftone pattern from a picture"
+msgstr "Utwórz wzór półtonowy z obrazu"
+
+#: bCNC/plugins/halftone.py:38 bCNC/plugins/heightmap.py:78
+#: bCNC/plugins/pyrograph.py:48 bCNC/plugins/sketch.py:52
+msgid "Image to process"
+msgstr "Obraz do przetworzenia"
+
+#: bCNC/plugins/halftone.py:43 bCNC/plugins/sketch.py:57
+msgid "Channel to analyze"
+msgstr "Kanał do analizy"
+
+#: bCNC/plugins/halftone.py:45
+msgid "Invert Colors"
+msgstr "Odwróć kolory"
+
+#: bCNC/plugins/halftone.py:46
+msgid "Max draw size (Width or Height)"
+msgstr "Maks. rozmiar rysunku (szerokość lub wysokość)"
+
+#: bCNC/plugins/halftone.py:47
+msgid "Cell size"
+msgstr "Rozmiar komórki"
+
+#: bCNC/plugins/halftone.py:48
+msgid "Max diameter, cap limit"
+msgstr "Maks. średnica, górny limit"
+
+#: bCNC/plugins/halftone.py:49
+msgid "Min diameter, cut off"
+msgstr "Min. średnica, odcięcie"
+
+#: bCNC/plugins/halftone.py:50
+msgid "Image rotation angle"
+msgstr "Kąt obrotu obrazu"
+
+#: bCNC/plugins/halftone.py:51 bCNC/plugins/pyrograph.py:47
+#: bCNC/plugins/sketch.py:49
+msgid "Draw border"
+msgstr "Rysuj obramowanie"
+
+#: bCNC/plugins/halftone.py:52 bCNC/plugins/heightmap.py:65
+#: bCNC/plugins/pyrograph.py:39 bCNC/plugins/sketch.py:43
+#: bCNC/plugins/text.py:41
+msgid "Working Depth"
+msgstr "Głębokość robocza"
+
+#: bCNC/plugins/halftone.py:53
+msgid "Generate for conical end mill"
+msgstr "Generuj dla freza stożkowego"
+
+#: bCNC/plugins/halftone.py:109
+msgid "Halftone abort: This plugin requires PIL/Pillow to read image data"
+msgstr "Półtony przerwane: wtyczka wymaga PIL/Pillow do odczytu obrazu"
+
+#: bCNC/plugins/halftone.py:133
+msgid "Halftone abort: Size too small to draw anything!"
+msgstr "Półtony przerwane: rozmiar zbyt mały, nic nie da się narysować!"
+
+#: bCNC/plugins/halftone.py:138
+msgid "Halftone abort: Minimum diameter must be minor then Maximum"
+msgstr "Półtony przerwane: średnica minimalna musi być mniejsza od maksymalnej"
+
+#: bCNC/plugins/halftone.py:144
+msgid "Halftone abort: Maximum diameter too small"
+msgstr "Półtony przerwane: maksymalna średnica jest zbyt mała"
+
+#: bCNC/plugins/halftone.py:148
+msgid "Halftone abort: Cell size too small"
+msgstr "Półtony przerwane: rozmiar komórki jest zbyt mały"
+
+#: bCNC/plugins/halftone.py:159
+msgid "Halftone abort: Angle in V-Cutting end mill is missing"
+msgstr "Półtony przerwane: brakuje kąta freza V"
+
+#: bCNC/plugins/halftone.py:165
+msgid "Halftone abort: Conical path need V-Cutting end mill"
+msgstr "Półtony przerwane: ścieżka stożkowa wymaga freza V"
+
+#: bCNC/plugins/halftone.py:173
+msgid "Halftone abort: Can't read image file"
+msgstr "Półtony przerwane: nie można wczytać pliku obrazu"
+
+#: bCNC/plugins/halftone.py:285
+msgid "Generated Halftone size W={} x H={} x D={}, Total points: {}"
+msgstr "Wygenerowano półtony, rozmiar S={} x W={} x G={}, punktów: {}"
+
+#: bCNC/plugins/heightmap.py:40
+msgid "Heightmap"
+msgstr "Mapa wysokości"
+
+#: bCNC/plugins/heightmap.py:56
+msgid "Use a brightness map to create a variable Z path"
+msgstr "Utwórz ścieżkę ze zmienną Z według mapy jasności"
+
+#: bCNC/plugins/heightmap.py:66 bCNC/plugins/pyrograph.py:40
+#: bCNC/plugins/sketch.py:44
+msgid "Maximum size"
+msgstr "Maksymalny rozmiar"
+
+#: bCNC/plugins/heightmap.py:72
+msgid "ScanDir"
+msgstr "Kierunek skan."
+
+#: bCNC/plugins/heightmap.py:74
+msgid "Cut Top"
+msgstr "Obrabiaj wierzch"
+
+#: bCNC/plugins/heightmap.py:75
+msgid "Cut Border"
+msgstr "Obrabiaj obrzeże"
+
+#: bCNC/plugins/heightmap.py:77
+msgid "Single pass"
+msgstr "Jedno przejście"
+
+#: bCNC/plugins/heightmap.py:89
+msgid "Heightmap abort: This plugin requires PIL/Pillow"
+msgstr "Mapa wysokości przerwana: wtyczka wymaga PIL/Pillow"
+
+#: bCNC/plugins/heightmap.py:98
+msgid "Heightmap abort: Can't read image file"
+msgstr "Mapa wysokości przerwana: nie można wczytać pliku obrazu"
+
+#: bCNC/plugins/heightmap.py:102
+msgid "Heightmap abort: depth must be < 0"
+msgstr "Mapa wysokości przerwana: głębokość musi być < 0"
+
+#: bCNC/plugins/heightmap.py:170
+msgid "Heightmap abort: angle not defined for selected End Mill"
+msgstr "Mapa wysokości przerwana: kąt niezdefiniowany dla wybranego freza"
+
+#: bCNC/plugins/heightmap.py:400
+msgid "Generated Heightmap {} x {} x {}"
+msgstr "Wygenerowano mapę wysokości {} x {} x {}"
+
+#: bCNC/plugins/Helical_Descent.py:54
+msgid "This is my Helical Descent"
+msgstr "Helisa zagłębiania"
+
+#: bCNC/plugins/Helical_Descent.py:76
+msgid "Selected Block"
+msgstr "Zaznaczony blok"
+
+#: bCNC/plugins/Helical_Descent.py:77
+msgid "X Initial"
+msgstr "Początkowe X"
+
+#: bCNC/plugins/Helical_Descent.py:78
+msgid "Y Initial"
+msgstr "Początkowe Y"
+
+#: bCNC/plugins/Helical_Descent.py:79
+msgid "Z Initial"
+msgstr "Początkowe Z"
+
+#: bCNC/plugins/Helical_Descent.py:80
+msgid "Diameter Cut"
+msgstr "Średnica cięcia"
+
+#: bCNC/plugins/Helical_Descent.py:82
+msgid "Drop by lap"
+msgstr "Zagłębienie na obrót"
+
+#: bCNC/plugins/Helical_Descent.py:83
+msgid "Final Depth"
+msgstr "Głębokość końcowa"
+
+#: bCNC/plugins/Helical_Descent.py:84
+msgid "Z Feed Multiplier"
+msgstr "Mnożnik posuwu Z"
+
+#: bCNC/plugins/Helical_Descent.py:90
+msgid "Helical Type"
+msgstr "Typ helisy"
+
+#: bCNC/plugins/Helical_Descent.py:92
+msgid "Entry and Exit"
+msgstr "Wejście i wyjście"
+
+#: bCNC/plugins/Helical_Descent.py:93
+msgid "If Edge, Edge Clearance"
+msgstr "Przy krawędzi: prześwit od krawędzi"
+
+#: bCNC/plugins/Helical_Descent.py:94
+msgid "End in the Deep"
+msgstr "Zakończ na głębokości"
+
+#: bCNC/plugins/Helical_Descent.py:170
+msgid "If block selected false, please make a value of x"
+msgstr "Jeśli nie zaznaczono bloku, podaj wartość x"
+
+#: bCNC/plugins/Helical_Descent.py:174
+msgid "Helical Abort: Please select helical type"
+msgstr "Helisa przerwana: wybierz typ helisy"
+
+#: bCNC/plugins/Helical_Descent.py:178
+msgid "Helical Abort: Helix diameter must be greater than the end mill"
+msgstr "Helisa przerwana: średnica helisy musi być większa od freza"
+
+#: bCNC/plugins/Helical_Descent.py:184
+msgid "Helical Abort: Helix diameter must be positive"
+msgstr "Helisa przerwana: średnica helisy musi być dodatnia"
+
+#: bCNC/plugins/Helical_Descent.py:188
+msgid "Helical Abort: Drop must be greater than 0"
+msgstr "Helisa przerwana: zagłębienie musi być > 0"
+
+#: bCNC/plugins/Helical_Descent.py:192
+msgid "Helical Abort: Z Feed Multiplier must be greater than 0"
+msgstr "Helisa przerwana: mnożnik posuwu Z musi być > 0"
+
+#: bCNC/plugins/Helical_Descent.py:198
+msgid "Helical Abort: Please select Entry and Exit type"
+msgstr "Helisa przerwana: wybierz typ wejścia i wyjścia"
+
+#: bCNC/plugins/Helical_Descent.py:203
+msgid "Helical Abort: Entry Edge Clearence may be positive"
+msgstr "Helisa przerwana: prześwit od krawędzi przy wejściu musi być dodatni"
+
+#: bCNC/plugins/Helical_Descent.py:233
+msgid "Helical abort: Please select some path"
+msgstr "Helisa przerwana: wybierz jakąś ścieżkę"
+
+#: bCNC/plugins/Helical_Descent.py:450
+msgid "Generated: Helical_Descent Result"
+msgstr "Wygenerowano: helisa zagłębiania"
+
+#: bCNC/plugins/hilbert.py:14
+msgid "Hilbert"
+msgstr "Hilbert"
+
+#: bCNC/plugins/hilbert.py:103
+msgid "Create a Hilbert path"
+msgstr "Utwórz krzywą Hilberta"
+
+#: bCNC/plugins/hilbert.py:113 bCNC/plugins/zigzag.py:111
+msgid "Depth"
+msgstr "Głębokość"
+
+#: bCNC/plugins/hilbert.py:130
+msgid "Hilbert abort: verify the size"
+msgstr "Hilbert przerwany: sprawdź rozmiar"
+
+#: bCNC/plugins/hilbert.py:135
+msgid "Hilbert abort: depth must be minor or equal to zero"
+msgstr "Hilbert przerwany: głębokość musi być ≤ 0"
+
+#: bCNC/plugins/hilbert.py:145
+msgid "Generated: Hilbert"
+msgstr "Wygenerowano: Hilbert"
+
+#: bCNC/plugins/inkscape.py:21
+msgid "Inkscape"
+msgstr "Inkscape"
+
+#: bCNC/plugins/inkscape.py:92
+msgid "Postprocess Inkscape g-code"
+msgstr "Przetwórz G-kod z Inkscape"
+
+#: bCNC/plugins/inkscape.py:107
+msgid "Postprocessed: Inkscape"
+msgstr "Przetworzono: Inkscape"
+
+#: bCNC/plugins/intersection.py:17
+msgid "Intersection"
+msgstr "Część wspólna"
+
+#: bCNC/plugins/intersection.py:23
+msgid "Intersection of two shapes"
+msgstr "Część wspólna dwóch kształtów"
+
+#: bCNC/plugins/intersection.py:73
+msgid "Generated: Intersect"
+msgstr "Wygenerowano: część wspólna"
+
+#: bCNC/plugins/involuteGear.py:16
+msgid "involuteGear"
+msgstr "Koło ewolwentowe"
+
+#: bCNC/plugins/involuteGear.py:227
+msgid "Generate involute gears"
+msgstr "Generuj koła zębate ewolwentowe"
+
+#: bCNC/plugins/involuteGear.py:235
+msgid "No of teeth"
+msgstr "Liczba zębów"
+
+#: bCNC/plugins/involuteGear.py:236
+msgid "Module"
+msgstr "Moduł"
+
+#: bCNC/plugins/involuteGear.py:237
+msgid "x External Gear"
+msgstr "x zębatka zewnętrzna"
+
+#: bCNC/plugins/involuteGear.py:238
+msgid "use default parameters"
+msgstr "użyj parametrów domyślnych"
+
+#: bCNC/plugins/involuteGear.py:239
+msgid "Pressure angle"
+msgstr "Kąt przyporu"
+
+#: bCNC/plugins/involuteGear.py:240
+msgid "Addendum coeff"
+msgstr "Współczynnik głowy"
+
+#: bCNC/plugins/involuteGear.py:241
+msgid "Dedendum coeff"
+msgstr "Współczynnik stopy"
+
+#: bCNC/plugins/involuteGear.py:242
+msgid "fillet coeff"
+msgstr "wsp. zaokrąglenia"
+
+#: bCNC/plugins/involuteGear.py:243
+msgid "shiftCoeff"
+msgstr "wsp. przesunięcia"
+
+#: bCNC/plugins/involuteGear.py:271
+msgid "Create involute GEAR"
+msgstr "Utwórz KOŁO ewolwentowe"
+
+#: bCNC/plugins/involuteGear.py:273
+msgid "Generated: involute GEAR"
+msgstr "Wygenerowano: KOŁO ewolwentowe"
+
+#: bCNC/plugins/island.py:38
+msgid "Toggle island"
+msgstr "Przełącz wyspę"
+
+#: bCNC/plugins/jigsaw.py:369
+msgid "Jigsaw puzzle generator"
+msgstr "Generator puzzli"
+
+#: bCNC/plugins/jigsaw.py:377
+msgid "Board width"
+msgstr "Szerokość planszy"
+
+#: bCNC/plugins/jigsaw.py:378
+msgid "Board height"
+msgstr "Wysokość planszy"
+
+#: bCNC/plugins/jigsaw.py:379
+msgid "Piece count"
+msgstr "Liczba elementów"
+
+#: bCNC/plugins/jigsaw.py:380
+msgid "Random seed"
+msgstr "Ziarno losowe"
+
+#: bCNC/plugins/jigsaw.py:381
+msgid "Difference between pieces"
+msgstr "Różnica między elementami"
+
+#: bCNC/plugins/jigsaw.py:385
+msgid "Shape of the tap"
+msgstr "Kształt występu"
+
+#: bCNC/plugins/jigsaw.py:402
+msgid "Generating puzzle..."
+msgstr "Generowanie puzzli..."
+
+#: bCNC/plugins/jigsaw.py:418
+msgid "Jigsaw puzzle generated in {}s"
+msgstr "Puzzle wygenerowane w {}s"
+
+#: bCNC/plugins/jigsaw.py:421
+msgid "Error: Check the parameters and your endmill config"
+msgstr "Błąd: sprawdź parametry i konfigurację freza"
+
+#: bCNC/plugins/LaserCut.py:11
+msgid "LaserCut"
+msgstr "Cięcie laserowe"
+
+#: bCNC/plugins/LaserCut.py:87
+msgid "Set laser mode,feed rate and power level"
+msgstr "Ustaw tryb lasera, posuw i moc"
+
+#: bCNC/plugins/LaserCut.py:101
+msgid "XYZ feed rate (F parm)"
+msgstr "Posuw XYZ (parametr F)"
+
+#: bCNC/plugins/LaserCut.py:102
+msgid "Power level (S parm)"
+msgstr "Poziom mocy (parametr S)"
+
+#: bCNC/plugins/LaserCut.py:103
+msgid "Laser mode"
+msgstr "Tryb lasera"
+
+#: bCNC/plugins/LaserCut.py:104
+msgid "Block count"
+msgstr "Liczba bloków"
+
+#: bCNC/plugins/LaserCut.py:105
+msgid "Z start position"
+msgstr "Początkowa pozycja Z"
+
+#: bCNC/plugins/LaserCut.py:106
+msgid "Z down step"
+msgstr "Krok Z w dół"
+
+#: bCNC/plugins/LaserCut.py:107
+msgid "Backup original blocks"
+msgstr "Kopia zapasowa oryginalnych bloków"
+
+#: bCNC/plugins/LaserCut.py:316
+msgid "Processing block #"
+msgstr "Przetwarzanie bloku nr"
+
+#: bCNC/plugins/LaserCut.py:404 bCNC/plugins/LaserCut.py:454
+msgid "Lasercut error"
+msgstr "Błąd cięcia laserowego"
+
+#: bCNC/plugins/LaserCut.py:404
+msgid "Please activate 'Laser Cutter' in the CNC configuration panel and restart bCNC."
+msgstr "Włącz „Wycinarka laserowa” w konfiguracji CNC i uruchom ponownie bCNC."
+
+#: bCNC/plugins/LaserCut.py:454
+msgid "No valid block selected."
+msgstr "Nie zaznaczono prawidłowego bloku."
+
+#: bCNC/plugins/LaserCut.py:462
+msgid " block(s) updated."
+msgstr " zaktualizowano blok(ów)."
+
+#: bCNC/plugins/linearize.py:10
+msgid "Linearize"
+msgstr "Linearyzacja"
+
+#: bCNC/plugins/linearize.py:16
+msgid "G-Code linearizer"
+msgstr "Linearyzator G-kodu"
+
+#: bCNC/plugins/linearize.py:37
+msgid "segment size"
+msgstr "rozmiar segmentu"
+
+#: bCNC/plugins/linearize.py:39
+msgid "Maximal length of resulting lines, smaller number means more precise output and longer g-code. Length will be automatically truncated to be even across whole subdivided segment."
+msgstr "Maksymalna długość wynikowych odcinków; mniejsza liczba = dokładniejszy wynik i dłuższy G-kod. Długość zostanie automatycznie skrócona, by była równa w całym dzielonym segmencie."
+
+#: bCNC/plugins/linearize.py:46
+msgid "subdiv lines"
+msgstr "dziel odcinki"
+
+#: bCNC/plugins/linearize.py:48
+msgid "Also subdivide the lines. Otherwise only arcs and splines will be subdivided"
+msgstr "Dziel także odcinki proste. W przeciwnym razie dzielone są tylko łuki i splajny"
+
+#: bCNC/plugins/linearize.py:87
+msgid "Generated: Linearize"
+msgstr "Wygenerowano: linearyzacja"
+
+#: bCNC/plugins/midi2cnc.py:32
+msgid "Sound your machine from a midi file"
+msgstr "Zagraj na maszynie z pliku MIDI"
+
+#: bCNC/plugins/midi2cnc.py:61
+msgid "Pulse per unit for X"
+msgstr "Impulsów na jednostkę dla X"
+
+#: bCNC/plugins/midi2cnc.py:62
+msgid "Pulse per unit for Y"
+msgstr "Impulsów na jednostkę dla Y"
+
+#: bCNC/plugins/midi2cnc.py:63
+msgid "Pulse per unit for Z"
+msgstr "Impulsów na jednostkę dla Z"
+
+#: bCNC/plugins/midi2cnc.py:64
+msgid "Maximum X travel"
+msgstr "Maksymalny przesuw X"
+
+#: bCNC/plugins/midi2cnc.py:65
+msgid "Maximum Y travel"
+msgstr "Maksymalny przesuw Y"
+
+#: bCNC/plugins/midi2cnc.py:66
+msgid "Maximum Z travel"
+msgstr "Maksymalny przesuw Z"
+
+#: bCNC/plugins/midi2cnc.py:70
+msgid "Axis to be used"
+msgstr "Używane osie"
+
+#: bCNC/plugins/midi2cnc.py:71
+msgid "Midi to process"
+msgstr "MIDI do przetworzenia"
+
+#: bCNC/plugins/midi2cnc.py:116
+msgid "Error: This plugin requires midiparser.py"
+msgstr "Błąd: wtyczka wymaga midiparser.py"
+
+#: bCNC/plugins/midi2cnc.py:155
+msgid "Error: Sorry can't parse the Midi file."
+msgstr "Błąd: nie udało się przetworzyć pliku MIDI."
+
+#: bCNC/plugins/midi2cnc.py:345
+msgid "Generated Midi2CNC, ready to play?"
+msgstr "Wygenerowano Midi2CNC — odtworzyć?"
+
+#: bCNC/plugins/pocket.py:77
+msgid "Perform a pocket operation on selected code"
+msgstr "Wykonaj operację kieszeni na zaznaczonym kodzie"
+
+#: bCNC/plugins/pyrograph.py:13
+msgid "Pyrograph"
+msgstr "Pirograf"
+
+#: bCNC/plugins/pyrograph.py:29
+msgid "Create a variable feed path based upon image brightness"
+msgstr "Utwórz ścieżkę ze zmiennym posuwem według jasności obrazu"
+
+#: bCNC/plugins/pyrograph.py:38
+msgid "Pyrograph tip size"
+msgstr "Rozmiar końcówki pirografu"
+
+#: bCNC/plugins/pyrograph.py:41
+msgid "Minimum feed"
+msgstr "Minimalny posuw"
+
+#: bCNC/plugins/pyrograph.py:42
+msgid "Maximum feed"
+msgstr "Maksymalny posuw"
+
+#: bCNC/plugins/pyrograph.py:58
+msgid "Pyrograph abort: This plugin requires PIL/Pillow"
+msgstr "Pirograf przerwany: wtyczka wymaga PIL/Pillow"
+
+#: bCNC/plugins/pyrograph.py:76
+msgid "Pyrograph abort: please define a scan Direction"
+msgstr "Pirograf przerwany: zdefiniuj kierunek skanowania"
+
+#: bCNC/plugins/pyrograph.py:80
+msgid "Pyrograph abort: Tool Size must be > 0"
+msgstr "Pirograf przerwany: rozmiar narzędzia musi być > 0"
+
+#: bCNC/plugins/pyrograph.py:85
+msgid "Pyrograph abort: Please check feed rate parameters"
+msgstr "Pirograf przerwany: sprawdź parametry posuwu"
+
+#: bCNC/plugins/pyrograph.py:97
+msgid "Pyrograph abort: Can't read image file"
+msgstr "Pirograf przerwany: nie można wczytać pliku obrazu"
+
+#: bCNC/plugins/pyrograph.py:212
+msgid "Generated Pyrograph W={:g} x H={:g} x D={:g}"
+msgstr "Wygenerowano pirograf S={:g} x W={:g} x G={:g}"
+
+#: bCNC/plugins/Random.py:14
+msgid "Random"
+msgstr "Losowe"
+
+#: bCNC/plugins/Random.py:21 bCNC/plugins/tile.py:19
+msgid "Generate replicas of selected code"
+msgstr "Generuj kopie zaznaczonego kodu"
+
+#: bCNC/plugins/Random.py:43 bCNC/plugins/simpleRotate.py:47
+#: bCNC/plugins/simpleTranslate.py:45 bCNC/plugins/tile.py:43
+msgid "Tile error"
+msgstr "Błąd kafelkowania"
+
+#: bCNC/plugins/Random.py:44 bCNC/plugins/simpleRotate.py:48
+#: bCNC/plugins/simpleTranslate.py:46 bCNC/plugins/tile.py:43
+msgid "No g-code blocks selected"
+msgstr "Nie zaznaczono bloków G-kodu"
+
+#: bCNC/plugins/Random.py:79 bCNC/plugins/tile.py:83
+msgid "Tiled selected blocks"
+msgstr "Utworzono kafelki z zaznaczonych bloków"
+
+#: bCNC/plugins/reverse.py:47
+msgid "Reverse cut direction"
+msgstr "Odwróć kierunek obróbki"
+
+#: bCNC/plugins/scaling.py:19
+msgid "Scaling"
+msgstr "Skalowanie"
+
+#: bCNC/plugins/scaling.py:27
+msgid "Scaling the selected block"
+msgstr "Skalowanie zaznaczonego bloku"
+
+#: bCNC/plugins/scaling.py:36
+msgid "X Scale"
+msgstr "Skala X"
+
+#: bCNC/plugins/scaling.py:37
+msgid "Y Scale"
+msgstr "Skala Y"
+
+#: bCNC/plugins/scaling.py:38
+msgid "Z Scale"
+msgstr "Skala Z"
+
+#: bCNC/plugins/scaling.py:39
+msgid "X Y Center"
+msgstr "Środek X Y"
+
+#: bCNC/plugins/scaling.py:42 bCNC/plugins/trochoidal_3D.py:92
+msgid "RPM"
+msgstr "RPM"
+
+#: bCNC/plugins/scaling.py:90
+msgid "Scaling abort: Please select some path"
+msgstr "Skalowanie przerwane: wybierz jakąś ścieżkę"
+
+#: bCNC/plugins/scaling.py:179
+msgid "Scaling Generated"
+msgstr "Skalowanie wygenerowane"
+
+#: bCNC/plugins/simpleArc.py:58
+msgid "Generate a simple Arc"
+msgstr "Generuj prosty łuk"
+
+#: bCNC/plugins/simpleArc.py:65
+msgid "Center X"
+msgstr "Środek X"
+
+#: bCNC/plugins/simpleArc.py:66
+msgid "Center Y"
+msgstr "Środek Y"
+
+#: bCNC/plugins/simpleArc.py:67
+msgid "Radius"
+msgstr "Promień"
+
+#: bCNC/plugins/simpleArc.py:68
+msgid "Start Angle in Degrees"
+msgstr "Kąt początkowy w stopniach"
+
+#: bCNC/plugins/simpleArc.py:69
+msgid "End Angle in Degrees "
+msgstr "Kąt końcowy w stopniach "
+
+#: bCNC/plugins/simpleArc.py:89
+msgid "Create Simple Arc"
+msgstr "Utwórz prosty łuk"
+
+#: bCNC/plugins/simpleArc.py:91
+msgid "Generated: Simple Arc"
+msgstr "Wygenerowano: prosty łuk"
+
+#: bCNC/plugins/simpleDrill.py:60
+msgid "Generate a simple Drill"
+msgstr "Generuj proste wiercenie"
+
+#: bCNC/plugins/simpleDrill.py:69
+msgid "Target z (negative under surface)"
+msgstr "Docelowe Z (ujemne pod powierzchnią)"
+
+#: bCNC/plugins/simpleDrill.py:70
+msgid "Peck depth (positive)"
+msgstr "Głębokość peck (dodatnia)"
+
+#: bCNC/plugins/simpleDrill.py:71
+msgid "Dwell time (s)"
+msgstr "Czas postoju (s)"
+
+#: bCNC/plugins/simpleDrill.py:72
+msgid "Z feed for drilling"
+msgstr "Posuw Z przy wierceniu"
+
+#: bCNC/plugins/simpleDrill.py:73
+msgid "Safe z secu for G0"
+msgstr "Bezpieczna Z dla G0"
+
+#: bCNC/plugins/simpleDrill.py:104
+msgid "Create Simple Drill"
+msgstr "Utwórz proste wiercenie"
+
+#: bCNC/plugins/simpleDrill.py:106
+msgid "Generated: Simple Drill"
+msgstr "Wygenerowano: proste wiercenie"
+
+#: bCNC/plugins/simpleLine.py:44
+msgid "Generate a simple line"
+msgstr "Generuj prosty odcinek"
+
+#: bCNC/plugins/simpleLine.py:51 bCNC/plugins/simpleRectangle.py:92
+msgid "xStart"
+msgstr "xStart"
+
+#: bCNC/plugins/simpleLine.py:52 bCNC/plugins/simpleRectangle.py:93
+msgid "xEnd"
+msgstr "xEnd"
+
+#: bCNC/plugins/simpleLine.py:53 bCNC/plugins/simpleRectangle.py:94
+msgid "yStart"
+msgstr "yStart"
+
+#: bCNC/plugins/simpleLine.py:54 bCNC/plugins/simpleRectangle.py:95
+msgid "yEnd"
+msgstr "yEnd"
+
+#: bCNC/plugins/simpleLine.py:73
+msgid "Create Simple Line"
+msgstr "Utwórz prosty odcinek"
+
+#: bCNC/plugins/simpleLine.py:75
+msgid "Generated: Simple Line"
+msgstr "Wygenerowano: prosty odcinek"
+
+#: bCNC/plugins/simpleRectangle.py:85
+msgid "Generate a simple rectangle"
+msgstr "Generuj prosty prostokąt"
+
+#: bCNC/plugins/simpleRectangle.py:96
+msgid "Corner Radius"
+msgstr "Promień naroży"
+
+#: bCNC/plugins/simpleRectangle.py:97
+msgid "clockwise"
+msgstr "zgodnie z ruchem"
+
+#: bCNC/plugins/simpleRectangle.py:118
+msgid "Create Simple Rectangle"
+msgstr "Utwórz prosty prostokąt"
+
+#: bCNC/plugins/simpleRectangle.py:120
+msgid "Generated: Simple Rectangle"
+msgstr "Wygenerowano: prosty prostokąt"
+
+#: bCNC/plugins/simpleRotate.py:18
+msgid "Rotates a block to a new position"
+msgstr "Obraca blok do nowej pozycji"
+
+#: bCNC/plugins/simpleRotate.py:25
+msgid "x center"
+msgstr "środek x"
+
+#: bCNC/plugins/simpleRotate.py:26
+msgid "y center"
+msgstr "środek y"
+
+#: bCNC/plugins/simpleRotate.py:27
+msgid "angle step (degrees)"
+msgstr "krok kąta (stopnie)"
+
+#: bCNC/plugins/simpleRotate.py:28 bCNC/plugins/simpleTranslate.py:27
+msgid "nb repeat including original"
+msgstr "liczba powtórzeń z oryginałem"
+
+#: bCNC/plugins/simpleRotate.py:29
+msgid "Keep original yes/no"
+msgstr "Zachować oryginał tak/nie"
+
+#: bCNC/plugins/simpleRotate.py:67
+msgid "Rotated selected blocks"
+msgstr "Obrócono zaznaczone bloki"
+
+#: bCNC/plugins/simpleTranslate.py:18
+msgid "Translates a block to a new position"
+msgstr "Przesuwa blok do nowej pozycji"
+
+#: bCNC/plugins/simpleTranslate.py:25
+msgid "x increment"
+msgstr "przyrost x"
+
+#: bCNC/plugins/simpleTranslate.py:26
+msgid "y increment"
+msgstr "przyrost y"
+
+#: bCNC/plugins/simpleTranslate.py:28
+msgid "Keep original Yes/No"
+msgstr "Zachować oryginał Tak/Nie"
+
+#: bCNC/plugins/simpleTranslate.py:67
+msgid "Moved selected blocks"
+msgstr "Przesunięto zaznaczone bloki"
+
+#: bCNC/plugins/sketch.py:20
+msgid "Sketch"
+msgstr "Szkic"
+
+#: bCNC/plugins/sketch.py:28
+msgid "Create sketch based on picture brightness"
+msgstr "Utwórz szkic według jasności obrazu"
+
+#: bCNC/plugins/sketch.py:41
+msgid "Grundgy, search radius"
+msgstr "Szorstkość, promień wyszukiwania"
+
+#: bCNC/plugins/sketch.py:45
+msgid "Squiggle total count"
+msgstr "Całkowita liczba zygzaków"
+
+#: bCNC/plugins/sketch.py:46
+msgid "Squiggle Length"
+msgstr "Długość zygzaka"
+
+#: bCNC/plugins/sketch.py:47
+msgid "Fading force"
+msgstr "Siła zaniku"
+
+#: bCNC/plugins/sketch.py:48
+msgid "Maximum light"
+msgstr "Maksymalna jasność"
+
+#: bCNC/plugins/sketch.py:50
+msgid "Casual first point"
+msgstr "Losowy pierwszy punkt"
+
+#: bCNC/plugins/sketch.py:51
+msgid "Repetition of a point"
+msgstr "Powtórzenie punktu"
+
+#: bCNC/plugins/sketch.py:201
+msgid "Sketch abort: This plugin requires PIL/Pillow to read image data"
+msgstr "Szkic przerwany: wtyczka wymaga PIL/Pillow do odczytu obrazu"
+
+#: bCNC/plugins/sketch.py:235
+msgid "Sketch abort: Too small to draw anything!"
+msgstr "Szkic przerwany: zbyt małe, nic nie da się narysować!"
+
+#: bCNC/plugins/sketch.py:240
+msgid "The maximum illumination shouldn't be more than 250!"
+msgstr "Maksymalna jasność nie powinna być większa niż 250!"
+
+#: bCNC/plugins/sketch.py:245
+msgid "Sketch abort: Please let me draw at least 1 squiggle"
+msgstr "Szkic przerwany: pozwól narysować przynajmniej 1 zygzak"
+
+#: bCNC/plugins/sketch.py:249
+msgid "Sketch abort: Squiggle Length must be > 0"
+msgstr "Szkic przerwany: długość zygzaka musi być > 0"
+
+#: bCNC/plugins/sketch.py:256
+msgid "Sketch abort: Can't read image file"
+msgstr "Szkic przerwany: nie można wczytać pliku obrazu"
+
+#: bCNC/plugins/sketch.py:362
+msgid "Generated Sketch size W={} x H={} x distance={}, Total line:{}, Total length:{}"
+msgstr "Wygenerowano szkic S={} x W={} x odległość={}, linii:{}, długość całkowita:{}"
+
+#: bCNC/plugins/slicemesh.py:20
+msgid "slicemesh"
+msgstr "Cięcie siatki"
+
+#: bCNC/plugins/slicemesh.py:26
+msgid "STL/PLY Slicer"
+msgstr "Krajalnica STL/PLY"
+
+#: bCNC/plugins/slicemesh.py:44
+msgid ".STL/.PLY file to slice"
+msgstr "Plik .STL/.PLY do pocięcia"
+
+#: bCNC/plugins/slicemesh.py:49
+msgid "Get flat slice"
+msgstr "Płaski przekrój"
+
+#: bCNC/plugins/slicemesh.py:53
+msgid "3D slice (devel)"
+msgstr "Przekrój 3D (devel)"
+
+#: bCNC/plugins/slicemesh.py:54
+msgid "Flip upwards"
+msgstr "Odwróć do góry"
+
+#: bCNC/plugins/slicemesh.py:60 bCNC/plugins/stlSlicer.py:699
+msgid "scale factor"
+msgstr "współczynnik skali"
+
+#: bCNC/plugins/slicemesh.py:63
+msgid "z offset"
+msgstr "offset z"
+
+#: bCNC/plugins/slicemesh.py:69
+msgid "layer height (0 = only single zmin)"
+msgstr "wysokość warstwy (0 = tylko jedno zmin)"
+
+#: bCNC/plugins/slicemesh.py:72
+msgid "minimum Z height"
+msgstr "minimalna wysokość Z"
+
+#: bCNC/plugins/slicemesh.py:74
+msgid "maximum Z height"
+msgstr "maksymalna wysokość Z"
+
+#: bCNC/plugins/slicemesh.py:117
+msgid "Loading mesh: {}"
+msgstr "Wczytywanie siatki: {}"
+
+#: bCNC/plugins/slicemesh.py:159
+msgid "Slicing {} {:f} in {:f} -> {:f} of {}"
+msgstr "Przekrój {} {:f} w {:f} -> {:f} z {}"
+
+#: bCNC/plugins/slicemesh.py:174
+msgid "Mesh sliced"
+msgstr "Siatka pocięta"
+
+#: bCNC/plugins/slicemesh.py:255
+msgid "Calculating distance {} of {} (SciPy not installed => using SLOW fallback method)"
+msgstr "Obliczanie odległości {} z {} (brak SciPy => WOLNA metoda zapasowa)"
+
+#: bCNC/plugins/spiral.py:18
+msgid "Spiral"
+msgstr "Spirala"
+
+#: bCNC/plugins/spiral.py:60
+msgid "Spiral abort: Rotary Axis is undefined"
+msgstr "Spirala przerwana: oś obrotowa niezdefiniowana"
+
+#: bCNC/plugins/spiral.py:64
+msgid "Spiral abort: Spiral Type is undefined"
+msgstr "Spirala przerwana: typ spirali niezdefiniowany"
+
+#: bCNC/plugins/spiral.py:69
+msgid "Spiral abort: Approach height must be greater than Z Start"
+msgstr "Spirala przerwana: wysokość dojścia musi być większa niż start Z"
+
+#: bCNC/plugins/spiral.py:74
+msgid "Spiral abort: Depth Reduction must be negative"
+msgstr "Spirala przerwana: redukcja głębokości musi być ujemna"
+
+#: bCNC/plugins/spiral.py:80
+msgid "Spiral abort: Step Over exceeds tool limits"
+msgstr "Spirala przerwana: zakrok przekracza limity narzędzia"
+
+#: bCNC/plugins/spiral.py:94
+msgid "Risk Accepted"
+msgstr "Ryzyko zaakceptowane"
+
+#: bCNC/plugins/spiral.py:100
+msgid "Spiral abort: Stock Length to cut must be positive"
+msgstr "Spirala przerwana: długość materiału do obróbki musi być dodatnia"
+
+#: bCNC/plugins/spiral.py:124
+msgid "Spiral abort: Stock Length is too small for this End Mill."
+msgstr "Spirala przerwana: długość materiału zbyt mała dla tego freza."
+
+#: bCNC/plugins/spiral.py:156 bCNC/plugins/spiral.py:177
+#: bCNC/plugins/spiral.py:190 bCNC/plugins/spiral.py:218
+#: bCNC/plugins/spiral.py:282 bCNC/plugins/spiral.py:316
+#: bCNC/plugins/spiral.py:355 bCNC/plugins/spiral.py:377
+#: bCNC/plugins/spiral.py:426
+msgid "Spiral abort: Rotary Axis Not Assigned."
+msgstr "Spirala przerwana: nie przypisano osi obrotowej."
+
+#: bCNC/plugins/spiral.py:460
+msgid "Reduce Diameter of 4th Axis Stock"
+msgstr "Zmniejsz średnicę materiału na 4. osi"
+
+#: bCNC/plugins/spiral.py:470
+msgid "Z start"
+msgstr "Start Z"
+
+#: bCNC/plugins/spiral.py:471
+msgid "Rotary Alignment Axis"
+msgstr "Oś wyrównania obrotu"
+
+#: bCNC/plugins/spiral.py:472
+msgid "Rotary Axis"
+msgstr "Oś obrotowa"
+
+#: bCNC/plugins/spiral.py:473
+msgid "Length of Stock to Reduce"
+msgstr "Długość materiału do redukcji"
+
+#: bCNC/plugins/spiral.py:474
+msgid "Depth to Reduce"
+msgstr "Głębokość redukcji"
+
+#: bCNC/plugins/spiral.py:475
+msgid "Max Depth per Pass"
+msgstr "Maks. głębokość na przejście"
+
+#: bCNC/plugins/spiral.py:476
+msgid "Stepover (spiral=mm, lines=deg)"
+msgstr "Zakrok (spirala=mm, linie=°)"
+
+#: bCNC/plugins/spiral.py:477
+msgid "Approach Height (Safe Z)"
+msgstr "Wysokość dojścia (bezpieczna Z)"
+
+#: bCNC/plugins/spiral.py:478
+msgid "Cut Pattern"
+msgstr "Wzór obróbki"
+
+#: bCNC/plugins/spiral.py:479
+msgid "Cut in Both Directions"
+msgstr "Obrabiaj w obu kierunkach"
+
+#: bCNC/plugins/spiral.py:480
+msgid "Lift before rotate"
+msgstr "Podnieś przed obrotem"
+
+#: bCNC/plugins/spiral.py:514
+msgid "Spiral: Reduced 4th Axis Stock"
+msgstr "Spirala: zredukowano materiał na 4. osi"
+
+#: bCNC/plugins/spirograph.py:16
+msgid "Spirograph"
+msgstr "Spirograf"
+
+#: bCNC/plugins/spirograph.py:110
+msgid "Create a spirograph path"
+msgstr "Utwórz ścieżkę spirografu"
+
+#: bCNC/plugins/spirograph.py:118
+msgid "External Radius"
+msgstr "Promień zewnętrzny"
+
+#: bCNC/plugins/spirograph.py:119
+msgid "Internal Radius"
+msgstr "Promień wewnętrzny"
+
+#: bCNC/plugins/spirograph.py:120
+msgid "Offset radius"
+msgstr "Promień offsetu"
+
+#: bCNC/plugins/spirograph.py:144
+msgid "Generated: Spirograph"
+msgstr "Wygenerowano: spirograf"
+
+#: bCNC/plugins/stlSlicer.py:29
+msgid "stl3DSlicer"
+msgstr "Krajalnica STL 3D"
+
+#: bCNC/plugins/stlSlicer.py:469
+msgid "initializing"
+msgstr "inicjalizacja"
+
+#: bCNC/plugins/stlSlicer.py:482
+msgid "initializing %.02f"
+msgstr "inicjalizacja %.02f"
+
+#: bCNC/plugins/stlSlicer.py:487
+msgid "init done"
+msgstr "zainicjowano"
+
+#: bCNC/plugins/stlSlicer.py:679
+msgid "Generate 3d removal from Stl"
+msgstr "Generuj ubytek 3D ze STL"
+
+#: bCNC/plugins/stlSlicer.py:687
+msgid ".STL binary file to slice"
+msgstr "Binarny plik .STL do pocięcia"
+
+#: bCNC/plugins/stlSlicer.py:689
+msgid "max x additional bound to model"
+msgstr "dodatkowy zasięg modelu max x"
+
+#: bCNC/plugins/stlSlicer.py:690
+msgid "min x additional bound to model"
+msgstr "dodatkowy zasięg modelu min x"
+
+#: bCNC/plugins/stlSlicer.py:691
+msgid "max y additional bound to model"
+msgstr "dodatkowy zasięg modelu max y"
+
+#: bCNC/plugins/stlSlicer.py:692
+msgid "min y additional bound to model"
+msgstr "dodatkowy zasięg modelu min y"
+
+#: bCNC/plugins/stlSlicer.py:693
+msgid "max Z height mm above model"
+msgstr "maks. wysokość Z w mm nad modelem"
+
+#: bCNC/plugins/stlSlicer.py:694
+msgid "min Z height mm under model"
+msgstr "min. wysokość Z w mm pod modelem"
+
+#: bCNC/plugins/stlSlicer.py:695
+msgid "Set xmin to Zero"
+msgstr "Ustaw xmin na zero"
+
+#: bCNC/plugins/stlSlicer.py:696
+msgid "Set ymin to Zero"
+msgstr "Ustaw ymin na zero"
+
+#: bCNC/plugins/stlSlicer.py:697
+msgid "Set Zmax to Zero"
+msgstr "Ustaw Zmax na zero"
+
+#: bCNC/plugins/stlSlicer.py:698
+msgid "main direction x or y"
+msgstr "główny kierunek x lub y"
+
+#: bCNC/plugins/stlSlicer.py:698
+msgid "direction for Slice removal / Surface removal"
+msgstr "kierunek ubytku warstwami / powierzchniowo"
+
+#: bCNC/plugins/stlSlicer.py:700
+msgid "layer height"
+msgstr "wysokość warstwy"
+
+#: bCNC/plugins/stlSlicer.py:701
+msgid "tool step (-1: From tool database)"
+msgstr "zakrok narzędzia (-1: z bazy narzędzi)"
+
+#: bCNC/plugins/stlSlicer.py:702
+msgid "finish xyz feed"
+msgstr "posuw wykańczający xyz"
+
+#: bCNC/plugins/stlSlicer.py:703
+msgid "radius offset outside material (mm)"
+msgstr "offset promienia poza materiałem (mm)"
+
+#: bCNC/plugins/stlSlicer.py:703
+msgid "acts like a tool corrector outside the material"
+msgstr "działa jak korektor narzędzia poza materiałem"
+
+#: bCNC/plugins/stlSlicer.py:705
+msgid "Operation Type"
+msgstr "Typ operacji"
+
+#: bCNC/plugins/stlSlicer.py:748
+msgid "Loading file..."
+msgstr "Wczytywanie pliku..."
+
+#: bCNC/plugins/stlSlicer.py:762
+msgid "Making offset..."
+msgstr "Tworzenie offsetu..."
+
+#: bCNC/plugins/stlSlicer.py:791
+msgid "Making slice...z="
+msgstr "Tworzenie przekroju...z="
+
+#: bCNC/plugins/stlSlicer.py:812
+msgid "BALL FINISH"
+msgstr "WYKAŃCZANIE KULOWE"
+
+#: bCNC/plugins/stlSlicer.py:837
+msgid "Tool Length too short"
+msgstr "Długość narzędzia zbyt krótka"
+
+#: bCNC/plugins/stlSlicer.py:838
+msgid "WARNING: %s"
+msgstr "OSTRZEŻENIE: %s"
+
+#: bCNC/plugins/stlSlicer.py:847
+msgid "Path Generated"
+msgstr "Wygenerowano ścieżkę"
+
+#: bCNC/plugins/tabs.py:69
+msgid "Insert holding tabs"
+msgstr "Wstaw mostki mocujące"
+
+#: bCNC/plugins/tabs.py:78
+msgid "Number of tabs"
+msgstr "Liczba mostków"
+
+#: bCNC/plugins/tabs.py:79
+msgid "Min. Distance of tabs"
+msgstr "Min. odległość mostków"
+
+#: bCNC/plugins/tabs.py:81
+msgid "Height"
+msgstr "Wysokość"
+
+#: bCNC/plugins/tabs.py:151
+msgid "Tabs error"
+msgstr "Błąd mostków"
+
+#: bCNC/plugins/tabs.py:152
+msgid "You cannot have both the number of tabs or distance equal to zero"
+msgstr "Liczba mostków i odległość nie mogą być jednocześnie zerowe"
+
+#: bCNC/plugins/tabs.py:158
+msgid "Create tabs on blocks"
+msgstr "Utwórz mostki na blokach"
+
+#: bCNC/plugins/text.py:31
+msgid "Create text using a ttf font"
+msgstr "Utwórz tekst czcionką TTF"
+
+#: bCNC/plugins/text.py:40
+msgid "Text to generate"
+msgstr "Tekst do wygenerowania"
+
+#: bCNC/plugins/text.py:42
+msgid "Font size"
+msgstr "Rozmiar czcionki"
+
+#: bCNC/plugins/text.py:43
+msgid "Font file"
+msgstr "Plik czcionki"
+
+#: bCNC/plugins/text.py:44
+msgid "Close Contours"
+msgstr "Zamknij kontury"
+
+#: bCNC/plugins/text.py:45
+msgid "Dotted font (drill holes)"
+msgstr "Czcionka kropkowana (otwory wiercone)"
+
+#: bCNC/plugins/text.py:46
+msgid "Image to Ascii"
+msgstr "Obraz do ASCII"
+
+#: bCNC/plugins/text.py:47
+msgid "Image chars width"
+msgstr "Szerokość obrazu w znakach"
+
+#: bCNC/plugins/text.py:66
+msgid "Text abort: please input a Font size > 0"
+msgstr "Tekst przerwany: podaj rozmiar czcionki > 0"
+
+#: bCNC/plugins/text.py:69
+msgid "Text abort: please select a font file"
+msgstr "Tekst przerwany: wybierz plik czcionki"
+
+#: bCNC/plugins/text.py:99 bCNC/plugins/text.py:164
+msgid "Text abort: That's embarrassing, I can't read this font file!"
+msgstr "Tekst przerwany: nie udało się odczytać tego pliku czcionki!"
+
+#: bCNC/plugins/tile.py:12
+msgid "Tile"
+msgstr "Kafelki"
+
+#: bCNC/plugins/trochoidal.py:17
+msgid "Trochoidal"
+msgstr "Trochoidalny"
+
+#: bCNC/plugins/trochoidal.py:23
+msgid "Trochoidal g-code postprocessor"
+msgstr "Postprocesor G-kodu trochoidalnego"
+
+#: bCNC/plugins/trochoidal.py:44 bCNC/plugins/trochoidal_3D.py:91
+msgid "Clockwise"
+msgstr "Zgodnie z ruchem"
+
+#: bCNC/plugins/trochoidal.py:45
+msgid "Circular"
+msgstr "Kołowy"
+
+#: bCNC/plugins/trochoidal.py:46
+msgid "Even spacing across segment"
+msgstr "Równe odstępy w segmencie"
+
+#: bCNC/plugins/trochoidal.py:48
+msgid "Trochoid entry (prepare for helicut)"
+msgstr "Wejście trochoidy (przygotowanie do helisy)"
+
+#: bCNC/plugins/trochoidal.py:50
+msgid "Radial depth of cut (<= cutter D * 0.4)"
+msgstr "Głębokość radialna cięcia (<= D freza * 0.4)"
+
+#: bCNC/plugins/trochoidal.py:51
+msgid "Trochoid diameter (<= cutter D)"
+msgstr "Średnica trochoidy (<= D freza)"
+
+#: bCNC/plugins/trochoidal.py:52
+msgid "Feedrate"
+msgstr "Posuw"
+
+#: bCNC/plugins/trochoidal.py:172
+msgid "Generated: Trochoidal"
+msgstr "Wygenerowano: trochoidalny"
+
+#: bCNC/plugins/trochoidal_3D.py:29
+msgid "Trochoidcut"
+msgstr "Cięcie trochoidalne"
+
+#: bCNC/plugins/trochoidal_3D.py:37
+msgid "Create trochoids along selected blocks"
+msgstr "Utwórz trochoidy wzdłuż zaznaczonych bloków"
+
+#: bCNC/plugins/trochoidal_3D.py:46
+msgid "Trochoid Cut Diameter"
+msgstr "Średnica cięcia trochoidalnego"
+
+#: bCNC/plugins/trochoidal_3D.py:49
+msgid "Trochoids Advance"
+msgstr "Posuw trochoid"
+
+#: bCNC/plugins/trochoidal_3D.py:55
+msgid "Type of Splice"
+msgstr "Typ łączenia"
+
+#: bCNC/plugins/trochoidal_3D.py:71 bCNC/plugins/trochoidPath.py:238
+msgid "Adaptative"
+msgstr "Adaptacyjny"
+
+#: bCNC/plugins/trochoidal_3D.py:99
+msgid "splice steps every 360 degrees"
+msgstr "kroki łączenia co 360 stopni"
+
+#: bCNC/plugins/trochoidal_3D.py:230
+msgid "Trochoid abort: Please select some path"
+msgstr "Trochoida przerwana: wybierz jakąś ścieżkę"
+
+#: bCNC/plugins/trochoidal_3D.py:235
+msgid "Trochoid Cut Diameter has to be greater than End mill"
+msgstr "Średnica cięcia trochoidalnego musi być większa od freza"
+
+#: bCNC/plugins/trochoidal_3D.py:240
+msgid "Helical Descent Diameter has to be greater than End mill"
+msgstr "Średnica helisy zagłębiania musi być większa od freza"
+
+#: bCNC/plugins/trochoidal_3D.py:244
+msgid "Feed has to be greater than 0"
+msgstr "Posuw musi być większy niż 0"
+
+#: bCNC/plugins/trochoidal_3D.py:248
+msgid "Plunge Feed has to be greater than 0"
+msgstr "Posuw zagłębiania musi być większy niż 0"
+
+#: bCNC/plugins/trochoidal_3D.py:253
+msgid "Minimum Adaptative Feed has to be greater than 0"
+msgstr "Minimalny posuw adaptacyjny musi być większy niż 0"
+
+#: bCNC/plugins/trochoidal_3D.py:1271
+msgid "Trochoid Generated"
+msgstr "Wygenerowano trochoidę"
+
+#: bCNC/plugins/trochoidPath.py:27
+msgid "Trochoidal Path"
+msgstr "Ścieżka trochoidalna"
+
+#: bCNC/plugins/trochoidPath.py:219
+msgid "Create a trochoid route along selected blocks"
+msgstr "Utwórz ścieżkę trochoidalną wzdłuż zaznaczonych bloków"
+
+#: bCNC/plugins/trochoidPath.py:228
+msgid "Cut Diameter"
+msgstr "Średnica cięcia"
+
+#: bCNC/plugins/trochoidPath.py:249
+msgid "Number of Tabs 0 = Not Tabs"
+msgstr "Liczba mostków, 0 = bez mostków"
+
+#: bCNC/plugins/trochoidPath.py:252
+msgid "Tabs Diameter"
+msgstr "Średnica mostków"
+
+#: bCNC/plugins/trochoidPath.py:253
+msgid "Tabs Height"
+msgstr "Wysokość mostków"
+
+#: bCNC/plugins/trochoidPath.py:296
+msgid "Generated path for trochoidal cutting"
+msgstr "Wygenerowano ścieżkę do frezowania trochoidalnego"
+
+#: bCNC/plugins/zigzag.py:15
+msgid "Zig-Zag"
+msgstr "Zygzak"
+
+#: bCNC/plugins/zigzag.py:98
+msgid "Create a Zig-Zag path"
+msgstr "Utwórz ścieżkę zygzak"
+
+#: bCNC/plugins/zigzag.py:106
+msgid "Number of lines"
+msgstr "Liczba linii"
+
+#: bCNC/plugins/zigzag.py:107
+msgid "Line length"
+msgstr "Długość linii"
+
+#: bCNC/plugins/zigzag.py:108
+msgid "Additional length at start/end"
+msgstr "Dodatkowa długość na początku/końcu"
+
+#: bCNC/plugins/zigzag.py:109
+msgid "Step distance"
+msgstr "Odległość kroku"
+
+#: bCNC/plugins/zigzag.py:110
+msgid "Corner resolution"
+msgstr "Rozdzielczość naroży"
+
+#: bCNC/plugins/zigzag.py:131
+msgid "Zig-Zag abort: verify Nlines > 0"
+msgstr "Zygzak przerwany: sprawdź Nlines > 0"
+
+#: bCNC/plugins/zigzag.py:135
+msgid "Zig-Zag abort: verify LineLen > 0"
+msgstr "Zygzak przerwany: sprawdź LineLen > 0"
+
+#: bCNC/plugins/zigzag.py:139
+msgid "Zig-Zag abort: verify Step > 0"
+msgstr "Zygzak przerwany: sprawdź Step > 0"
+
+#: bCNC/plugins/zigzag.py:143
+msgid "Zig-Zag abort: verify CornerRes >= 0"
+msgstr "Zygzak przerwany: sprawdź CornerRes >= 0"
+
+#: bCNC/plugins/zigzag.py:148
+msgid "Zig-Zag abort: depth must be minor or equal to zero"
+msgstr "Zygzak przerwany: głębokość musi być ≤ 0"
+
+#: bCNC/plugins/zigzag.py:158
+msgid "Generated: Zig-Zag"
+msgstr "Wygenerowano: zygzak"

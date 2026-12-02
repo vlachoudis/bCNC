@@ -91,7 +91,7 @@ def N_(message):
 
 LANGUAGES = {
     "": "<system>",
-    "cs": "\u010ce\u0161tina",
+    "cs": "Czech",
     "de": "Deutsch",
     "en": "English",
     "es": "Espa\u00f1ol",
@@ -100,7 +100,9 @@ LANGUAGES = {
     "ja": "Japanese",
     "kr": "Korean",
     "nl": "Nederlands",
+    "pl": "Polish",
     "pt_BR": "Brazilian - Portuguese",
+    "uk": "Ukrainian",
     "ru": "Russian",
     "zh_cn": "Simplified Chinese",
     "zh_tw": "Traditional Chinese",

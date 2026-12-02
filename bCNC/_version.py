@@ -75,15 +75,18 @@ __credits__ = (
     "@willadams William Adams"
 )
 __translations__ = (
+    "Czech - @harvie\n"
     "Dutch - @hypothermic\n"
     "French - @ThierryM\n"
     "German - @feistus, @SteveMoto\n"
     "Italian - @onekk\n"
     "Japanese - @stm32f1\n"
     "Korean - @jjayd\n"
+    "Polish - @harvie\n"
     "Portuguese - @moacirbmn \n"
     "Russian - @minithc\n"
     "Simplified Chinese - @Bluermen\n"
     "Spanish - @carlosgs\n"
-    "Traditional Chinese - @Engineer2Designer"
+    "Traditional Chinese - @Engineer2Designer\n"
+    "Ukrainian - @harvie"
 )
