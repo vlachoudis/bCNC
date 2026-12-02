@@ -90,6 +90,38 @@ class TestGRBL1(unittest.TestCase):
         self.assertIn("G0", CNC.vars["G"])
         self.assertIn("G54", CNC.vars["G"])
 
+    def test_tlo_single_value(self):
+        self.assertTrue(self.controller.parseBracketSquare("[TLO:1.500]"))
+        self.assertEqual(CNC.vars["TLO"], "1.500")
+
+    def test_tlo_grblhal_xyz(self):
+        # grblHAL reports TLO for all axes, Z is the last one (#1753)
+        self.assertTrue(
+            self.controller.parseBracketSquare("[TLO:0.100,0.200,1.500]"))
+        self.assertEqual(CNC.vars["TLO"], "1.500")
+
+    # Startup banner, controller autodetection between GRBL0 and GRBL1
+    def parseBanner(self, banner, controller):
+        selected = []
+        self.sender.controller = controller
+        self.sender.controllerSet = selected.append
+        self.sender._stop = False
+        self.assertTrue(self.controller.parseLine(banner, [], []))
+        return selected
+
+    def test_banner_grbl1(self):
+        self.assertEqual(
+            self.parseBanner("Grbl 1.1h ['$' for help]", "GRBL0"), ["GRBL1"])
+
+    def test_banner_grbl0(self):
+        self.assertEqual(
+            self.parseBanner("Grbl 0.9j ['$' for help]", "GRBL1"), ["GRBL0"])
+
+    def test_banner_without_version(self):
+        # Must not crash and must keep the selected controller (#1892)
+        self.assertEqual(
+            self.parseBanner("Grbl for ARM32 V1.1f.20170801", "GRBL1"), [])
+
     def test_override_set_feed_100(self):
         CNC.vars["_OvFeed"] = 100
         CNC.vars["OvFeed"] = 90
