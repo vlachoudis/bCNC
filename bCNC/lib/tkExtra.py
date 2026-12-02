@@ -1318,7 +1318,7 @@ class SearchListbox(ExListbox):
         if not self._items:
             for item in Listbox.get(self, 0, END):
                 self._items.append(str(item))
-            self._pos = range(len(self._items))
+            self._pos = list(range(len(self._items)))
 
         # if Search string is empty, fill the entire list
         if not search:
@@ -1327,7 +1327,7 @@ class SearchListbox(ExListbox):
                 if active == item:
                     activepos = i
                 Listbox.insert(self, END, item)
-            self._pos = range(len(self._items))
+            self._pos = list(range(len(self._items)))
 
         # Backspace removes one character then we need to expand the list
         elif backspace:
