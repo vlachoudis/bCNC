@@ -3,13 +3,21 @@ name: Screenshot
 on:
   push:
     branches: [master]
+    paths-ignore: ['**.md', 'flatpak/**', 'unittests/**']
   pull_request:
     branches: [master]
+    paths-ignore: ['**.md', 'flatpak/**', 'unittests/**']
   workflow_dispatch:
+
+# Don't waste runner time on superseded commits
+concurrency:
+  group: screenshot-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   screenshot:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     env:
       DISPLAY: ":99"
       LIBGL_ALWAYS_SOFTWARE: "1"
@@ -23,48 +31,73 @@ jobs:
           python-version: "3.13"
           cache: pip
 
-      - name: Install Xvfb, Mesa and ImageMagick
+      - name: Install Xvfb and Mesa (only if missing)
+        # The runner image usually ships these already; skip the slow
+        # apt-get update + install when everything is present.
         run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends \
-            xvfb \
-            libgl1 \
-            libglx-mesa0 \
-            libgl1-mesa-dri \
-            imagemagick \
-            fonts-dejavu-core
+          PKGS="xvfb libgl1 libglx-mesa0 libgl1-mesa-dri"
+          if dpkg -s $PKGS >/dev/null 2>&1; then
+            echo "All packages already installed"
+          else
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends $PKGS
+          fi
 
       - name: Install bCNC
         run: pip install -e .
 
       - name: Prepare user config
         # Fixed window size matching the virtual screen, and disable the
-        # first-run "check for updates" dialog.
+        # update check (lastcheck must be non-zero, otherwise it checks anyway).
         run: |
           cat > ~/.bCNC <<'EOF'
           [bCNC]
           width = 1280
           height = 800
+          lastcheck = 1
           checkinterval = 0
           EOF
-
-      - name: Start Xvfb
-        run: |
-          Xvfb :99 -screen 0 1280x800x24 +extension GLX +render -nolisten tcp &
-          sleep 2
 
       - name: Launch bCNC and take screenshot
         run: |
           mkdir -p screenshots
+          Xvfb :99 -screen 0 1280x800x24 +extension GLX +render -nolisten tcp &
           python -m bCNC "$PWD/tests/static/sample.gcode" > screenshots/bCNC.log 2>&1 &
           BCNC_PID=$!
-          sleep 20
-          if ! kill -0 "$BCNC_PID" 2>/dev/null; then
-            echo "bCNC exited prematurely:"
-            cat screenshots/bCNC.log
-            exit 1
-          fi
-          import -window root screenshots/bCNC.png
+          # Grab the screen until it is non-empty and unchanged for ~2 s
+          python - "$BCNC_PID" <<'EOF' || { cat screenshots/bCNC.log; exit 1; }
+          import os, sys, time
+          from PIL import ImageChops, ImageGrab
+
+          pid = int(sys.argv[1])
+          prev, stable, deadline = None, 0, time.time() + 90
+          while time.time() < deadline:
+              try:
+                  os.kill(pid, 0)
+              except OSError:
+                  sys.exit("bCNC exited prematurely")
+              try:
+                  img = ImageGrab.grab(xdisplay=os.environ["DISPLAY"])
+              except OSError:  # Xvfb not up yet
+                  time.sleep(0.5)
+                  continue
+              lo, hi = img.convert("L").getextrema()
+              blank = lo == hi
+              if not blank and prev is not None \
+                      and ImageChops.difference(img, prev).getbbox() is None:
+                  stable += 1
+                  if stable >= 4:
+                      img.save("screenshots/bCNC.png")
+                      print("Screenshot saved")
+                      sys.exit(0)
+              else:
+                  stable = 0
+              prev = img
+              time.sleep(0.5)
+          if prev is not None:
+              prev.save("screenshots/bCNC.png")
+          sys.exit("Timed out waiting for a stable screen")
+          EOF
           kill "$BCNC_PID" || true
           cat screenshots/bCNC.log
 
@@ -74,3 +107,4 @@ jobs:
         with:
           name: screenshot
           path: screenshots/
+          retention-days: 14
