@@ -2354,7 +2354,7 @@ class GCode:
                         if c in "XYZIJKR":  # Coordinates
                             newcmd.append(self.fmt(c, new[c] / self.cnc.unit))
                         # Motion
-                        elif c == "G" and int(cmd[1:]) in (0, 1, 2, 3):
+                        elif c == "G" and float(cmd[1:]) in (0, 1, 2, 3):
                             newcmd.append(f"G{int(self.cnc.gcode)}")
                         else:  # the rest leave unchanged
                             newcmd.append(cmd)
