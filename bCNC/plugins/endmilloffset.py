@@ -72,19 +72,14 @@ def pocket(
             path.convert2Lines(abs(diameter) / 10.0)
             if not block.operationTest("island"):
                 outpathslist.append(path)
-        # One offset pass per PocketIsland, each working on the paths and
-        # islands left by the previous one, until nothing is left to cut
-        newpathList = []
-        depth = 0
-        outpaths, islands = outpathslist, islandslist
-        while True:
-            MyPocket = PocketIsland(
+        def offsetPass(outpaths, islands, depth, overcuts):
+            return PocketIsland(
                 outpaths,
                 RecursiveDepth,
                 ProfileDir,
                 CutDir,
                 AdditionalCut,
-                Overcuts,
+                overcuts,
                 CustomRecursiveDepth,
                 ignoreIslands,
                 allowG1,
@@ -94,9 +89,21 @@ def pocket(
                 app,
                 islands,
             )
+
+        # One offset pass per PocketIsland, each working on the paths and
+        # islands left by the previous one, until nothing is left to cut
+        newpathList = []
+        depth = 0
+        outpaths, islands = outpathslist, islandslist
+        while True:
+            MyPocket = offsetPass(outpaths, islands, depth, Overcuts)
             if not MyPocket.getfullpath():
                 break
             newpathList.extend(MyPocket.getfullpath())
+            if depth == 0 and Overcuts:
+                # Overcut moves (only on the first pass) must not be offset
+                # into the next passes, continue from the plain contour
+                MyPocket = offsetPass(outpaths, islands, depth, False)
             outpaths = MyPocket.childrenOutpath
             islands = MyPocket.childrenIslands
             depth += 1
