@@ -142,10 +142,7 @@ class Tool(Plugin):
                     bid_block.append("S " + str(rpm))
                     bid_block.append(CNC.zsafe())
                     bid_block.append("F " + str(zfeed))
-                    bid_block.append("g0 x "
-                                     + str(info[0])
-                                     + " y "
-                                     + str(info[1]))
+                    bid_block.append(CNC.grapid(info[0], info[1]))
                     currentfeed = oldfeed = zfeed
                 else:
                     if info[4] >= 0:
@@ -156,24 +153,12 @@ class Tool(Plugin):
 
                     if segm[0][2] > surface and segm[1][2] >= surface:
                         bid_block.append(
-                            "g0 x "
-                            + str(info[0])
-                            + " y "
-                            + str(info[1])
-                            + " z "
-                            + str(info[2])
-                        )
+                            CNC.grapid(info[0], info[1], info[2]))
                     else:
                         if currentfeed != oldfeed:
                             bid_block.append("F " + str(currentfeed))
                         bid_block.append(
-                            "g1 x "
-                            + str(info[0])
-                            + " y "
-                            + str(info[1])
-                            + " z "
-                            + str(info[2])
-                        )
+                            CNC.gline(info[0], info[1], info[2]))
                     oldfeed = currentfeed
 
             bid_block.append(
