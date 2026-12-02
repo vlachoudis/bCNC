@@ -1,7 +1,6 @@
 # Author: @DodoLaSaumure Pierre KLein
 # Date: 9 feb 2021
 
-import sys
 from copy import deepcopy
 from tkinter import messagebox
 
@@ -73,23 +72,34 @@ def pocket(
             path.convert2Lines(abs(diameter) / 10.0)
             if not block.operationTest("island"):
                 outpathslist.append(path)
-        MyPocket = PocketIsland(
-            outpathslist,
-            RecursiveDepth,
-            ProfileDir,
-            CutDir,
-            AdditionalCut,
-            Overcuts,
-            CustomRecursiveDepth,
-            ignoreIslands,
-            allowG1,
-            diameter,
-            stepover,
-            0,
-            app,
-            islandslist,
-        )
-        newpathList = MyPocket.getfullpath()
+        # One offset pass per PocketIsland, each working on the paths and
+        # islands left by the previous one, until nothing is left to cut
+        newpathList = []
+        depth = 0
+        outpaths, islands = outpathslist, islandslist
+        while True:
+            MyPocket = PocketIsland(
+                outpaths,
+                RecursiveDepth,
+                ProfileDir,
+                CutDir,
+                AdditionalCut,
+                Overcuts,
+                CustomRecursiveDepth,
+                ignoreIslands,
+                allowG1,
+                diameter,
+                stepover,
+                depth,
+                app,
+                islands,
+            )
+            if not MyPocket.getfullpath():
+                break
+            newpathList.extend(MyPocket.getfullpath())
+            outpaths = MyPocket.childrenOutpath
+            islands = MyPocket.childrenIslands
+            depth += 1
         # concatenate newpath in a single list and split2contours
         if allowG1:
             MyFullPath = Path("Pocket")
@@ -155,7 +165,9 @@ class PocketIsland:
         maxdepthchoice = {
             "Single profile": 0,
             "Custom offset count": int(self.CustomRecursiveDepth - 1),
-            "Full pocket": 100,
+            # until nothing is left, the limit only guards against a
+            # geometry problem that never converges
+            "Full pocket": 100000,
         }
         profileDirChoice = {"inside": 1.0, "outside": -1.0}
         cutDirChoice = {False: 1.0, True: -1.0}
@@ -166,8 +178,6 @@ class PocketIsland:
             # outside the path
             self.profiledir = 1.0
         maxdepth = maxdepthchoice.get(self.RecursiveDepth, 0)
-        maxdepth = min(maxdepth, 999)
-        sys.setrecursionlimit(max(sys.getrecursionlimit(), maxdepth + 1))
         if depth > maxdepth:
             return None
         self.app.setStatus(
@@ -227,8 +237,6 @@ class PocketIsland:
         )
         self.getNewPathAndIslands()
         self.getPaths()
-        if len(self.CleanPath) > 0:
-            self.recurse()
 
     def eliminateOutsideIslands(self):
         self.insideIslandList = []
@@ -402,25 +410,6 @@ class PocketIsland:
             self.fullpath.extend(self.CleanPath)
         return self.CleanPath
 
-    def recurse(self):
-        pcket = PocketIsland(
-            self.childrenOutpath,
-            self.RecursiveDepth,
-            self.ProfileDir,
-            self.CutDir,
-            self.AdditionalCut,
-            self.Overcuts,
-            self.CustomRecursiveDepth,
-            self.ignoreIslands,
-            self.allowG1,
-            self.diameter,
-            self.stepover,
-            self.depth + 1,
-            self.app,
-            self.childrenIslands,
-        )
-        self.fullpath.extend(pcket.getfullpath())
-
     def getfullpath(self):
         return self.fullpath
 
@@ -451,8 +440,7 @@ class Tool(Plugin):
                 2,
                 _("Custom offset count"),
                 _(
-                    "Number of contours (Custom offset count) : indicates the number of contours if custom selected. MAX:"
-                    + str(sys.getrecursionlimit() - 1)
+                    "Number of contours (Custom offset count) : indicates the number of contours if custom selected."
                 ),
             ),
             (
