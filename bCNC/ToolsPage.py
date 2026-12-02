@@ -87,10 +87,6 @@ class _Base:
             return self.values.get("%s.%d" % (name, self.current), "")
 
     # ----------------------------------------------------------------------
-    def gcode(self):
-        return self.master.gcode
-
-    # ----------------------------------------------------------------------
     # Return a sorted list of all names
     # ----------------------------------------------------------------------
     def names(self):
