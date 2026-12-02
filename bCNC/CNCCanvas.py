@@ -4023,7 +4023,7 @@ class CNCCanvas(GLCanvas):
                         path = self.drawPath(block, cmd)
                         self._items[path] = i, j
                         block.addPath(path)
-                        if start and self.cnc.gcode in (1, 2, 3):
+                        if start and self.cnc.gcmd in (1, 2, 3):
                             # Mark as start the first non-rapid motion
                             block.startPath(self.cnc.x, self.cnc.y, self.cnc.z)
                             start = False
@@ -4040,7 +4040,7 @@ class CNCCanvas(GLCanvas):
         self.cnc.motionEnd()
         if xyz:
             self.cnc.pathLength(block, xyz)
-            if self.cnc.gcode in (1, 2, 3):
+            if self.cnc.gcmd in (1, 2, 3):
                 block.pathMargins(xyz)
                 self.cnc.pathMargins(block)
             
@@ -4049,12 +4049,12 @@ class CNCCanvas(GLCanvas):
             if block.enable:
                 flags |= FLAG_ENABLED
 
-                if self.cnc.gcode == 0 and self.draw_rapid:
+                if self.cnc.gcmd == 0 and self.draw_rapid:
                     xyz[0] = self._last
                 self._last = xyz[-1]
 
             else:
-                if self.cnc.gcode == 0:
+                if self.cnc.gcmd == 0:
                     return None                
 
             if block.color:
@@ -4063,7 +4063,7 @@ class CNCCanvas(GLCanvas):
             else:
                 fill = ENABLE_COLOR
 
-            if self.cnc.gcode == 0:
+            if self.cnc.gcmd == 0:
                 if self.draw_rapid:
                     if RAPID_COLOR != "":
                         fill = RAPID_COLOR

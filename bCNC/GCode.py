@@ -1013,10 +1013,10 @@ class GCode:
         # rapid move up = end of block
         if self._blocksExist:
             self.blocks[-1].append(line)
-        elif self.cnc.gcode == 0 and self.cnc.dz > 0.0:
+        elif self.cnc.gcmd == 0 and self.cnc.dz > 0.0:
             self.blocks[-1].append(line)
             self.blocks.append(Block())
-        elif self.cnc.gcode == 0 and len(self.blocks) == 1:
+        elif self.cnc.gcmd == 0 and len(self.blocks) == 1:
             self.blocks.append(Block())
             self.blocks[-1].append(line)
         else:
@@ -1192,7 +1192,7 @@ class GCode:
                 if cmds is None:
                     continue
                 self.cnc.motionStart(cmds)
-                if self.cnc.gcode == 1:  # line
+                if self.cnc.gcmd == 1:  # line
                     dxf.line(
                         self.cnc.x,
                         self.cnc.y,
@@ -1200,13 +1200,13 @@ class GCode:
                         self.cnc.yval,
                         name
                     )
-                elif self.cnc.gcode in (2, 3):  # arc
+                elif self.cnc.gcmd in (2, 3):  # arc
                     xc, yc = self.cnc.motionCenter()
                     sphi = math.atan2(self.cnc.y - yc, self.cnc.x - xc)
                     ephi = math.atan2(self.cnc.yval - yc, self.cnc.xval - xc)
                     if ephi <= sphi + 1e-10:
                         ephi += 2.0 * math.pi
-                    if self.cnc.gcode == 2:
+                    if self.cnc.gcmd == 2:
                         dxf.arc(
                             xc,
                             yc,
@@ -1359,7 +1359,7 @@ class GCode:
                     continue
                 self.cnc.motionStart(cmds)
 
-                if self.cnc.gcode == 0:  # rapid line (move)
+                if self.cnc.gcmd == 0:  # rapid line (move)
                     svgpath += svgLine(
                         scale, self.cnc.xval, -self.cnc.yval, "M")
                 else:
@@ -1367,10 +1367,10 @@ class GCode:
                     if firstx is None:
                         firstx, firsty = self.cnc.x, self.cnc.y
 
-                if self.cnc.gcode == 1:  # line
+                if self.cnc.gcmd == 1:  # line
                     svgpath += svgLine(scale, self.cnc.xval, -self.cnc.yval)
 
-                elif self.cnc.gcode in (2, 3):  # arc
+                elif self.cnc.gcmd in (2, 3):  # arc
                     xc, yc = self.cnc.motionCenter()
 
                     # In case of full circle, we need to split circle
@@ -1385,7 +1385,7 @@ class GCode:
                         midy = self.cnc.y + (yc - self.cnc.y) * 2
                         svgpath += svgArc(
                             scale,
-                            self.cnc.gcode,
+                            self.cnc.gcmd,
                             self.cnc.rval,
                             self.cnc.x,
                             -self.cnc.y,
@@ -1397,7 +1397,7 @@ class GCode:
                     # Finish arc
                     svgpath += svgArc(
                         scale,
-                        self.cnc.gcode,
+                        self.cnc.gcmd,
                         self.cnc.rval,
                         midx,
                         -midy,
@@ -1485,17 +1485,17 @@ class GCode:
                 continue
             self.cnc.motionStart(cmds)
             end = Vector(self.cnc.xval, self.cnc.yval)
-            if self.cnc.gcode == 0:  # rapid move (new block)
+            if self.cnc.gcmd == 0:  # rapid move (new block)
                 if path:
                     paths.append(path)
                     path = Path(block.name())
-            elif self.cnc.gcode == 1:  # line
+            elif self.cnc.gcmd == 1:  # line
                 if self.cnc.dx != 0.0 or self.cnc.dy != 0.0:
                     path.append(Segment(1, start, end))
-            elif self.cnc.gcode in (2, 3):  # arc
+            elif self.cnc.gcmd in (2, 3):  # arc
                 xc, yc = self.cnc.motionCenter()
                 center = Vector(xc, yc)
-                path.append(Segment(self.cnc.gcode, start, end, center))
+                path.append(Segment(self.cnc.gcmd, start, end, center))
             self.cnc.motionEnd()
             start = end
         if path:
@@ -2118,7 +2118,7 @@ class GCode:
 
             self.cnc.motionStart(cmds)
             # G53 moves are in machine coordinates, never autolevel them
-            if (autolevel and self.cnc.gcode in (0, 1, 2, 3)
+            if (autolevel and self.cnc.gcmd in (0, 1, 2, 3)
                     and self.cnc.mval == 0
                     and "G53" not in [c.upper() for c in cmds]):
                 xyz = self.cnc.motionPath()
@@ -2133,7 +2133,7 @@ class GCode:
                                 ("G", "X", "Y", "Z", "I", "J", "K", "R")):
                             extra += c
                     x1, y1, z1 = xyz[0]
-                    if self.cnc.gcode == 0:
+                    if self.cnc.gcmd == 0:
                         g = 0
                     else:
                         g = 1
@@ -2242,7 +2242,7 @@ class GCode:
 
                 exclude = (
                     xyz[0][0] == xyz[1][0] and xyz[0][1] == xyz[1][1]
-                ) or (exclude_rapid and self.cnc.gcode == 0)
+                ) or (exclude_rapid and self.cnc.gcmd == 0)
 
                 for i in range(len(xyz) - 1):
                     A, B = xyz[i], xyz[i + 1]
@@ -2355,7 +2355,7 @@ class GCode:
                             newcmd.append(self.fmt(c, new[c] / self.cnc.unit))
                         # Motion
                         elif c == "G" and float(cmd[1:]) in (0, 1, 2, 3):
-                            newcmd.append(f"G{int(self.cnc.gcode)}")
+                            newcmd.append(f"G{int(self.cnc.gcmd)}")
                         else:  # the rest leave unchanged
                             newcmd.append(cmd)
                         present += c
@@ -2483,8 +2483,8 @@ class GCode:
             if axis in new:
                 new[axis] = -new[axis]
                 changed = True
-        if self.cnc.gcode in (2, 3):  # Change  2<->3
-            self.cnc.gcode = 5 - self.cnc.gcode
+        if self.cnc.gcmd in (2, 3):  # Change  2<->3
+            self.cnc.gcmd = 5 - self.cnc.gcmd
             changed = True
         return changed
 
@@ -2497,8 +2497,8 @@ class GCode:
             if axis in new:
                 new[axis] = -new[axis]
                 changed = True
-        if self.cnc.gcode in (2, 3):  # Change  2<->3
-            self.cnc.gcode = 5 - self.cnc.gcode
+        if self.cnc.gcmd in (2, 3):  # Change  2<->3
+            self.cnc.gcmd = 5 - self.cnc.gcmd
             changed = True
         return changed
 
@@ -2639,7 +2639,7 @@ class GCode:
 
                 # FIXME append feed on cut commands. It will be obsolete
                 # in grbl v1.0
-                if CNC.appendFeed and self.cnc.gcode in (1, 2, 3):
+                if CNC.appendFeed and self.cnc.gcmd in (1, 2, 3):
                     # Check is not existing in cmds
                     for c in cmds:
                         if c[0] in ("f", "F"):
@@ -2649,7 +2649,7 @@ class GCode:
                             self.fmt("F", self.cnc.feed / self.cnc.unit))
 
                 # G53 moves are in machine coordinates, never autolevel them
-                if (autolevel and self.cnc.gcode in (0, 1, 2, 3)
+                if (autolevel and self.cnc.gcmd in (0, 1, 2, 3)
                         and self.cnc.mval == 0
                         and "G53" not in [c.upper() for c in cmds]):
                     xyz = self.cnc.motionPath()
@@ -2672,7 +2672,7 @@ class GCode:
                             ):
                                 extra += c
                         x1, y1, z1 = xyz[0]
-                        if self.cnc.gcode == 0:
+                        if self.cnc.gcmd == 0:
                             g = 0
                         else:
                             g = 1
@@ -2696,7 +2696,7 @@ class GCode:
                 else:
                     # FIXME expansion policy here variable needed
                     # Canned cycles
-                    if CNC.drillPolicy == 1 and self.cnc.gcode in (
+                    if CNC.drillPolicy == 1 and self.cnc.gcmd in (
                         81,
                         82,
                         83,

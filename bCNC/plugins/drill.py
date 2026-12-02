@@ -114,10 +114,10 @@ def apply_drill(
                 elif gcode.cnc.dz > 0.0:
                     # retract
                     pass
-                elif gcode.cnc.gcode == 0:
+                elif gcode.cnc.gcmd == 0:
                     # add all rapid movements
                     lines.append(line)
-                elif gcode.cnc.gcode == 1:
+                elif gcode.cnc.gcmd == 1:
                     # ignore normal movements
                     pass
                 gcode.cnc.motionEnd()

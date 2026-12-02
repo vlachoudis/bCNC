@@ -334,7 +334,7 @@ class CNC:
         self.absolute = True  # G90/G91     absolute/relative motion
         self.arcabsolute = False  # G90.1/G91.1 absolute/relative arc
         self.retractz = True  # G98/G99     retract to Z or R
-        self.gcode = None
+        self.gcmd = None
         self.plane = XY
         self.feed = 0  # Actual gcode feed rate (not to confuse with cutfeed
         self.totalLength = 0.0
@@ -769,7 +769,7 @@ class CNC:
 
                 elif gcode == 80:
                     # turn off canned cycles
-                    self.gcode = None
+                    self.gcmd = None
                     self.dz = 0
                     self.zval = self.z
 
@@ -795,7 +795,7 @@ class CNC:
                     self.retractz = False
 
                 else:
-                    self.gcode = gcode
+                    self.gcmd = gcode
 
             elif c == "I":
                 self.ival = value * self.unit
@@ -872,7 +872,7 @@ class CNC:
                 OC = math.sqrt(self.rval**2 - AB**2 / 4.0)
             except Exception:
                 OC = 0.0
-            if self.gcode == 2:
+            if self.gcmd == 2:
                 OC = -OC  # CW
             if AB != 0.0:
                 return Cx - OC * ABy / AB, Cy + OC * ABx / AB
@@ -900,7 +900,7 @@ class CNC:
         xyz = []
 
         # Execute g-code
-        if self.gcode in (0, 1):  # fast move or line
+        if self.gcmd in (0, 1):  # fast move or line
             if (
                 self.xval - self.x != 0.0
                 or self.yval - self.y != 0.0
@@ -909,7 +909,7 @@ class CNC:
                 xyz.append((self.x, self.y, self.z))
                 xyz.append((self.xval, self.yval, self.zval))
 
-        elif self.gcode in (2, 3):  # CW=2,CCW=3 circle
+        elif self.gcmd in (2, 3):  # CW=2,CCW=3 circle
             xyz.append((self.x, self.y, self.z))
             uc, vc = self.motionCenter()
 
@@ -919,7 +919,7 @@ class CNC:
             end = (self.xval, self.yval, self.zval)
             u0, v0, w0 = (start[i] for i in axes)
             u1, v1, w1 = (end[i] for i in axes)
-            ccw = (self.gcode == 3) != (self.plane == XZ)  # XZ plane is mirrored
+            ccw = (self.gcmd == 3) != (self.plane == XZ)  # XZ plane is mirrored
             phi0 = math.atan2(v0 - vc, u0 - uc)
             phi1 = math.atan2(v1 - vc, u1 - uc)
             try:
@@ -953,10 +953,10 @@ class CNC:
 
             xyz.append((self.xval, self.yval, self.zval))
 
-        elif self.gcode == 4:  # Dwell
+        elif self.gcmd == 4:  # Dwell
             self.totalTime = self.pval
 
-        elif self.gcode in (81, 82, 83, 85, 86, 89):  # Canned cycles
+        elif self.gcmd in (81, 82, 83, 85, 86, 89):  # Canned cycles
             # FIXME Assuming only on plane XY
             if self.absolute:
                 # FIXME is it correct?
@@ -998,7 +998,7 @@ class CNC:
     # move to end position
     # ----------------------------------------------------------------------
     def motionEnd(self):
-        if self.gcode in (0, 1, 2, 3):
+        if self.gcmd in (0, 1, 2, 3):
             self.x = self.xval
             self.y = self.yval
             self.z = self.zval
@@ -1006,10 +1006,10 @@ class CNC:
             self.dy = 0
             self.dz = 0
 
-            if self.gcode >= 2:  # reset at the end
+            if self.gcmd >= 2:  # reset at the end
                 self.rval = self.ival = self.jval = self.kval = 0.0
 
-        elif self.gcode in (28, 30, 92):
+        elif self.gcmd in (28, 30, 92):
             self.x = 0.0
             self.y = 0.0
             self.z = 0.0
@@ -1018,7 +1018,7 @@ class CNC:
             self.dz = 0
 
         # FIXME L is not taken into account for repetitions!!!
-        elif self.gcode in (81, 82, 83):
+        elif self.gcmd in (81, 82, 83):
             # FIXME Assuming only on plane XY
             if self.absolute:
                 self.lval = 1
@@ -1054,13 +1054,13 @@ class CNC:
             )
             p = i
 
-        if self.gcode == 0:
+        if self.gcmd == 0:
             # FIXME calculate the correct time with the feed direction
             # and acceleration
             block.time += length / self.feedmax_x
             self.totalTime += length / self.feedmax_x
             block.rapid += length
-        elif ((self.gcode == 1 or self.gcode == 2 or self.gcode == 3)
+        elif ((self.gcmd == 1 or self.gcmd == 2 or self.gcmd == 3)
               and self.feed > 0):
             block.time += length / self.feed
             self.totalTime += length / self.feed
@@ -1259,7 +1259,7 @@ class CNC:
             retract = clearz
             drill = clearz + self.dz
 
-        if self.gcode == 83:  # peck drilling
+        if self.gcmd == 83:  # peck drilling
             peck = self.qval
         else:
             peck = 100000.0  # a large value
@@ -1290,14 +1290,14 @@ class CNC:
                     CNC.gline(z=z / self.unit, f=self.feed / self.unit))
 
             # 82=dwell, 86=boring-stop, 89=boring-dwell
-            if self.gcode in (82, 86, 89):
+            if self.gcmd in (82, 86, 89):
                 lines.append(CNC._gcode(4, p=self.pval))
 
-                if self.gcode == 86:
+                if self.gcmd == 86:
                     lines.append("M5")  # stop spindle???
 
             # Move to original position
-            if self.gcode in (85, 89):  # boring cycle
+            if self.gcmd in (85, 89):  # boring cycle
                 z = retract
                 lines.append(
                     CNC.gline(z=z / self.unit, f=self.feed / self.unit))
@@ -1305,7 +1305,7 @@ class CNC:
             z = clearz
             lines.append(CNC.grapid(z=z / self.unit))
 
-            if self.gcode == 86:
+            if self.gcmd == 86:
                 lines.append("M3")  # restart spindle???
         return lines
 
