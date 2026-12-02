@@ -2229,14 +2229,17 @@ class ToolFrame(CNCRibbon.PageFrame):
 
     # -----------------------------------------------------------------------
     def setProbeParams(self, dummy=None):
-        print("probe chg handler")
-        CNC.vars["toolchangex"] = float(self.changeX.get())
-        CNC.vars["toolchangey"] = float(self.changeY.get())
-        CNC.vars["toolchangez"] = float(self.changeZ.get())
-        CNC.vars["toolprobex"] = float(self.probeX.get())
-        CNC.vars["toolprobey"] = float(self.probeY.get())
-        CNC.vars["toolprobez"] = float(self.probeZ.get())
-        CNC.vars["tooldistance"] = float(self.probeDistance.get())
+        try:
+            CNC.vars["toolchangex"] = float(self.changeX.get())
+            CNC.vars["toolchangey"] = float(self.changeY.get())
+            CNC.vars["toolchangez"] = float(self.changeZ.get())
+            CNC.vars["toolprobex"] = float(self.probeX.get())
+            CNC.vars["toolprobey"] = float(self.probeY.get())
+            CNC.vars["toolprobez"] = float(self.probeZ.get())
+            CNC.vars["tooldistance"] = float(self.probeDistance.get())
+        except ValueError:
+            # Incomplete number while typing (e.g. "-" or "")
+            return
 
     # -----------------------------------------------------------------------
     def getChange(self):
