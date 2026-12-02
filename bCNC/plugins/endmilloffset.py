@@ -75,7 +75,7 @@ def pocket(
             path.convert2Lines(abs(diameter) / 10.0)
             if not block.operationTest("island"):
                 outpathslist.append(path)
-        def offsetPass(outpaths, islands, depth, overcuts):
+        def offsetPass(outpaths, islands, depth, overcuts, step=stepover):
             return PocketIsland(
                 outpaths,
                 RecursiveDepth,
@@ -87,7 +87,7 @@ def pocket(
                 ignoreIslands,
                 allowG1,
                 diameter,
-                stepover,
+                step,
                 depth,
                 app,
                 islands,
@@ -105,13 +105,18 @@ def pocket(
             contours = [p for p in getattr(MyPocket, "CleanPath", [])
                         if p.name != "SegPath"]
             if previous and RecursiveDepth == "Full pocket":
-                # Where fronts met, the offsets cancelled each other out
-                # between the previous contours: clear the gap left there
-                # with a line along its middle, before the next pass
+                # Where two fronts met, their offsets cancelled each other
+                # out and left a gap up to two stepovers wide between the
+                # previous contours: clear it with the same pass at half
+                # the stepover, where the full one is missing
+                half = offsetPass(outpaths, islands, depth, False,
+                                  stepover / 2.0)
                 pieces.extend(
                     (2 * depth - 1, path)
-                    for path in medialLines(previous, contours,
-                                            diameter * stepover, diameter))
+                    for path in halfPassGaps(
+                        [p for p in getattr(half, "CleanPath", [])
+                         if p.name != "SegPath"],
+                        contours, diameter * stepover, diameter))
             if not level:
                 break
             pieces.extend(
@@ -155,86 +160,61 @@ def pocket(
 
 
 # ----------------------------------------------------------------------------
-# Lines along the middle of the gaps left between two fronts of contours.
-#
-# When two fronts of offset contours approach each other (from two islands,
-# or an island and the outer profile), their next offsets overlap and
-# cancel each other out, leaving a gap up to two stepovers wide without any
-# pass in it. Find the points of the contours that the next pass does not
-# come within a stepover of, pair each with the nearest point across the gap
-# on the opposite front and cut along the midpoints (an approximation of the
-# medial axis / Voronoi line of the gap).
+# Parts of the half stepover pass farther than 3/4 of a stepover from the
+# next full pass: there the full offsets of two fronts cancelled each other
+# out. Exact distances to the segments of the next pass; the half pass is
+# split into pieces of at most half a stepover (arcs stay arcs) to decide.
 # ----------------------------------------------------------------------------
-def medialLines(contours, nextContours, step, minlength):
-    h = step / 4.0  # sampling distance
-    P, cid, pos, L = _samplePaths(contours, h)
-    if len(P) < 2:
-        return []
+def halfPassGaps(half, nextContours, step, minlength):
+    far = 0.75 * step
+    segments = [seg for path in nextContours for seg in path]
+    boxes = numpy.array([
+        (min(seg.A[0], seg.B[0]), max(seg.A[0], seg.B[0]),
+         min(seg.A[1], seg.B[1]), max(seg.A[1], seg.B[1]))
+        if seg.type == Segment.LINE else
+        (seg.C[0] - seg.radius, seg.C[0] + seg.radius,
+         seg.C[1] - seg.radius, seg.C[1] + seg.radius)
+        for seg in segments]).reshape(-1, 4)
 
-    # points of the contours not reached by the next pass
-    far = step * 1.05
-    Q = _samplePaths(nextContours, h)[0]
-    gap = _nearestDistance(P, Q, far) > far
-    idx = numpy.flatnonzero(gap)
-    if not len(idx):
-        return []
+    def isFar(P):
+        near = numpy.flatnonzero(
+            (boxes[:, 0] - far < P[0]) & (P[0] < boxes[:, 1] + far)
+            & (boxes[:, 2] - far < P[1]) & (P[1] < boxes[:, 3] + far))
+        return all(segments[k].distance(P) >= far for k in near)
 
-    # pair them with the nearest point across the gap, take the midpoint
-    width = 2.0 * step * 1.05
-    grid = _Grid(P, width / 2.0)
-    mids = []
-    for n, near in grid.query(P[idx], 2):
-        i = idx[n]
-        d = numpy.hypot(*(P[near] - P[i]).T)
-        # exclude the neighbourhood on the same contour (corners)
-        along = numpy.abs(pos[near] - pos[i])
-        along = numpy.minimum(along, L[cid[near]] - along)
-        d[(cid[near] == cid[i]) & (along <= 2.0 * d)] = numpy.inf
-        if len(d) and d.min() < width:
-            mids.append((P[i] + P[near[numpy.argmin(d)]]) / 2.0)
-    if not mids:
-        return []
-    M = numpy.array(mids)
-    M = M[_inside(M, [P[cid == k] for k in range(len(L))])]  # safe for tool
+    result = []
+    for path in half:
+        runs = []
+        current = None
+        for seg in path:
+            for piece in _splitSegment(seg, step / 2.0):
+                if isFar(piece.midPoint()):
+                    if current is None:
+                        current = Path("Gap")
+                        runs.append(current)
+                    current.append(piece)
+                else:
+                    current = None
+        # a closed path may start in the middle of a run
+        if (len(runs) > 1 and path.isClosed()
+                and eq(runs[-1][-1].B, runs[0][0].A, EPSV)):
+            runs[-1].extend(runs[0])
+            del runs[0]
+        result.extend(run for run in runs if run.length() >= minlength)
+    return result
 
-    # drop the duplicates from the other side of the gap
-    grid = _Grid(M, h)
-    keep = numpy.ones(len(M), bool)
-    for n, near in grid.query(M, 1):
-        if keep[n]:
-            close = near[(near > n)
-                         & (numpy.hypot(*(M[near] - M[n]).T) < 0.7 * h)]
-            keep[close] = False
-    M = M[keep]
 
-    # chain the points into lines, starting from line ends
-    grid = _Grid(M, 2.5 * h)
-    neighbours = [near[(near != n)
-                       & (numpy.hypot(*(M[near] - M[n]).T) < 2.5 * h)]
-                  for n, near in grid.query(M, 1)]
-    left = numpy.ones(len(M), bool)
-    paths = []
-    while left.any():
-        free = numpy.flatnonzero(left)
-        n = free[numpy.argmin([left[neighbours[k]].sum() for k in free])]
-        line = [n]
-        left[n] = False
-        while True:
-            near = neighbours[line[-1]]
-            near = near[left[near]]
-            if not len(near):
-                break
-            n = near[numpy.argmin(numpy.hypot(*(M[near] - M[line[-1]]).T))]
-            line.append(n)
-            left[n] = False
-        if len(line) < 2:
-            continue
-        path = Path("Medial")
-        for a, b in zip(line, line[1:]):
-            path.append(Segment(Segment.LINE, Vector(*M[a]), Vector(*M[b])))
-        if path.length() >= minlength:  # ignore tiny bits
-            paths.append(path.mergeLines(h / 10.0))
-    return paths
+# Split a segment into equal pieces of at most maxlen
+def _splitSegment(seg, maxlen):
+    n = max(1, int(seg.length() / maxlen) + 1)
+    rest = deepcopy(seg)
+    for k in range(n, 1, -1):
+        second = rest.split(rest.distPoint(rest.length() / k))
+        if second is None:
+            break
+        yield rest
+        rest = second
+    yield rest
 
 
 # Sample closed paths every h: points, path index, position along the path
@@ -310,22 +290,6 @@ def _nearestDistance(P, Q, cell, qcells=None):
             d2 = ((P[mine][:, None, :] - near[None, :, :]) ** 2).sum(-1)
             result[mine] = numpy.sqrt(d2.min(1))
     return result
-
-
-# Points bucketed in square cells, to find the near ones quickly
-class _Grid:
-    def __init__(self, points, cell):
-        self.cell = cell
-        self.cells = {}
-        for n, key in enumerate(map(tuple, numpy.floor(points / cell).astype(int))):
-            self.cells.setdefault(key, []).append(n)
-
-    # yield (index, indices of points in the cells up to r cells around)
-    def query(self, points, r):
-        for n, (x, y) in enumerate(numpy.floor(points / self.cell).astype(int)):
-            near = [k for dx in range(-r, r + 1) for dy in range(-r, r + 1)
-                    for k in self.cells.get((x + dx, y + dy), ())]
-            yield n, numpy.array(near, int)
 
 
 # ----------------------------------------------------------------------------
