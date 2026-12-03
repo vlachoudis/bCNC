@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 13:46+0100\n"
+"POT-Creation-Date: 2026-12-03 17:18+0100\n"
 "PO-Revision-Date: 2022-07-19 20:25+0200\n"
 "Last-Translator: @SteveMoto [GitHub]\n"
 "Language-Team: \n"
@@ -19,40 +19,40 @@ msgstr ""
 "Plural-Forms: nplurals=1; plural=0;\n"
 "X-Generator: Poedit 3.0.1\n"
 
-#: bCNC/bmain.py:104
+#: bCNC/bmain.py:105
 msgid "All accepted"
 msgstr "모두 승인되었습니다."
 
-#: bCNC/bmain.py:118 bCNC/bmain.py:2113
+#: bCNC/bmain.py:119 bCNC/bmain.py:2116
 msgid "G-Code"
 msgstr "G-Code"
 
-#: bCNC/bmain.py:119
+#: bCNC/bmain.py:120
 msgid "G-Code clean"
 msgstr "G-Code 정리"
 
-#: bCNC/bmain.py:122 bCNC/ProbePage.py:112 bCNC/ProbePage.py:120
+#: bCNC/bmain.py:124 bCNC/ProbePage.py:112 bCNC/ProbePage.py:120
 #: bCNC/ProbePage.py:539 bCNC/ProbePage.py:627
 msgid "Probe"
 msgstr "조사"
 
-#: bCNC/bmain.py:123 bCNC/ProbePage.py:676 bCNC/ProbePage.py:821
+#: bCNC/bmain.py:125 bCNC/ProbePage.py:676 bCNC/ProbePage.py:821
 msgid "Orient"
 msgstr "방향"
 
-#: bCNC/bmain.py:125 bCNC/EditorPage.py:106
+#: bCNC/bmain.py:127 bCNC/EditorPage.py:106
 msgid "All"
 msgstr "전체"
 
-#: bCNC/bmain.py:191
+#: bCNC/bmain.py:193
 msgid "Controller buffer fill"
 msgstr "컨트롤러 버퍼 채우기"
 
-#: bCNC/bmain.py:204 bCNC/ControlPage.py:263
+#: bCNC/bmain.py:206 bCNC/ControlPage.py:263
 msgid "Command:"
 msgstr "명령어:"
 
-#: bCNC/bmain.py:220
+#: bCNC/bmain.py:222
 msgid ""
 "MDI Command line: Accept g-code commands or macro commands (RESET/HOME...) "
 "or editor commands (move,inkscape, round...) [Space or Ctrl-Space]"
@@ -60,19 +60,30 @@ msgstr ""
 "MDI 명령 줄 : g- 코드 명령이나 매크로 명령 (RESET / HOME ...) 또는 편집기 명"
 "령 (move, inkscape, round ...)을 받아들입니다. [Space or Ctrl-Space] "
 
-#: bCNC/bmain.py:619
+#: bCNC/bmain.py:282
+msgid "bCNC configuration"
+msgstr ""
+
+#: bCNC/bmain.py:283
+#, python-brace-format
+msgid ""
+"The following pages \"{}\" are found in your bCNC config file, which are "
+"either spelled wrongly or no longer exist in bCNC"
+msgstr ""
+
+#: bCNC/bmain.py:621
 msgid "Running"
 msgstr "실행중"
 
-#: bCNC/bmain.py:620
+#: bCNC/bmain.py:622
 msgid "CNC is currently running, please stop it before."
 msgstr "CNC가 현재 실행 중입니다. 전에 중지하십시오. "
 
-#: bCNC/bmain.py:688
+#: bCNC/bmain.py:690
 msgid "python serial missing"
 msgstr "파이선 시리얼 누락"
 
-#: bCNC/bmain.py:690
+#: bCNC/bmain.py:692
 msgid ""
 "ERROR: Please install the python pyserial module\n"
 "Windows:\n"
@@ -90,12 +101,12 @@ msgstr ""
 "또는 yum은 python-serial을 설치합니다.\n"
 "또는 dnf python-pyserial을 설치하십시오."
 
-#: bCNC/bmain.py:837
+#: bCNC/bmain.py:839
 #, fuzzy, python-brace-format
 msgid "About {} v{}"
 msgstr "{}에 관하여"
 
-#: bCNC/bmain.py:865
+#: bCNC/bmain.py:867
 msgid ""
 "bCNC/\tAn advanced fully featured\n"
 "\tg-code sender for GRBL."
@@ -103,107 +114,123 @@ msgstr ""
 "bCNC / 고급 기능\n"
 "GRBL 용 g-code 발신자."
 
-#: bCNC/bmain.py:1062 bCNC/bmain.py:1286 bCNC/bmain.py:2180
-#: bCNC/FilePage.py:257 bCNC/Updates.py:127 bCNC/Utils.py:557
+#: bCNC/bmain.py:1043
+msgid "last change:"
+msgstr ""
+
+#: bCNC/bmain.py:1064 bCNC/bmain.py:1288 bCNC/bmain.py:2191
+#: bCNC/FilePage.py:257 bCNC/Updates.py:135 bCNC/Utils.py:556
 msgid "Close"
 msgstr "닫기"
 
-#: bCNC/bmain.py:1099 bCNC/EditorPage.py:730
+#: bCNC/bmain.py:1101 bCNC/EditorPage.py:730
 msgid "Statistics"
 msgstr "통계 "
 
-#: bCNC/bmain.py:1120
+#: bCNC/bmain.py:1122
 msgid "Enabled GCode"
 msgstr "가능한 GCode "
 
-#: bCNC/bmain.py:1125 bCNC/bmain.py:1206
+#: bCNC/bmain.py:1127 bCNC/bmain.py:1208
 msgid "Margins X:"
 msgstr "X 여백: "
 
-#: bCNC/bmain.py:1161 bCNC/bmain.py:1242
+#: bCNC/bmain.py:1163 bCNC/bmain.py:1244
 msgid "# Blocks:"
 msgstr "# 블락들: "
 
-#: bCNC/bmain.py:1170 bCNC/bmain.py:1256
+#: bCNC/bmain.py:1172 bCNC/bmain.py:1258
 msgid "Length:"
 msgstr "길이: "
 
-#: bCNC/bmain.py:1179
+#: bCNC/bmain.py:1181
 msgid "Rapid:"
 msgstr "빠른: "
 
-#: bCNC/bmain.py:1188 bCNC/bmain.py:1267
+#: bCNC/bmain.py:1190 bCNC/bmain.py:1269
 msgid "Time:"
 msgstr "속도: "
 
-#: bCNC/bmain.py:1201
+#: bCNC/bmain.py:1203
 msgid "All GCode"
 msgstr "모든 GCode "
 
-#: bCNC/bmain.py:1517
+#: bCNC/bmain.py:1519
 msgid "Evaluation error"
 msgstr "평가 오류"
 
-#: bCNC/bmain.py:1663 bCNC/EditorPage.py:474
+#: bCNC/bmain.py:1557
+msgid "Feed appending turned on"
+msgstr ""
+
+#: bCNC/bmain.py:1558
+msgid "Feed appending turned off"
+msgstr ""
+
+#: bCNC/bmain.py:1563
+msgid "Message"
+msgstr ""
+
+#: bCNC/bmain.py:1665 bCNC/EditorPage.py:474
 msgid "Optimize"
 msgstr "최적화 "
 
-#: bCNC/bmain.py:1664
+#: bCNC/bmain.py:1666
 msgid "Please select the blocks of gcode you want to optimize."
 msgstr "최적화 할 gcode 블록을 선택하십시오."
 
-#: bCNC/bmain.py:1759
+#: bCNC/bmain.py:1761
 #, fuzzy, python-brace-format
 msgid "EndMill: {} {}"
 msgstr "엔드밀: {} {:g} "
 
-#: bCNC/bmain.py:1777
+#: bCNC/bmain.py:1780
 #, fuzzy, python-brace-format
 msgid "Invalid user command {}"
 msgstr "무효한 유저 커맨드 {}"
 
-#: bCNC/bmain.py:1841
+#: bCNC/bmain.py:1844
 msgid "Nothing to do"
 msgstr "할 것이 아무것도 없습니다."
 
-#: bCNC/bmain.py:1842
+#: bCNC/bmain.py:1845
 #, fuzzy
 msgid "Operation requires some gcode to be selected"
 msgstr "{} 작업을 수행하려면 일부 gcode를 선택해야합니다."
 
-#: bCNC/bmain.py:1852
+#: bCNC/bmain.py:1855
 msgid "Operation error"
 msgstr "작동 오류 "
 
-#: bCNC/bmain.py:1971
+#: bCNC/bmain.py:1974
 msgid "Open file"
 msgstr "파일 열기"
 
-#: bCNC/bmain.py:1992
+#: bCNC/bmain.py:1995
 msgid "Save file"
 msgstr "파일 저장하기"
 
-#: bCNC/bmain.py:2004
+#: bCNC/bmain.py:2007
 msgid "File modified"
 msgstr "변경된 파일"
 
-#: bCNC/bmain.py:2005
+#: bCNC/bmain.py:2008
 msgid "Gcode was modified do you want to save it first?"
 msgstr "Gcode가 수정 되었습니다. 먼저 저장 하시겠습니까?"
 
-#: bCNC/bmain.py:2016
+#: bCNC/bmain.py:2019
 msgid "Probe File modified"
 msgstr "프로브 파일 수정 됨"
 
-#: bCNC/bmain.py:2017
+#: bCNC/bmain.py:2020
 msgid "Probe was modified do you want to save it first?"
 msgstr "프로브가 수정 되었습니다. 먼저 저장 하시겠습니까?"
 
-#: bCNC/bmain.py:2043
+#: bCNC/bmain.py:2046
 msgid "Existing Autolevel"
 msgstr "존재하는 자동레벨"
 
-#: bCNC/bmain.py:2044
+#: bCNC/bmain.py:2047
 msgid ""
 "Autolevel/probe information already exists.\n"
 "Delete it?"
@@ -211,35 +238,40 @@ msgstr ""
 "자동레벨/프로브 정보가 이미 존재합니다.\n"
 "삭제하겠습니까?"
 
-#: bCNC/bmain.py:2050
+#: bCNC/bmain.py:2053
 #, fuzzy, python-brace-format
 msgid "Loading: {} ..."
 msgstr "로딩: {} ..."
 
-#: bCNC/bmain.py:2072
+#: bCNC/bmain.py:2075
 #, fuzzy, python-brace-format
 msgid "'{}' reloaded at '{}'"
 msgstr "'{}'이 (가) '{}'에서 다시로드되었습니다."
 
-#: bCNC/bmain.py:2076
+#: bCNC/bmain.py:2079
 #, fuzzy, python-brace-format
 msgid "'{}' loaded"
 msgstr "'{}'가 로드되었습니다."
 
-#: bCNC/bmain.py:2085
+#: bCNC/bmain.py:2088
 #, fuzzy, python-brace-format
 msgid "'{}' saved"
 msgstr "'{}'가 저장되었습니다."
 
-#: bCNC/bmain.py:2108
+#: bCNC/bmain.py:2111
 msgid "Import Gcode/DXF file"
 msgstr "Gcode / DXF 파일 가져 오기"
 
-#: bCNC/bmain.py:2150
+#: bCNC/bmain.py:2135 bCNC/Sender.py:358
+msgid "Gerber import"
+msgstr ""
+
+#: bCNC/bmain.py:2161 bCNC/CNCCanvas.py:4591 bCNC/CNCCanvas.py:4622
+#: bCNC/CNCCanvas.py:4627 bCNC/CNCCanvas.py:4632
 msgid "Warning"
 msgstr "경고"
 
-#: bCNC/bmain.py:2152
+#: bCNC/bmain.py:2163
 #, fuzzy, python-brace-format
 msgid ""
 "Gcode file {} was changed since editing started\n"
@@ -248,58 +280,58 @@ msgstr ""
 "편집을 시작한 이후 Gcode 파일 {} 이 (가) 변경되었습니다.\n"
 "새 버전을 다시로드 하시겠습니까?"
 
-#: bCNC/bmain.py:2172 bCNC/FilePage.py:114 bCNC/FilePage.py:365
+#: bCNC/bmain.py:2183 bCNC/FilePage.py:114 bCNC/FilePage.py:365
 #: bCNC/lib/bFileDialog.py:335 bCNC/lib/bFileDialog.py:931
 #: bCNC/lib/bFileDialog.py:1055
 msgid "Open"
 msgstr "열기"
 
-#: bCNC/bmain.py:2194
+#: bCNC/bmain.py:2205
 msgid "Error opening serial"
 msgstr "직렬 열기 오류"
 
-#: bCNC/bmain.py:2225
+#: bCNC/bmain.py:2236
 msgid "Serial Error"
 msgstr "시리얼 오류"
 
-#: bCNC/bmain.py:2225
+#: bCNC/bmain.py:2236
 msgid "Serial is not connected"
 msgstr "시리얼이 연결되지 않았습니다."
 
-#: bCNC/bmain.py:2233
+#: bCNC/bmain.py:2244
 msgid "Already running"
 msgstr "이미 실행중입니다. "
 
-#: bCNC/bmain.py:2233
+#: bCNC/bmain.py:2244
 msgid "Please stop before"
 msgstr "먼저 중지해주시기 바랍니다."
 
-#: bCNC/bmain.py:2267
+#: bCNC/bmain.py:2278
 msgid "Empty gcode"
 msgstr "빈 gcode "
 
-#: bCNC/bmain.py:2268
+#: bCNC/bmain.py:2279
 msgid "Not gcode file was loaded"
 msgstr "gcode 파일이 로드되지 않았습니다."
 
-#: bCNC/bmain.py:2291
+#: bCNC/bmain.py:2302
 msgid "Running..."
 msgstr "실행중..."
 
-#: bCNC/bmain.py:2309 bCNC/bmain.py:2315 bCNC/bmain.py:2329
+#: bCNC/bmain.py:2320 bCNC/bmain.py:2326 bCNC/bmain.py:2340
 #: bCNC/FilePage.py:222
 msgid "Pendant"
 msgstr "팬던트"
 
-#: bCNC/bmain.py:2310
+#: bCNC/bmain.py:2321
 msgid "Pendant started:\n"
 msgstr "펜던트가 시작된 곳:\n"
 
-#: bCNC/bmain.py:2316
+#: bCNC/bmain.py:2327
 msgid "Pendant already started:\n"
 msgstr "펜던트가 이미 시작되었습니다\n"
 
-#: bCNC/bmain.py:2318
+#: bCNC/bmain.py:2329
 msgid ""
 "\n"
 "Would you like open it locally?"
@@ -307,57 +339,57 @@ msgstr ""
 "\n"
 "로컬로 열어 보시겠습니까?"
 
-#: bCNC/bmain.py:2330
+#: bCNC/bmain.py:2341
 msgid "Pendant stopped"
 msgstr "펜던트가 중지되었습니다."
 
-#: bCNC/CNCCanvas.py:1405
+#: bCNC/CNCCanvas.py:1408
 msgid "Select objects with mouse"
 msgstr "마우스로 물체 선택"
 
-#: bCNC/CNCCanvas.py:1410
+#: bCNC/CNCCanvas.py:1413
 msgid "Pan viewport"
 msgstr "시점 상하 회전"
 
-#: bCNC/CNCCanvas.py:1416
+#: bCNC/CNCCanvas.py:1419
 msgid "Click to set the origin (zero)"
 msgstr "초기화 버튼(zero)"
 
 # machine translation, needs review
-#: bCNC/CNCCanvas.py:1421
+#: bCNC/CNCCanvas.py:1424
 msgid "Move selected objects horizontally (Hold SHIFT Key to move in Z)"
 msgstr "선택 객체를 수평 이동 (Z 이동은 SHIFT 키 누름)"
 
-#: bCNC/CNCCanvas.py:1426
+#: bCNC/CNCCanvas.py:1429
 msgid "Move CNC gantry to mouse location"
 msgstr "CNC 갠트리 마우스 위치로 이동"
 
-#: bCNC/CNCCanvas.py:1432
+#: bCNC/CNCCanvas.py:1435
 msgid "Set mouse location as current machine position (X/Y only)"
 msgstr "마우스 위치현재 기계 위치로 놓기(X/Y만)"
 
-#: bCNC/CNCCanvas.py:1437
+#: bCNC/CNCCanvas.py:1440
 msgid "Drag a ruler to measure distances"
 msgstr "거리 측정을 위한 자 드래그"
 
-#: bCNC/CNCCanvas.py:1442
+#: bCNC/CNCCanvas.py:1445
 msgid "Add an orientation marker"
 msgstr "방향 표식 추가"
 
-#: bCNC/CNCCanvas.py:1454
+#: bCNC/CNCCanvas.py:1457
 #, fuzzy
 msgid ""
 "ERROR: Cannot set Gantry location with the current view (Too parallel to the "
 "XY plane)"
 msgstr "에러 : 현재 시점에서는 X-Y표식을 놓을 수 없습니다"
 
-#: bCNC/CNCCanvas.py:1468
+#: bCNC/CNCCanvas.py:1471
 #, fuzzy
 msgid ""
 "ERROR: Cannot set WPOS with the current view (Too parallel to the XY plane)"
 msgstr "에러 : 현재 시점에서는 X-Y표식을 놓을 수 없습니다"
 
-#: bCNC/CNCCanvas.py:1486
+#: bCNC/CNCCanvas.py:1489
 #, fuzzy
 msgid ""
 "ERROR: Cannot set X-Y marker with the current view (Too parallel to the XY "
@@ -365,250 +397,266 @@ msgid ""
 msgstr "에러 : 현재 시점에서는 X-Y표식을 놓을 수 없습니다"
 
 # machine translation, needs review
-#: bCNC/CNCCanvas.py:1495
+#: bCNC/CNCCanvas.py:1498
 msgid "X-Y marker created."
 msgstr "X-Y 마커 생성됨."
 
-#: bCNC/CNCCanvas.py:1627
+#: bCNC/CNCCanvas.py:1630
 #, fuzzy, python-brace-format
 msgid "origin {:g} {:g} {:g}"
 msgstr "원본 {:g} {:g} {:g}"
 
-#: bCNC/CNCCanvas.py:1631
+#: bCNC/CNCCanvas.py:1634
 #, fuzzy
 msgid ""
 "ERROR: Cannot set Origin with the current view (Too parallel to the XY plane)"
 msgstr "에러 : 현재 시점에서는 X-Y표식을 놓을 수 없습니다"
 
-#: bCNC/CNCCanvas.py:1772 bCNC/CNCCanvas.py:1818
+#: bCNC/CNCCanvas.py:1775 bCNC/CNCCanvas.py:1821
 #, fuzzy, python-brace-format
 msgid "dx={:g}  dy={:g}  dz={:g}  length={:g}  dxy={:g}  angleXY={:g}"
 msgstr ""
 "dx={:g}  dy={:g}  dz={:g}  길이={:g}  각도\n"
 "={:g}"
 
-#: bCNC/CNCCanvas.py:1978
+#: bCNC/CNCCanvas.py:1981
 #, fuzzy, python-brace-format
 msgid "Move by {:g}, {:g}, {:g}"
 msgstr "{:g}, {:g}, {:g}로 이동"
 
-#: bCNC/CNCCanvas.py:4014
+#: bCNC/CNCCanvas.py:4019
 #, fuzzy, python-brace-format
 msgid ">>> ERROR: {}\n"
 msgstr ">>>에러:{}\n"
 
-#: bCNC/CNCCanvas.py:4016
+#: bCNC/CNCCanvas.py:4021
 #, fuzzy, python-brace-format
 msgid "     line: {}\n"
 msgstr "줄:{}\n"
 
-#: bCNC/CNCCanvas.py:4441
+#: bCNC/CNCCanvas.py:4446
 #, fuzzy
 msgid "Stock dimensions"
 msgstr "내부 치수"
 
-#: bCNC/CNCCanvas.py:4447 bCNC/ProbePage.py:1230
+#: bCNC/CNCCanvas.py:4452 bCNC/ProbePage.py:1229
 msgid "Min"
 msgstr "최소"
 
-#: bCNC/CNCCanvas.py:4449 bCNC/ProbePage.py:1232
+#: bCNC/CNCCanvas.py:4454 bCNC/ProbePage.py:1231
 msgid "Max"
 msgstr "최대"
 
 # machine translation, needs review
-#: bCNC/CNCCanvas.py:4454 bCNC/ProbePage.py:1241
+#: bCNC/CNCCanvas.py:4459 bCNC/ProbePage.py:1240
 msgid "X:"
 msgstr "X:"
 
-#: bCNC/CNCCanvas.py:4458 bCNC/ProbePage.py:1247
+#: bCNC/CNCCanvas.py:4463 bCNC/ProbePage.py:1246
 msgid "X minimum"
 msgstr "최소 X"
 
-#: bCNC/CNCCanvas.py:4464 bCNC/ProbePage.py:1255
+#: bCNC/CNCCanvas.py:4469 bCNC/ProbePage.py:1254
 msgid "X maximum"
 msgstr "최대 X"
 
 # machine translation, needs review
-#: bCNC/CNCCanvas.py:4470 bCNC/ProbePage.py:1281
+#: bCNC/CNCCanvas.py:4475 bCNC/ProbePage.py:1280
 msgid "Y:"
 msgstr "Y:"
 
-#: bCNC/CNCCanvas.py:4474 bCNC/ProbePage.py:1287
+#: bCNC/CNCCanvas.py:4479 bCNC/ProbePage.py:1286
 msgid "Y minimum"
 msgstr "최소 Y"
 
-#: bCNC/CNCCanvas.py:4480 bCNC/ProbePage.py:1295
+#: bCNC/CNCCanvas.py:4485 bCNC/ProbePage.py:1294
 msgid "Y maximum"
 msgstr "최대 Y"
 
 # machine translation, needs review
-#: bCNC/CNCCanvas.py:4486 bCNC/ProbePage.py:1322
+#: bCNC/CNCCanvas.py:4491 bCNC/ProbePage.py:1321
 msgid "Z:"
 msgstr "Z:"
 
-#: bCNC/CNCCanvas.py:4490
+#: bCNC/CNCCanvas.py:4495
 #, fuzzy
 msgid "Z minimum"
 msgstr "최소 X"
 
-#: bCNC/CNCCanvas.py:4496
+#: bCNC/CNCCanvas.py:4501
 #, fuzzy
 msgid "Z maximum"
 msgstr "최대 X"
 
 # machine translation, needs review
-#: bCNC/CNCCanvas.py:4503
+#: bCNC/CNCCanvas.py:4508
 msgid "Relative to G-code bounds"
 msgstr "G코드 범위 기준"
 
-#: bCNC/CNCCanvas.py:4510
+#: bCNC/CNCCanvas.py:4515
 #, fuzzy
 msgid "Update"
 msgstr "업데이트"
 
-#: bCNC/CNCCanvas.py:4519 bCNC/ToolsPage.py:1090 bCNC/plugins/camProfile.py:116
-#: bCNC/plugins/endmilloffset.py:438 bCNC/plugins/Helical_Descent.py:81
+#: bCNC/CNCCanvas.py:4524 bCNC/ToolsPage.py:1086 bCNC/plugins/camProfile.py:116
+#: bCNC/plugins/endmilloffset.py:456 bCNC/plugins/Helical_Descent.py:82
 #: bCNC/plugins/pocket.py:86 bCNC/plugins/stlSlicer.py:688
-#: bCNC/plugins/trochoidal_3D.py:47 bCNC/plugins/trochoidPath.py:233
+#: bCNC/plugins/trochoidal_3D.py:48 bCNC/plugins/trochoidPath.py:234
 msgid "End Mill"
 msgstr "밀 끝내기"
 
-#: bCNC/CNCCanvas.py:4523
+#: bCNC/CNCCanvas.py:4528
 #, fuzzy
 msgid "Type of End Mill"
 msgstr "밀 끝내기"
 
-#: bCNC/CNCCanvas.py:4528 bCNC/ProbePage.py:648
+#: bCNC/CNCCanvas.py:4533 bCNC/ProbePage.py:648
 msgid "Diameter:"
 msgstr "지름"
 
-#: bCNC/CNCCanvas.py:4531
+#: bCNC/CNCCanvas.py:4536
 #, fuzzy
 msgid "Mill Diameter"
 msgstr "직경"
 
-#: bCNC/CNCCanvas.py:4537 bCNC/ProbePage.py:807
+#: bCNC/CNCCanvas.py:4542 bCNC/ProbePage.py:807
 msgid "Angle:"
 msgstr "각:"
 
 # machine translation, needs review
-#: bCNC/CNCCanvas.py:4541
+#: bCNC/CNCCanvas.py:4546
 msgid "V-bit included tip angle (degrees)"
 msgstr "V-비트 날끝 각도 (도)"
 
 # machine translation, needs review
-#: bCNC/CNCCanvas.py:4546
+#: bCNC/CNCCanvas.py:4551
 msgid "Opacity:"
 msgstr "불투명도:"
 
-#: bCNC/CNCCanvas.py:4558
+#: bCNC/CNCCanvas.py:4563
 #, fuzzy
 msgid "Mill selected paths only"
 msgstr "선택된 경로 삭제"
 
 # machine translation, needs review
-#: bCNC/CNCCanvas.py:4561
+#: bCNC/CNCCanvas.py:4566
 msgid "Run simulation"
 msgstr "시뮬레이션 실행"
 
-#: bCNC/CNCCanvas.py:4728
+#: bCNC/CNCCanvas.py:4591
+msgid "Please fill in all the stock dimensions"
+msgstr ""
+
+#: bCNC/CNCCanvas.py:4622
+msgid "Xmax must be greater than Xmin"
+msgstr ""
+
+#: bCNC/CNCCanvas.py:4627
+msgid "Ymax must be greater than Ymin"
+msgstr ""
+
+#: bCNC/CNCCanvas.py:4632
+msgid "Zmax must be greater than Zmin"
+msgstr ""
+
+#: bCNC/CNCCanvas.py:4737
 msgid "Change viewing angle"
 msgstr "보는 각도 변경"
 
-#: bCNC/CNCCanvas.py:4734
+#: bCNC/CNCCanvas.py:4743
 msgid "Zoom In [Ctrl-=]"
 msgstr "줌인[Ctrl-=]"
 
-#: bCNC/CNCCanvas.py:4741
+#: bCNC/CNCCanvas.py:4750
 msgid "Zoom Out [Ctrl--]"
 msgstr "줌아웃[Ctrl--]"
 
-#: bCNC/CNCCanvas.py:4748
+#: bCNC/CNCCanvas.py:4757
 msgid "Fit to screen [F]"
 msgstr "화면에 맞추기[F]"
 
-#: bCNC/CNCCanvas.py:4751 bCNC/ControlPage.py:2101
+#: bCNC/CNCCanvas.py:4760 bCNC/ControlPage.py:2101
 msgid "Tool:"
 msgstr "도구:"
 
-#: bCNC/CNCCanvas.py:4766
+#: bCNC/CNCCanvas.py:4775
 msgid "Select tool [S]"
 msgstr "도구 선택[S]"
 
-#: bCNC/CNCCanvas.py:4778
+#: bCNC/CNCCanvas.py:4787
 msgid "Pan viewport [X]"
 msgstr "뷰포트 상하반전[X]"
 
-#: bCNC/CNCCanvas.py:4789
+#: bCNC/CNCCanvas.py:4798
 msgid "Ruler [R]"
 msgstr "자[R]"
 
-#: bCNC/CNCCanvas.py:4795
+#: bCNC/CNCCanvas.py:4804
 msgid "Draw:"
 msgstr "그리기:"
 
-#: bCNC/CNCCanvas.py:4807
+#: bCNC/CNCCanvas.py:4816
 msgid "Toggle display of axes"
 msgstr "축 표시 토글"
 
-#: bCNC/CNCCanvas.py:4817
+#: bCNC/CNCCanvas.py:4826
 msgid "Toggle display of grid lines"
 msgstr "그리드 라인 표시 토글"
 
-#: bCNC/CNCCanvas.py:4827
+#: bCNC/CNCCanvas.py:4836
 msgid "Toggle display of margins"
 msgstr "여백 표시 토글"
 
-#: bCNC/CNCCanvas.py:4838
+#: bCNC/CNCCanvas.py:4847
 msgid "Toggle display of probe"
 msgstr "조사 표시 토글"
 
-#: bCNC/CNCCanvas.py:4848
+#: bCNC/CNCCanvas.py:4857
 msgid "Toggle display of paths (G1,G2,G3)"
 msgstr "경로 표시 토글(G1,G2,G3)"
 
-#: bCNC/CNCCanvas.py:4858
+#: bCNC/CNCCanvas.py:4867
 msgid "Toggle display of rapid motion (G0)"
 msgstr "빠른 행동 표시 토글(G0)"
 
-#: bCNC/CNCCanvas.py:4868
+#: bCNC/CNCCanvas.py:4877
 msgid "Toggle display of workarea"
 msgstr "작업영역 표시 토글"
 
-#: bCNC/CNCCanvas.py:4878
+#: bCNC/CNCCanvas.py:4887
 msgid "Toggle display of camera"
 msgstr "카메라 표시 토글"
 
-#: bCNC/CNCCanvas.py:4885
+#: bCNC/CNCCanvas.py:4894
 msgid "Redraw display [Ctrl-R]"
 msgstr "표시 다시 그리기 [Ctrl-R]"
 
-#: bCNC/CNCCanvas.py:4890
+#: bCNC/CNCCanvas.py:4899
 #, fuzzy
 msgid "Set Canvas colors"
 msgstr "색상 반전"
 
 # machine translation, needs review
-#: bCNC/CNCCanvas.py:4902
+#: bCNC/CNCCanvas.py:4911
 msgid "Show 3D simulation. --- REQUIRES ABOUT 500MB OF FREE GPU MEMORY ---"
 msgstr "3D 시뮬레이션 표시. --- 약 500MB의 여유 GPU 메모리 필요 ---"
 
-#: bCNC/CNCCanvas.py:4909
+#: bCNC/CNCCanvas.py:4918
 msgid "Draw timeout in seconds"
 msgstr "타임아웃 초단위로 그리기"
 
-#: bCNC/CNCCanvas.py:4914
+#: bCNC/CNCCanvas.py:4923
 #, fuzzy
 msgid "Timeout:"
 msgstr "속도: "
 
 # machine translation, needs review
-#: bCNC/CNCCanvas.py:4923
+#: bCNC/CNCCanvas.py:4932
 msgid "3D Simulation"
 msgstr "3D 시뮬레이션"
 
 # machine translation, needs review
-#: bCNC/CNCCanvas.py:4924
+#: bCNC/CNCCanvas.py:4933
 #, python-brace-format
 msgid ""
 "Failed to initialize 3D simulation.\n"
@@ -619,89 +667,89 @@ msgstr ""
 "\n"
 "{}"
 
-#: bCNC/CNCList.py:93 bCNC/EditorPage.py:64 bCNC/plugins/box.py:386
+#: bCNC/CNCList.py:97 bCNC/EditorPage.py:64 bCNC/plugins/box.py:386
 msgid "Cut"
 msgstr "자르기 "
 
-#: bCNC/CNCList.py:94 bCNC/EditorPage.py:80
+#: bCNC/CNCList.py:98 bCNC/EditorPage.py:80
 msgid "Copy"
 msgstr "복사하기"
 
-#: bCNC/CNCList.py:95 bCNC/EditorPage.py:49
+#: bCNC/CNCList.py:99 bCNC/EditorPage.py:49
 msgid "Paste"
 msgstr "붙여넣기"
 
-#: bCNC/CNCList.py:97 bCNC/EditorPage.py:244 bCNC/ProbePage.py:701
-#: bCNC/ToolsPage.py:1125
+#: bCNC/CNCList.py:101 bCNC/EditorPage.py:244 bCNC/ProbePage.py:701
+#: bCNC/ToolsPage.py:1121
 msgid "Add"
 msgstr "추가"
 
-#: bCNC/CNCList.py:98 bCNC/EditorPage.py:262 bCNC/ToolsPage.py:1142
+#: bCNC/CNCList.py:102 bCNC/EditorPage.py:262 bCNC/ToolsPage.py:1138
 msgid "Clone"
 msgstr "복제"
 
-#: bCNC/CNCList.py:99 bCNC/EditorPage.py:278 bCNC/ProbePage.py:749
-#: bCNC/ToolsPage.py:1159
+#: bCNC/CNCList.py:103 bCNC/EditorPage.py:278 bCNC/ProbePage.py:749
+#: bCNC/ToolsPage.py:1155
 msgid "Delete"
 msgstr "삭ㅈ"
 
-#: bCNC/CNCList.py:101 bCNC/EditorPage.py:306
+#: bCNC/CNCList.py:105 bCNC/EditorPage.py:306
 msgid "Enable"
 msgstr "활성화"
 
-#: bCNC/CNCList.py:102 bCNC/EditorPage.py:311
+#: bCNC/CNCList.py:106 bCNC/EditorPage.py:311
 msgid "Disable"
 msgstr "비활성화"
 
-#: bCNC/CNCList.py:103 bCNC/EditorPage.py:335
+#: bCNC/CNCList.py:107 bCNC/EditorPage.py:335
 msgid "Expand"
 msgstr "확장"
 
-#: bCNC/CNCList.py:104 bCNC/EditorPage.py:354 bCNC/ToolsPage.py:747
-#: bCNC/ToolsPage.py:774 bCNC/ToolsPage.py:804
+#: bCNC/CNCList.py:108 bCNC/EditorPage.py:354 bCNC/ToolsPage.py:743
+#: bCNC/ToolsPage.py:770 bCNC/ToolsPage.py:800
 msgid "Comment"
 msgstr "주석"
 
 # machine translation, needs review
-#: bCNC/CNCList.py:105 bCNC/EditorPage.py:370
+#: bCNC/CNCList.py:109 bCNC/EditorPage.py:370
 msgid "Join"
 msgstr "결합"
 
 # machine translation, needs review
-#: bCNC/CNCList.py:106 bCNC/EditorPage.py:385
+#: bCNC/CNCList.py:110 bCNC/EditorPage.py:385
 msgid "Split"
 msgstr "분할"
 
-#: bCNC/CNCList.py:107 bCNC/CNCList.py:802 bCNC/EditorPage.py:203
+#: bCNC/CNCList.py:111 bCNC/CNCList.py:806 bCNC/EditorPage.py:203
 msgid "Color"
 msgstr "색깔"
 
-#: bCNC/CNCList.py:109
+#: bCNC/CNCList.py:113
 #, fuzzy
 msgid "Select all"
 msgstr "선택하기"
 
-#: bCNC/CNCList.py:110
+#: bCNC/CNCList.py:114
 #, fuzzy
 msgid "Select none"
 msgstr "선택하기"
 
-#: bCNC/CNCList.py:111
+#: bCNC/CNCList.py:115
 #, fuzzy
 msgid "Invert selection"
 msgstr "반전 선택 [Ctrl-I]"
 
-#: bCNC/CNCList.py:112
+#: bCNC/CNCList.py:116
 #, fuzzy
 msgid "Select layer"
 msgstr "선택하기"
 
-#: bCNC/CNCList.py:114
+#: bCNC/CNCList.py:118
 #, fuzzy
 msgid "Order up"
 msgstr "명령"
 
-#: bCNC/CNCList.py:115
+#: bCNC/CNCList.py:119
 #, fuzzy
 msgid "Order down"
 msgstr "명령"
@@ -1024,7 +1072,7 @@ msgid "Z"
 msgstr "Z"
 
 # machine translation, needs review
-#: bCNC/ControlPage.py:1096 bCNC/plugins/simpleDrill.py:68
+#: bCNC/ControlPage.py:1096 bCNC/plugins/simpleDrill.py:69
 msgid "Y"
 msgstr "Y"
 
@@ -1058,7 +1106,7 @@ msgid "Increase step by 1 unit"
 msgstr "1 단위 단계 증가"
 
 # machine translation, needs review
-#: bCNC/ControlPage.py:1175 bCNC/plugins/simpleDrill.py:67
+#: bCNC/ControlPage.py:1175 bCNC/plugins/simpleDrill.py:68
 msgid "X"
 msgstr "X"
 
@@ -1221,7 +1269,7 @@ msgstr "상태"
 msgid "Switch to workspace {}"
 msgstr "작업 공간 {} (으)로 전환하십시오."
 
-#: bCNC/ControlPage.py:2061 bCNC/ProbePage.py:2084
+#: bCNC/ControlPage.py:2061 bCNC/ProbePage.py:2083
 msgid "Distance:"
 msgstr "거리:"
 
@@ -1417,7 +1465,7 @@ msgid "Edit"
 msgstr "편집"
 
 #: bCNC/EditorPage.py:198 bCNC/ProbePage.py:134 bCNC/ProbePage.py:260
-#: bCNC/ProbePage.py:1221
+#: bCNC/ProbePage.py:1220
 msgid "Autolevel"
 msgstr "자동 수준"
 
@@ -1711,7 +1759,7 @@ msgstr "gcode / dxf AS 저장"
 msgid "Options"
 msgstr "옵션"
 
-#: bCNC/FilePage.py:179 bCNC/Utils.py:528
+#: bCNC/FilePage.py:179 bCNC/Utils.py:527
 msgid "Report"
 msgstr "보고"
 
@@ -1806,6 +1854,10 @@ msgstr "시리얼 포트 열기 / 닫기"
 msgid "File I/O and configuration"
 msgstr "파일 I / O 및 구성"
 
+#: bCNC/GCode.py:2534
+msgid "ERROR: Orientation information is not valid"
+msgstr ""
+
 #: bCNC/ProbePage.py:58
 msgid "G38.2 stop on contact else error"
 msgstr "G38.2 접속 중지 오류"
@@ -1858,7 +1910,7 @@ msgstr "방향을 따라 간단한 probing"
 msgid "Autolevel Z surface"
 msgstr "자동 Z 표면"
 
-#: bCNC/ProbePage.py:148 bCNC/ProbePage.py:1658 bCNC/ToolsPage.py:1340
+#: bCNC/ProbePage.py:148 bCNC/ProbePage.py:1657 bCNC/ToolsPage.py:1336
 msgid "Camera"
 msgstr "카메라"
 
@@ -1993,7 +2045,7 @@ msgstr "완료"
 msgid "Circle radius"
 msgstr "원 반경"
 
-#: bCNC/ProbePage.py:543 bCNC/ProbePage.py:2038
+#: bCNC/ProbePage.py:543 bCNC/ProbePage.py:2037
 msgid "Probe:"
 msgstr "조사"
 
@@ -2078,7 +2130,7 @@ msgstr "기계 X 방향 점의 좌표"
 msgid "Machine Y coordinate of orientation point"
 msgstr "기계 Y 방향 점의 좌표"
 
-#: bCNC/ProbePage.py:802 bCNC/ProbePage.py:1062
+#: bCNC/ProbePage.py:802 bCNC/ProbePage.py:1061
 msgid "Delete all markers"
 msgstr "모든 마커 삭제"
 
@@ -2086,7 +2138,7 @@ msgstr "모든 마커 삭제"
 msgid "Align GCode with the machine markers"
 msgstr "GCode를 기계 마커와 정렬"
 
-#: bCNC/ProbePage.py:835 bCNC/ProbePage.py:1738
+#: bCNC/ProbePage.py:835 bCNC/ProbePage.py:1737
 msgid "Offset:"
 msgstr "오프셋: "
 
@@ -2107,362 +2159,362 @@ msgstr ""
 "프로브가 연결되어 있는지 확인하십시오.\n"
 "이 메시지를 다시 표시 하시겠습니까?"
 
-#: bCNC/ProbePage.py:923 bCNC/ProbePage.py:956 bCNC/ProbePage.py:1439
-#: bCNC/ProbePage.py:1448 bCNC/ProbePage.py:1463 bCNC/ProbePage.py:1472
-#: bCNC/ProbePage.py:1484 bCNC/ProbePage.py:1493 bCNC/ProbePage.py:1502
+#: bCNC/ProbePage.py:922 bCNC/ProbePage.py:955 bCNC/ProbePage.py:1438
+#: bCNC/ProbePage.py:1447 bCNC/ProbePage.py:1462 bCNC/ProbePage.py:1471
+#: bCNC/ProbePage.py:1483 bCNC/ProbePage.py:1492 bCNC/ProbePage.py:1501
 msgid "Probe Error"
 msgstr "프로브 에러 "
 
-#: bCNC/ProbePage.py:924 bCNC/ProbePage.py:1503
+#: bCNC/ProbePage.py:923 bCNC/ProbePage.py:1502
 msgid "Invalid probe feed rate"
 msgstr "무효한 probe 피드율"
 
-#: bCNC/ProbePage.py:957
+#: bCNC/ProbePage.py:956
 msgid "At least one probe direction should be specified"
 msgstr "적어도 하나의 프로브 방향을 지정해야 합니다."
 
-#: bCNC/ProbePage.py:988
+#: bCNC/ProbePage.py:987
 msgid "Probe Center Error"
 msgstr "프로브 센터 오류"
 
-#: bCNC/ProbePage.py:989
+#: bCNC/ProbePage.py:988
 msgid "Invalid diameter entered"
 msgstr "무효한 지름이 입력되었습니다."
 
-#: bCNC/ProbePage.py:1063
+#: bCNC/ProbePage.py:1062
 msgid "Do you want to delete all orientation markers?"
 msgstr "모든 방향 마커를 삭제하시겠습니까?"
 
 # machine translation, needs review
-#: bCNC/ProbePage.py:1167
+#: bCNC/ProbePage.py:1166
 msgid "Pointrec"
 msgstr "점 기록"
 
 # machine translation, needs review
-#: bCNC/ProbePage.py:1211
+#: bCNC/ProbePage.py:1210
 msgid "Finished recording"
 msgstr "기록 완료"
 
-#: bCNC/ProbePage.py:1234
+#: bCNC/ProbePage.py:1233
 msgid "Step"
 msgstr "단계"
 
 # machine translation, needs review
-#: bCNC/ProbePage.py:1236
+#: bCNC/ProbePage.py:1235
 msgid "N"
 msgstr "N"
 
-#: bCNC/ProbePage.py:1263
+#: bCNC/ProbePage.py:1262
 msgid "X step"
 msgstr "X 단계"
 
-#: bCNC/ProbePage.py:1275
+#: bCNC/ProbePage.py:1274
 msgid "X bins"
 msgstr "X 상자"
 
-#: bCNC/ProbePage.py:1303
+#: bCNC/ProbePage.py:1302
 msgid "Y step"
 msgstr "Y 단계"
 
-#: bCNC/ProbePage.py:1315
+#: bCNC/ProbePage.py:1314
 msgid "Y bins"
 msgstr "Y 상자"
 
-#: bCNC/ProbePage.py:1328
+#: bCNC/ProbePage.py:1327
 msgid "Z Minimum depth to scan"
 msgstr "Z 최소 스캔 깊이"
 
-#: bCNC/ProbePage.py:1336
+#: bCNC/ProbePage.py:1335
 msgid "Z safe to move"
 msgstr "Z 안전한 이동"
 
 # machine translation, needs review
-#: bCNC/ProbePage.py:1346
+#: bCNC/ProbePage.py:1345
 msgid "Color Map height scale:"
 msgstr "컬러맵 높이 배율:"
 
 # machine translation, needs review
-#: bCNC/ProbePage.py:1353
+#: bCNC/ProbePage.py:1352
 msgid "Height scale of the Color Map. It only affects visualization."
 msgstr "컬러맵의 높이 배율. 표시에만 영향을 줍니다."
 
-#: bCNC/ProbePage.py:1440
+#: bCNC/ProbePage.py:1439
 msgid "Invalid X probing region"
 msgstr "유효하지 않은 X 조사 지역"
 
-#: bCNC/ProbePage.py:1449
+#: bCNC/ProbePage.py:1448
 msgid "Invalid X range [xmin>=xmax]"
 msgstr "무효한 X 범위 [xmin>=xmax]"
 
-#: bCNC/ProbePage.py:1464
+#: bCNC/ProbePage.py:1463
 msgid "Invalid Y probing region"
 msgstr "유효하지 않은 Y 조사 지역"
 
-#: bCNC/ProbePage.py:1473
+#: bCNC/ProbePage.py:1472
 msgid "Invalid Y range [ymin>=ymax]"
 msgstr "무효한 Y 범위 [ymin>=ymax]"
 
-#: bCNC/ProbePage.py:1485
+#: bCNC/ProbePage.py:1484
 msgid "Invalid Z probing region"
 msgstr "유효하지 않은 Z 조사 지역"
 
-#: bCNC/ProbePage.py:1494
+#: bCNC/ProbePage.py:1493
 msgid "Invalid Z range [zmin>=zmax]"
 msgstr "무효한 Z 범위 [zmin>=zmax]"
 
-#: bCNC/ProbePage.py:1525
+#: bCNC/ProbePage.py:1524
 msgid "Delete autolevel information"
 msgstr "자동레벨정보 삭제"
 
-#: bCNC/ProbePage.py:1526
+#: bCNC/ProbePage.py:1525
 msgid "Do you want to delete all autolevel in formation?"
 msgstr "정보안의 모든 자동레벨을 삭제하시겠습니까?"
 
-#: bCNC/ProbePage.py:1571
+#: bCNC/ProbePage.py:1570
 msgid "Switch To"
 msgstr "~로 전환"
 
-#: bCNC/ProbePage.py:1581
+#: bCNC/ProbePage.py:1580
 msgid "Switch between camera and spindle"
 msgstr "카메라와 축 사이의 전환"
 
-#: bCNC/ProbePage.py:1588
+#: bCNC/ProbePage.py:1587
 msgid "Edge Detection"
 msgstr "가장자리 감지"
 
-#: bCNC/ProbePage.py:1596
+#: bCNC/ProbePage.py:1595
 msgid "Turn on/off edge detection"
 msgstr "가장자리 감지를 켜기/끄기"
 
-#: bCNC/ProbePage.py:1603
+#: bCNC/ProbePage.py:1602
 msgid "Freeze"
 msgstr "얼다"
 
-#: bCNC/ProbePage.py:1611
+#: bCNC/ProbePage.py:1610
 msgid "Turn on/off freeze image"
 msgstr "정지 이미지 켜기/끄기"
 
-#: bCNC/ProbePage.py:1663
+#: bCNC/ProbePage.py:1662
 msgid "Location:"
 msgstr "위치: "
 
-#: bCNC/ProbePage.py:1671
+#: bCNC/ProbePage.py:1670
 msgid "Camera location inside canvas"
 msgstr "캔버스 안 카메라 위치"
 
-#: bCNC/ProbePage.py:1675
+#: bCNC/ProbePage.py:1674
 msgid "Rotation:"
 msgstr "회전: "
 
-#: bCNC/ProbePage.py:1683
+#: bCNC/ProbePage.py:1682
 msgid "Camera rotation [degrees]"
 msgstr "카메라 회전 [각도]"
 
-#: bCNC/ProbePage.py:1687
+#: bCNC/ProbePage.py:1686
 msgid "Haircross Offset:"
 msgstr "외벽 오프셋:"
 
-#: bCNC/ProbePage.py:1695
+#: bCNC/ProbePage.py:1694
 msgid "Haircross X offset [unit]"
 msgstr "외벽 X 오프셋 [단위]"
 
-#: bCNC/ProbePage.py:1704
+#: bCNC/ProbePage.py:1703
 msgid "Haircross Y offset [unit]"
 msgstr "외벽 Y 오프셋 [단위]"
 
-#: bCNC/ProbePage.py:1708
+#: bCNC/ProbePage.py:1707
 msgid "Scale:"
 msgstr "스케일: "
 
-#: bCNC/ProbePage.py:1716
+#: bCNC/ProbePage.py:1715
 msgid "Camera scale [pixels / unit]"
 msgstr "카메라 스케일 [픽셀/단위]"
 
-#: bCNC/ProbePage.py:1720
+#: bCNC/ProbePage.py:1719
 msgid "Crosshair:"
 msgstr "십자선: "
 
-#: bCNC/ProbePage.py:1729
+#: bCNC/ProbePage.py:1728
 msgid "Camera cross hair diameter [units]"
 msgstr "카메라 십자선 지름 [단위]"
 
-#: bCNC/ProbePage.py:1732
+#: bCNC/ProbePage.py:1731
 msgid "Get"
 msgstr "가져오기"
 
-#: bCNC/ProbePage.py:1734
+#: bCNC/ProbePage.py:1733
 msgid "Get diameter from active endmill"
 msgstr "활성 엔드 밀로 직경을 확보하십시오."
 
-#: bCNC/ProbePage.py:1746 bCNC/ProbePage.py:1755
+#: bCNC/ProbePage.py:1745 bCNC/ProbePage.py:1754
 msgid "Camera offset from gantry"
 msgstr "갠트리로부터 오프셋 된 카메라"
 
-#: bCNC/ProbePage.py:1765
+#: bCNC/ProbePage.py:1764
 msgid "Spindle Z position when camera was registered"
 msgstr "카메라 등록시 스핀들 Z 위치"
 
-#: bCNC/ProbePage.py:1768
+#: bCNC/ProbePage.py:1767
 msgid "Register:"
 msgstr "등록:"
 
-#: bCNC/ProbePage.py:1770
+#: bCNC/ProbePage.py:1769
 msgid "1. Spindle"
 msgstr "1. 스핀들"
 
-#: bCNC/ProbePage.py:1773
+#: bCNC/ProbePage.py:1772
 msgid "Mark spindle position for calculating offset"
 msgstr "오프셋 계산을 위한 스핀들 위치 표시"
 
-#: bCNC/ProbePage.py:1776
+#: bCNC/ProbePage.py:1775
 msgid "2. Camera"
 msgstr "2. 카메라"
 
-#: bCNC/ProbePage.py:1780
+#: bCNC/ProbePage.py:1779
 msgid "Mark camera position for calculating offset"
 msgstr "오프셋 계산을 위한 카메라 위치 표시"
 
-#: bCNC/ProbePage.py:1874
+#: bCNC/ProbePage.py:1873
 msgid "Spindle position is registered"
 msgstr "스핀들 위치 등록"
 
-#: bCNC/ProbePage.py:1882
+#: bCNC/ProbePage.py:1881
 msgid "Spindle position is not registered"
 msgstr "스핀들 위치가 등록되지 않았습니다."
 
-#: bCNC/ProbePage.py:1883
+#: bCNC/ProbePage.py:1882
 msgid "Spindle position must be registered before camera"
 msgstr "스핀들 위치는 카메라 이전에 반드시 등록되어야 합니다."
 
-#: bCNC/ProbePage.py:1890
+#: bCNC/ProbePage.py:1889
 msgid "Camera offset is updated"
 msgstr "카메라 오프셋이 업데이트 되었습니다."
 
-#: bCNC/ProbePage.py:1907 bCNC/ProbePage.py:2113
+#: bCNC/ProbePage.py:1906 bCNC/ProbePage.py:2112
 msgid "Calibrate"
 msgstr "보정"
 
-#: bCNC/ProbePage.py:1916
+#: bCNC/ProbePage.py:1915
 msgid "Perform a single a tool change cycle to set the calibration field"
 msgstr "단일 공구 교환주기를 수행하여 교정 필드 설정"
 
-#: bCNC/ProbePage.py:1925
+#: bCNC/ProbePage.py:1924
 msgid "Change"
 msgstr "바꾸기"
 
-#: bCNC/ProbePage.py:1932
+#: bCNC/ProbePage.py:1931
 msgid "Perform a tool change cycle"
 msgstr "툴 변경 사이클 수행"
 
-#: bCNC/ProbePage.py:1943
+#: bCNC/ProbePage.py:1942
 msgid "Manual Tool Change"
 msgstr "메뉴얼 도구 변경"
 
-#: bCNC/ProbePage.py:1948
+#: bCNC/ProbePage.py:1947
 msgid "Policy:"
 msgstr "정책: "
 
-#: bCNC/ProbePage.py:1960
+#: bCNC/ProbePage.py:1959
 msgid "Tool change policy"
 msgstr "도구 변경 정책"
 
-#: bCNC/ProbePage.py:1966
+#: bCNC/ProbePage.py:1965
 msgid "Pause:"
 msgstr "중지"
 
 # machine translation, needs review
-#: bCNC/ProbePage.py:1983
+#: bCNC/ProbePage.py:1982
 msgid "MX"
 msgstr "MX"
 
 # machine translation, needs review
-#: bCNC/ProbePage.py:1985
+#: bCNC/ProbePage.py:1984
 msgid "MY"
 msgstr "MY"
 
 # machine translation, needs review
-#: bCNC/ProbePage.py:1987
+#: bCNC/ProbePage.py:1986
 msgid "MZ"
 msgstr "MZ"
 
-#: bCNC/ProbePage.py:1992
+#: bCNC/ProbePage.py:1991
 msgid "Change:"
 msgstr "변경: "
 
-#: bCNC/ProbePage.py:1999
+#: bCNC/ProbePage.py:1998
 msgid "Manual tool change Machine X location"
 msgstr "수동 공구 교환 머신 X 위치"
 
-#: bCNC/ProbePage.py:2010
+#: bCNC/ProbePage.py:2009
 msgid "Manual tool change Machine Y location"
 msgstr "수동 공구 교환 머신 Y 위치"
 
-#: bCNC/ProbePage.py:2021
+#: bCNC/ProbePage.py:2020
 msgid "Manual tool change Machine Z location"
 msgstr "수동 공구 교환 머신 Z 위치"
 
-#: bCNC/ProbePage.py:2028 bCNC/ProbePage.py:2073
+#: bCNC/ProbePage.py:2027 bCNC/ProbePage.py:2072
 msgid "get"
 msgstr "가져오다"
 
-#: bCNC/ProbePage.py:2031
+#: bCNC/ProbePage.py:2030
 msgid "Get current gantry position as machine tool change location"
 msgstr "공작 기계 변경 위치로 현재 갠트리 위치 가져오기 "
 
-#: bCNC/ProbePage.py:2045
+#: bCNC/ProbePage.py:2044
 msgid "Manual tool change Probing MX location"
 msgstr "수동 공구 교환 MX 위치 탐색"
 
-#: bCNC/ProbePage.py:2056
+#: bCNC/ProbePage.py:2055
 msgid "Manual tool change Probing MY location"
 msgstr "수동 공구 교환 MY 위치 탐색"
 
-#: bCNC/ProbePage.py:2067
+#: bCNC/ProbePage.py:2066
 msgid "Manual tool change Probing MZ location"
 msgstr "수동 공구 교환 MZ 위치 탐색"
 
-#: bCNC/ProbePage.py:2077
+#: bCNC/ProbePage.py:2076
 msgid "Get current gantry position as machine tool probe location"
 msgstr "공작 기계 변경 위치로 현재 갠트리 위치 가져오기 "
 
-#: bCNC/ProbePage.py:2092
+#: bCNC/ProbePage.py:2091
 msgid "After a tool change distance to scan starting from ProbeZ"
 msgstr "ProbeZ에서 시작하여 스캔 할 공구 교환 거리가 끝난 후"
 
-#: bCNC/ProbePage.py:2102
+#: bCNC/ProbePage.py:2101
 msgid "Calibration:"
 msgstr "구경측정: "
 
-#: bCNC/ProbePage.py:2108
+#: bCNC/ProbePage.py:2107
 msgid "Tool probe height"
 msgstr "도구 프로브 높이"
 
-#: bCNC/ProbePage.py:2116
+#: bCNC/ProbePage.py:2115
 msgid "Perform a calibration probing to determine the height"
 msgstr "캘리브레이션 프로빙을 수행하여 높이 결정"
 
-#: bCNC/ProbePage.py:2177 bCNC/ProbePage.py:2189 bCNC/ProbePage.py:2199
-#: bCNC/ProbePage.py:2209 bCNC/ProbePage.py:2219
+#: bCNC/ProbePage.py:2176 bCNC/ProbePage.py:2188 bCNC/ProbePage.py:2198
+#: bCNC/ProbePage.py:2208 bCNC/ProbePage.py:2218
 msgid "Probe Tool Change Error"
 msgstr "프로브 도구 변경 오류"
 
-#: bCNC/ProbePage.py:2178
+#: bCNC/ProbePage.py:2177
 msgid "Invalid tool change position"
 msgstr "무효한 도구 변경 포지션"
 
-#: bCNC/ProbePage.py:2190
+#: bCNC/ProbePage.py:2189
 msgid "Invalid tool probe location"
 msgstr "무효한 도구 프로브 위치"
 
-#: bCNC/ProbePage.py:2200 bCNC/ProbePage.py:2220
+#: bCNC/ProbePage.py:2199 bCNC/ProbePage.py:2219
 msgid "Invalid tool scanning distance entered"
 msgstr "툴 스캐닝 거리가 잘못 입력되었습니다."
 
-#: bCNC/ProbePage.py:2210
+#: bCNC/ProbePage.py:2209
 msgid "Invalid tool height or not calibrated"
 msgstr "공구 높이가 잘못되었거나 보정되지 않았습니다."
 
-#: bCNC/ProbePage.py:2326
+#: bCNC/ProbePage.py:2325
 msgid "Probe configuration and probing"
 msgstr "프로브 구성 및 프로빙"
 
@@ -2490,16 +2542,27 @@ msgstr "다시 실행 [Ctrl-Y]"
 msgid "Help [F1]"
 msgstr "도움말 [F1]"
 
-#: bCNC/Sender.py:259
+#: bCNC/Sender.py:261
 msgid "unknown command"
 msgstr "알 수 없는 명령"
 
-#: bCNC/Sender.py:259
+#: bCNC/Sender.py:261
 #, fuzzy, python-brace-format
 msgid "Invalid command {}"
 msgstr "잘못된 명령 {}"
 
-#: bCNC/Sender.py:588
+#: bCNC/Sender.py:339
+msgid "Open 3D Mesh"
+msgstr ""
+
+#: bCNC/Sender.py:340
+msgid ""
+"Importing of 3D mesh files in .STL and .PLY format is supported by SliceMesh "
+"plugin.\n"
+"You can find it in CAM->SliceMesh."
+msgstr ""
+
+#: bCNC/Sender.py:623
 msgid "Run ended"
 msgstr "실행 종료됨"
 
@@ -2592,7 +2655,7 @@ msgid "Serial Terminal"
 msgstr "시리얼 터미널"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:574
+#: bCNC/ToolsPage.py:570
 msgid ""
 "Canvas and simulator display colors.\n"
 "Click a color cell to pick a color.\n"
@@ -2604,622 +2667,655 @@ msgstr ""
 "오른쪽 클릭으로 비울 수 있는 색상(예: 급속 이동)을 지웁니다.\n"
 "실행을 누르면 기본 색상으로 복원됩니다."
 
-#: bCNC/ToolsPage.py:632 bCNC/ToolsPage.py:644 bCNC/ToolsPage.py:656
+#: bCNC/ToolsPage.py:628 bCNC/ToolsPage.py:640 bCNC/ToolsPage.py:652
 msgid "F1"
 msgstr "F1"
 
-#: bCNC/ToolsPage.py:633 bCNC/ToolsPage.py:645 bCNC/ToolsPage.py:657
+#: bCNC/ToolsPage.py:629 bCNC/ToolsPage.py:641 bCNC/ToolsPage.py:653
 msgid "F2"
 msgstr "F2"
 
-#: bCNC/ToolsPage.py:634 bCNC/ToolsPage.py:646 bCNC/ToolsPage.py:658
+#: bCNC/ToolsPage.py:630 bCNC/ToolsPage.py:642 bCNC/ToolsPage.py:654
 msgid "F3"
 msgstr "F3"
 
-#: bCNC/ToolsPage.py:635 bCNC/ToolsPage.py:647 bCNC/ToolsPage.py:659
+#: bCNC/ToolsPage.py:631 bCNC/ToolsPage.py:643 bCNC/ToolsPage.py:655
 msgid "F4"
 msgstr "F4"
 
-#: bCNC/ToolsPage.py:636 bCNC/ToolsPage.py:648 bCNC/ToolsPage.py:660
+#: bCNC/ToolsPage.py:632 bCNC/ToolsPage.py:644 bCNC/ToolsPage.py:656
 msgid "F5"
 msgstr "F5"
 
-#: bCNC/ToolsPage.py:637 bCNC/ToolsPage.py:649 bCNC/ToolsPage.py:661
+#: bCNC/ToolsPage.py:633 bCNC/ToolsPage.py:645 bCNC/ToolsPage.py:657
 msgid "F6"
 msgstr "F6"
 
-#: bCNC/ToolsPage.py:638 bCNC/ToolsPage.py:650 bCNC/ToolsPage.py:662
+#: bCNC/ToolsPage.py:634 bCNC/ToolsPage.py:646 bCNC/ToolsPage.py:658
 msgid "F7"
 msgstr "F7"
 
-#: bCNC/ToolsPage.py:639 bCNC/ToolsPage.py:651 bCNC/ToolsPage.py:663
+#: bCNC/ToolsPage.py:635 bCNC/ToolsPage.py:647 bCNC/ToolsPage.py:659
 msgid "F8"
 msgstr "F8"
 
-#: bCNC/ToolsPage.py:640 bCNC/ToolsPage.py:652 bCNC/ToolsPage.py:664
+#: bCNC/ToolsPage.py:636 bCNC/ToolsPage.py:648 bCNC/ToolsPage.py:660
 msgid "F9"
 msgstr "F9"
 
-#: bCNC/ToolsPage.py:641 bCNC/ToolsPage.py:653 bCNC/ToolsPage.py:665
+#: bCNC/ToolsPage.py:637 bCNC/ToolsPage.py:649 bCNC/ToolsPage.py:661
 msgid "F10"
 msgstr "F10"
 
-#: bCNC/ToolsPage.py:642 bCNC/ToolsPage.py:654 bCNC/ToolsPage.py:666
+#: bCNC/ToolsPage.py:638 bCNC/ToolsPage.py:650 bCNC/ToolsPage.py:662
 msgid "F11"
 msgstr "F11"
 
-#: bCNC/ToolsPage.py:643 bCNC/ToolsPage.py:655 bCNC/ToolsPage.py:667
+#: bCNC/ToolsPage.py:639 bCNC/ToolsPage.py:651 bCNC/ToolsPage.py:663
 msgid "F12"
 msgstr "F12"
 
-#: bCNC/ToolsPage.py:644 bCNC/ToolsPage.py:645 bCNC/ToolsPage.py:646
-#: bCNC/ToolsPage.py:647 bCNC/ToolsPage.py:648 bCNC/ToolsPage.py:649
-#: bCNC/ToolsPage.py:650 bCNC/ToolsPage.py:651 bCNC/ToolsPage.py:652
-#: bCNC/ToolsPage.py:653 bCNC/ToolsPage.py:654 bCNC/ToolsPage.py:655
+#: bCNC/ToolsPage.py:640 bCNC/ToolsPage.py:641 bCNC/ToolsPage.py:642
+#: bCNC/ToolsPage.py:643 bCNC/ToolsPage.py:644 bCNC/ToolsPage.py:645
+#: bCNC/ToolsPage.py:646 bCNC/ToolsPage.py:647 bCNC/ToolsPage.py:648
+#: bCNC/ToolsPage.py:649 bCNC/ToolsPage.py:650 bCNC/ToolsPage.py:651
 msgid "Shift-"
 msgstr "Shift-"
 
-#: bCNC/ToolsPage.py:656 bCNC/ToolsPage.py:657 bCNC/ToolsPage.py:658
-#: bCNC/ToolsPage.py:659 bCNC/ToolsPage.py:660 bCNC/ToolsPage.py:661
-#: bCNC/ToolsPage.py:662 bCNC/ToolsPage.py:663 bCNC/ToolsPage.py:664
-#: bCNC/ToolsPage.py:665 bCNC/ToolsPage.py:666 bCNC/ToolsPage.py:667
+#: bCNC/ToolsPage.py:652 bCNC/ToolsPage.py:653 bCNC/ToolsPage.py:654
+#: bCNC/ToolsPage.py:655 bCNC/ToolsPage.py:656 bCNC/ToolsPage.py:657
+#: bCNC/ToolsPage.py:658 bCNC/ToolsPage.py:659 bCNC/ToolsPage.py:660
+#: bCNC/ToolsPage.py:661 bCNC/ToolsPage.py:662 bCNC/ToolsPage.py:663
 msgid "Control-"
 msgstr "Control-"
 
-#: bCNC/ToolsPage.py:682
+#: bCNC/ToolsPage.py:678
 msgid "Align Camera"
 msgstr "카메라 정렬"
 
-#: bCNC/ToolsPage.py:683
+#: bCNC/ToolsPage.py:679
 msgid "Align Camera Width"
 msgstr "카메라 너비 맞추기"
 
-#: bCNC/ToolsPage.py:684
+#: bCNC/ToolsPage.py:680
 msgid "Align Camera Height"
 msgstr "카메라 높이 맞추기"
 
-#: bCNC/ToolsPage.py:685
+#: bCNC/ToolsPage.py:681
 msgid "Align Camera Angle"
 msgstr "카메라 각도 맞추기"
 
-#: bCNC/ToolsPage.py:686
+#: bCNC/ToolsPage.py:682
 msgid "Web Camera"
 msgstr "웹 카메라"
 
-#: bCNC/ToolsPage.py:687
+#: bCNC/ToolsPage.py:683
 msgid "Web Camera Width"
 msgstr "웹 카메라 너비"
 
-#: bCNC/ToolsPage.py:688
+#: bCNC/ToolsPage.py:684
 msgid "Web Camera Height"
 msgstr "웹 카메라 높이"
 
-#: bCNC/ToolsPage.py:689
+#: bCNC/ToolsPage.py:685
 msgid "Web Camera Angle"
 msgstr "웹 카메라 각도"
 
-#: bCNC/ToolsPage.py:701
+#: bCNC/ToolsPage.py:697
 msgid "Units (inches)"
 msgstr "단위(인치)"
 
-#: bCNC/ToolsPage.py:702
+#: bCNC/ToolsPage.py:698
 msgid "Laser Cutter"
 msgstr "레이저 커터"
 
-#: bCNC/ToolsPage.py:703
+#: bCNC/ToolsPage.py:699
 msgid "Laser Adaptive Power"
 msgstr "레이저 적응력"
 
-#: bCNC/ToolsPage.py:704
+#: bCNC/ToolsPage.py:700
 msgid "Double Size Icon"
 msgstr "두배 크기 아이콘"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:705
+#: bCNC/ToolsPage.py:701
 msgid "Enable 6 Axis Displays"
 msgstr "6축 표시 사용"
 
-#: bCNC/ToolsPage.py:706
+#: bCNC/ToolsPage.py:702
 msgid "Acceleration x"
 msgstr "가속도 x"
 
-#: bCNC/ToolsPage.py:707
+#: bCNC/ToolsPage.py:703
 msgid "Acceleration y"
 msgstr "가속도 y"
 
-#: bCNC/ToolsPage.py:708
+#: bCNC/ToolsPage.py:704
 msgid "Acceleration z"
 msgstr "가속도 z"
 
-#: bCNC/ToolsPage.py:709
+#: bCNC/ToolsPage.py:705
 msgid "Feed max x"
 msgstr "최대 피드 X"
 
-#: bCNC/ToolsPage.py:710
+#: bCNC/ToolsPage.py:706
 msgid "Feed max y"
 msgstr "최대 피드 y"
 
-#: bCNC/ToolsPage.py:711
+#: bCNC/ToolsPage.py:707
 msgid "Feed max z"
 msgstr "최대 피드 z"
 
-#: bCNC/ToolsPage.py:712
+#: bCNC/ToolsPage.py:708
 msgid "Travel x"
 msgstr "이동 x"
 
-#: bCNC/ToolsPage.py:713
+#: bCNC/ToolsPage.py:709
 msgid "Travel y"
 msgstr "이동 y"
 
-#: bCNC/ToolsPage.py:714
+#: bCNC/ToolsPage.py:710
 msgid "Travel z"
 msgstr "이동 z"
 
-#: bCNC/ToolsPage.py:715
+#: bCNC/ToolsPage.py:711
 msgid "Decimal digits"
 msgstr "10진수"
 
-#: bCNC/ToolsPage.py:716
+#: bCNC/ToolsPage.py:712
 msgid "Plotting Arc accuracy"
 msgstr "아크 정확도 정리"
 
-#: bCNC/ToolsPage.py:717
+#: bCNC/ToolsPage.py:713
 msgid "Start up"
 msgstr "시작"
 
-#: bCNC/ToolsPage.py:718
+#: bCNC/ToolsPage.py:714
 msgid "Spindle min (RPM)"
 msgstr "최소 스핀들(RPM)"
 
-#: bCNC/ToolsPage.py:719
+#: bCNC/ToolsPage.py:715
 msgid "Spindle max (RPM)"
 msgstr "최대 스핀들(RPM)"
 
-#: bCNC/ToolsPage.py:720
+#: bCNC/ToolsPage.py:716
 msgid "DRO Zero padding"
 msgstr "DRO 제로 패딩"
 
-#: bCNC/ToolsPage.py:721
+#: bCNC/ToolsPage.py:717
 msgid "Header gcode"
 msgstr "g코드 머리글"
 
-#: bCNC/ToolsPage.py:722
+#: bCNC/ToolsPage.py:718
 msgid "Footer gcode"
 msgstr "g코드 바닥글"
 
-#: bCNC/ToolsPage.py:723
+#: bCNC/ToolsPage.py:719
 #, fuzzy
 msgid "Connection init string"
 msgstr "시작시 연결"
 
-#: bCNC/ToolsPage.py:746 bCNC/ToolsPage.py:773 bCNC/ToolsPage.py:803
-#: bCNC/ToolsPage.py:1437 bCNC/lib/bFileDialog.py:303 bCNC/plugins/arcfit.py:31
+#: bCNC/ToolsPage.py:742 bCNC/ToolsPage.py:769 bCNC/ToolsPage.py:799
+#: bCNC/ToolsPage.py:1433 bCNC/lib/bFileDialog.py:303 bCNC/plugins/arcfit.py:31
 #: bCNC/plugins/bowl.py:112 bCNC/plugins/box.py:376
 #: bCNC/plugins/camProfile.py:111 bCNC/plugins/center.py:35
-#: bCNC/plugins/cut.py:335 bCNC/plugins/difference.py:39
+#: bCNC/plugins/cut.py:334 bCNC/plugins/difference.py:39
 #: bCNC/plugins/dragknife.py:40 bCNC/plugins/driller.py:62
-#: bCNC/plugins/drillmark.py:38 bCNC/plugins/drill.py:157
-#: bCNC/plugins/endmilloffset.py:437 bCNC/plugins/flatten.py:287
+#: bCNC/plugins/drillmark.py:39 bCNC/plugins/drill.py:167
+#: bCNC/plugins/endmilloffset.py:455 bCNC/plugins/flatten.py:287
 #: bCNC/plugins/function_plot.py:23 bCNC/plugins/halftone.py:37
-#: bCNC/plugins/heightmap.py:64 bCNC/plugins/Helical_Descent.py:74
+#: bCNC/plugins/heightmap.py:64 bCNC/plugins/Helical_Descent.py:75
 #: bCNC/plugins/hilbert.py:110 bCNC/plugins/intersection.py:40
-#: bCNC/plugins/involuteGear.py:234 bCNC/plugins/jigsaw.py:376
+#: bCNC/plugins/involuteGear.py:234 bCNC/plugins/jigsaw.py:377
 #: bCNC/plugins/LaserCut.py:100 bCNC/plugins/linearize.py:31
-#: bCNC/plugins/midi2cnc.py:60 bCNC/plugins/pocket.py:85
+#: bCNC/plugins/midi2cnc.py:61 bCNC/plugins/pocket.py:85
 #: bCNC/plugins/pyrograph.py:37 bCNC/plugins/Random.py:28
 #: bCNC/plugins/scaling.py:35 bCNC/plugins/sketch.py:36
-#: bCNC/plugins/slicemesh.py:41 bCNC/plugins/spiral.py:467
+#: bCNC/plugins/slicemesh.py:42 bCNC/plugins/spiral.py:467
 #: bCNC/plugins/spirograph.py:117 bCNC/plugins/stlSlicer.py:686
-#: bCNC/plugins/tabs.py:77 bCNC/plugins/text.py:39 bCNC/plugins/tile.py:26
-#: bCNC/plugins/trochoidal.py:42 bCNC/plugins/trochoidal_3D.py:45
-#: bCNC/plugins/trochoidPath.py:227 bCNC/plugins/zigzag.py:105
+#: bCNC/plugins/tabs.py:78 bCNC/plugins/text.py:40 bCNC/plugins/tile.py:26
+#: bCNC/plugins/trochoidal.py:42 bCNC/plugins/trochoidal_3D.py:46
+#: bCNC/plugins/trochoidPath.py:228 bCNC/plugins/zigzag.py:105
 msgid "Name"
 msgstr "이름"
 
-#: bCNC/ToolsPage.py:748 bCNC/plugins/cut.py:339 bCNC/plugins/scaling.py:40
-#: bCNC/plugins/trochoidal_3D.py:93
+#: bCNC/ToolsPage.py:744 bCNC/plugins/cut.py:338 bCNC/plugins/scaling.py:40
+#: bCNC/plugins/trochoidal_3D.py:94
 msgid "Feed"
 msgstr "피드"
 
-#: bCNC/ToolsPage.py:749 bCNC/plugins/cut.py:340 bCNC/plugins/scaling.py:41
-#: bCNC/plugins/trochoidal_3D.py:94
+#: bCNC/ToolsPage.py:745 bCNC/plugins/cut.py:339 bCNC/plugins/scaling.py:41
+#: bCNC/plugins/trochoidal_3D.py:95
 msgid "Plunge Feed"
 msgstr "급경사 피드"
 
-#: bCNC/ToolsPage.py:750 bCNC/plugins/cut.py:338
-#: bCNC/plugins/trochoidal_3D.py:88 bCNC/plugins/trochoidPath.py:244
+#: bCNC/ToolsPage.py:746 bCNC/plugins/cut.py:337
+#: bCNC/plugins/trochoidal_3D.py:89 bCNC/plugins/trochoidPath.py:245
 msgid "Depth Increment"
 msgstr "깊이 증분"
 
-#: bCNC/ToolsPage.py:775 bCNC/lib/bFileDialog.py:304
+#: bCNC/ToolsPage.py:771 bCNC/lib/bFileDialog.py:304
 msgid "Type"
 msgstr "형태"
 
-#: bCNC/ToolsPage.py:776
+#: bCNC/ToolsPage.py:772
 msgid "Shape"
 msgstr "모양"
 
-#: bCNC/ToolsPage.py:777 bCNC/ToolsPage.py:805 bCNC/ToolsPage.py:1074
+#: bCNC/ToolsPage.py:773 bCNC/ToolsPage.py:801 bCNC/ToolsPage.py:1070
 msgid "Material"
 msgstr "재료"
 
-#: bCNC/ToolsPage.py:778
+#: bCNC/ToolsPage.py:774
 msgid "Coating"
 msgstr "코팅"
 
-#: bCNC/ToolsPage.py:779 bCNC/plugins/bowl.py:113
+#: bCNC/ToolsPage.py:775 bCNC/plugins/bowl.py:113
 msgid "Diameter"
 msgstr "직경"
 
-#: bCNC/ToolsPage.py:780
+#: bCNC/ToolsPage.py:776
 msgid "Mount Axis"
 msgstr "마운트 축"
 
-#: bCNC/ToolsPage.py:781
+#: bCNC/ToolsPage.py:777
 msgid "Flutes"
 msgstr "플루트"
 
-#: bCNC/ToolsPage.py:782
+#: bCNC/ToolsPage.py:778
 msgid "Length"
 msgstr "길이"
 
-#: bCNC/ToolsPage.py:783
+#: bCNC/ToolsPage.py:779
 msgid "Angle"
 msgstr "각도"
 
-#: bCNC/ToolsPage.py:784
+#: bCNC/ToolsPage.py:780
 msgid "Stepover %"
 msgstr "스텝오버 %"
 
-#: bCNC/ToolsPage.py:806
+#: bCNC/ToolsPage.py:802
 msgid "Safe Z"
 msgstr "세이프 Z"
 
-#: bCNC/ToolsPage.py:807 bCNC/plugins/cut.py:336
+#: bCNC/ToolsPage.py:803 bCNC/plugins/cut.py:335
 msgid "Surface Z"
 msgstr "표면 Z"
 
-#: bCNC/ToolsPage.py:808
+#: bCNC/ToolsPage.py:804
 msgid "Thickness"
 msgstr "두께"
 
-#: bCNC/ToolsPage.py:831
+#: bCNC/ToolsPage.py:827
 msgid "$0 Step pulse time [us]"
 msgstr "%0 단계 펄스 시간[us]"
 
-#: bCNC/ToolsPage.py:832
+#: bCNC/ToolsPage.py:828
 msgid "$1 Step idle delay [ms]"
 msgstr "$1 단계 지연 시간[ms]"
 
-#: bCNC/ToolsPage.py:833
+#: bCNC/ToolsPage.py:829
 msgid "$2 Step port invert [mask]"
 msgstr "$2 단계 포트 반전[mask]"
 
-#: bCNC/ToolsPage.py:834
+#: bCNC/ToolsPage.py:830
 msgid "$3 Direction port invert [mask]"
 msgstr "$3 방향 포트 반전[mask]"
 
-#: bCNC/ToolsPage.py:835
+#: bCNC/ToolsPage.py:831
 msgid "$4 Step enable invert"
 msgstr "$4 반전 가능 단계"
 
-#: bCNC/ToolsPage.py:836
+#: bCNC/ToolsPage.py:832
 msgid "$5 Limit pins invert"
 msgstr "$5 핀 반전 제한"
 
-#: bCNC/ToolsPage.py:837
+#: bCNC/ToolsPage.py:833
 msgid "$6 Probe pin invert"
 msgstr "$6 핀 반전 확인"
 
-#: bCNC/ToolsPage.py:838
+#: bCNC/ToolsPage.py:834
 msgid "$10 Status report [mask]"
 msgstr "$10 상태 보고서[mask]"
 
-#: bCNC/ToolsPage.py:839
+#: bCNC/ToolsPage.py:835
 msgid "$11 Junction deviation [mm]"
 msgstr "$11 접합무 편차[mm]"
 
-#: bCNC/ToolsPage.py:840
+#: bCNC/ToolsPage.py:836
 msgid "$12 Arc tolerance [mm]"
 msgstr "$12 아크 공차"
 
-#: bCNC/ToolsPage.py:841
+#: bCNC/ToolsPage.py:837
 msgid "$13 Report inches"
 msgstr "$13 인치 보고"
 
-#: bCNC/ToolsPage.py:842
+#: bCNC/ToolsPage.py:838
 msgid "$20 Soft limits"
 msgstr "$20 종류 제한"
 
-#: bCNC/ToolsPage.py:843
+#: bCNC/ToolsPage.py:839
 msgid "$21 Hard limits"
 msgstr "$21 엄격한 제한"
 
-#: bCNC/ToolsPage.py:844
+#: bCNC/ToolsPage.py:840
 msgid "$22 Homing cycle"
 msgstr "$22 원점 복귀주기"
 
-#: bCNC/ToolsPage.py:845
+#: bCNC/ToolsPage.py:841
 msgid "$23 Homing direction invert [mask]"
 msgstr "$23 원점 방향 반전[mask]"
 
-#: bCNC/ToolsPage.py:846
+#: bCNC/ToolsPage.py:842
 msgid "$24 Homing feed [mm/min]"
 msgstr "#24 귀환 피드[mm/min]"
 
-#: bCNC/ToolsPage.py:847
+#: bCNC/ToolsPage.py:843
 msgid "$25 Homing seek [mm/min]"
 msgstr "#25 귀환 찾기[mm/min]"
 
-#: bCNC/ToolsPage.py:848
+#: bCNC/ToolsPage.py:844
 msgid "$26 Homing debounce [ms]"
 msgstr "$26 원점 복귀 논쟁 "
 
-#: bCNC/ToolsPage.py:849
+#: bCNC/ToolsPage.py:845
 msgid "$27 Homing pull-off [mm]"
 msgstr "$27 원점 잡아당기기[mm]"
 
-#: bCNC/ToolsPage.py:850
+#: bCNC/ToolsPage.py:846
 msgid "$30 Max spindle speed [RPM]"
 msgstr "$30 최대 스핀들 속도[RPM]"
 
-#: bCNC/ToolsPage.py:851
+#: bCNC/ToolsPage.py:847
 msgid "$31 Min spindle speed [RPM]"
 msgstr "$31 최소 스핀들 속도[RPM]"
 
-#: bCNC/ToolsPage.py:852
+#: bCNC/ToolsPage.py:848
 msgid "$32 Laser mode enable"
 msgstr "$32 레이저 모드 허용"
 
-#: bCNC/ToolsPage.py:853
+#: bCNC/ToolsPage.py:849
 msgid "$100 X steps/mm"
 msgstr "$100 X stpes/mm"
 
-#: bCNC/ToolsPage.py:854
+#: bCNC/ToolsPage.py:850
 msgid "$101 Y steps/mm"
 msgstr "$101 Y steps/mm"
 
-#: bCNC/ToolsPage.py:855
+#: bCNC/ToolsPage.py:851
 msgid "$102 Z steps/mm"
 msgstr "$102 Z steps/mm"
 
-#: bCNC/ToolsPage.py:856
+#: bCNC/ToolsPage.py:852
 msgid "$110 X max rate [mm/min]"
 msgstr "$110 X최대 비율[mm/min]"
 
-#: bCNC/ToolsPage.py:857
+#: bCNC/ToolsPage.py:853
 msgid "$111 Y max rate [mm/min]"
 msgstr "$111 Y최대 비율[mm/min]"
 
-#: bCNC/ToolsPage.py:858
+#: bCNC/ToolsPage.py:854
 msgid "$112 Z max rate [mm/min]"
 msgstr "$112 Z최대 비율[mm/min]"
 
-#: bCNC/ToolsPage.py:859
+#: bCNC/ToolsPage.py:855
 msgid "$120 X acceleration [mm/sec^2]"
 msgstr "$120 X 가속도[mm/sec^2]"
 
-#: bCNC/ToolsPage.py:860
+#: bCNC/ToolsPage.py:856
 msgid "$121 Y acceleration [mm/sec^2]"
 msgstr "$121 Y 가속도[mm/sec^2]"
 
-#: bCNC/ToolsPage.py:861
+#: bCNC/ToolsPage.py:857
 msgid "$122 Z acceleration [mm/sec^2]"
 msgstr "$122 Z가속도[mm/sec^2]"
 
-#: bCNC/ToolsPage.py:862
+#: bCNC/ToolsPage.py:858
 msgid "$130 X max travel [mm]"
 msgstr "$130 X 최대 트래블[mm]"
 
-#: bCNC/ToolsPage.py:863
+#: bCNC/ToolsPage.py:859
 msgid "$131 Y max travel [mm]"
 msgstr "$131 Y 최대 트래블[mm]"
 
-#: bCNC/ToolsPage.py:864
+#: bCNC/ToolsPage.py:860
 msgid "$132 Z max travel [mm]"
 msgstr "$132 Z 최대 트래블[mm]"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:865
+#: bCNC/ToolsPage.py:861
 msgid "$140 X homing pull-off [mm]"
 msgstr "$140 X 원점 후퇴 [mm]"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:866
+#: bCNC/ToolsPage.py:862
 msgid "$141 Y homing pull-off [mm]"
 msgstr "$141 Y 원점 후퇴 [mm]"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:867
+#: bCNC/ToolsPage.py:863
 msgid "$142 Z homing pull-off [mm]"
 msgstr "$142 Z 원점 후퇴 [mm]"
 
-#: bCNC/ToolsPage.py:1050
+#: bCNC/ToolsPage.py:1046
 msgid "Database"
 msgstr "데이터베이스"
 
-#: bCNC/ToolsPage.py:1058
+#: bCNC/ToolsPage.py:1054
 msgid "Stock"
 msgstr "스톡"
 
-#: bCNC/ToolsPage.py:1066
+#: bCNC/ToolsPage.py:1062
 msgid "Stock material currently on machine"
 msgstr "현재 기계 재고 있음"
 
-#: bCNC/ToolsPage.py:1082
+#: bCNC/ToolsPage.py:1078
 msgid "Editable database of material properties"
 msgstr "편집 가능한 소재의 데이터 베이스"
 
-#: bCNC/ToolsPage.py:1098
+#: bCNC/ToolsPage.py:1094
 msgid "Editable database of EndMills properties"
 msgstr "편집가능한 엔드빌의 데이터베이스"
 
-#: bCNC/ToolsPage.py:1108
+#: bCNC/ToolsPage.py:1104
 msgid "Rename"
 msgstr "이름 수정"
 
-#: bCNC/ToolsPage.py:1114
+#: bCNC/ToolsPage.py:1110
 msgid "Edit name of current operation/object"
 msgstr "현재 작업 / 객체 이름 편집"
 
-#: bCNC/ToolsPage.py:1131
+#: bCNC/ToolsPage.py:1127
 msgid "Add a new operation/object"
 msgstr "새로운 작업 / 객체 만들기"
 
-#: bCNC/ToolsPage.py:1148
+#: bCNC/ToolsPage.py:1144
 msgid "Clone selected operation/object"
 msgstr "선택된 작업 / 객체 복사"
 
-#: bCNC/ToolsPage.py:1165
+#: bCNC/ToolsPage.py:1161
 msgid "Delete selected operation/object"
 msgstr "산택된 작업 / 객체 삭제"
 
-#: bCNC/ToolsPage.py:1179 bCNC/ToolsPage.py:1558
+#: bCNC/ToolsPage.py:1175 bCNC/ToolsPage.py:1554
 msgid "CAM"
 msgstr "CAM"
 
-#: bCNC/ToolsPage.py:1265 bCNC/ToolsPage.py:1291
+#: bCNC/ToolsPage.py:1261 bCNC/ToolsPage.py:1287
 msgid "Config"
 msgstr "구성"
 
-#: bCNC/ToolsPage.py:1280
+#: bCNC/ToolsPage.py:1276
 msgid "Change program language restart is required"
 msgstr "프로그램의 언어를 바꾸려면 재시작해야 합니다."
 
-#: bCNC/ToolsPage.py:1299
+#: bCNC/ToolsPage.py:1295
 msgid "Machine configuration for bCNC"
 msgstr "bCNC의 기계 구성"
 
-#: bCNC/ToolsPage.py:1307
+#: bCNC/ToolsPage.py:1303
 msgid "Shortcuts"
 msgstr "바로가기"
 
-#: bCNC/ToolsPage.py:1315
+#: bCNC/ToolsPage.py:1311
 msgid "Shortcuts configuration"
 msgstr "바로가기 구성"
 
-#: bCNC/ToolsPage.py:1324
+#: bCNC/ToolsPage.py:1320
 msgid "Controller"
 msgstr "컨트롤러"
 
-#: bCNC/ToolsPage.py:1332
+#: bCNC/ToolsPage.py:1328
 msgid "Controller (GRBL) configuration"
 msgstr "컨트롤러(GRBL) 구성"
 
-#: bCNC/ToolsPage.py:1348
+#: bCNC/ToolsPage.py:1344
 msgid "Camera Configuration"
 msgstr "카메라 구성"
 
-#: bCNC/ToolsPage.py:1367
+#: bCNC/ToolsPage.py:1363
 msgid "Language change"
 msgstr "언어 변경"
 
-#: bCNC/ToolsPage.py:1368
+#: bCNC/ToolsPage.py:1364
 msgid "Please restart the program."
 msgstr "프로그램을 재시작 하십시오."
 
-#: bCNC/ToolsPage.py:1377
+#: bCNC/ToolsPage.py:1373
 msgid "User File"
 msgstr "사용자 파일 "
 
-#: bCNC/ToolsPage.py:1383
+#: bCNC/ToolsPage.py:1379
 msgid "Events"
 msgstr "이벤트"
 
-#: bCNC/ToolsPage.py:1390
+#: bCNC/ToolsPage.py:1386
 #, fuzzy
 msgid "Canvas colors"
 msgstr "색상"
 
-#: bCNC/ToolsPage.py:1397
+#: bCNC/ToolsPage.py:1393
 msgid "Fonts"
 msgstr "글꼴 "
 
-#: bCNC/ToolsPage.py:1423
+#: bCNC/ToolsPage.py:1419
 msgid "Execute"
 msgstr "실행"
 
-#: bCNC/ToolsPage.py:1437
+#: bCNC/ToolsPage.py:1433
 msgid "Value"
 msgstr "값/가치"
 
-#: bCNC/ToolsPage.py:1557
+#: bCNC/ToolsPage.py:1553
 msgid "GCode manipulation tools and user plugins"
 msgstr "G코드 조작도구 및 사용자 플러그인 "
 
-#: bCNC/Updates.py:61
+#: bCNC/Updates.py:66
+msgid "Version"
+msgstr ""
+
+#: bCNC/Updates.py:69
 msgid "Installed Version:"
 msgstr "설치된 버전:"
 
-#: bCNC/Updates.py:66
+#: bCNC/Updates.py:74
 msgid "Running version of bCNC"
 msgstr "bCNC의 러닝 버전"
 
-#: bCNC/Updates.py:68
+#: bCNC/Updates.py:76
 msgid "Latest PyPI Version:"
 msgstr "최신 PyPI 버전:"
 
-#: bCNC/Updates.py:74
+#: bCNC/Updates.py:82
 #, fuzzy
 msgid "Latest release version on PyPI"
 msgstr "PyPI에 최신 발포된 버전"
 
-#: bCNC/Updates.py:75
+#: bCNC/Updates.py:83
 msgid "Published at:"
 msgstr "발포된 곳"
 
-#: bCNC/Updates.py:81
+#: bCNC/Updates.py:89
 msgid "Published date of the latest PyPI release"
 msgstr "최신 PyPI 발포 날짜"
 
-#: bCNC/Updates.py:87
+#: bCNC/Updates.py:95
 msgid "Check Interval"
 msgstr "검토 간격"
 
-#: bCNC/Updates.py:90
+#: bCNC/Updates.py:98
 msgid "Last Check:"
 msgstr "마지막 검토:"
 
-#: bCNC/Updates.py:102
+#: bCNC/Updates.py:110
 #, fuzzy
 msgid "Date last checked"
 msgstr "마지막 검토 날짜"
 
-#: bCNC/Updates.py:104
+#: bCNC/Updates.py:112
 msgid "Interval (days):"
 msgstr "간격 (일) :"
 
-#: bCNC/Updates.py:120
+#: bCNC/Updates.py:128
 msgid "Days-interval to remind again for checking"
 msgstr "검토를 위한 리마인드 날짜 간격"
 
-#: bCNC/Updates.py:136
+#: bCNC/Updates.py:144
 msgid "Check Now"
 msgstr "현재 검토"
 
-#: bCNC/Updates.py:143
+#: bCNC/Updates.py:151
 msgid "Check the web site for new versions of bCNC"
 msgstr "bCNC의 새로운 버전을 위한 웹 사이트 검토"
 
-#: bCNC/Updates.py:182
+#: bCNC/Updates.py:191 bCNC/Updates.py:236 bCNC/Updates.py:260
+#: bCNC/Updates.py:265
+msgid "Upgrade"
+msgstr ""
+
+#: bCNC/Updates.py:196
+msgid "Upgrade bCNC with pip, restart is required"
+msgstr ""
+
+#: bCNC/Updates.py:200
 msgid "Download"
 msgstr "다운로드"
 
-#: bCNC/Updates.py:186
+#: bCNC/Updates.py:205
 msgid "Open web browser to download bCNC"
 msgstr "bCNC 다운을 위한 웹 브라우저 열기"
 
-#: bCNC/Updates.py:193
+#: bCNC/Updates.py:212
 #, fuzzy, python-brace-format
 msgid "Error {} in connection"
 msgstr "연결에서 {} 에러"
 
-#: bCNC/Utils.py:525
+#: bCNC/Updates.py:236
+msgid "Stop the running job first"
+msgstr ""
+
+#: bCNC/Updates.py:238
+msgid "Upgrading..."
+msgstr ""
+
+#: bCNC/Updates.py:258
+msgid "Upgraded"
+msgstr ""
+
+#: bCNC/Updates.py:261
+msgid "bCNC was upgraded. Restart bCNC to use the new version."
+msgstr ""
+
+#: bCNC/Updates.py:267
+msgid "Upgrade failed"
+msgstr ""
+
+#: bCNC/Utils.py:524
 msgid "Error Reporting"
 msgstr "오류 보고"
 
 # machine translation, needs review
-#: bCNC/Utils.py:533
+#: bCNC/Utils.py:532
 msgid ""
 "Review the report below. It will open a pre-filled GitHub issue in your web "
 "browser."
@@ -3228,12 +3324,12 @@ msgstr ""
 "다."
 
 # machine translation, needs review
-#: bCNC/Utils.py:553
+#: bCNC/Utils.py:552
 msgid "Show this dialog on exit after errors"
 msgstr "오류 발생 시 종료할 때 이 대화상자 표시"
 
 # machine translation, needs review
-#: bCNC/Utils.py:558
+#: bCNC/Utils.py:557
 msgid "Report on GitHub"
 msgstr "GitHub에 보고"
 
@@ -3955,7 +4051,7 @@ msgid "Profile"
 msgstr "프로필"
 
 #: bCNC/plugins/box.py:385 bCNC/plugins/camProfile.py:131
-#: bCNC/plugins/trochoidal_3D.py:75 bCNC/plugins/trochoidPath.py:242
+#: bCNC/plugins/trochoidal_3D.py:76 bCNC/plugins/trochoidPath.py:243
 msgid "Overcut"
 msgstr "오버 컷"
 
@@ -3972,6 +4068,12 @@ msgstr "손가락 박스 생성"
 msgid "Generated: BOX with fingers"
 msgstr "생성완료 : 손가락 박스"
 
+#: bCNC/plugins/camProfile.py:65 bCNC/plugins/endmilloffset.py:71
+#: bCNC/plugins/pocket.py:30 bCNC/plugins/trochoidPath.py:76
+#, python-brace-format
+msgid "Path: '{}' is OPEN"
+msgstr ""
+
 #: bCNC/plugins/camProfile.py:103
 msgid "Perform a profile operation on selected code"
 msgstr "선택된 코드의 프로필 작업 실행"
@@ -3982,7 +4084,7 @@ msgid "Size of this endmill will be used as offset distance"
 msgstr "이 엔드밀 크기를 오프셋 거리로 사용"
 
 #: bCNC/plugins/camProfile.py:123 bCNC/plugins/pyrograph.py:46
-#: bCNC/plugins/trochoidal_3D.py:59 bCNC/plugins/trochoidPath.py:230
+#: bCNC/plugins/trochoidal_3D.py:60 bCNC/plugins/trochoidPath.py:231
 msgid "Direction"
 msgstr "방향"
 
@@ -3991,8 +4093,8 @@ msgstr "방향"
 msgid "Should we machine on inside or outside of the shape?"
 msgstr "형상의 안쪽 또는 바깥쪽 중 어디를 가공할까요?"
 
-#: bCNC/plugins/camProfile.py:126 bCNC/plugins/trochoidal_3D.py:64
-#: bCNC/plugins/trochoidPath.py:231
+#: bCNC/plugins/camProfile.py:126 bCNC/plugins/trochoidal_3D.py:65
+#: bCNC/plugins/trochoidPath.py:232
 msgid "Additional offset distance"
 msgstr "추가 오프센 거리"
 
@@ -4015,7 +4117,18 @@ msgstr "윤곽 가공 후 포켓 생성? 오버컷 포켓 가공에 유용합니
 msgid "Generate profile path"
 msgstr "프로필 경로 생성"
 
-#: bCNC/plugins/camProfile.py:241 bCNC/plugins/trochoidPath.py:211
+#: bCNC/plugins/camProfile.py:235 bCNC/plugins/endmilloffset.py:569
+#: bCNC/plugins/pocket.py:115 bCNC/plugins/trochoidPath.py:197
+msgid "Open paths"
+msgstr "열린 경로 "
+
+#: bCNC/plugins/camProfile.py:235 bCNC/plugins/endmilloffset.py:569
+#: bCNC/plugins/pocket.py:115 bCNC/plugins/trochoidPath.py:197
+#, fuzzy, python-brace-format
+msgid "WARNING: {}"
+msgstr "오류: {}"
+
+#: bCNC/plugins/camProfile.py:241 bCNC/plugins/trochoidPath.py:212
 #, fuzzy, python-brace-format
 msgid "Profile block distance={:g}"
 msgstr "프로파일 블락 거리={:g}"
@@ -4045,28 +4158,45 @@ msgstr "경로 닫기"
 msgid "Generated: Closepath"
 msgstr "생성완료 : 경로 닫기"
 
-#: bCNC/plugins/cut.py:327
+#: bCNC/plugins/cut.py:211
+msgid ""
+"ERROR: Starting cut height is higher than stock surface. Please change stock "
+"surface in Tools->Stock or cut depth."
+msgstr ""
+
+#: bCNC/plugins/cut.py:219
+#, python-brace-format
+msgid ""
+"ERROR: Cut depth {:g} outside stock surface: {:g} .. {:g}\n"
+"Please change stock surface in Tools->Stock or cut depth."
+msgstr ""
+
+#: bCNC/plugins/cut.py:277
+msgid "You must select toolpaths along with islands!"
+msgstr ""
+
+#: bCNC/plugins/cut.py:326
 msgid "Cut for the full stock thickness selected code"
 msgstr "선택된 코드의 전체 스톡 구께 절단"
 
-#: bCNC/plugins/cut.py:337 bCNC/plugins/driller.py:64 bCNC/plugins/drill.py:159
-#: bCNC/plugins/spirograph.py:121 bCNC/plugins/trochoidal_3D.py:81
-#: bCNC/plugins/trochoidPath.py:243
+#: bCNC/plugins/cut.py:336 bCNC/plugins/driller.py:64 bCNC/plugins/drill.py:169
+#: bCNC/plugins/spirograph.py:121 bCNC/plugins/trochoidal_3D.py:82
+#: bCNC/plugins/trochoidPath.py:244
 msgid "Target Depth"
 msgstr "목표 깊이"
 
 # machine translation, needs review
-#: bCNC/plugins/cut.py:345
+#: bCNC/plugins/cut.py:344
 msgid "Cutting strategy"
 msgstr "절삭 전략"
 
 # machine translation, needs review
-#: bCNC/plugins/cut.py:351
+#: bCNC/plugins/cut.py:350
 msgid "Ramp length"
 msgstr "램프 길이"
 
 # machine translation, needs review
-#: bCNC/plugins/cut.py:353
+#: bCNC/plugins/cut.py:352
 msgid ""
 "positive value = relative to tool diameter (5 to 10 probably makes sense), "
 "negative = absolute ramp distance (you probably don't need this). Also note "
@@ -4075,17 +4205,17 @@ msgstr ""
 "양수 = 공구 직경 기준 배수(5~10 정도가 적당), 음수 = 램프 절대 거리(대개 불필"
 "요). 또한 현재 램프는 해당 G코드 세그먼트보다 짧을 수 없습니다."
 
-#: bCNC/plugins/cut.py:360
+#: bCNC/plugins/cut.py:359
 msgid "First cut at surface height"
 msgstr "표면 높이에서 첫 번째 절단"
 
 # machine translation, needs review
-#: bCNC/plugins/cut.py:365
+#: bCNC/plugins/cut.py:364
 msgid "Spring pass"
 msgstr "스프링 패스"
 
 # machine translation, needs review
-#: bCNC/plugins/cut.py:367
+#: bCNC/plugins/cut.py:366
 msgid ""
 "Do the last cut once more in opposite direction. Helix bottom is disabled in "
 "such case."
@@ -4094,32 +4224,32 @@ msgstr ""
 "니다."
 
 # machine translation, needs review
-#: bCNC/plugins/cut.py:375
+#: bCNC/plugins/cut.py:374
 msgid "Exit strategy (useful for threads)"
 msgstr "이탈 전략 (나사 가공용)"
 
 # machine translation, needs review
-#: bCNC/plugins/cut.py:377
+#: bCNC/plugins/cut.py:376
 msgid "You should probably always use 'on path', unless you are threadmilling!"
 msgstr "나사 밀링이 아니라면 항상 'on path'를 사용하십시오!"
 
 # machine translation, needs review
-#: bCNC/plugins/cut.py:381
+#: bCNC/plugins/cut.py:380
 msgid "Leave islands uncut"
 msgstr "아일랜드 남기기"
 
 # machine translation, needs review
-#: bCNC/plugins/cut.py:386
+#: bCNC/plugins/cut.py:385
 msgid "Only leave selected islands uncut"
 msgstr "선택한 아일랜드만 남기기"
 
 # machine translation, needs review
-#: bCNC/plugins/cut.py:392
+#: bCNC/plugins/cut.py:391
 msgid "Compensate islands for cutter radius"
 msgstr "아일랜드 공구 반경 보정"
 
 # machine translation, needs review
-#: bCNC/plugins/cut.py:394
+#: bCNC/plugins/cut.py:393
 msgid ""
 "Add additional margin/offset around islands to compensate for endmill "
 "radius. This is automatically done for all islands if they are marked as "
@@ -4129,11 +4259,11 @@ msgstr ""
 "정된 아일랜드에는 자동으로 적용됩니다."
 
 # machine translation, needs review
-#: bCNC/plugins/cut.py:399
+#: bCNC/plugins/cut.py:398
 msgid "Cut contours of selected islands"
 msgstr "선택 아일랜드 윤곽 절삭"
 
-#: bCNC/plugins/cut.py:431 bCNC/plugins/cut.py:492
+#: bCNC/plugins/cut.py:430 bCNC/plugins/cut.py:491
 msgid "CUT selected paths"
 msgstr "선택된 경로 삭제"
 
@@ -4369,13 +4499,13 @@ msgstr "드릴러 중단 : Excellon 파일이 아님"
 msgid "Driller abort: Please select some path"
 msgstr "드릴러 중단 : 경로를 선택하세요."
 
-#: bCNC/plugins/driller.py:417
+#: bCNC/plugins/driller.py:418
 #, fuzzy, python-brace-format
 msgid "Generated Driller: {} holes"
 msgstr "생성된 드릴러 : {} 구멍"
 
 # machine translation, needs review
-#: bCNC/plugins/drillmark.py:23
+#: bCNC/plugins/drillmark.py:24
 msgid ""
 "This plugin is for creating drilling marks with a laser engraver\n"
 "        for manual drilling"
@@ -4383,143 +4513,173 @@ msgstr ""
 "이 플러그인은 레이저 각인기로 수동 드릴링용\n"
 "        드릴 마크를 생성합니다"
 
+#: bCNC/plugins/drillmark.py:29
+msgid "Marker for manual drilling"
+msgstr ""
+
 # machine translation, needs review
-#: bCNC/plugins/drillmark.py:44
+#: bCNC/plugins/drillmark.py:45
 msgid "Drill mark size"
 msgstr "드릴 마크 크기"
 
 # machine translation, needs review
-#: bCNC/plugins/drillmark.py:46
+#: bCNC/plugins/drillmark.py:47
 msgid "Mark X center"
 msgstr "마크 X 중심"
 
 # machine translation, needs review
-#: bCNC/plugins/drillmark.py:47
+#: bCNC/plugins/drillmark.py:48
 msgid "Mark Y center"
 msgstr "마크 Y 중심"
 
 # machine translation, needs review
-#: bCNC/plugins/drillmark.py:48
+#: bCNC/plugins/drillmark.py:49
 msgid "Burn time for drillmark"
 msgstr "드릴 마크 조사 시간"
 
 # machine translation, needs review
-#: bCNC/plugins/drillmark.py:49
+#: bCNC/plugins/drillmark.py:50
 msgid "Burn power for drillmark"
 msgstr "드릴 마크 조사 출력"
 
 # machine translation, needs review
-#: bCNC/plugins/drillmark.py:50
+#: bCNC/plugins/drillmark.py:51
 msgid "Mark drawing power"
 msgstr "마크 그리기 출력"
 
-#: bCNC/plugins/drillmark.py:56
+#: bCNC/plugins/drillmark.py:57
 #, fuzzy
 msgid "Type of the mark"
 msgstr "마개의 모양"
 
 # machine translation, needs review
-#: bCNC/plugins/drillmark.py:58
+#: bCNC/plugins/drillmark.py:59
 msgid "Ring mark (d/2)"
 msgstr "링 마크 (d/2)"
 
 # machine translation, needs review
-#: bCNC/plugins/drillmark.py:317
+#: bCNC/plugins/drillmark.py:318
 msgid "Manual drill mark"
 msgstr "수동 드릴 마크"
 
-#: bCNC/plugins/drillmark.py:319
+#: bCNC/plugins/drillmark.py:320
 #, fuzzy
 msgid "Generated: Manual drillmark"
 msgstr "생성완료 : 힐버트"
 
-#: bCNC/plugins/drill.py:149
+#: bCNC/plugins/drill.py:39
+#, python-brace-format
+msgid ""
+"ERROR: Drill depth {:g} outside stock surface: {:g} .. {:g}\n"
+"Please change stock surface in Tools->Stock or drill depth."
+msgstr ""
+
+#: bCNC/plugins/drill.py:54
+#, python-brace-format
+msgid ""
+"Invalid peck depth value of {:g}. In this configuration, peck value should "
+"be greater than zero."
+msgstr ""
+
+#: bCNC/plugins/drill.py:58
+#, python-brace-format
+msgid ""
+"Invalid peck depth value of {:g}. In this configuration, peck value should "
+"be less than zero."
+msgstr ""
+
+#: bCNC/plugins/drill.py:70
+#, python-brace-format
+msgid "Invalid number of holes {}, it should be positive."
+msgstr ""
+
+#: bCNC/plugins/drill.py:159
 msgid "Insert a drill cycle on current objects/location"
 msgstr "현재 오브젝트/위치에 드릴 사이클 삽입"
 
+#: bCNC/plugins/drill.py:162
+msgid "Drill"
+msgstr "드릴"
+
 # machine translation, needs review
-#: bCNC/plugins/drill.py:158
+#: bCNC/plugins/drill.py:168
 msgid "Drill in center only"
 msgstr "중심만 드릴"
 
-#: bCNC/plugins/drill.py:160
+#: bCNC/plugins/drill.py:170
 msgid "Peck depth"
 msgstr "펙 깊이"
 
-#: bCNC/plugins/drill.py:161
+#: bCNC/plugins/drill.py:171
 msgid "Dwell (s)"
 msgstr "일시정지"
 
-#: bCNC/plugins/drill.py:162
+#: bCNC/plugins/drill.py:172
 msgid "Distance (mm)"
 msgstr "거리(mm)"
 
-#: bCNC/plugins/drill.py:163
+#: bCNC/plugins/drill.py:173
 msgid "Number"
 msgstr "번호"
 
-#: bCNC/plugins/drill.py:217
+#: bCNC/plugins/drill.py:227
 msgid "DRILL selected points"
 msgstr "드릴 선택된 지점"
 
-#: bCNC/plugins/endmilloffset.py:13
+#: bCNC/plugins/endmilloffset.py:16
 #, fuzzy
 msgid "Offset"
 msgstr "오프셋: "
 
-#: bCNC/plugins/endmilloffset.py:174 bCNC/plugins/endmilloffset.py:182
-#: bCNC/plugins/endmilloffset.py:190 bCNC/plugins/endmilloffset.py:198
-#: bCNC/plugins/endmilloffset.py:206 bCNC/plugins/endmilloffset.py:214
-#: bCNC/plugins/endmilloffset.py:222 bCNC/plugins/endmilloffset.py:573
+#: bCNC/plugins/endmilloffset.py:88 bCNC/plugins/endmilloffset.py:575
 #: bCNC/plugins/pocket.py:121
 msgid "Generate pocket path"
 msgstr "포켓 경로 생성"
 
 # machine translation, needs review
-#: bCNC/plugins/endmilloffset.py:429
+#: bCNC/plugins/endmilloffset.py:447
 msgid "Generate a pocket or profile for selected shape (regarding islands)"
 msgstr "선택 형상의 포켓 또는 윤곽 생성 (아일랜드 고려)"
 
-#: bCNC/plugins/endmilloffset.py:443
+#: bCNC/plugins/endmilloffset.py:461
 #, fuzzy
 msgid "Operation"
 msgstr "작동 오류 "
 
 # machine translation, needs review
-#: bCNC/plugins/endmilloffset.py:445
+#: bCNC/plugins/endmilloffset.py:463
 msgid ""
 "indicates the number of profile passes (single,custom number,full pocket)"
 msgstr "윤곽 패스 수 (단일, 사용자 지정 수, 전체 포켓)"
 
 # machine translation, needs review
-#: bCNC/plugins/endmilloffset.py:452
+#: bCNC/plugins/endmilloffset.py:470
 msgid "Custom offset count"
 msgstr "사용자 오프셋 수"
 
-# machine translation, needs review
-#: bCNC/plugins/endmilloffset.py:454
+#: bCNC/plugins/endmilloffset.py:472
 msgid ""
 "Number of contours (Custom offset count) : indicates the number of contours "
-"if custom selected. MAX:"
-msgstr "윤곽 수 (사용자 오프셋 수) : 사용자 지정 선택 시 윤곽 수. 최대:"
+"if custom selected."
+msgstr ""
 
-#: bCNC/plugins/endmilloffset.py:462
+#: bCNC/plugins/endmilloffset.py:479
 #, fuzzy
 msgid "Offset side"
 msgstr "오프셋 반경"
 
 # machine translation, needs review
-#: bCNC/plugins/endmilloffset.py:463
+#: bCNC/plugins/endmilloffset.py:480
 msgid "indicates the direction (inside / outside) for making profiles"
 msgstr "윤곽 가공 방향 (안쪽 / 바깥쪽)"
 
 # machine translation, needs review
-#: bCNC/plugins/endmilloffset.py:469
+#: bCNC/plugins/endmilloffset.py:486
 msgid "Climb milling"
 msgstr "하향 절삭"
 
 # machine translation, needs review
-#: bCNC/plugins/endmilloffset.py:471
+#: bCNC/plugins/endmilloffset.py:488
 msgid ""
 "This can be used to switch between Conventional and Climb milling. If unsure "
 "use Convetional (default)."
@@ -4527,23 +4687,32 @@ msgstr ""
 "상향 절삭과 하향 절삭을 전환합니다. 잘 모르면 상향 절삭(기본값)을 사용하십시"
 "오."
 
-#: bCNC/plugins/endmilloffset.py:478
+#: bCNC/plugins/endmilloffset.py:495
 #, fuzzy
 msgid "Additional offset (mm)"
 msgstr "추가 오프센 거리"
 
 # machine translation, needs review
-#: bCNC/plugins/endmilloffset.py:479
+#: bCNC/plugins/endmilloffset.py:496
 msgid "acts like a tool corrector inside the profile"
 msgstr "윤곽 안쪽에서 공구 보정처럼 작동"
 
-#: bCNC/plugins/endmilloffset.py:485
+#: bCNC/plugins/endmilloffset.py:502
 #, fuzzy
 msgid "Overcut corners"
 msgstr "오버 컷"
 
+#: bCNC/plugins/endmilloffset.py:503
+msgid "Move into sharp inside corners until the tool reaches them"
+msgstr ""
+
 # machine translation, needs review
-#: bCNC/plugins/endmilloffset.py:487 bCNC/plugins/endmilloffset.py:496
+#: bCNC/plugins/endmilloffset.py:509
+msgid "Island behaviour"
+msgstr "아일랜드 처리"
+
+# machine translation, needs review
+#: bCNC/plugins/endmilloffset.py:511
 msgid ""
 "Tabs are always ignored. You can select if all islands are active, none, or "
 "only selected"
@@ -4552,33 +4721,13 @@ msgstr ""
 "수 있습니다"
 
 # machine translation, needs review
-#: bCNC/plugins/endmilloffset.py:494
-msgid "Island behaviour"
-msgstr "아일랜드 처리"
-
-# machine translation, needs review
-#: bCNC/plugins/endmilloffset.py:503
+#: bCNC/plugins/endmilloffset.py:518
 msgid "Link segments"
 msgstr "세그먼트 연결"
 
-# machine translation, needs review
-#: bCNC/plugins/endmilloffset.py:505
-msgid ""
-"Currently there is some weird behaviour sometimes when trying to link "
-"segments of pocket internally, so it can be disabled using this option. This "
-"workaround should be fixed and removed in future."
+#: bCNC/plugins/endmilloffset.py:520
+msgid "Connect the passes with cutting moves where safe instead of retracting"
 msgstr ""
-"현재 포켓 세그먼트를 내부적으로 연결할 때 가끔 이상하게 동작하므로 이 옵션으"
-"로 끌 수 있습니다. 이 임시 방편은 향후 수정되어 제거될 예정입니다."
-
-#: bCNC/plugins/endmilloffset.py:567 bCNC/plugins/pocket.py:115
-msgid "Open paths"
-msgstr "열린 경로 "
-
-#: bCNC/plugins/endmilloffset.py:567 bCNC/plugins/pocket.py:115
-#, fuzzy, python-brace-format
-msgid "WARNING: {}"
-msgstr "오류: {}"
 
 # machine translation, needs review
 #: bCNC/plugins/flatpath.py:11
@@ -4787,7 +4936,7 @@ msgstr "경계선 그리기"
 
 #: bCNC/plugins/halftone.py:52 bCNC/plugins/heightmap.py:65
 #: bCNC/plugins/pyrograph.py:39 bCNC/plugins/sketch.py:43
-#: bCNC/plugins/text.py:41
+#: bCNC/plugins/text.py:42
 msgid "Working Depth"
 msgstr "작업 깊이"
 
@@ -4886,116 +5035,120 @@ msgid "Generated Heightmap {} x {} x {}"
 msgstr "생성된 높이 지도 {} x {} x {}"
 
 # machine translation, needs review
-#: bCNC/plugins/Helical_Descent.py:54
+#: bCNC/plugins/Helical_Descent.py:55
 msgid "This is my Helical Descent"
 msgstr "나선 하강"
 
-#: bCNC/plugins/Helical_Descent.py:76
+#: bCNC/plugins/Helical_Descent.py:59
+msgid "Helical"
+msgstr ""
+
+#: bCNC/plugins/Helical_Descent.py:77
 #, fuzzy
 msgid "Selected Block"
 msgstr "바둑판식으로 선택된 블록"
 
 # machine translation, needs review
-#: bCNC/plugins/Helical_Descent.py:77
+#: bCNC/plugins/Helical_Descent.py:78
 msgid "X Initial"
 msgstr "X 시작"
 
 # machine translation, needs review
-#: bCNC/plugins/Helical_Descent.py:78
+#: bCNC/plugins/Helical_Descent.py:79
 msgid "Y Initial"
 msgstr "Y 시작"
 
 # machine translation, needs review
-#: bCNC/plugins/Helical_Descent.py:79
+#: bCNC/plugins/Helical_Descent.py:80
 msgid "Z Initial"
 msgstr "Z 시작"
 
-#: bCNC/plugins/Helical_Descent.py:80
+#: bCNC/plugins/Helical_Descent.py:81
 #, fuzzy
 msgid "Diameter Cut"
 msgstr "직경"
 
 # machine translation, needs review
-#: bCNC/plugins/Helical_Descent.py:82
+#: bCNC/plugins/Helical_Descent.py:83
 msgid "Drop by lap"
 msgstr "회전당 하강"
 
-#: bCNC/plugins/Helical_Descent.py:83
+#: bCNC/plugins/Helical_Descent.py:84
 #, fuzzy
 msgid "Final Depth"
 msgstr "작업 깊이"
 
 # machine translation, needs review
-#: bCNC/plugins/Helical_Descent.py:84
+#: bCNC/plugins/Helical_Descent.py:85
 msgid "Z Feed Multiplier"
 msgstr "Z 이송 배율"
 
 # machine translation, needs review
-#: bCNC/plugins/Helical_Descent.py:90
+#: bCNC/plugins/Helical_Descent.py:91
 msgid "Helical Type"
 msgstr "나선 유형"
 
 # machine translation, needs review
-#: bCNC/plugins/Helical_Descent.py:92
+#: bCNC/plugins/Helical_Descent.py:93
 msgid "Entry and Exit"
 msgstr "진입 및 이탈"
 
 # machine translation, needs review
-#: bCNC/plugins/Helical_Descent.py:93
+#: bCNC/plugins/Helical_Descent.py:94
 msgid "If Edge, Edge Clearance"
 msgstr "가장자리 여유 (Edge 시)"
 
 # machine translation, needs review
-#: bCNC/plugins/Helical_Descent.py:94
+#: bCNC/plugins/Helical_Descent.py:95
 msgid "End in the Deep"
 msgstr "바닥에서 종료"
 
 # machine translation, needs review
-#: bCNC/plugins/Helical_Descent.py:170
+#: bCNC/plugins/Helical_Descent.py:171
 msgid "If block selected false, please make a value of x"
 msgstr "블록 선택이 false이면 x 값을 입력하십시오"
 
-#: bCNC/plugins/Helical_Descent.py:174
+#: bCNC/plugins/Helical_Descent.py:175
 #, fuzzy
 msgid "Helical Abort: Please select helical type"
 msgstr "드릴러 중단 : 경로를 선택하세요."
 
-#: bCNC/plugins/Helical_Descent.py:178
+#: bCNC/plugins/Helical_Descent.py:179
 #, fuzzy
 msgid "Helical Abort: Helix diameter must be greater than the end mill"
 msgstr "하프톤 중단 : 최소 지름은 최대값보다 작아야 합니다."
 
-#: bCNC/plugins/Helical_Descent.py:184
+#: bCNC/plugins/Helical_Descent.py:185
 #, fuzzy
 msgid "Helical Abort: Helix diameter must be positive"
 msgstr "하프톤 중단 : 최소 지름은 최대값보다 작아야 합니다."
 
-#: bCNC/plugins/Helical_Descent.py:188
+#: bCNC/plugins/Helical_Descent.py:189
 #, fuzzy
 msgid "Helical Abort: Drop must be greater than 0"
 msgstr "높이 지도 중단 : 깊이가 0보다 작아야 합니다."
 
-#: bCNC/plugins/Helical_Descent.py:192
+#: bCNC/plugins/Helical_Descent.py:193
 #, fuzzy
 msgid "Helical Abort: Z Feed Multiplier must be greater than 0"
 msgstr "최소 스텝 펄스 시간은 3usec보다 커야합니다."
 
-#: bCNC/plugins/Helical_Descent.py:198
+#: bCNC/plugins/Helical_Descent.py:199
 #, fuzzy
 msgid "Helical Abort: Please select Entry and Exit type"
 msgstr "텍스트 중단 : 글꼴 파일을 선택하세요."
 
 # machine translation, needs review
-#: bCNC/plugins/Helical_Descent.py:203
+#: bCNC/plugins/Helical_Descent.py:204
 msgid "Helical Abort: Entry Edge Clearence may be positive"
 msgstr "나선 중단 : 진입 가장자리 여유는 양수여야 함"
 
-#: bCNC/plugins/Helical_Descent.py:233
+#: bCNC/plugins/Helical_Descent.py:234
 #, fuzzy
 msgid "Helical abort: Please select some path"
 msgstr "드릴러 중단 : 경로를 선택하세요."
 
-#: bCNC/plugins/Helical_Descent.py:450
+#: bCNC/plugins/Helical_Descent.py:451
 #, fuzzy
 msgid "Generated: Helical_Descent Result"
 msgstr "생성완료 : 힐버트"
@@ -5117,48 +5270,56 @@ msgid "Generated: involute GEAR"
 msgstr "생성완료 : 평 기어"
 
 # machine translation, needs review
-#: bCNC/plugins/island.py:38
+#: bCNC/plugins/island.py:39
 msgid "Toggle island"
 msgstr "아일랜드 토글"
 
-#: bCNC/plugins/jigsaw.py:369
+#: bCNC/plugins/island.py:42
+msgid "Island"
+msgstr ""
+
+#: bCNC/plugins/jigsaw.py:370
 msgid "Jigsaw puzzle generator"
 msgstr "조각그림 생성기"
 
-#: bCNC/plugins/jigsaw.py:377
+#: bCNC/plugins/jigsaw.py:373
+msgid "Jigsaw"
+msgstr ""
+
+#: bCNC/plugins/jigsaw.py:378
 msgid "Board width"
 msgstr "보드 너비"
 
-#: bCNC/plugins/jigsaw.py:378
+#: bCNC/plugins/jigsaw.py:379
 msgid "Board height"
 msgstr "보드 높이"
 
-#: bCNC/plugins/jigsaw.py:379
+#: bCNC/plugins/jigsaw.py:380
 msgid "Piece count"
 msgstr "조각 수"
 
-#: bCNC/plugins/jigsaw.py:380
+#: bCNC/plugins/jigsaw.py:381
 msgid "Random seed"
 msgstr "임의 시드"
 
-#: bCNC/plugins/jigsaw.py:381
+#: bCNC/plugins/jigsaw.py:382
 msgid "Difference between pieces"
 msgstr "조각 간 차이"
 
-#: bCNC/plugins/jigsaw.py:385
+#: bCNC/plugins/jigsaw.py:386
 msgid "Shape of the tap"
 msgstr "마개의 모양"
 
-#: bCNC/plugins/jigsaw.py:402
+#: bCNC/plugins/jigsaw.py:403
 msgid "Generating puzzle..."
 msgstr "퍼즐 생성중..."
 
-#: bCNC/plugins/jigsaw.py:418
+#: bCNC/plugins/jigsaw.py:419
 #, python-brace-format
 msgid "Jigsaw puzzle generated in {}s"
 msgstr "{}s에서 생성된 조각그림 퍼즐"
 
-#: bCNC/plugins/jigsaw.py:421
+#: bCNC/plugins/jigsaw.py:422
 msgid "Error: Check the parameters and your endmill config"
 msgstr "오류 : 매개 변수 및 엔드 밀 구성을 확인하세요."
 
@@ -5275,51 +5436,55 @@ msgstr "직선도 분할합니다. 아니면 원호와 스플라인만 분할됩
 msgid "Generated: Linearize"
 msgstr "생성완료 : 선형화"
 
-#: bCNC/plugins/midi2cnc.py:32
+#: bCNC/plugins/midi2cnc.py:33
 msgid "Sound your machine from a midi file"
 msgstr "기계 소리를 미디어 파일로 재생합니다."
 
-#: bCNC/plugins/midi2cnc.py:61
+#: bCNC/plugins/midi2cnc.py:36
+msgid "Midi2CNC"
+msgstr ""
+
+#: bCNC/plugins/midi2cnc.py:62
 msgid "Pulse per unit for X"
 msgstr "X에 대한 단위당 펄스"
 
-#: bCNC/plugins/midi2cnc.py:62
+#: bCNC/plugins/midi2cnc.py:63
 msgid "Pulse per unit for Y"
 msgstr "Y에 대한 단위당 펄스"
 
-#: bCNC/plugins/midi2cnc.py:63
+#: bCNC/plugins/midi2cnc.py:64
 msgid "Pulse per unit for Z"
 msgstr "Z에 대한 단위당 펄스"
 
-#: bCNC/plugins/midi2cnc.py:64
+#: bCNC/plugins/midi2cnc.py:65
 msgid "Maximum X travel"
 msgstr "최대 X 이동"
 
-#: bCNC/plugins/midi2cnc.py:65
+#: bCNC/plugins/midi2cnc.py:66
 msgid "Maximum Y travel"
 msgstr "최대 Y 이동"
 
-#: bCNC/plugins/midi2cnc.py:66
+#: bCNC/plugins/midi2cnc.py:67
 msgid "Maximum Z travel"
 msgstr "최대 Z 이동"
 
-#: bCNC/plugins/midi2cnc.py:70
+#: bCNC/plugins/midi2cnc.py:71
 msgid "Axis to be used"
 msgstr "사용할 축"
 
-#: bCNC/plugins/midi2cnc.py:71
+#: bCNC/plugins/midi2cnc.py:72
 msgid "Midi to process"
 msgstr "처리할 미디어"
 
-#: bCNC/plugins/midi2cnc.py:116
+#: bCNC/plugins/midi2cnc.py:117
 msgid "Error: This plugin requires midiparser.py"
 msgstr "오류 : 이 플러그인에는 midiparser.py가 필요합니다."
 
-#: bCNC/plugins/midi2cnc.py:155
+#: bCNC/plugins/midi2cnc.py:156
 msgid "Error: Sorry can't parse the Midi file."
 msgstr "오류 : 죄송하지만 미디 파일을 구문 분석 할 수 없습니다."
 
-#: bCNC/plugins/midi2cnc.py:345
+#: bCNC/plugins/midi2cnc.py:346
 msgid "Generated Midi2CNC, ready to play?"
 msgstr "Midi2CNC 파일을 생성하였습니다. 재생하시겠습니까.?"
 
@@ -5381,13 +5546,13 @@ msgstr "랜덤"
 msgid "Generate replicas of selected code"
 msgstr "선택한 코드의 복사본 생성"
 
-#: bCNC/plugins/Random.py:43 bCNC/plugins/simpleRotate.py:47
-#: bCNC/plugins/simpleTranslate.py:45 bCNC/plugins/tile.py:43
+#: bCNC/plugins/Random.py:43 bCNC/plugins/simpleRotate.py:48
+#: bCNC/plugins/simpleTranslate.py:46 bCNC/plugins/tile.py:43
 msgid "Tile error"
 msgstr "타일 오류"
 
-#: bCNC/plugins/Random.py:44 bCNC/plugins/simpleRotate.py:48
-#: bCNC/plugins/simpleTranslate.py:46 bCNC/plugins/tile.py:43
+#: bCNC/plugins/Random.py:44 bCNC/plugins/simpleRotate.py:49
+#: bCNC/plugins/simpleTranslate.py:47 bCNC/plugins/tile.py:43
 msgid "No g-code blocks selected"
 msgstr "선택된 G코드 블록이 없습니다."
 
@@ -5431,7 +5596,7 @@ msgid "X Y Center"
 msgstr "센터"
 
 # machine translation, needs review
-#: bCNC/plugins/scaling.py:42 bCNC/plugins/trochoidal_3D.py:92
+#: bCNC/plugins/scaling.py:42 bCNC/plugins/trochoidal_3D.py:93
 msgid "RPM"
 msgstr "RPM"
 
@@ -5445,202 +5610,226 @@ msgstr "배율 중단 : 경로를 선택하세요."
 msgid "Scaling Generated"
 msgstr "배율 생성완료"
 
-#: bCNC/plugins/simpleArc.py:58
+#: bCNC/plugins/simpleArc.py:59
 #, fuzzy
 msgid "Generate a simple Arc"
 msgstr "평 기어 생성"
 
-#: bCNC/plugins/simpleArc.py:65
+#: bCNC/plugins/simpleArc.py:62
+msgid "SimpleArc"
+msgstr ""
+
+#: bCNC/plugins/simpleArc.py:66
 #, fuzzy
 msgid "Center X"
 msgstr "센터"
 
-#: bCNC/plugins/simpleArc.py:66
+#: bCNC/plugins/simpleArc.py:67
 #, fuzzy
 msgid "Center Y"
 msgstr "센터"
 
 # machine translation, needs review
-#: bCNC/plugins/simpleArc.py:67
+#: bCNC/plugins/simpleArc.py:68
 msgid "Radius"
 msgstr "반경"
 
 # machine translation, needs review
-#: bCNC/plugins/simpleArc.py:68
+#: bCNC/plugins/simpleArc.py:69
 msgid "Start Angle in Degrees"
 msgstr "시작 각도 (도)"
 
 # machine translation, needs review
-#: bCNC/plugins/simpleArc.py:69
+#: bCNC/plugins/simpleArc.py:70
 msgid "End Angle in Degrees "
 msgstr "끝 각도 (도) "
 
-#: bCNC/plugins/simpleArc.py:89
+#: bCNC/plugins/simpleArc.py:90
 #, fuzzy
 msgid "Create Simple Arc"
 msgstr "평 기어 만들기"
 
-#: bCNC/plugins/simpleArc.py:91
+#: bCNC/plugins/simpleArc.py:92
 #, fuzzy
 msgid "Generated: Simple Arc"
 msgstr "생성완료 : 힐버트"
 
-#: bCNC/plugins/simpleDrill.py:60
+#: bCNC/plugins/simpleDrill.py:61
 #, fuzzy
 msgid "Generate a simple Drill"
 msgstr "평 기어 생성"
 
+#: bCNC/plugins/simpleDrill.py:64
+msgid "SimpleDrill"
+msgstr ""
+
 # machine translation, needs review
-#: bCNC/plugins/simpleDrill.py:69
+#: bCNC/plugins/simpleDrill.py:70
 msgid "Target z (negative under surface)"
 msgstr "목표 Z (표면 아래는 음수)"
 
-#: bCNC/plugins/simpleDrill.py:70
+#: bCNC/plugins/simpleDrill.py:71
 #, fuzzy
 msgid "Peck depth (positive)"
 msgstr "펙 깊이"
 
-#: bCNC/plugins/simpleDrill.py:71
+#: bCNC/plugins/simpleDrill.py:72
 #, fuzzy
 msgid "Dwell time (s)"
 msgstr "일시정지"
 
 # machine translation, needs review
-#: bCNC/plugins/simpleDrill.py:72
+#: bCNC/plugins/simpleDrill.py:73
 msgid "Z feed for drilling"
 msgstr "드릴 Z 이송"
 
 # machine translation, needs review
-#: bCNC/plugins/simpleDrill.py:73
+#: bCNC/plugins/simpleDrill.py:74
 msgid "Safe z secu for G0"
 msgstr "G0 안전 Z"
 
 # machine translation, needs review
-#: bCNC/plugins/simpleDrill.py:104
+#: bCNC/plugins/simpleDrill.py:105
 msgid "Create Simple Drill"
 msgstr "단순 드릴 만들기"
 
-#: bCNC/plugins/simpleDrill.py:106
+#: bCNC/plugins/simpleDrill.py:107
 #, fuzzy
 msgid "Generated: Simple Drill"
 msgstr "생성완료 : 힐버트"
 
-#: bCNC/plugins/simpleLine.py:44
+#: bCNC/plugins/simpleLine.py:45
 #, fuzzy
 msgid "Generate a simple line"
 msgstr "평 기어 생성"
 
-#: bCNC/plugins/simpleLine.py:51 bCNC/plugins/simpleRectangle.py:92
+#: bCNC/plugins/simpleLine.py:48
+msgid "SimpleLine"
+msgstr ""
+
+#: bCNC/plugins/simpleLine.py:52 bCNC/plugins/simpleRectangle.py:93
 #, fuzzy
 msgid "xStart"
 msgstr "시작"
 
 # machine translation, needs review
-#: bCNC/plugins/simpleLine.py:52 bCNC/plugins/simpleRectangle.py:93
+#: bCNC/plugins/simpleLine.py:53 bCNC/plugins/simpleRectangle.py:94
 msgid "xEnd"
 msgstr "X 끝"
 
-#: bCNC/plugins/simpleLine.py:53 bCNC/plugins/simpleRectangle.py:94
+#: bCNC/plugins/simpleLine.py:54 bCNC/plugins/simpleRectangle.py:95
 #, fuzzy
 msgid "yStart"
 msgstr "시작"
 
 # machine translation, needs review
-#: bCNC/plugins/simpleLine.py:54 bCNC/plugins/simpleRectangle.py:95
+#: bCNC/plugins/simpleLine.py:55 bCNC/plugins/simpleRectangle.py:96
 msgid "yEnd"
 msgstr "Y 끝"
 
 # machine translation, needs review
-#: bCNC/plugins/simpleLine.py:73
+#: bCNC/plugins/simpleLine.py:74
 msgid "Create Simple Line"
 msgstr "단순 직선 만들기"
 
-#: bCNC/plugins/simpleLine.py:75
+#: bCNC/plugins/simpleLine.py:76
 #, fuzzy
 msgid "Generated: Simple Line"
 msgstr "생성완료 : 힐버트"
 
-#: bCNC/plugins/simpleRectangle.py:85
+#: bCNC/plugins/simpleRectangle.py:86
 #, fuzzy
 msgid "Generate a simple rectangle"
 msgstr "평 기어 생성"
 
-#: bCNC/plugins/simpleRectangle.py:96
+#: bCNC/plugins/simpleRectangle.py:89
+msgid "SimpleRectangle"
+msgstr ""
+
+#: bCNC/plugins/simpleRectangle.py:97
 #, fuzzy
 msgid "Corner Radius"
 msgstr "내부 반경"
 
 # machine translation, needs review
-#: bCNC/plugins/simpleRectangle.py:97
+#: bCNC/plugins/simpleRectangle.py:98
 msgid "clockwise"
 msgstr "시계 방향"
 
 # machine translation, needs review
-#: bCNC/plugins/simpleRectangle.py:118
+#: bCNC/plugins/simpleRectangle.py:119
 msgid "Create Simple Rectangle"
 msgstr "단순 사각형 만들기"
 
-#: bCNC/plugins/simpleRectangle.py:120
+#: bCNC/plugins/simpleRectangle.py:121
 #, fuzzy
 msgid "Generated: Simple Rectangle"
 msgstr "생성완료 : 힐버트"
 
 # machine translation, needs review
-#: bCNC/plugins/simpleRotate.py:18
+#: bCNC/plugins/simpleRotate.py:19
 msgid "Rotates a block to a new position"
 msgstr "블록을 새 위치로 회전"
 
-#: bCNC/plugins/simpleRotate.py:25
+#: bCNC/plugins/simpleRotate.py:22
+msgid "SimpleRotate"
+msgstr ""
+
+#: bCNC/plugins/simpleRotate.py:26
 #, fuzzy
 msgid "x center"
 msgstr "센터"
 
-#: bCNC/plugins/simpleRotate.py:26
+#: bCNC/plugins/simpleRotate.py:27
 #, fuzzy
 msgid "y center"
 msgstr "센터"
 
-#: bCNC/plugins/simpleRotate.py:27
+#: bCNC/plugins/simpleRotate.py:28
 #, fuzzy
 msgid "angle step (degrees)"
 msgstr "해상도(도)"
 
 # machine translation, needs review
-#: bCNC/plugins/simpleRotate.py:28 bCNC/plugins/simpleTranslate.py:27
+#: bCNC/plugins/simpleRotate.py:29 bCNC/plugins/simpleTranslate.py:28
 msgid "nb repeat including original"
 msgstr "반복 수 (원본 포함)"
 
 # machine translation, needs review
-#: bCNC/plugins/simpleRotate.py:29
+#: bCNC/plugins/simpleRotate.py:30
 msgid "Keep original yes/no"
 msgstr "원본 유지 예/아니요"
 
-#: bCNC/plugins/simpleRotate.py:67
+#: bCNC/plugins/simpleRotate.py:68
 #, fuzzy
 msgid "Rotated selected blocks"
 msgstr "바둑판식으로 선택된 블록"
 
 # machine translation, needs review
-#: bCNC/plugins/simpleTranslate.py:18
+#: bCNC/plugins/simpleTranslate.py:19
 msgid "Translates a block to a new position"
 msgstr "블록을 새 위치로 이동"
 
-#: bCNC/plugins/simpleTranslate.py:25
+#: bCNC/plugins/simpleTranslate.py:22
+msgid "SimpleTranslate"
+msgstr ""
+
+#: bCNC/plugins/simpleTranslate.py:26
 #, fuzzy
 msgid "x increment"
 msgstr "깊이 증분"
 
-#: bCNC/plugins/simpleTranslate.py:26
+#: bCNC/plugins/simpleTranslate.py:27
 #, fuzzy
 msgid "y increment"
 msgstr "깊이 증분"
 
 # machine translation, needs review
-#: bCNC/plugins/simpleTranslate.py:28
+#: bCNC/plugins/simpleTranslate.py:29
 msgid "Keep original Yes/No"
 msgstr "원본 유지 예/아니요"
 
-#: bCNC/plugins/simpleTranslate.py:67
+#: bCNC/plugins/simpleTranslate.py:68
 #, fuzzy
 msgid "Moved selected blocks"
 msgstr "바둑판식으로 선택된 블록"
@@ -5720,78 +5909,82 @@ msgid ""
 msgstr "생성된 스케치 크기 W={} x H={} x 거리={}, 총 길이 : {}"
 
 # machine translation, needs review
-#: bCNC/plugins/slicemesh.py:20
+#: bCNC/plugins/slicemesh.py:21
 msgid "slicemesh"
 msgstr "메시 슬라이스"
 
 # machine translation, needs review
-#: bCNC/plugins/slicemesh.py:26
+#: bCNC/plugins/slicemesh.py:27
 msgid "STL/PLY Slicer"
 msgstr "STL/PLY 슬라이서"
 
+#: bCNC/plugins/slicemesh.py:31
+msgid "Slice Mesh"
+msgstr ""
+
 # machine translation, needs review
-#: bCNC/plugins/slicemesh.py:44
+#: bCNC/plugins/slicemesh.py:45
 msgid ".STL/.PLY file to slice"
 msgstr "슬라이스할 .STL/.PLY 파일"
 
 # machine translation, needs review
-#: bCNC/plugins/slicemesh.py:49
+#: bCNC/plugins/slicemesh.py:50
 msgid "Get flat slice"
 msgstr "평면 슬라이스"
 
 # machine translation, needs review
-#: bCNC/plugins/slicemesh.py:53
+#: bCNC/plugins/slicemesh.py:54
 msgid "3D slice (devel)"
 msgstr "3D 슬라이스 (개발)"
 
 # machine translation, needs review
-#: bCNC/plugins/slicemesh.py:54
+#: bCNC/plugins/slicemesh.py:55
 msgid "Flip upwards"
 msgstr "위로 뒤집기"
 
 # machine translation, needs review
-#: bCNC/plugins/slicemesh.py:60 bCNC/plugins/stlSlicer.py:699
+#: bCNC/plugins/slicemesh.py:61 bCNC/plugins/stlSlicer.py:699
 msgid "scale factor"
 msgstr "배율"
 
 # machine translation, needs review
-#: bCNC/plugins/slicemesh.py:63
+#: bCNC/plugins/slicemesh.py:64
 msgid "z offset"
 msgstr "Z 오프셋"
 
 # machine translation, needs review
-#: bCNC/plugins/slicemesh.py:69
+#: bCNC/plugins/slicemesh.py:70
 msgid "layer height (0 = only single zmin)"
 msgstr "층 높이 (0 = zmin 단일)"
 
 # machine translation, needs review
-#: bCNC/plugins/slicemesh.py:72
+#: bCNC/plugins/slicemesh.py:73
 msgid "minimum Z height"
 msgstr "최소 Z 높이"
 
 # machine translation, needs review
-#: bCNC/plugins/slicemesh.py:74
+#: bCNC/plugins/slicemesh.py:75
 msgid "maximum Z height"
 msgstr "최대 Z 높이"
 
-#: bCNC/plugins/slicemesh.py:117
+#: bCNC/plugins/slicemesh.py:118
 #, fuzzy, python-brace-format
 msgid "Loading mesh: {}"
 msgstr "로딩: {} ..."
 
 # machine translation, needs review
-#: bCNC/plugins/slicemesh.py:159
+#: bCNC/plugins/slicemesh.py:160
 #, python-brace-format
 msgid "Slicing {} {:f} in {:f} -> {:f} of {}"
 msgstr "슬라이스 중 {} {:f} / {:f} -> {:f} / {}"
 
 # machine translation, needs review
-#: bCNC/plugins/slicemesh.py:174
+#: bCNC/plugins/slicemesh.py:175
 msgid "Mesh sliced"
 msgstr "슬라이스 완료"
 
 # machine translation, needs review
-#: bCNC/plugins/slicemesh.py:255
+#: bCNC/plugins/slicemesh.py:256
 #, python-brace-format
 msgid ""
 "Calculating distance {} of {} (SciPy not installed => using SLOW fallback "
@@ -5828,6 +6021,16 @@ msgstr "나선 중단 : 깊이 감소는 음수여야 함"
 msgid "Spiral abort: Step Over exceeds tool limits"
 msgstr "나선 중단 : 스텝오버가 공구 한계 초과"
 
+#: bCNC/plugins/spiral.py:86 bCNC/plugins/spiral.py:431
+msgid "Crash Risk"
+msgstr ""
+
+#: bCNC/plugins/spiral.py:87
+msgid ""
+"WARNING: Using a larger stepover value than tool's maximum with lines "
+"operation may result in a tool crash. Do you want to continue?"
+msgstr ""
+
 #: bCNC/plugins/spiral.py:94
 #, fuzzy
 msgid "Risk Accepted"
@@ -5851,6 +6054,12 @@ msgstr "전개 중단 : 이 엔드 밀에서는 전개 영역이 너무 작습�
 #: bCNC/plugins/spiral.py:426
 msgid "Spiral abort: Rotary Axis Not Assigned."
 msgstr "나선 중단 : 회전축이 지정되지 않음."
+
+#: bCNC/plugins/spiral.py:432
+msgid ""
+"WARNING: Check CAM file Header for Z move. If it exists, remove it to "
+"prevent tool crash."
+msgstr ""
 
 # machine translation, needs review
 #: bCNC/plugins/spiral.py:460
@@ -6092,80 +6301,92 @@ msgstr "오류: {}"
 msgid "Path Generated"
 msgstr "생성완료 : Bowl"
 
-#: bCNC/plugins/tabs.py:69
+#: bCNC/plugins/tabs.py:70
 msgid "Insert holding tabs"
 msgstr "대기 탭을 삽입"
 
-#: bCNC/plugins/tabs.py:78
+#: bCNC/plugins/tabs.py:73
+msgid "Tabs"
+msgstr "탭 "
+
+#: bCNC/plugins/tabs.py:79
 msgid "Number of tabs"
 msgstr "탭의 숫자"
 
-#: bCNC/plugins/tabs.py:79
+#: bCNC/plugins/tabs.py:80
 msgid "Min. Distance of tabs"
 msgstr "탭의 최단 경로"
 
-#: bCNC/plugins/tabs.py:81
+#: bCNC/plugins/tabs.py:82
 msgid "Height"
 msgstr "높이"
 
-#: bCNC/plugins/tabs.py:151
+#: bCNC/plugins/tabs.py:152
 msgid "Tabs error"
 msgstr "탭 에러"
 
-#: bCNC/plugins/tabs.py:152
+#: bCNC/plugins/tabs.py:153
 msgid "You cannot have both the number of tabs or distance equal to zero"
 msgstr "탭 수나 거리를 모두 0으로 설정할 수는 없습니다"
 
-#: bCNC/plugins/tabs.py:158
+#: bCNC/plugins/tabs.py:159
 msgid "Create tabs on blocks"
 msgstr "블록에 탭 만들기"
 
-#: bCNC/plugins/text.py:31
+#: bCNC/plugins/text.py:32
 msgid "Create text using a ttf font"
 msgstr "ttf 글꼴을 사용하여 텍스트 만들기"
 
-#: bCNC/plugins/text.py:40
+#: bCNC/plugins/text.py:35
+msgid "Text"
+msgstr ""
+
+#: bCNC/plugins/text.py:41
 msgid "Text to generate"
 msgstr "생성할 텍스트"
 
-#: bCNC/plugins/text.py:42
+#: bCNC/plugins/text.py:43
 msgid "Font size"
 msgstr "글꼴 크기"
 
-#: bCNC/plugins/text.py:43
+#: bCNC/plugins/text.py:44
 msgid "Font file"
 msgstr "글꼴 파일"
 
 # machine translation, needs review
-#: bCNC/plugins/text.py:44
+#: bCNC/plugins/text.py:45
 msgid "Close Contours"
 msgstr "윤곽 닫기"
 
 # machine translation, needs review
-#: bCNC/plugins/text.py:45
+#: bCNC/plugins/text.py:46
 msgid "Dotted font (drill holes)"
 msgstr "점 글꼴 (드릴 구멍)"
 
-#: bCNC/plugins/text.py:46
+#: bCNC/plugins/text.py:47
 msgid "Image to Ascii"
 msgstr "이미지에서 아스키로"
 
-#: bCNC/plugins/text.py:47
+#: bCNC/plugins/text.py:48
 msgid "Image chars width"
 msgstr "이미지 문자 너비"
 
-#: bCNC/plugins/text.py:66
+#: bCNC/plugins/text.py:67
 msgid "Text abort: please input a Font size > 0"
 msgstr "텍스트 중단 : 글꼴 크기가 0보다 커야합니다."
 
-#: bCNC/plugins/text.py:69
+#: bCNC/plugins/text.py:70
 msgid "Text abort: please select a font file"
 msgstr "텍스트 중단 : 글꼴 파일을 선택하세요."
 
-#: bCNC/plugins/text.py:99 bCNC/plugins/text.py:164
+#: bCNC/plugins/text.py:100 bCNC/plugins/text.py:165
 #, fuzzy
 msgid "Text abort: That's embarrassing, I can't read this font file!"
 msgstr "텍스트 중단 : 당황스럽네요, 이 글꼴 파일을 읽을 수 없습니다."
+
+#: bCNC/plugins/text.py:156 bCNC/plugins/text.py:216
+msgid "Generated Text"
+msgstr ""
 
 #: bCNC/plugins/tile.py:12
 msgid "Tile"
@@ -6182,7 +6403,7 @@ msgid "Trochoidal g-code postprocessor"
 msgstr "트로코이드 G코드 후처리기"
 
 # machine translation, needs review
-#: bCNC/plugins/trochoidal.py:44 bCNC/plugins/trochoidal_3D.py:91
+#: bCNC/plugins/trochoidal.py:44 bCNC/plugins/trochoidal_3D.py:92
 msgid "Clockwise"
 msgstr "시계 방향"
 
@@ -6222,106 +6443,121 @@ msgid "Generated: Trochoidal"
 msgstr "생성완료 : 트로코이드"
 
 # machine translation, needs review
-#: bCNC/plugins/trochoidal_3D.py:29
+#: bCNC/plugins/trochoidal_3D.py:30
 msgid "Trochoidcut"
 msgstr "트로코이드 절삭"
 
-#: bCNC/plugins/trochoidal_3D.py:37
+#: bCNC/plugins/trochoidal_3D.py:38
 #, fuzzy
 msgid "Create trochoids along selected blocks"
 msgstr "선택한 블록을 따라 구멍 만들기"
 
+#: bCNC/plugins/trochoidal_3D.py:41
+msgid "Trochoidal 3D"
+msgstr ""
+
 # machine translation, needs review
-#: bCNC/plugins/trochoidal_3D.py:46
+#: bCNC/plugins/trochoidal_3D.py:47
 msgid "Trochoid Cut Diameter"
 msgstr "트로코이드 절삭 직경"
 
 # machine translation, needs review
-#: bCNC/plugins/trochoidal_3D.py:49
+#: bCNC/plugins/trochoidal_3D.py:50
 msgid "Trochoids Advance"
 msgstr "트로코이드 전진량"
 
 # machine translation, needs review
-#: bCNC/plugins/trochoidal_3D.py:55
+#: bCNC/plugins/trochoidal_3D.py:56
 msgid "Type of Splice"
 msgstr "연결 유형"
 
 # machine translation, needs review
-#: bCNC/plugins/trochoidal_3D.py:71 bCNC/plugins/trochoidPath.py:238
+#: bCNC/plugins/trochoidal_3D.py:72 bCNC/plugins/trochoidPath.py:201
+#: bCNC/plugins/trochoidPath.py:239
 msgid "Adaptative"
 msgstr "적응형"
 
 # machine translation, needs review
-#: bCNC/plugins/trochoidal_3D.py:99
+#: bCNC/plugins/trochoidal_3D.py:100
 msgid "splice steps every 360 degrees"
 msgstr "360도당 연결 스텝 수"
 
-#: bCNC/plugins/trochoidal_3D.py:230
+#: bCNC/plugins/trochoidal_3D.py:231
 #, fuzzy
 msgid "Trochoid abort: Please select some path"
 msgstr "드릴러 중단 : 경로를 선택하세요."
 
-#: bCNC/plugins/trochoidal_3D.py:235
+#: bCNC/plugins/trochoidal_3D.py:236
 #, fuzzy
 msgid "Trochoid Cut Diameter has to be greater than End mill"
 msgstr "하프톤 중단 : 최소 지름은 최대값보다 작아야 합니다."
 
-#: bCNC/plugins/trochoidal_3D.py:240
+#: bCNC/plugins/trochoidal_3D.py:241
 #, fuzzy
 msgid "Helical Descent Diameter has to be greater than End mill"
 msgstr "하프톤 중단 : 최소 지름은 최대값보다 작아야 합니다."
 
-#: bCNC/plugins/trochoidal_3D.py:244
+#: bCNC/plugins/trochoidal_3D.py:245
 #, fuzzy
 msgid "Feed has to be greater than 0"
 msgstr "높이 지도 중단 : 깊이가 0보다 작아야 합니다."
 
 # machine translation, needs review
-#: bCNC/plugins/trochoidal_3D.py:248
+#: bCNC/plugins/trochoidal_3D.py:249
 msgid "Plunge Feed has to be greater than 0"
 msgstr "진입 이송은 0보다 커야 합니다"
 
-#: bCNC/plugins/trochoidal_3D.py:253
+#: bCNC/plugins/trochoidal_3D.py:254
 #, fuzzy
 msgid "Minimum Adaptative Feed has to be greater than 0"
 msgstr "최소 스텝 펄스 시간은 3usec보다 커야합니다."
 
 # machine translation, needs review
-#: bCNC/plugins/trochoidal_3D.py:1271
+#: bCNC/plugins/trochoidal_3D.py:1272
 msgid "Trochoid Generated"
 msgstr "트로코이드 생성완료"
 
 # machine translation, needs review
-#: bCNC/plugins/trochoidPath.py:27
+#: bCNC/plugins/trochoidPath.py:28
 msgid "Trochoidal Path"
 msgstr "트로코이드 경로"
 
-#: bCNC/plugins/trochoidPath.py:219
+#: bCNC/plugins/trochoidPath.py:202
+msgid ""
+"WARNING: Adaptive route generated, but Trocoidal still does not implement "
+"it. Use will give wrong results in the corners!"
+msgstr ""
+
+#: bCNC/plugins/trochoidPath.py:220
 #, fuzzy
 msgid "Create a trochoid route along selected blocks"
 msgstr "선택한 블록을 따라 구멍 만들기"
 
-#: bCNC/plugins/trochoidPath.py:228
+#: bCNC/plugins/trochoidPath.py:223
+msgid "Trochoid_Path"
+msgstr ""
+
+#: bCNC/plugins/trochoidPath.py:229
 #, fuzzy
 msgid "Cut Diameter"
 msgstr "직경"
 
-#: bCNC/plugins/trochoidPath.py:249
+#: bCNC/plugins/trochoidPath.py:250
 #, fuzzy
 msgid "Number of Tabs 0 = Not Tabs"
 msgstr "탭의 숫자"
 
-#: bCNC/plugins/trochoidPath.py:252
+#: bCNC/plugins/trochoidPath.py:253
 #, fuzzy
 msgid "Tabs Diameter"
 msgstr "직경"
 
-#: bCNC/plugins/trochoidPath.py:253
+#: bCNC/plugins/trochoidPath.py:254
 #, fuzzy
 msgid "Tabs Height"
 msgstr "높이"
 
-#: bCNC/plugins/trochoidPath.py:296
+#: bCNC/plugins/trochoidPath.py:297
 #, fuzzy
 msgid "Generated path for trochoidal cutting"
 msgstr "원추형 엔드 밀 생성"
@@ -6378,6 +6614,21 @@ msgstr "지그재그 중단 : 깊이는 0보다 작거나 같아야 합니다."
 msgid "Generated: Zig-Zag"
 msgstr "생성완료 : 지그재그"
 
+# machine translation, needs review
+#~ msgid ""
+#~ "Number of contours (Custom offset count) : indicates the number of "
+#~ "contours if custom selected. MAX:"
+#~ msgstr "윤곽 수 (사용자 오프셋 수) : 사용자 지정 선택 시 윤곽 수. 최대:"
+
+# machine translation, needs review
+#~ msgid ""
+#~ "Currently there is some weird behaviour sometimes when trying to link "
+#~ "segments of pocket internally, so it can be disabled using this option. "
+#~ "This workaround should be fixed and removed in future."
+#~ msgstr ""
+#~ "현재 포켓 세그먼트를 내부적으로 연결할 때 가끔 이상하게 동작하므로 이 옵션"
+#~ "으로 끌 수 있습니다. 이 임시 방편은 향후 수정되어 제거될 예정입니다."
+
 #, fuzzy
 #~ msgid ""
 #~ "There was an error sending the report\n"
@@ -6391,9 +6642,6 @@ msgstr "생성완료 : 지그재그"
 
 #~ msgid "Circular Pitch"
 #~ msgstr "원형 피치"
-
-#~ msgid "Drill"
-#~ msgstr "드릴"
 
 #~ msgid "Error sending report"
 #~ msgstr "전송 오류 보고"
@@ -6412,9 +6660,6 @@ msgstr "생성완료 : 지그재그"
 
 #~ msgid "Send report"
 #~ msgstr "오류 보내기"
-
-#~ msgid "Tabs"
-#~ msgstr "탭 "
 
 #, fuzzy
 #~ msgid "The following report is about to be send to the author of {}"

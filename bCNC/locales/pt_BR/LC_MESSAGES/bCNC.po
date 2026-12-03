@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 13:46+0100\n"
+"POT-Creation-Date: 2026-12-03 17:18+0100\n"
 "PO-Revision-Date: 2022-07-19 20:32+0200\n"
 "Last-Translator: @SteveMoto [GitHub]\n"
 "Language-Team: \n"
@@ -19,41 +19,41 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 "X-Generator: Poedit 3.0.1\n"
 
-#: bCNC/bmain.py:104
+#: bCNC/bmain.py:105
 msgid "All accepted"
 msgstr "Todos aceito"
 
-#: bCNC/bmain.py:118 bCNC/bmain.py:2113
+#: bCNC/bmain.py:119 bCNC/bmain.py:2116
 msgid "G-Code"
 msgstr "Gcode"
 
-#: bCNC/bmain.py:119
+#: bCNC/bmain.py:120
 msgid "G-Code clean"
 msgstr "Codigo G-Code limpo"
 
-#: bCNC/bmain.py:122 bCNC/ProbePage.py:112 bCNC/ProbePage.py:120
+#: bCNC/bmain.py:124 bCNC/ProbePage.py:112 bCNC/ProbePage.py:120
 #: bCNC/ProbePage.py:539 bCNC/ProbePage.py:627
 msgid "Probe"
 msgstr "Sonda"
 
-#: bCNC/bmain.py:123 bCNC/ProbePage.py:676 bCNC/ProbePage.py:821
+#: bCNC/bmain.py:125 bCNC/ProbePage.py:676 bCNC/ProbePage.py:821
 msgid "Orient"
 msgstr "Orientar"
 
-#: bCNC/bmain.py:125 bCNC/EditorPage.py:106
+#: bCNC/bmain.py:127 bCNC/EditorPage.py:106
 msgid "All"
 msgstr "Tudo"
 
-#: bCNC/bmain.py:191
+#: bCNC/bmain.py:193
 msgid "Controller buffer fill"
 msgstr "Controlador de preenchimento tampão"
 
-#: bCNC/bmain.py:204 bCNC/ControlPage.py:263
+#: bCNC/bmain.py:206 bCNC/ControlPage.py:263
 msgid "Command:"
 msgstr "Comando:"
 
 # machine translation, needs review
-#: bCNC/bmain.py:220
+#: bCNC/bmain.py:222
 msgid ""
 "MDI Command line: Accept g-code commands or macro commands (RESET/HOME...) "
 "or editor commands (move,inkscape, round...) [Space or Ctrl-Space]"
@@ -61,19 +61,30 @@ msgstr ""
 "Linha de comando MDI: aceita comandos G-code, macros (RESET/HOME...) ou "
 "comandos do editor (move, inkscape, round...) [Espaço ou Ctrl-Espaço]"
 
-#: bCNC/bmain.py:619
+#: bCNC/bmain.py:282
+msgid "bCNC configuration"
+msgstr ""
+
+#: bCNC/bmain.py:283
+#, python-brace-format
+msgid ""
+"The following pages \"{}\" are found in your bCNC config file, which are "
+"either spelled wrongly or no longer exist in bCNC"
+msgstr ""
+
+#: bCNC/bmain.py:621
 msgid "Running"
 msgstr "Funcionando"
 
-#: bCNC/bmain.py:620
+#: bCNC/bmain.py:622
 msgid "CNC is currently running, please stop it before."
 msgstr "CNC está atualmente em execução, por favor, pare com isso antes."
 
-#: bCNC/bmain.py:688
+#: bCNC/bmain.py:690
 msgid "python serial missing"
 msgstr "Falta python serial"
 
-#: bCNC/bmain.py:690
+#: bCNC/bmain.py:692
 msgid ""
 "ERROR: Please install the python pyserial module\n"
 "Windows:\n"
@@ -91,12 +102,12 @@ msgstr ""
 "\tou yum install python-série\n"
 "\tou dnf install python-pyserial"
 
-#: bCNC/bmain.py:837
+#: bCNC/bmain.py:839
 #, fuzzy, python-brace-format
 msgid "About {} v{}"
 msgstr "Sobre {}"
 
-#: bCNC/bmain.py:865
+#: bCNC/bmain.py:867
 msgid ""
 "bCNC/\tAn advanced fully featured\n"
 "\tg-code sender for GRBL."
@@ -104,107 +115,123 @@ msgstr ""
 "bCNC /\t um avançado cheio de recursos\n"
 "\temissor gcode para GRBL."
 
-#: bCNC/bmain.py:1062 bCNC/bmain.py:1286 bCNC/bmain.py:2180
-#: bCNC/FilePage.py:257 bCNC/Updates.py:127 bCNC/Utils.py:557
+#: bCNC/bmain.py:1043
+msgid "last change:"
+msgstr ""
+
+#: bCNC/bmain.py:1064 bCNC/bmain.py:1288 bCNC/bmain.py:2191
+#: bCNC/FilePage.py:257 bCNC/Updates.py:135 bCNC/Utils.py:556
 msgid "Close"
 msgstr "Fechar"
 
-#: bCNC/bmain.py:1099 bCNC/EditorPage.py:730
+#: bCNC/bmain.py:1101 bCNC/EditorPage.py:730
 msgid "Statistics"
 msgstr "Estatística"
 
-#: bCNC/bmain.py:1120
+#: bCNC/bmain.py:1122
 msgid "Enabled GCode"
 msgstr "Habilitar GCode"
 
-#: bCNC/bmain.py:1125 bCNC/bmain.py:1206
+#: bCNC/bmain.py:1127 bCNC/bmain.py:1208
 msgid "Margins X:"
 msgstr "Margens X:"
 
-#: bCNC/bmain.py:1161 bCNC/bmain.py:1242
+#: bCNC/bmain.py:1163 bCNC/bmain.py:1244
 msgid "# Blocks:"
 msgstr "# Bloquear:"
 
-#: bCNC/bmain.py:1170 bCNC/bmain.py:1256
+#: bCNC/bmain.py:1172 bCNC/bmain.py:1258
 msgid "Length:"
 msgstr "Comprimento:"
 
-#: bCNC/bmain.py:1179
+#: bCNC/bmain.py:1181
 msgid "Rapid:"
 msgstr "Rápido:"
 
-#: bCNC/bmain.py:1188 bCNC/bmain.py:1267
+#: bCNC/bmain.py:1190 bCNC/bmain.py:1269
 msgid "Time:"
 msgstr "Tempo:"
 
-#: bCNC/bmain.py:1201
+#: bCNC/bmain.py:1203
 msgid "All GCode"
 msgstr "Todo GCode"
 
-#: bCNC/bmain.py:1517
+#: bCNC/bmain.py:1519
 msgid "Evaluation error"
 msgstr "Erro de estimativa"
 
-#: bCNC/bmain.py:1663 bCNC/EditorPage.py:474
+#: bCNC/bmain.py:1557
+msgid "Feed appending turned on"
+msgstr ""
+
+#: bCNC/bmain.py:1558
+msgid "Feed appending turned off"
+msgstr ""
+
+#: bCNC/bmain.py:1563
+msgid "Message"
+msgstr ""
+
+#: bCNC/bmain.py:1665 bCNC/EditorPage.py:474
 msgid "Optimize"
 msgstr "Otimizar"
 
-#: bCNC/bmain.py:1664
+#: bCNC/bmain.py:1666
 msgid "Please select the blocks of gcode you want to optimize."
 msgstr "Por favor, selecione os blocos de código que você deseja otimizar."
 
-#: bCNC/bmain.py:1759
+#: bCNC/bmain.py:1761
 #, fuzzy, python-brace-format
 msgid "EndMill: {} {}"
 msgstr "Fresa: {} {:g}"
 
-#: bCNC/bmain.py:1777
+#: bCNC/bmain.py:1780
 #, fuzzy, python-brace-format
 msgid "Invalid user command {}"
 msgstr "Comando de usuário inválido {}"
 
-#: bCNC/bmain.py:1841
+#: bCNC/bmain.py:1844
 msgid "Nothing to do"
 msgstr "Nada para fazer"
 
-#: bCNC/bmain.py:1842
+#: bCNC/bmain.py:1845
 #, fuzzy
 msgid "Operation requires some gcode to be selected"
 msgstr "A operação {} exige que algum G-Code seja selecionado"
 
-#: bCNC/bmain.py:1852
+#: bCNC/bmain.py:1855
 msgid "Operation error"
 msgstr "Erro de operação"
 
-#: bCNC/bmain.py:1971
+#: bCNC/bmain.py:1974
 msgid "Open file"
 msgstr "Abrir arquivo"
 
-#: bCNC/bmain.py:1992
+#: bCNC/bmain.py:1995
 msgid "Save file"
 msgstr "Salvar arquivo"
 
-#: bCNC/bmain.py:2004
+#: bCNC/bmain.py:2007
 msgid "File modified"
 msgstr "Arquivo modificado"
 
-#: bCNC/bmain.py:2005
+#: bCNC/bmain.py:2008
 msgid "Gcode was modified do you want to save it first?"
 msgstr "Gcode foi modificado você deseja salvá-lo em primeiro lugar?"
 
-#: bCNC/bmain.py:2016
+#: bCNC/bmain.py:2019
 msgid "Probe File modified"
 msgstr "Arquivo de sondagem modificado"
 
-#: bCNC/bmain.py:2017
+#: bCNC/bmain.py:2020
 msgid "Probe was modified do you want to save it first?"
 msgstr "Sonda foi modificado você deseja salvá-lo em primeiro lugar?"
 
-#: bCNC/bmain.py:2043
+#: bCNC/bmain.py:2046
 msgid "Existing Autolevel"
 msgstr "Existente Auto Nível"
 
-#: bCNC/bmain.py:2044
+#: bCNC/bmain.py:2047
 msgid ""
 "Autolevel/probe information already exists.\n"
 "Delete it?"
@@ -212,35 +239,40 @@ msgstr ""
 "Informação Auto Nível/sonda já existe.\n"
 "Deletar isso?"
 
-#: bCNC/bmain.py:2050
+#: bCNC/bmain.py:2053
 #, fuzzy, python-brace-format
 msgid "Loading: {} ..."
 msgstr "Carregando: {} ..."
 
-#: bCNC/bmain.py:2072
+#: bCNC/bmain.py:2075
 #, fuzzy, python-brace-format
 msgid "'{}' reloaded at '{}'"
 msgstr "'{}' recarregado em '{}'"
 
-#: bCNC/bmain.py:2076
+#: bCNC/bmain.py:2079
 #, fuzzy, python-brace-format
 msgid "'{}' loaded"
 msgstr "'{}' carregar"
 
-#: bCNC/bmain.py:2085
+#: bCNC/bmain.py:2088
 #, fuzzy, python-brace-format
 msgid "'{}' saved"
 msgstr "'{}' salvar"
 
-#: bCNC/bmain.py:2108
+#: bCNC/bmain.py:2111
 msgid "Import Gcode/DXF file"
 msgstr "Importar Gcode/Arquivo DXF"
 
-#: bCNC/bmain.py:2150
+#: bCNC/bmain.py:2135 bCNC/Sender.py:358
+msgid "Gerber import"
+msgstr ""
+
+#: bCNC/bmain.py:2161 bCNC/CNCCanvas.py:4591 bCNC/CNCCanvas.py:4622
+#: bCNC/CNCCanvas.py:4627 bCNC/CNCCanvas.py:4632
 msgid "Warning"
 msgstr "Atenção"
 
-#: bCNC/bmain.py:2152
+#: bCNC/bmain.py:2163
 #, fuzzy, python-brace-format
 msgid ""
 "Gcode file {} was changed since editing started\n"
@@ -249,58 +281,58 @@ msgstr ""
 "Arquivos Gcode {} foi alterado desde o início da edição\n"
 "Recarregar nova versão?"
 
-#: bCNC/bmain.py:2172 bCNC/FilePage.py:114 bCNC/FilePage.py:365
+#: bCNC/bmain.py:2183 bCNC/FilePage.py:114 bCNC/FilePage.py:365
 #: bCNC/lib/bFileDialog.py:335 bCNC/lib/bFileDialog.py:931
 #: bCNC/lib/bFileDialog.py:1055
 msgid "Open"
 msgstr "Abrir"
 
-#: bCNC/bmain.py:2194
+#: bCNC/bmain.py:2205
 msgid "Error opening serial"
 msgstr "Série de abertura de erro"
 
-#: bCNC/bmain.py:2225
+#: bCNC/bmain.py:2236
 msgid "Serial Error"
 msgstr "Erro na serial"
 
-#: bCNC/bmain.py:2225
+#: bCNC/bmain.py:2236
 msgid "Serial is not connected"
 msgstr "Serial não está conectado"
 
-#: bCNC/bmain.py:2233
+#: bCNC/bmain.py:2244
 msgid "Already running"
 msgstr "Já em Execução"
 
-#: bCNC/bmain.py:2233
+#: bCNC/bmain.py:2244
 msgid "Please stop before"
 msgstr "Por favor, pare antes"
 
-#: bCNC/bmain.py:2267
+#: bCNC/bmain.py:2278
 msgid "Empty gcode"
 msgstr "Gcode vazio"
 
-#: bCNC/bmain.py:2268
+#: bCNC/bmain.py:2279
 msgid "Not gcode file was loaded"
 msgstr "Arquivo Gcode não foi carregado"
 
-#: bCNC/bmain.py:2291
+#: bCNC/bmain.py:2302
 msgid "Running..."
 msgstr "Executando..."
 
-#: bCNC/bmain.py:2309 bCNC/bmain.py:2315 bCNC/bmain.py:2329
+#: bCNC/bmain.py:2320 bCNC/bmain.py:2326 bCNC/bmain.py:2340
 #: bCNC/FilePage.py:222
 msgid "Pendant"
 msgstr "Pendente"
 
-#: bCNC/bmain.py:2310
+#: bCNC/bmain.py:2321
 msgid "Pendant started:\n"
 msgstr "Começo pendente:\n"
 
-#: bCNC/bmain.py:2316
+#: bCNC/bmain.py:2327
 msgid "Pendant already started:\n"
 msgstr "Pendencia ja começou:\n"
 
-#: bCNC/bmain.py:2318
+#: bCNC/bmain.py:2329
 msgid ""
 "\n"
 "Would you like open it locally?"
@@ -308,58 +340,58 @@ msgstr ""
 "\n"
 "Gostaria abri-lo localmente?"
 
-#: bCNC/bmain.py:2330
+#: bCNC/bmain.py:2341
 msgid "Pendant stopped"
 msgstr "Pendencia parada"
 
-#: bCNC/CNCCanvas.py:1405
+#: bCNC/CNCCanvas.py:1408
 msgid "Select objects with mouse"
 msgstr "Seleção de objetos com o mouse"
 
-#: bCNC/CNCCanvas.py:1410
+#: bCNC/CNCCanvas.py:1413
 msgid "Pan viewport"
 msgstr "Pan janela"
 
-#: bCNC/CNCCanvas.py:1416
+#: bCNC/CNCCanvas.py:1419
 msgid "Click to set the origin (zero)"
 msgstr "Clique para definir a origem (zero)"
 
 # machine translation, needs review
-#: bCNC/CNCCanvas.py:1421
+#: bCNC/CNCCanvas.py:1424
 msgid "Move selected objects horizontally (Hold SHIFT Key to move in Z)"
 msgstr ""
 "Mover objetos selecionados na horizontal (segure SHIFT para mover em Z)"
 
-#: bCNC/CNCCanvas.py:1426
+#: bCNC/CNCCanvas.py:1429
 msgid "Move CNC gantry to mouse location"
 msgstr "Mova CNC pórtico a localização do mouse"
 
-#: bCNC/CNCCanvas.py:1432
+#: bCNC/CNCCanvas.py:1435
 msgid "Set mouse location as current machine position (X/Y only)"
 msgstr "local definido mouse como posição atual da máquina (apenas X / Y)"
 
-#: bCNC/CNCCanvas.py:1437
+#: bCNC/CNCCanvas.py:1440
 msgid "Drag a ruler to measure distances"
 msgstr "Arraste uma régua para medir distâncias"
 
-#: bCNC/CNCCanvas.py:1442
+#: bCNC/CNCCanvas.py:1445
 msgid "Add an orientation marker"
 msgstr "Adicionar um marcador de orientação"
 
-#: bCNC/CNCCanvas.py:1454
+#: bCNC/CNCCanvas.py:1457
 #, fuzzy
 msgid ""
 "ERROR: Cannot set Gantry location with the current view (Too parallel to the "
 "XY plane)"
 msgstr "ERRO: Não é possível definir X-Y marcador com a visão atual"
 
-#: bCNC/CNCCanvas.py:1468
+#: bCNC/CNCCanvas.py:1471
 #, fuzzy
 msgid ""
 "ERROR: Cannot set WPOS with the current view (Too parallel to the XY plane)"
 msgstr "ERRO: Não é possível definir X-Y marcador com a visão atual"
 
-#: bCNC/CNCCanvas.py:1486
+#: bCNC/CNCCanvas.py:1489
 #, fuzzy
 msgid ""
 "ERROR: Cannot set X-Y marker with the current view (Too parallel to the XY "
@@ -367,249 +399,265 @@ msgid ""
 msgstr "ERRO: Não é possível definir X-Y marcador com a visão atual"
 
 # machine translation, needs review
-#: bCNC/CNCCanvas.py:1495
+#: bCNC/CNCCanvas.py:1498
 msgid "X-Y marker created."
 msgstr "Marcador X-Y criado."
 
-#: bCNC/CNCCanvas.py:1627
+#: bCNC/CNCCanvas.py:1630
 #, fuzzy, python-brace-format
 msgid "origin {:g} {:g} {:g}"
 msgstr "origem {:g} {:g} {:g}"
 
-#: bCNC/CNCCanvas.py:1631
+#: bCNC/CNCCanvas.py:1634
 #, fuzzy
 msgid ""
 "ERROR: Cannot set Origin with the current view (Too parallel to the XY plane)"
 msgstr "ERRO: Não é possível definir X-Y marcador com a visão atual"
 
-#: bCNC/CNCCanvas.py:1772 bCNC/CNCCanvas.py:1818
+#: bCNC/CNCCanvas.py:1775 bCNC/CNCCanvas.py:1821
 #, fuzzy, python-brace-format
 msgid "dx={:g}  dy={:g}  dz={:g}  length={:g}  dxy={:g}  angleXY={:g}"
 msgstr "dx={:g}  dy={:g}  dz={:g}  comprimento={:g}  ângulo={:g}"
 
-#: bCNC/CNCCanvas.py:1978
+#: bCNC/CNCCanvas.py:1981
 #, fuzzy, python-brace-format
 msgid "Move by {:g}, {:g}, {:g}"
 msgstr "Mover até {:g}, {:g}, {:g}"
 
-#: bCNC/CNCCanvas.py:4014
+#: bCNC/CNCCanvas.py:4019
 #, fuzzy, python-brace-format
 msgid ">>> ERROR: {}\n"
 msgstr ">>> ERRO: {}\n"
 
-#: bCNC/CNCCanvas.py:4016
+#: bCNC/CNCCanvas.py:4021
 #, fuzzy, python-brace-format
 msgid "     line: {}\n"
 msgstr "     linha: {}\n"
 
-#: bCNC/CNCCanvas.py:4441
+#: bCNC/CNCCanvas.py:4446
 #, fuzzy
 msgid "Stock dimensions"
 msgstr "Dimensões internas"
 
-#: bCNC/CNCCanvas.py:4447 bCNC/ProbePage.py:1230
+#: bCNC/CNCCanvas.py:4452 bCNC/ProbePage.py:1229
 msgid "Min"
 msgstr "Min"
 
-#: bCNC/CNCCanvas.py:4449 bCNC/ProbePage.py:1232
+#: bCNC/CNCCanvas.py:4454 bCNC/ProbePage.py:1231
 msgid "Max"
 msgstr "Max"
 
 # machine translation, needs review
-#: bCNC/CNCCanvas.py:4454 bCNC/ProbePage.py:1241
+#: bCNC/CNCCanvas.py:4459 bCNC/ProbePage.py:1240
 msgid "X:"
 msgstr "X:"
 
-#: bCNC/CNCCanvas.py:4458 bCNC/ProbePage.py:1247
+#: bCNC/CNCCanvas.py:4463 bCNC/ProbePage.py:1246
 msgid "X minimum"
 msgstr "X Minimo"
 
-#: bCNC/CNCCanvas.py:4464 bCNC/ProbePage.py:1255
+#: bCNC/CNCCanvas.py:4469 bCNC/ProbePage.py:1254
 msgid "X maximum"
 msgstr "X Máximo"
 
 # machine translation, needs review
-#: bCNC/CNCCanvas.py:4470 bCNC/ProbePage.py:1281
+#: bCNC/CNCCanvas.py:4475 bCNC/ProbePage.py:1280
 msgid "Y:"
 msgstr "Y:"
 
-#: bCNC/CNCCanvas.py:4474 bCNC/ProbePage.py:1287
+#: bCNC/CNCCanvas.py:4479 bCNC/ProbePage.py:1286
 msgid "Y minimum"
 msgstr "Y Minimo"
 
-#: bCNC/CNCCanvas.py:4480 bCNC/ProbePage.py:1295
+#: bCNC/CNCCanvas.py:4485 bCNC/ProbePage.py:1294
 msgid "Y maximum"
 msgstr "Y Máximo"
 
 # machine translation, needs review
-#: bCNC/CNCCanvas.py:4486 bCNC/ProbePage.py:1322
+#: bCNC/CNCCanvas.py:4491 bCNC/ProbePage.py:1321
 msgid "Z:"
 msgstr "Z:"
 
-#: bCNC/CNCCanvas.py:4490
+#: bCNC/CNCCanvas.py:4495
 #, fuzzy
 msgid "Z minimum"
 msgstr "X Minimo"
 
-#: bCNC/CNCCanvas.py:4496
+#: bCNC/CNCCanvas.py:4501
 #, fuzzy
 msgid "Z maximum"
 msgstr "X Máximo"
 
 # machine translation, needs review
-#: bCNC/CNCCanvas.py:4503
+#: bCNC/CNCCanvas.py:4508
 msgid "Relative to G-code bounds"
 msgstr "Relativo aos limites do G-code"
 
-#: bCNC/CNCCanvas.py:4510
+#: bCNC/CNCCanvas.py:4515
 #, fuzzy
 msgid "Update"
 msgstr "Atualizações"
 
-#: bCNC/CNCCanvas.py:4519 bCNC/ToolsPage.py:1090 bCNC/plugins/camProfile.py:116
-#: bCNC/plugins/endmilloffset.py:438 bCNC/plugins/Helical_Descent.py:81
+#: bCNC/CNCCanvas.py:4524 bCNC/ToolsPage.py:1086 bCNC/plugins/camProfile.py:116
+#: bCNC/plugins/endmilloffset.py:456 bCNC/plugins/Helical_Descent.py:82
 #: bCNC/plugins/pocket.py:86 bCNC/plugins/stlSlicer.py:688
-#: bCNC/plugins/trochoidal_3D.py:47 bCNC/plugins/trochoidPath.py:233
+#: bCNC/plugins/trochoidal_3D.py:48 bCNC/plugins/trochoidPath.py:234
 msgid "End Mill"
 msgstr "Fresa"
 
-#: bCNC/CNCCanvas.py:4523
+#: bCNC/CNCCanvas.py:4528
 #, fuzzy
 msgid "Type of End Mill"
 msgstr "Fresa"
 
-#: bCNC/CNCCanvas.py:4528 bCNC/ProbePage.py:648
+#: bCNC/CNCCanvas.py:4533 bCNC/ProbePage.py:648
 msgid "Diameter:"
 msgstr "Diâmetro:"
 
-#: bCNC/CNCCanvas.py:4531
+#: bCNC/CNCCanvas.py:4536
 #, fuzzy
 msgid "Mill Diameter"
 msgstr "Diâmetro"
 
-#: bCNC/CNCCanvas.py:4537 bCNC/ProbePage.py:807
+#: bCNC/CNCCanvas.py:4542 bCNC/ProbePage.py:807
 msgid "Angle:"
 msgstr "Ângulo:"
 
 # machine translation, needs review
-#: bCNC/CNCCanvas.py:4541
+#: bCNC/CNCCanvas.py:4546
 msgid "V-bit included tip angle (degrees)"
 msgstr "Ângulo da ponta da fresa em V (graus)"
 
 # machine translation, needs review
-#: bCNC/CNCCanvas.py:4546
+#: bCNC/CNCCanvas.py:4551
 msgid "Opacity:"
 msgstr "Opacidade:"
 
-#: bCNC/CNCCanvas.py:4558
+#: bCNC/CNCCanvas.py:4563
 #, fuzzy
 msgid "Mill selected paths only"
 msgstr "Caminhos de corte selecionados"
 
 # machine translation, needs review
-#: bCNC/CNCCanvas.py:4561
+#: bCNC/CNCCanvas.py:4566
 msgid "Run simulation"
 msgstr "Executar simulação"
 
-#: bCNC/CNCCanvas.py:4728
+#: bCNC/CNCCanvas.py:4591
+msgid "Please fill in all the stock dimensions"
+msgstr ""
+
+#: bCNC/CNCCanvas.py:4622
+msgid "Xmax must be greater than Xmin"
+msgstr ""
+
+#: bCNC/CNCCanvas.py:4627
+msgid "Ymax must be greater than Ymin"
+msgstr ""
+
+#: bCNC/CNCCanvas.py:4632
+msgid "Zmax must be greater than Zmin"
+msgstr ""
+
+#: bCNC/CNCCanvas.py:4737
 msgid "Change viewing angle"
 msgstr "Mudar o ângulo de visão"
 
-#: bCNC/CNCCanvas.py:4734
+#: bCNC/CNCCanvas.py:4743
 msgid "Zoom In [Ctrl-=]"
 msgstr "Aumentar zoom [Ctrl-=]"
 
-#: bCNC/CNCCanvas.py:4741
+#: bCNC/CNCCanvas.py:4750
 msgid "Zoom Out [Ctrl--]"
 msgstr "Diminuir zoom [Ctrl--]"
 
-#: bCNC/CNCCanvas.py:4748
+#: bCNC/CNCCanvas.py:4757
 msgid "Fit to screen [F]"
 msgstr "Ajustar à Tela [F]"
 
-#: bCNC/CNCCanvas.py:4751 bCNC/ControlPage.py:2101
+#: bCNC/CNCCanvas.py:4760 bCNC/ControlPage.py:2101
 msgid "Tool:"
 msgstr "Ferramenta:"
 
-#: bCNC/CNCCanvas.py:4766
+#: bCNC/CNCCanvas.py:4775
 msgid "Select tool [S]"
 msgstr "Selecione a ferramenta [S]"
 
-#: bCNC/CNCCanvas.py:4778
+#: bCNC/CNCCanvas.py:4787
 msgid "Pan viewport [X]"
 msgstr "Pan janela [X]"
 
-#: bCNC/CNCCanvas.py:4789
+#: bCNC/CNCCanvas.py:4798
 msgid "Ruler [R]"
 msgstr "Régua [R]"
 
-#: bCNC/CNCCanvas.py:4795
+#: bCNC/CNCCanvas.py:4804
 msgid "Draw:"
 msgstr "Desenhar:"
 
-#: bCNC/CNCCanvas.py:4807
+#: bCNC/CNCCanvas.py:4816
 msgid "Toggle display of axes"
 msgstr "Alterna a exibição dos eixos"
 
-#: bCNC/CNCCanvas.py:4817
+#: bCNC/CNCCanvas.py:4826
 msgid "Toggle display of grid lines"
 msgstr "Alterna a exibição das linhas de grade"
 
-#: bCNC/CNCCanvas.py:4827
+#: bCNC/CNCCanvas.py:4836
 msgid "Toggle display of margins"
 msgstr "Alterna a exibição das margens"
 
-#: bCNC/CNCCanvas.py:4838
+#: bCNC/CNCCanvas.py:4847
 msgid "Toggle display of probe"
 msgstr "Alterna a exibição da sonda"
 
-#: bCNC/CNCCanvas.py:4848
+#: bCNC/CNCCanvas.py:4857
 msgid "Toggle display of paths (G1,G2,G3)"
 msgstr "Alterna a exibição de caminhos (G1, G2, G3)"
 
-#: bCNC/CNCCanvas.py:4858
+#: bCNC/CNCCanvas.py:4867
 msgid "Toggle display of rapid motion (G0)"
 msgstr "Alterna a exibição de movimento rápido (G0)"
 
-#: bCNC/CNCCanvas.py:4868
+#: bCNC/CNCCanvas.py:4877
 msgid "Toggle display of workarea"
 msgstr "Alterna a exibição da área de trabalho"
 
-#: bCNC/CNCCanvas.py:4878
+#: bCNC/CNCCanvas.py:4887
 msgid "Toggle display of camera"
 msgstr "Alterna a exibição da câmera"
 
-#: bCNC/CNCCanvas.py:4885
+#: bCNC/CNCCanvas.py:4894
 msgid "Redraw display [Ctrl-R]"
 msgstr "Redesenhar tela [Ctrl-R]"
 
-#: bCNC/CNCCanvas.py:4890
+#: bCNC/CNCCanvas.py:4899
 #, fuzzy
 msgid "Set Canvas colors"
 msgstr "Inverter cores"
 
 # machine translation, needs review
-#: bCNC/CNCCanvas.py:4902
+#: bCNC/CNCCanvas.py:4911
 msgid "Show 3D simulation. --- REQUIRES ABOUT 500MB OF FREE GPU MEMORY ---"
 msgstr ""
 "Mostrar simulação 3D. --- REQUER CERCA DE 500MB DE MEMÓRIA LIVRE NA GPU ---"
 
-#: bCNC/CNCCanvas.py:4909
+#: bCNC/CNCCanvas.py:4918
 msgid "Draw timeout in seconds"
 msgstr "Desenhe tempo limite em segundos"
 
-#: bCNC/CNCCanvas.py:4914
+#: bCNC/CNCCanvas.py:4923
 #, fuzzy
 msgid "Timeout:"
 msgstr "Tempo:"
 
 # machine translation, needs review
-#: bCNC/CNCCanvas.py:4923
+#: bCNC/CNCCanvas.py:4932
 msgid "3D Simulation"
 msgstr "Simulação 3D"
 
 # machine translation, needs review
-#: bCNC/CNCCanvas.py:4924
+#: bCNC/CNCCanvas.py:4933
 #, python-brace-format
 msgid ""
 "Failed to initialize 3D simulation.\n"
@@ -620,89 +668,89 @@ msgstr ""
 "\n"
 "{}"
 
-#: bCNC/CNCList.py:93 bCNC/EditorPage.py:64 bCNC/plugins/box.py:386
+#: bCNC/CNCList.py:97 bCNC/EditorPage.py:64 bCNC/plugins/box.py:386
 msgid "Cut"
 msgstr "Cortar"
 
-#: bCNC/CNCList.py:94 bCNC/EditorPage.py:80
+#: bCNC/CNCList.py:98 bCNC/EditorPage.py:80
 msgid "Copy"
 msgstr "Copiar"
 
-#: bCNC/CNCList.py:95 bCNC/EditorPage.py:49
+#: bCNC/CNCList.py:99 bCNC/EditorPage.py:49
 msgid "Paste"
 msgstr "Colar"
 
-#: bCNC/CNCList.py:97 bCNC/EditorPage.py:244 bCNC/ProbePage.py:701
-#: bCNC/ToolsPage.py:1125
+#: bCNC/CNCList.py:101 bCNC/EditorPage.py:244 bCNC/ProbePage.py:701
+#: bCNC/ToolsPage.py:1121
 msgid "Add"
 msgstr "Adicionar"
 
-#: bCNC/CNCList.py:98 bCNC/EditorPage.py:262 bCNC/ToolsPage.py:1142
+#: bCNC/CNCList.py:102 bCNC/EditorPage.py:262 bCNC/ToolsPage.py:1138
 msgid "Clone"
 msgstr "Clone"
 
-#: bCNC/CNCList.py:99 bCNC/EditorPage.py:278 bCNC/ProbePage.py:749
-#: bCNC/ToolsPage.py:1159
+#: bCNC/CNCList.py:103 bCNC/EditorPage.py:278 bCNC/ProbePage.py:749
+#: bCNC/ToolsPage.py:1155
 msgid "Delete"
 msgstr "Apagar"
 
-#: bCNC/CNCList.py:101 bCNC/EditorPage.py:306
+#: bCNC/CNCList.py:105 bCNC/EditorPage.py:306
 msgid "Enable"
 msgstr "Habilitar"
 
-#: bCNC/CNCList.py:102 bCNC/EditorPage.py:311
+#: bCNC/CNCList.py:106 bCNC/EditorPage.py:311
 msgid "Disable"
 msgstr "Desabilitar"
 
-#: bCNC/CNCList.py:103 bCNC/EditorPage.py:335
+#: bCNC/CNCList.py:107 bCNC/EditorPage.py:335
 msgid "Expand"
 msgstr "Expandir"
 
-#: bCNC/CNCList.py:104 bCNC/EditorPage.py:354 bCNC/ToolsPage.py:747
-#: bCNC/ToolsPage.py:774 bCNC/ToolsPage.py:804
+#: bCNC/CNCList.py:108 bCNC/EditorPage.py:354 bCNC/ToolsPage.py:743
+#: bCNC/ToolsPage.py:770 bCNC/ToolsPage.py:800
 msgid "Comment"
 msgstr "Comentário"
 
 # machine translation, needs review
-#: bCNC/CNCList.py:105 bCNC/EditorPage.py:370
+#: bCNC/CNCList.py:109 bCNC/EditorPage.py:370
 msgid "Join"
 msgstr "Unir"
 
 # machine translation, needs review
-#: bCNC/CNCList.py:106 bCNC/EditorPage.py:385
+#: bCNC/CNCList.py:110 bCNC/EditorPage.py:385
 msgid "Split"
 msgstr "Dividir"
 
-#: bCNC/CNCList.py:107 bCNC/CNCList.py:802 bCNC/EditorPage.py:203
+#: bCNC/CNCList.py:111 bCNC/CNCList.py:806 bCNC/EditorPage.py:203
 msgid "Color"
 msgstr "Cor"
 
-#: bCNC/CNCList.py:109
+#: bCNC/CNCList.py:113
 #, fuzzy
 msgid "Select all"
 msgstr "Selecionar"
 
-#: bCNC/CNCList.py:110
+#: bCNC/CNCList.py:114
 #, fuzzy
 msgid "Select none"
 msgstr "Selecionar"
 
-#: bCNC/CNCList.py:111
+#: bCNC/CNCList.py:115
 #, fuzzy
 msgid "Invert selection"
 msgstr "Inverter seleção [Ctrl-I]"
 
-#: bCNC/CNCList.py:112
+#: bCNC/CNCList.py:116
 #, fuzzy
 msgid "Select layer"
 msgstr "Selecionar"
 
-#: bCNC/CNCList.py:114
+#: bCNC/CNCList.py:118
 #, fuzzy
 msgid "Order up"
 msgstr "Ordem"
 
-#: bCNC/CNCList.py:115
+#: bCNC/CNCList.py:119
 #, fuzzy
 msgid "Order down"
 msgstr "Ordem"
@@ -1023,7 +1071,7 @@ msgid "Z"
 msgstr "Z"
 
 # machine translation, needs review
-#: bCNC/ControlPage.py:1096 bCNC/plugins/simpleDrill.py:68
+#: bCNC/ControlPage.py:1096 bCNC/plugins/simpleDrill.py:69
 msgid "Y"
 msgstr "Y"
 
@@ -1057,7 +1105,7 @@ msgid "Increase step by 1 unit"
 msgstr "Aumentar em 1 unidade"
 
 # machine translation, needs review
-#: bCNC/ControlPage.py:1175 bCNC/plugins/simpleDrill.py:67
+#: bCNC/ControlPage.py:1175 bCNC/plugins/simpleDrill.py:68
 msgid "X"
 msgstr "X"
 
@@ -1220,7 +1268,7 @@ msgstr "Estado"
 msgid "Switch to workspace {}"
 msgstr "Mudar para o espaço de trabalho {}"
 
-#: bCNC/ControlPage.py:2061 bCNC/ProbePage.py:2084
+#: bCNC/ControlPage.py:2061 bCNC/ProbePage.py:2083
 msgid "Distance:"
 msgstr "Distância:"
 
@@ -1418,7 +1466,7 @@ msgid "Edit"
 msgstr "Editar"
 
 #: bCNC/EditorPage.py:198 bCNC/ProbePage.py:134 bCNC/ProbePage.py:260
-#: bCNC/ProbePage.py:1221
+#: bCNC/ProbePage.py:1220
 msgid "Autolevel"
 msgstr "Sondagem de nivel"
 
@@ -1718,7 +1766,7 @@ msgstr "Salvar como gcode/dxf"
 msgid "Options"
 msgstr "Opções"
 
-#: bCNC/FilePage.py:179 bCNC/Utils.py:528
+#: bCNC/FilePage.py:179 bCNC/Utils.py:527
 msgid "Report"
 msgstr "Relatório"
 
@@ -1813,6 +1861,10 @@ msgstr "Conectar/Desconectar porta serial"
 msgid "File I/O and configuration"
 msgstr "Arquivo I/O e configuração"
 
+#: bCNC/GCode.py:2534
+msgid "ERROR: Orientation information is not valid"
+msgstr ""
+
 #: bCNC/ProbePage.py:58
 msgid "G38.2 stop on contact else error"
 msgstr "G38.2 Parar no contato do contrário erro"
@@ -1865,7 +1917,7 @@ msgstr "Simples sondagem ao longo de uma direção"
 msgid "Autolevel Z surface"
 msgstr "Sondagem de superfície Z"
 
-#: bCNC/ProbePage.py:148 bCNC/ProbePage.py:1658 bCNC/ToolsPage.py:1340
+#: bCNC/ProbePage.py:148 bCNC/ProbePage.py:1657 bCNC/ToolsPage.py:1336
 msgid "Camera"
 msgstr "Câmera"
 
@@ -2003,7 +2055,7 @@ msgstr "CONCLUIR"
 msgid "Circle radius"
 msgstr "Raio do círculo"
 
-#: bCNC/ProbePage.py:543 bCNC/ProbePage.py:2038
+#: bCNC/ProbePage.py:543 bCNC/ProbePage.py:2037
 msgid "Probe:"
 msgstr "Sonda:"
 
@@ -2088,7 +2140,7 @@ msgstr "Máquina coordenada X do ponto de orientação"
 msgid "Machine Y coordinate of orientation point"
 msgstr "Máquina coordenada Y do ponto de orientação"
 
-#: bCNC/ProbePage.py:802 bCNC/ProbePage.py:1062
+#: bCNC/ProbePage.py:802 bCNC/ProbePage.py:1061
 msgid "Delete all markers"
 msgstr "Apagar todos os marcadores"
 
@@ -2096,7 +2148,7 @@ msgstr "Apagar todos os marcadores"
 msgid "Align GCode with the machine markers"
 msgstr "Alinhar o Gcode com os marcadores de máquinas"
 
-#: bCNC/ProbePage.py:835 bCNC/ProbePage.py:1738
+#: bCNC/ProbePage.py:835 bCNC/ProbePage.py:1737
 msgid "Offset:"
 msgstr "Compensar:"
 
@@ -2118,374 +2170,374 @@ msgstr ""
 "\n"
 "Mostrar esta mensagem de novo?"
 
-#: bCNC/ProbePage.py:923 bCNC/ProbePage.py:956 bCNC/ProbePage.py:1439
-#: bCNC/ProbePage.py:1448 bCNC/ProbePage.py:1463 bCNC/ProbePage.py:1472
-#: bCNC/ProbePage.py:1484 bCNC/ProbePage.py:1493 bCNC/ProbePage.py:1502
+#: bCNC/ProbePage.py:922 bCNC/ProbePage.py:955 bCNC/ProbePage.py:1438
+#: bCNC/ProbePage.py:1447 bCNC/ProbePage.py:1462 bCNC/ProbePage.py:1471
+#: bCNC/ProbePage.py:1483 bCNC/ProbePage.py:1492 bCNC/ProbePage.py:1501
 msgid "Probe Error"
 msgstr "Erro sonda"
 
-#: bCNC/ProbePage.py:924 bCNC/ProbePage.py:1503
+#: bCNC/ProbePage.py:923 bCNC/ProbePage.py:1502
 msgid "Invalid probe feed rate"
 msgstr "Velocidade de avanço invalida"
 
-#: bCNC/ProbePage.py:957
+#: bCNC/ProbePage.py:956
 msgid "At least one probe direction should be specified"
 msgstr "Pelo menos uma sonda de sentido deve ser especificado"
 
-#: bCNC/ProbePage.py:988
+#: bCNC/ProbePage.py:987
 msgid "Probe Center Error"
 msgstr "Erro sonda centro"
 
-#: bCNC/ProbePage.py:989
+#: bCNC/ProbePage.py:988
 msgid "Invalid diameter entered"
 msgstr "diâmetro inserido inválido"
 
-#: bCNC/ProbePage.py:1063
+#: bCNC/ProbePage.py:1062
 msgid "Do you want to delete all orientation markers?"
 msgstr "Você quer apagar todos os marcadores de orientação?"
 
 # machine translation, needs review
-#: bCNC/ProbePage.py:1167
+#: bCNC/ProbePage.py:1166
 msgid "Pointrec"
 msgstr "Grav. ponto"
 
 # machine translation, needs review
-#: bCNC/ProbePage.py:1211
+#: bCNC/ProbePage.py:1210
 msgid "Finished recording"
 msgstr "Gravação concluída"
 
-#: bCNC/ProbePage.py:1234
+#: bCNC/ProbePage.py:1233
 msgid "Step"
 msgstr "Passo"
 
 # machine translation, needs review
-#: bCNC/ProbePage.py:1236
+#: bCNC/ProbePage.py:1235
 msgid "N"
 msgstr "N"
 
-#: bCNC/ProbePage.py:1263
+#: bCNC/ProbePage.py:1262
 msgid "X step"
 msgstr "X passo"
 
-#: bCNC/ProbePage.py:1275
+#: bCNC/ProbePage.py:1274
 msgid "X bins"
 msgstr "X bins"
 
-#: bCNC/ProbePage.py:1303
+#: bCNC/ProbePage.py:1302
 msgid "Y step"
 msgstr "Y passo"
 
-#: bCNC/ProbePage.py:1315
+#: bCNC/ProbePage.py:1314
 msgid "Y bins"
 msgstr "Y bins"
 
-#: bCNC/ProbePage.py:1328
+#: bCNC/ProbePage.py:1327
 msgid "Z Minimum depth to scan"
 msgstr "Z profundidade mínima para digitalizar"
 
-#: bCNC/ProbePage.py:1336
+#: bCNC/ProbePage.py:1335
 msgid "Z safe to move"
 msgstr "Z seguro para mover"
 
 # machine translation, needs review
-#: bCNC/ProbePage.py:1346
+#: bCNC/ProbePage.py:1345
 msgid "Color Map height scale:"
 msgstr "Escala de altura do mapa de cores:"
 
 # machine translation, needs review
-#: bCNC/ProbePage.py:1353
+#: bCNC/ProbePage.py:1352
 msgid "Height scale of the Color Map. It only affects visualization."
 msgstr "Escala de altura do mapa de cores. Afeta apenas a visualização."
 
-#: bCNC/ProbePage.py:1440
+#: bCNC/ProbePage.py:1439
 msgid "Invalid X probing region"
 msgstr "Região sondagem X inválida"
 
-#: bCNC/ProbePage.py:1449
+#: bCNC/ProbePage.py:1448
 msgid "Invalid X range [xmin>=xmax]"
 msgstr "Intervalo X inválido [xmin>=xmax]"
 
-#: bCNC/ProbePage.py:1464
+#: bCNC/ProbePage.py:1463
 msgid "Invalid Y probing region"
 msgstr "Região sondagem Y inválida"
 
-#: bCNC/ProbePage.py:1473
+#: bCNC/ProbePage.py:1472
 msgid "Invalid Y range [ymin>=ymax]"
 msgstr "Intervalo Y inválido [ymin>=ymax]"
 
-#: bCNC/ProbePage.py:1485
+#: bCNC/ProbePage.py:1484
 msgid "Invalid Z probing region"
 msgstr "Região sondagem Z inválida"
 
-#: bCNC/ProbePage.py:1494
+#: bCNC/ProbePage.py:1493
 msgid "Invalid Z range [zmin>=zmax]"
 msgstr "Intervalo Z inválido [zmin>=zmax]"
 
-#: bCNC/ProbePage.py:1525
+#: bCNC/ProbePage.py:1524
 msgid "Delete autolevel information"
 msgstr "Apagar informações de sondagem"
 
-#: bCNC/ProbePage.py:1526
+#: bCNC/ProbePage.py:1525
 msgid "Do you want to delete all autolevel in formation?"
 msgstr "Você quer apagar todos os níveis de sondagem na formação?"
 
-#: bCNC/ProbePage.py:1571
+#: bCNC/ProbePage.py:1570
 msgid "Switch To"
 msgstr "Troque para"
 
-#: bCNC/ProbePage.py:1581
+#: bCNC/ProbePage.py:1580
 msgid "Switch between camera and spindle"
 msgstr "Alternar entre a câmera e o spindle"
 
-#: bCNC/ProbePage.py:1588
+#: bCNC/ProbePage.py:1587
 msgid "Edge Detection"
 msgstr "Detecção de Bordas"
 
-#: bCNC/ProbePage.py:1596
+#: bCNC/ProbePage.py:1595
 msgid "Turn on/off edge detection"
 msgstr "Turn on/off de detecção de borda"
 
-#: bCNC/ProbePage.py:1603
+#: bCNC/ProbePage.py:1602
 msgid "Freeze"
 msgstr "Congelar"
 
-#: bCNC/ProbePage.py:1611
+#: bCNC/ProbePage.py:1610
 msgid "Turn on/off freeze image"
 msgstr "Ativar/Desativar congelamento da imagem"
 
-#: bCNC/ProbePage.py:1663
+#: bCNC/ProbePage.py:1662
 msgid "Location:"
 msgstr "Localização:"
 
-#: bCNC/ProbePage.py:1671
+#: bCNC/ProbePage.py:1670
 msgid "Camera location inside canvas"
 msgstr "Localização da câmara no interior da lona"
 
-#: bCNC/ProbePage.py:1675
+#: bCNC/ProbePage.py:1674
 #, fuzzy
 msgid "Rotation:"
 msgstr "Localização:"
 
-#: bCNC/ProbePage.py:1683
+#: bCNC/ProbePage.py:1682
 #, fuzzy
 msgid "Camera rotation [degrees]"
 msgstr "Localização da câmara no interior da lona"
 
 # machine translation, needs review
-#: bCNC/ProbePage.py:1687
+#: bCNC/ProbePage.py:1686
 msgid "Haircross Offset:"
 msgstr "Offset da mira:"
 
-#: bCNC/ProbePage.py:1695
+#: bCNC/ProbePage.py:1694
 #, fuzzy
 msgid "Haircross X offset [unit]"
 msgstr "Diâmetro câmera mira [unidades]"
 
-#: bCNC/ProbePage.py:1704
+#: bCNC/ProbePage.py:1703
 #, fuzzy
 msgid "Haircross Y offset [unit]"
 msgstr "Diâmetro câmera mira [unidades]"
 
-#: bCNC/ProbePage.py:1708
+#: bCNC/ProbePage.py:1707
 msgid "Scale:"
 msgstr "Escala:"
 
-#: bCNC/ProbePage.py:1716
+#: bCNC/ProbePage.py:1715
 msgid "Camera scale [pixels / unit]"
 msgstr "Escala da câmara [pixels / unidade]"
 
-#: bCNC/ProbePage.py:1720
+#: bCNC/ProbePage.py:1719
 msgid "Crosshair:"
 msgstr "Mira:"
 
-#: bCNC/ProbePage.py:1729
+#: bCNC/ProbePage.py:1728
 msgid "Camera cross hair diameter [units]"
 msgstr "Diâmetro câmera mira [unidades]"
 
-#: bCNC/ProbePage.py:1732
+#: bCNC/ProbePage.py:1731
 msgid "Get"
 msgstr "Obter"
 
-#: bCNC/ProbePage.py:1734
+#: bCNC/ProbePage.py:1733
 msgid "Get diameter from active endmill"
 msgstr "Obter diâmetro da fresa de topo ativa"
 
-#: bCNC/ProbePage.py:1746 bCNC/ProbePage.py:1755
+#: bCNC/ProbePage.py:1745 bCNC/ProbePage.py:1754
 msgid "Camera offset from gantry"
 msgstr "Câmara deslocamento do pórtico"
 
-#: bCNC/ProbePage.py:1765
+#: bCNC/ProbePage.py:1764
 msgid "Spindle Z position when camera was registered"
 msgstr "Posição Z do fuso quando a câmera foi registrado"
 
-#: bCNC/ProbePage.py:1768
+#: bCNC/ProbePage.py:1767
 msgid "Register:"
 msgstr "Registrar:"
 
-#: bCNC/ProbePage.py:1770
+#: bCNC/ProbePage.py:1769
 msgid "1. Spindle"
 msgstr "1. Mandril"
 
-#: bCNC/ProbePage.py:1773
+#: bCNC/ProbePage.py:1772
 msgid "Mark spindle position for calculating offset"
 msgstr "posição do fuso marcação para calcular compensação"
 
-#: bCNC/ProbePage.py:1776
+#: bCNC/ProbePage.py:1775
 msgid "2. Camera"
 msgstr "2. Câmara"
 
-#: bCNC/ProbePage.py:1780
+#: bCNC/ProbePage.py:1779
 msgid "Mark camera position for calculating offset"
 msgstr "Marcação posição da câmera para o cálculo de deslocamento"
 
-#: bCNC/ProbePage.py:1874
+#: bCNC/ProbePage.py:1873
 msgid "Spindle position is registered"
 msgstr "posição do fuso é registrado"
 
-#: bCNC/ProbePage.py:1882
+#: bCNC/ProbePage.py:1881
 msgid "Spindle position is not registered"
 msgstr "Posição do mandril não está registado"
 
-#: bCNC/ProbePage.py:1883
+#: bCNC/ProbePage.py:1882
 msgid "Spindle position must be registered before camera"
 msgstr "posição do fuso deve ser registrado antes da câmera"
 
-#: bCNC/ProbePage.py:1890
+#: bCNC/ProbePage.py:1889
 msgid "Camera offset is updated"
 msgstr "deslocamento da câmera é atualizado"
 
-#: bCNC/ProbePage.py:1907 bCNC/ProbePage.py:2113
+#: bCNC/ProbePage.py:1906 bCNC/ProbePage.py:2112
 msgid "Calibrate"
 msgstr "Calibrar"
 
-#: bCNC/ProbePage.py:1916
+#: bCNC/ProbePage.py:1915
 msgid "Perform a single a tool change cycle to set the calibration field"
 msgstr ""
 "Execute um único ciclo de uma troca de ferramenta para definir o campo de "
 "calibração"
 
-#: bCNC/ProbePage.py:1925
+#: bCNC/ProbePage.py:1924
 msgid "Change"
 msgstr "Alterar"
 
-#: bCNC/ProbePage.py:1932
+#: bCNC/ProbePage.py:1931
 msgid "Perform a tool change cycle"
 msgstr "Executar um ciclo de troca de ferramenta"
 
-#: bCNC/ProbePage.py:1943
+#: bCNC/ProbePage.py:1942
 msgid "Manual Tool Change"
 msgstr "Ferramenta Manual de Mudança"
 
-#: bCNC/ProbePage.py:1948
+#: bCNC/ProbePage.py:1947
 msgid "Policy:"
 msgstr "Política:"
 
-#: bCNC/ProbePage.py:1960
+#: bCNC/ProbePage.py:1959
 msgid "Tool change policy"
 msgstr "Política de troca de ferramenta"
 
-#: bCNC/ProbePage.py:1966
+#: bCNC/ProbePage.py:1965
 msgid "Pause:"
 msgstr "Pausar:"
 
 # machine translation, needs review
-#: bCNC/ProbePage.py:1983
+#: bCNC/ProbePage.py:1982
 msgid "MX"
 msgstr "MX"
 
 # machine translation, needs review
-#: bCNC/ProbePage.py:1985
+#: bCNC/ProbePage.py:1984
 msgid "MY"
 msgstr "MY"
 
 # machine translation, needs review
-#: bCNC/ProbePage.py:1987
+#: bCNC/ProbePage.py:1986
 msgid "MZ"
 msgstr "MZ"
 
-#: bCNC/ProbePage.py:1992
+#: bCNC/ProbePage.py:1991
 msgid "Change:"
 msgstr "Alterar:"
 
-#: bCNC/ProbePage.py:1999
+#: bCNC/ProbePage.py:1998
 msgid "Manual tool change Machine X location"
 msgstr "Troca de ferramenta manual Localização da Máquina X"
 
-#: bCNC/ProbePage.py:2010
+#: bCNC/ProbePage.py:2009
 msgid "Manual tool change Machine Y location"
 msgstr "Troca de ferramenta manual Localização da Máquina Y"
 
-#: bCNC/ProbePage.py:2021
+#: bCNC/ProbePage.py:2020
 msgid "Manual tool change Machine Z location"
 msgstr "Troca de ferramenta manual Localização da Máquina Z"
 
-#: bCNC/ProbePage.py:2028 bCNC/ProbePage.py:2073
+#: bCNC/ProbePage.py:2027 bCNC/ProbePage.py:2072
 msgid "get"
 msgstr "Obter"
 
-#: bCNC/ProbePage.py:2031
+#: bCNC/ProbePage.py:2030
 msgid "Get current gantry position as machine tool change location"
 msgstr ""
 "Obter a posição atual do pórtico como localização da máquina-ferramenta"
 
-#: bCNC/ProbePage.py:2045
+#: bCNC/ProbePage.py:2044
 msgid "Manual tool change Probing MX location"
 msgstr "Mudança de ferramenta manual Localização de sondagem MX"
 
-#: bCNC/ProbePage.py:2056
+#: bCNC/ProbePage.py:2055
 msgid "Manual tool change Probing MY location"
 msgstr "Mudança de ferramenta manual Localização de sondagem MY"
 
-#: bCNC/ProbePage.py:2067
+#: bCNC/ProbePage.py:2066
 msgid "Manual tool change Probing MZ location"
 msgstr "Mudança de ferramenta manual Localização de sondagem MZ"
 
-#: bCNC/ProbePage.py:2077
+#: bCNC/ProbePage.py:2076
 msgid "Get current gantry position as machine tool probe location"
 msgstr ""
 "Obtenha a posição atual do pórtico como localização da sonda da máquina-"
 "ferramenta"
 
-#: bCNC/ProbePage.py:2092
+#: bCNC/ProbePage.py:2091
 msgid "After a tool change distance to scan starting from ProbeZ"
 msgstr ""
 "Depois de uma distância de troca de ferramenta para digitalizar a partir de "
 "ProbeZ"
 
-#: bCNC/ProbePage.py:2102
+#: bCNC/ProbePage.py:2101
 msgid "Calibration:"
 msgstr "Calibração:"
 
-#: bCNC/ProbePage.py:2108
+#: bCNC/ProbePage.py:2107
 msgid "Tool probe height"
 msgstr "Altura da sonda da ferramenta"
 
-#: bCNC/ProbePage.py:2116
+#: bCNC/ProbePage.py:2115
 msgid "Perform a calibration probing to determine the height"
 msgstr "Execute uma sondagem de calibração para determinar a altura"
 
-#: bCNC/ProbePage.py:2177 bCNC/ProbePage.py:2189 bCNC/ProbePage.py:2199
-#: bCNC/ProbePage.py:2209 bCNC/ProbePage.py:2219
+#: bCNC/ProbePage.py:2176 bCNC/ProbePage.py:2188 bCNC/ProbePage.py:2198
+#: bCNC/ProbePage.py:2208 bCNC/ProbePage.py:2218
 msgid "Probe Tool Change Error"
 msgstr "Erro de alteração da ferramenta de sonda"
 
-#: bCNC/ProbePage.py:2178
+#: bCNC/ProbePage.py:2177
 msgid "Invalid tool change position"
 msgstr "Posição de troca de ferramenta inválida"
 
-#: bCNC/ProbePage.py:2190
+#: bCNC/ProbePage.py:2189
 msgid "Invalid tool probe location"
 msgstr "Localização da sonda de ferramenta inválida"
 
-#: bCNC/ProbePage.py:2200 bCNC/ProbePage.py:2220
+#: bCNC/ProbePage.py:2199 bCNC/ProbePage.py:2219
 msgid "Invalid tool scanning distance entered"
 msgstr "A distância de digitalização de ferramenta inválida entrou"
 
-#: bCNC/ProbePage.py:2210
+#: bCNC/ProbePage.py:2209
 msgid "Invalid tool height or not calibrated"
 msgstr "Altura da ferramenta inválida ou não calibrada"
 
-#: bCNC/ProbePage.py:2326
+#: bCNC/ProbePage.py:2325
 msgid "Probe configuration and probing"
 msgstr "Configuração da sonda e sondagem"
 
@@ -2513,16 +2565,27 @@ msgstr "Refazer [Ctrl-Y]"
 msgid "Help [F1]"
 msgstr "Ajuda [F1]"
 
-#: bCNC/Sender.py:259
+#: bCNC/Sender.py:261
 msgid "unknown command"
 msgstr "Comando desconhecido"
 
-#: bCNC/Sender.py:259
+#: bCNC/Sender.py:261
 #, fuzzy, python-brace-format
 msgid "Invalid command {}"
 msgstr "Comando inválido {}"
 
-#: bCNC/Sender.py:588
+#: bCNC/Sender.py:339
+msgid "Open 3D Mesh"
+msgstr ""
+
+#: bCNC/Sender.py:340
+msgid ""
+"Importing of 3D mesh files in .STL and .PLY format is supported by SliceMesh "
+"plugin.\n"
+"You can find it in CAM->SliceMesh."
+msgstr ""
+
+#: bCNC/Sender.py:623
 msgid "Run ended"
 msgstr "Execução terminou"
 
@@ -2615,7 +2678,7 @@ msgid "Serial Terminal"
 msgstr "Terminal Serial"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:574
+#: bCNC/ToolsPage.py:570
 msgid ""
 "Canvas and simulator display colors.\n"
 "Click a color cell to pick a color.\n"
@@ -2628,641 +2691,674 @@ msgstr ""
 "Executar restaura as cores padrão."
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:632 bCNC/ToolsPage.py:644 bCNC/ToolsPage.py:656
+#: bCNC/ToolsPage.py:628 bCNC/ToolsPage.py:640 bCNC/ToolsPage.py:652
 msgid "F1"
 msgstr "F1"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:633 bCNC/ToolsPage.py:645 bCNC/ToolsPage.py:657
+#: bCNC/ToolsPage.py:629 bCNC/ToolsPage.py:641 bCNC/ToolsPage.py:653
 msgid "F2"
 msgstr "F2"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:634 bCNC/ToolsPage.py:646 bCNC/ToolsPage.py:658
+#: bCNC/ToolsPage.py:630 bCNC/ToolsPage.py:642 bCNC/ToolsPage.py:654
 msgid "F3"
 msgstr "F3"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:635 bCNC/ToolsPage.py:647 bCNC/ToolsPage.py:659
+#: bCNC/ToolsPage.py:631 bCNC/ToolsPage.py:643 bCNC/ToolsPage.py:655
 msgid "F4"
 msgstr "F4"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:636 bCNC/ToolsPage.py:648 bCNC/ToolsPage.py:660
+#: bCNC/ToolsPage.py:632 bCNC/ToolsPage.py:644 bCNC/ToolsPage.py:656
 msgid "F5"
 msgstr "F5"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:637 bCNC/ToolsPage.py:649 bCNC/ToolsPage.py:661
+#: bCNC/ToolsPage.py:633 bCNC/ToolsPage.py:645 bCNC/ToolsPage.py:657
 msgid "F6"
 msgstr "F6"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:638 bCNC/ToolsPage.py:650 bCNC/ToolsPage.py:662
+#: bCNC/ToolsPage.py:634 bCNC/ToolsPage.py:646 bCNC/ToolsPage.py:658
 msgid "F7"
 msgstr "F7"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:639 bCNC/ToolsPage.py:651 bCNC/ToolsPage.py:663
+#: bCNC/ToolsPage.py:635 bCNC/ToolsPage.py:647 bCNC/ToolsPage.py:659
 msgid "F8"
 msgstr "F8"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:640 bCNC/ToolsPage.py:652 bCNC/ToolsPage.py:664
+#: bCNC/ToolsPage.py:636 bCNC/ToolsPage.py:648 bCNC/ToolsPage.py:660
 msgid "F9"
 msgstr "F9"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:641 bCNC/ToolsPage.py:653 bCNC/ToolsPage.py:665
+#: bCNC/ToolsPage.py:637 bCNC/ToolsPage.py:649 bCNC/ToolsPage.py:661
 msgid "F10"
 msgstr "F10"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:642 bCNC/ToolsPage.py:654 bCNC/ToolsPage.py:666
+#: bCNC/ToolsPage.py:638 bCNC/ToolsPage.py:650 bCNC/ToolsPage.py:662
 msgid "F11"
 msgstr "F11"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:643 bCNC/ToolsPage.py:655 bCNC/ToolsPage.py:667
+#: bCNC/ToolsPage.py:639 bCNC/ToolsPage.py:651 bCNC/ToolsPage.py:663
 msgid "F12"
 msgstr "F12"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:644 bCNC/ToolsPage.py:645 bCNC/ToolsPage.py:646
-#: bCNC/ToolsPage.py:647 bCNC/ToolsPage.py:648 bCNC/ToolsPage.py:649
-#: bCNC/ToolsPage.py:650 bCNC/ToolsPage.py:651 bCNC/ToolsPage.py:652
-#: bCNC/ToolsPage.py:653 bCNC/ToolsPage.py:654 bCNC/ToolsPage.py:655
+#: bCNC/ToolsPage.py:640 bCNC/ToolsPage.py:641 bCNC/ToolsPage.py:642
+#: bCNC/ToolsPage.py:643 bCNC/ToolsPage.py:644 bCNC/ToolsPage.py:645
+#: bCNC/ToolsPage.py:646 bCNC/ToolsPage.py:647 bCNC/ToolsPage.py:648
+#: bCNC/ToolsPage.py:649 bCNC/ToolsPage.py:650 bCNC/ToolsPage.py:651
 msgid "Shift-"
 msgstr "Shift-"
 
-#: bCNC/ToolsPage.py:656 bCNC/ToolsPage.py:657 bCNC/ToolsPage.py:658
-#: bCNC/ToolsPage.py:659 bCNC/ToolsPage.py:660 bCNC/ToolsPage.py:661
-#: bCNC/ToolsPage.py:662 bCNC/ToolsPage.py:663 bCNC/ToolsPage.py:664
-#: bCNC/ToolsPage.py:665 bCNC/ToolsPage.py:666 bCNC/ToolsPage.py:667
+#: bCNC/ToolsPage.py:652 bCNC/ToolsPage.py:653 bCNC/ToolsPage.py:654
+#: bCNC/ToolsPage.py:655 bCNC/ToolsPage.py:656 bCNC/ToolsPage.py:657
+#: bCNC/ToolsPage.py:658 bCNC/ToolsPage.py:659 bCNC/ToolsPage.py:660
+#: bCNC/ToolsPage.py:661 bCNC/ToolsPage.py:662 bCNC/ToolsPage.py:663
 #, fuzzy
 msgid "Control-"
 msgstr "Controle"
 
-#: bCNC/ToolsPage.py:682
+#: bCNC/ToolsPage.py:678
 msgid "Align Camera"
 msgstr "Alinhar a câmera"
 
-#: bCNC/ToolsPage.py:683
+#: bCNC/ToolsPage.py:679
 msgid "Align Camera Width"
 msgstr "Alinhar Largura da Câmera"
 
-#: bCNC/ToolsPage.py:684
+#: bCNC/ToolsPage.py:680
 msgid "Align Camera Height"
 msgstr "Alinhar a altura da câmera"
 
-#: bCNC/ToolsPage.py:685
+#: bCNC/ToolsPage.py:681
 msgid "Align Camera Angle"
 msgstr "Alinhar o ângulo da câmera"
 
-#: bCNC/ToolsPage.py:686
+#: bCNC/ToolsPage.py:682
 msgid "Web Camera"
 msgstr "Câmera web"
 
-#: bCNC/ToolsPage.py:687
+#: bCNC/ToolsPage.py:683
 msgid "Web Camera Width"
 msgstr "Largura da câmera da Web"
 
-#: bCNC/ToolsPage.py:688
+#: bCNC/ToolsPage.py:684
 msgid "Web Camera Height"
 msgstr "Altura da câmera da Web"
 
-#: bCNC/ToolsPage.py:689
+#: bCNC/ToolsPage.py:685
 msgid "Web Camera Angle"
 msgstr "Ângulo da câmera da Web"
 
-#: bCNC/ToolsPage.py:701
+#: bCNC/ToolsPage.py:697
 msgid "Units (inches)"
 msgstr "Unidades (polegadas)"
 
-#: bCNC/ToolsPage.py:702
+#: bCNC/ToolsPage.py:698
 #, fuzzy
 msgid "Laser Cutter"
 msgstr "Cortador Laser"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:703
+#: bCNC/ToolsPage.py:699
 msgid "Laser Adaptive Power"
 msgstr "Potência adaptativa do laser"
 
-#: bCNC/ToolsPage.py:704
+#: bCNC/ToolsPage.py:700
 msgid "Double Size Icon"
 msgstr "Ícone de tamanho duplo"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:705
+#: bCNC/ToolsPage.py:701
 msgid "Enable 6 Axis Displays"
 msgstr "Ativar exibição de 6 eixos"
 
-#: bCNC/ToolsPage.py:706
+#: bCNC/ToolsPage.py:702
 msgid "Acceleration x"
 msgstr "Aceleração x"
 
-#: bCNC/ToolsPage.py:707
+#: bCNC/ToolsPage.py:703
 msgid "Acceleration y"
 msgstr "Aceleração y"
 
-#: bCNC/ToolsPage.py:708
+#: bCNC/ToolsPage.py:704
 msgid "Acceleration z"
 msgstr "Aceleração z"
 
-#: bCNC/ToolsPage.py:709
+#: bCNC/ToolsPage.py:705
 msgid "Feed max x"
 msgstr "Avanço max x"
 
-#: bCNC/ToolsPage.py:710
+#: bCNC/ToolsPage.py:706
 msgid "Feed max y"
 msgstr "Avanço max y"
 
-#: bCNC/ToolsPage.py:711
+#: bCNC/ToolsPage.py:707
 msgid "Feed max z"
 msgstr "Avanço max z"
 
-#: bCNC/ToolsPage.py:712
+#: bCNC/ToolsPage.py:708
 msgid "Travel x"
 msgstr "Viagem x"
 
-#: bCNC/ToolsPage.py:713
+#: bCNC/ToolsPage.py:709
 msgid "Travel y"
 msgstr "Viagem y"
 
-#: bCNC/ToolsPage.py:714
+#: bCNC/ToolsPage.py:710
 msgid "Travel z"
 msgstr "Viagem z"
 
-#: bCNC/ToolsPage.py:715
+#: bCNC/ToolsPage.py:711
 msgid "Decimal digits"
 msgstr "Dígitos decimais"
 
-#: bCNC/ToolsPage.py:716
+#: bCNC/ToolsPage.py:712
 msgid "Plotting Arc accuracy"
 msgstr "Plotar Arc com precisão"
 
-#: bCNC/ToolsPage.py:717
+#: bCNC/ToolsPage.py:713
 msgid "Start up"
 msgstr "Inicie"
 
-#: bCNC/ToolsPage.py:718
+#: bCNC/ToolsPage.py:714
 msgid "Spindle min (RPM)"
 msgstr "Mandril min (RPM)"
 
-#: bCNC/ToolsPage.py:719
+#: bCNC/ToolsPage.py:715
 msgid "Spindle max (RPM)"
 msgstr "Mandril max (RPM)"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:720
+#: bCNC/ToolsPage.py:716
 msgid "DRO Zero padding"
 msgstr "Zeros à esquerda no DRO"
 
-#: bCNC/ToolsPage.py:721
+#: bCNC/ToolsPage.py:717
 msgid "Header gcode"
 msgstr "Cabeçalho gcode"
 
-#: bCNC/ToolsPage.py:722
+#: bCNC/ToolsPage.py:718
 msgid "Footer gcode"
 msgstr "Rodapé gcode"
 
-#: bCNC/ToolsPage.py:723
+#: bCNC/ToolsPage.py:719
 #, fuzzy
 msgid "Connection init string"
 msgstr "Conectar quando iniciar"
 
-#: bCNC/ToolsPage.py:746 bCNC/ToolsPage.py:773 bCNC/ToolsPage.py:803
-#: bCNC/ToolsPage.py:1437 bCNC/lib/bFileDialog.py:303 bCNC/plugins/arcfit.py:31
+#: bCNC/ToolsPage.py:742 bCNC/ToolsPage.py:769 bCNC/ToolsPage.py:799
+#: bCNC/ToolsPage.py:1433 bCNC/lib/bFileDialog.py:303 bCNC/plugins/arcfit.py:31
 #: bCNC/plugins/bowl.py:112 bCNC/plugins/box.py:376
 #: bCNC/plugins/camProfile.py:111 bCNC/plugins/center.py:35
-#: bCNC/plugins/cut.py:335 bCNC/plugins/difference.py:39
+#: bCNC/plugins/cut.py:334 bCNC/plugins/difference.py:39
 #: bCNC/plugins/dragknife.py:40 bCNC/plugins/driller.py:62
-#: bCNC/plugins/drillmark.py:38 bCNC/plugins/drill.py:157
-#: bCNC/plugins/endmilloffset.py:437 bCNC/plugins/flatten.py:287
+#: bCNC/plugins/drillmark.py:39 bCNC/plugins/drill.py:167
+#: bCNC/plugins/endmilloffset.py:455 bCNC/plugins/flatten.py:287
 #: bCNC/plugins/function_plot.py:23 bCNC/plugins/halftone.py:37
-#: bCNC/plugins/heightmap.py:64 bCNC/plugins/Helical_Descent.py:74
+#: bCNC/plugins/heightmap.py:64 bCNC/plugins/Helical_Descent.py:75
 #: bCNC/plugins/hilbert.py:110 bCNC/plugins/intersection.py:40
-#: bCNC/plugins/involuteGear.py:234 bCNC/plugins/jigsaw.py:376
+#: bCNC/plugins/involuteGear.py:234 bCNC/plugins/jigsaw.py:377
 #: bCNC/plugins/LaserCut.py:100 bCNC/plugins/linearize.py:31
-#: bCNC/plugins/midi2cnc.py:60 bCNC/plugins/pocket.py:85
+#: bCNC/plugins/midi2cnc.py:61 bCNC/plugins/pocket.py:85
 #: bCNC/plugins/pyrograph.py:37 bCNC/plugins/Random.py:28
 #: bCNC/plugins/scaling.py:35 bCNC/plugins/sketch.py:36
-#: bCNC/plugins/slicemesh.py:41 bCNC/plugins/spiral.py:467
+#: bCNC/plugins/slicemesh.py:42 bCNC/plugins/spiral.py:467
 #: bCNC/plugins/spirograph.py:117 bCNC/plugins/stlSlicer.py:686
-#: bCNC/plugins/tabs.py:77 bCNC/plugins/text.py:39 bCNC/plugins/tile.py:26
-#: bCNC/plugins/trochoidal.py:42 bCNC/plugins/trochoidal_3D.py:45
-#: bCNC/plugins/trochoidPath.py:227 bCNC/plugins/zigzag.py:105
+#: bCNC/plugins/tabs.py:78 bCNC/plugins/text.py:40 bCNC/plugins/tile.py:26
+#: bCNC/plugins/trochoidal.py:42 bCNC/plugins/trochoidal_3D.py:46
+#: bCNC/plugins/trochoidPath.py:228 bCNC/plugins/zigzag.py:105
 msgid "Name"
 msgstr "Nome"
 
-#: bCNC/ToolsPage.py:748 bCNC/plugins/cut.py:339 bCNC/plugins/scaling.py:40
-#: bCNC/plugins/trochoidal_3D.py:93
+#: bCNC/ToolsPage.py:744 bCNC/plugins/cut.py:338 bCNC/plugins/scaling.py:40
+#: bCNC/plugins/trochoidal_3D.py:94
 msgid "Feed"
 msgstr "Avanço"
 
-#: bCNC/ToolsPage.py:749 bCNC/plugins/cut.py:340 bCNC/plugins/scaling.py:41
-#: bCNC/plugins/trochoidal_3D.py:94
+#: bCNC/ToolsPage.py:745 bCNC/plugins/cut.py:339 bCNC/plugins/scaling.py:41
+#: bCNC/plugins/trochoidal_3D.py:95
 msgid "Plunge Feed"
 msgstr "Avanço de mergulho"
 
-#: bCNC/ToolsPage.py:750 bCNC/plugins/cut.py:338
-#: bCNC/plugins/trochoidal_3D.py:88 bCNC/plugins/trochoidPath.py:244
+#: bCNC/ToolsPage.py:746 bCNC/plugins/cut.py:337
+#: bCNC/plugins/trochoidal_3D.py:89 bCNC/plugins/trochoidPath.py:245
 msgid "Depth Increment"
 msgstr "Incremento de profundidade"
 
-#: bCNC/ToolsPage.py:775 bCNC/lib/bFileDialog.py:304
+#: bCNC/ToolsPage.py:771 bCNC/lib/bFileDialog.py:304
 msgid "Type"
 msgstr "Tipo"
 
-#: bCNC/ToolsPage.py:776
+#: bCNC/ToolsPage.py:772
 msgid "Shape"
 msgstr "Forma"
 
-#: bCNC/ToolsPage.py:777 bCNC/ToolsPage.py:805 bCNC/ToolsPage.py:1074
+#: bCNC/ToolsPage.py:773 bCNC/ToolsPage.py:801 bCNC/ToolsPage.py:1070
 msgid "Material"
 msgstr "Material"
 
-#: bCNC/ToolsPage.py:778
+#: bCNC/ToolsPage.py:774
 msgid "Coating"
 msgstr "Revestimento"
 
-#: bCNC/ToolsPage.py:779 bCNC/plugins/bowl.py:113
+#: bCNC/ToolsPage.py:775 bCNC/plugins/bowl.py:113
 msgid "Diameter"
 msgstr "Diâmetro"
 
-#: bCNC/ToolsPage.py:780
+#: bCNC/ToolsPage.py:776
 msgid "Mount Axis"
 msgstr "Montar eixo"
 
-#: bCNC/ToolsPage.py:781
+#: bCNC/ToolsPage.py:777
 msgid "Flutes"
 msgstr "Estrias"
 
-#: bCNC/ToolsPage.py:782
+#: bCNC/ToolsPage.py:778
 msgid "Length"
 msgstr "Comprimento"
 
-#: bCNC/ToolsPage.py:783
+#: bCNC/ToolsPage.py:779
 msgid "Angle"
 msgstr "Ângulo"
 
-#: bCNC/ToolsPage.py:784
+#: bCNC/ToolsPage.py:780
 msgid "Stepover %"
 msgstr "Passar por cima"
 
-#: bCNC/ToolsPage.py:806
+#: bCNC/ToolsPage.py:802
 msgid "Safe Z"
 msgstr "Segurança Z"
 
-#: bCNC/ToolsPage.py:807 bCNC/plugins/cut.py:336
+#: bCNC/ToolsPage.py:803 bCNC/plugins/cut.py:335
 msgid "Surface Z"
 msgstr "Superfície Z"
 
-#: bCNC/ToolsPage.py:808
+#: bCNC/ToolsPage.py:804
 msgid "Thickness"
 msgstr "Espessura"
 
-#: bCNC/ToolsPage.py:831
+#: bCNC/ToolsPage.py:827
 msgid "$0 Step pulse time [us]"
 msgstr "$0 Tempo de pulso de passo [us]"
 
-#: bCNC/ToolsPage.py:832
+#: bCNC/ToolsPage.py:828
 msgid "$1 Step idle delay [ms]"
 msgstr "$1 Passo atraso de inatividade [ms]"
 
-#: bCNC/ToolsPage.py:833
+#: bCNC/ToolsPage.py:829
 msgid "$2 Step port invert [mask]"
 msgstr "$2 Porta de passo invertida[mask]"
 
-#: bCNC/ToolsPage.py:834
+#: bCNC/ToolsPage.py:830
 msgid "$3 Direction port invert [mask]"
 msgstr "$23 Porta de direção invertida [mask]"
 
-#: bCNC/ToolsPage.py:835
+#: bCNC/ToolsPage.py:831
 msgid "$4 Step enable invert"
 msgstr "$4 Permitir passo invertido"
 
-#: bCNC/ToolsPage.py:836
+#: bCNC/ToolsPage.py:832
 msgid "$5 Limit pins invert"
 msgstr "$5 Pinos de limite invertidos"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:837
+#: bCNC/ToolsPage.py:833
 msgid "$6 Probe pin invert"
 msgstr "$6 Inverter pino da sonda"
 
-#: bCNC/ToolsPage.py:838
+#: bCNC/ToolsPage.py:834
 msgid "$10 Status report [mask]"
 msgstr "$10 Relatório de status [mask]"
 
-#: bCNC/ToolsPage.py:839
+#: bCNC/ToolsPage.py:835
 msgid "$11 Junction deviation [mm]"
 msgstr "$11 Desvio de junção [mm]"
 
-#: bCNC/ToolsPage.py:840
+#: bCNC/ToolsPage.py:836
 msgid "$12 Arc tolerance [mm]"
 msgstr "$12 Tolerância do arco [mm]"
 
-#: bCNC/ToolsPage.py:841
+#: bCNC/ToolsPage.py:837
 msgid "$13 Report inches"
 msgstr "$13 Relatório em polegadas"
 
-#: bCNC/ToolsPage.py:842
+#: bCNC/ToolsPage.py:838
 msgid "$20 Soft limits"
 msgstr "$20 Limites suaves"
 
-#: bCNC/ToolsPage.py:843
+#: bCNC/ToolsPage.py:839
 msgid "$21 Hard limits"
 msgstr "$21 Limites rígidos"
 
-#: bCNC/ToolsPage.py:844
+#: bCNC/ToolsPage.py:840
 msgid "$22 Homing cycle"
 msgstr "$22 Ciclo de localização"
 
-#: bCNC/ToolsPage.py:845
+#: bCNC/ToolsPage.py:841
 msgid "$23 Homing direction invert [mask]"
 msgstr "$23 Direção de inicio inversa [mask]"
 
-#: bCNC/ToolsPage.py:846
+#: bCNC/ToolsPage.py:842
 msgid "$24 Homing feed [mm/min]"
 msgstr "$24 Taxa de alimentação para homing [mm / min]"
 
-#: bCNC/ToolsPage.py:847
+#: bCNC/ToolsPage.py:843
 msgid "$25 Homing seek [mm/min]"
 msgstr "$25 Taxa de busca [mm/min]"
 
-#: bCNC/ToolsPage.py:848
+#: bCNC/ToolsPage.py:844
 #, fuzzy
 msgid "$26 Homing debounce [ms]"
 msgstr "$23 Direção de inicio inversa [mask]"
 
-#: bCNC/ToolsPage.py:849
+#: bCNC/ToolsPage.py:845
 #, fuzzy
 msgid "$27 Homing pull-off [mm]"
 msgstr "$24 Inicio localizar taxa de alimentação [mm / min]"
 
-#: bCNC/ToolsPage.py:850
+#: bCNC/ToolsPage.py:846
 msgid "$30 Max spindle speed [RPM]"
 msgstr "$30 Velocidade máxima do mandril [RPM]"
 
-#: bCNC/ToolsPage.py:851
+#: bCNC/ToolsPage.py:847
 msgid "$31 Min spindle speed [RPM]"
 msgstr "$31 Velocidade mínima do mandril [RPM]"
 
-#: bCNC/ToolsPage.py:852
+#: bCNC/ToolsPage.py:848
 msgid "$32 Laser mode enable"
 msgstr "$32 Ativação do modo laser"
 
-#: bCNC/ToolsPage.py:853
+#: bCNC/ToolsPage.py:849
 msgid "$100 X steps/mm"
 msgstr "$100 Passos do eixo X por mm"
 
-#: bCNC/ToolsPage.py:854
+#: bCNC/ToolsPage.py:850
 msgid "$101 Y steps/mm"
 msgstr "$101 Passos do eixo Y por mm"
 
-#: bCNC/ToolsPage.py:855
+#: bCNC/ToolsPage.py:851
 msgid "$102 Z steps/mm"
 msgstr "$102 Passos do eixo Z por mm"
 
-#: bCNC/ToolsPage.py:856
+#: bCNC/ToolsPage.py:852
 msgid "$110 X max rate [mm/min]"
 msgstr "$110 Taxa máxima do eixo X [mm / min]"
 
-#: bCNC/ToolsPage.py:857
+#: bCNC/ToolsPage.py:853
 msgid "$111 Y max rate [mm/min]"
 msgstr "$111 Taxa máxima do eixo Y [mm / min]"
 
-#: bCNC/ToolsPage.py:858
+#: bCNC/ToolsPage.py:854
 msgid "$112 Z max rate [mm/min]"
 msgstr "$112 Taxa máxima do eixo Z [mm / min]"
 
-#: bCNC/ToolsPage.py:859
+#: bCNC/ToolsPage.py:855
 msgid "$120 X acceleration [mm/sec^2]"
 msgstr "$120 Aceleração do eixo X [mm / sec ^ 2]"
 
-#: bCNC/ToolsPage.py:860
+#: bCNC/ToolsPage.py:856
 msgid "$121 Y acceleration [mm/sec^2]"
 msgstr "$121 Aceleração do eixo Y [mm / sec ^ 2]"
 
-#: bCNC/ToolsPage.py:861
+#: bCNC/ToolsPage.py:857
 msgid "$122 Z acceleration [mm/sec^2]"
 msgstr "$122 Aceleração do eixo Z [mm / sec ^ 2]"
 
-#: bCNC/ToolsPage.py:862
+#: bCNC/ToolsPage.py:858
 msgid "$130 X max travel [mm]"
 msgstr "$130 Viagem máxima do eixo X [mm]"
 
-#: bCNC/ToolsPage.py:863
+#: bCNC/ToolsPage.py:859
 msgid "$131 Y max travel [mm]"
 msgstr "$131 Viagem máxima do eixo Y [mm]"
 
-#: bCNC/ToolsPage.py:864
+#: bCNC/ToolsPage.py:860
 msgid "$132 Z max travel [mm]"
 msgstr "$132 Viagem máxima do eixo Z [mm]"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:865
+#: bCNC/ToolsPage.py:861
 msgid "$140 X homing pull-off [mm]"
 msgstr "$140 Recuo do homing X [mm]"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:866
+#: bCNC/ToolsPage.py:862
 msgid "$141 Y homing pull-off [mm]"
 msgstr "$141 Recuo do homing Y [mm]"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:867
+#: bCNC/ToolsPage.py:863
 msgid "$142 Z homing pull-off [mm]"
 msgstr "$142 Recuo do homing Z [mm]"
 
-#: bCNC/ToolsPage.py:1050
+#: bCNC/ToolsPage.py:1046
 msgid "Database"
 msgstr "Base de dados"
 
-#: bCNC/ToolsPage.py:1058
+#: bCNC/ToolsPage.py:1054
 msgid "Stock"
 msgstr "Inventário"
 
-#: bCNC/ToolsPage.py:1066
+#: bCNC/ToolsPage.py:1062
 msgid "Stock material currently on machine"
 msgstr "Inventário de material atualmente na máquina"
 
-#: bCNC/ToolsPage.py:1082
+#: bCNC/ToolsPage.py:1078
 msgid "Editable database of material properties"
 msgstr "Banco de dados editável das propriedades dos materiais"
 
-#: bCNC/ToolsPage.py:1098
+#: bCNC/ToolsPage.py:1094
 msgid "Editable database of EndMills properties"
 msgstr "banco de dados editável das propriedades fresas"
 
-#: bCNC/ToolsPage.py:1108
+#: bCNC/ToolsPage.py:1104
 msgid "Rename"
 msgstr "Renomear"
 
-#: bCNC/ToolsPage.py:1114
+#: bCNC/ToolsPage.py:1110
 msgid "Edit name of current operation/object"
 msgstr "Editar nome da atual operação/objeto"
 
-#: bCNC/ToolsPage.py:1131
+#: bCNC/ToolsPage.py:1127
 msgid "Add a new operation/object"
 msgstr "Adicionar uma nova operação/objeto"
 
-#: bCNC/ToolsPage.py:1148
+#: bCNC/ToolsPage.py:1144
 msgid "Clone selected operation/object"
 msgstr "Copiar selecionado operação/objeto"
 
-#: bCNC/ToolsPage.py:1165
+#: bCNC/ToolsPage.py:1161
 msgid "Delete selected operation/object"
 msgstr "Apagar uma nova operação/objeto"
 
-#: bCNC/ToolsPage.py:1179 bCNC/ToolsPage.py:1558
+#: bCNC/ToolsPage.py:1175 bCNC/ToolsPage.py:1554
 msgid "CAM"
 msgstr "CAM - Fabricação assistida por computador"
 
-#: bCNC/ToolsPage.py:1265 bCNC/ToolsPage.py:1291
+#: bCNC/ToolsPage.py:1261 bCNC/ToolsPage.py:1287
 msgid "Config"
 msgstr "Configuração"
 
-#: bCNC/ToolsPage.py:1280
+#: bCNC/ToolsPage.py:1276
 msgid "Change program language restart is required"
 msgstr "Alterado idioma do programa, é necessário reiniciar"
 
-#: bCNC/ToolsPage.py:1299
+#: bCNC/ToolsPage.py:1295
 msgid "Machine configuration for bCNC"
 msgstr "Configuração da máquina para bCNC"
 
-#: bCNC/ToolsPage.py:1307
+#: bCNC/ToolsPage.py:1303
 msgid "Shortcuts"
 msgstr "Atalhos"
 
-#: bCNC/ToolsPage.py:1315
+#: bCNC/ToolsPage.py:1311
 msgid "Shortcuts configuration"
 msgstr "Configuração de atalhos"
 
-#: bCNC/ToolsPage.py:1324
+#: bCNC/ToolsPage.py:1320
 msgid "Controller"
 msgstr "Controlador"
 
-#: bCNC/ToolsPage.py:1332
+#: bCNC/ToolsPage.py:1328
 msgid "Controller (GRBL) configuration"
 msgstr "Configuração do Controlador (GRBL)"
 
-#: bCNC/ToolsPage.py:1348
+#: bCNC/ToolsPage.py:1344
 msgid "Camera Configuration"
 msgstr "Configuração da câmera"
 
-#: bCNC/ToolsPage.py:1367
+#: bCNC/ToolsPage.py:1363
 msgid "Language change"
 msgstr "Mudança de idioma"
 
-#: bCNC/ToolsPage.py:1368
+#: bCNC/ToolsPage.py:1364
 msgid "Please restart the program."
 msgstr "Por favor, reinicie o programa."
 
-#: bCNC/ToolsPage.py:1377
+#: bCNC/ToolsPage.py:1373
 msgid "User File"
 msgstr "Arquivo de usuário"
 
-#: bCNC/ToolsPage.py:1383
+#: bCNC/ToolsPage.py:1379
 msgid "Events"
 msgstr "Eventos"
 
-#: bCNC/ToolsPage.py:1390
+#: bCNC/ToolsPage.py:1386
 #, fuzzy
 msgid "Canvas colors"
 msgstr "Cor"
 
-#: bCNC/ToolsPage.py:1397
+#: bCNC/ToolsPage.py:1393
 msgid "Fonts"
 msgstr "Fonte"
 
-#: bCNC/ToolsPage.py:1423
+#: bCNC/ToolsPage.py:1419
 msgid "Execute"
 msgstr "Execute"
 
-#: bCNC/ToolsPage.py:1437
+#: bCNC/ToolsPage.py:1433
 msgid "Value"
 msgstr "Valor"
 
-#: bCNC/ToolsPage.py:1557
+#: bCNC/ToolsPage.py:1553
 msgid "GCode manipulation tools and user plugins"
 msgstr "GCode Ferramentas de manipulação e plugins de usuário"
 
-#: bCNC/Updates.py:61
+#: bCNC/Updates.py:66
+msgid "Version"
+msgstr ""
+
+#: bCNC/Updates.py:69
 msgid "Installed Version:"
 msgstr "Versão instalada:"
 
-#: bCNC/Updates.py:66
+#: bCNC/Updates.py:74
 msgid "Running version of bCNC"
 msgstr "Executando a versão do bCNC"
 
-#: bCNC/Updates.py:68
+#: bCNC/Updates.py:76
 msgid "Latest PyPI Version:"
 msgstr "Versão mais recente PyPI:"
 
-#: bCNC/Updates.py:74
+#: bCNC/Updates.py:82
 #, fuzzy
 msgid "Latest release version on PyPI"
 msgstr "Versão de lançamento mais recente do no PyPI"
 
-#: bCNC/Updates.py:75
+#: bCNC/Updates.py:83
 msgid "Published at:"
 msgstr "Publicado em:"
 
-#: bCNC/Updates.py:81
+#: bCNC/Updates.py:89
 msgid "Published date of the latest PyPI release"
 msgstr "Data de publicação da última versão do PyPI"
 
-#: bCNC/Updates.py:87
+#: bCNC/Updates.py:95
 msgid "Check Interval"
 msgstr "Intervalo de Verificação"
 
-#: bCNC/Updates.py:90
+#: bCNC/Updates.py:98
 msgid "Last Check:"
 msgstr "Última verificação:"
 
-#: bCNC/Updates.py:102
+#: bCNC/Updates.py:110
 #, fuzzy
 msgid "Date last checked"
 msgstr "Data da última verificação"
 
-#: bCNC/Updates.py:104
+#: bCNC/Updates.py:112
 msgid "Interval (days):"
 msgstr "Intervalo (dias):"
 
-#: bCNC/Updates.py:120
+#: bCNC/Updates.py:128
 msgid "Days-interval to remind again for checking"
 msgstr "Dias-Intervalo para lembrar novamente para verificação"
 
-#: bCNC/Updates.py:136
+#: bCNC/Updates.py:144
 msgid "Check Now"
 msgstr "Verificar agora"
 
-#: bCNC/Updates.py:143
+#: bCNC/Updates.py:151
 msgid "Check the web site for new versions of bCNC"
 msgstr "Confira o site para novas versões do bCNC"
 
-#: bCNC/Updates.py:182
+#: bCNC/Updates.py:191 bCNC/Updates.py:236 bCNC/Updates.py:260
+#: bCNC/Updates.py:265
+msgid "Upgrade"
+msgstr ""
+
+#: bCNC/Updates.py:196
+msgid "Upgrade bCNC with pip, restart is required"
+msgstr ""
+
+#: bCNC/Updates.py:200
 msgid "Download"
 msgstr "Baixar"
 
-#: bCNC/Updates.py:186
+#: bCNC/Updates.py:205
 msgid "Open web browser to download bCNC"
 msgstr "Abra o navegador web para baixar bCNC"
 
-#: bCNC/Updates.py:193
+#: bCNC/Updates.py:212
 #, fuzzy, python-brace-format
 msgid "Error {} in connection"
 msgstr "Erro {} em conexão"
 
-#: bCNC/Utils.py:525
+#: bCNC/Updates.py:236
+msgid "Stop the running job first"
+msgstr ""
+
+#: bCNC/Updates.py:238
+msgid "Upgrading..."
+msgstr ""
+
+#: bCNC/Updates.py:258
+msgid "Upgraded"
+msgstr ""
+
+#: bCNC/Updates.py:261
+msgid "bCNC was upgraded. Restart bCNC to use the new version."
+msgstr ""
+
+#: bCNC/Updates.py:267
+msgid "Upgrade failed"
+msgstr ""
+
+#: bCNC/Utils.py:524
 msgid "Error Reporting"
 msgstr "Relatório de erros"
 
 # machine translation, needs review
-#: bCNC/Utils.py:533
+#: bCNC/Utils.py:532
 msgid ""
 "Review the report below. It will open a pre-filled GitHub issue in your web "
 "browser."
@@ -3271,12 +3367,12 @@ msgstr ""
 "seu navegador."
 
 # machine translation, needs review
-#: bCNC/Utils.py:553
+#: bCNC/Utils.py:552
 msgid "Show this dialog on exit after errors"
 msgstr "Mostrar este diálogo ao sair após erros"
 
 # machine translation, needs review
-#: bCNC/Utils.py:558
+#: bCNC/Utils.py:557
 msgid "Report on GitHub"
 msgstr "Relatar no GitHub"
 
@@ -4025,7 +4121,7 @@ msgid "Profile"
 msgstr "Perfil"
 
 #: bCNC/plugins/box.py:385 bCNC/plugins/camProfile.py:131
-#: bCNC/plugins/trochoidal_3D.py:75 bCNC/plugins/trochoidPath.py:242
+#: bCNC/plugins/trochoidal_3D.py:76 bCNC/plugins/trochoidPath.py:243
 msgid "Overcut"
 msgstr "Sobrecorte"
 
@@ -4042,6 +4138,12 @@ msgstr "Criar caixa com dedos"
 msgid "Generated: BOX with fingers"
 msgstr "Gerar: Caixa com dedos"
 
+#: bCNC/plugins/camProfile.py:65 bCNC/plugins/endmilloffset.py:71
+#: bCNC/plugins/pocket.py:30 bCNC/plugins/trochoidPath.py:76
+#, python-brace-format
+msgid "Path: '{}' is OPEN"
+msgstr ""
+
 #: bCNC/plugins/camProfile.py:103
 msgid "Perform a profile operation on selected code"
 msgstr "Execute uma operação de perfil no código selecionado"
@@ -4052,7 +4154,7 @@ msgid "Size of this endmill will be used as offset distance"
 msgstr "O diâmetro desta fresa será usado como distância de offset"
 
 #: bCNC/plugins/camProfile.py:123 bCNC/plugins/pyrograph.py:46
-#: bCNC/plugins/trochoidal_3D.py:59 bCNC/plugins/trochoidPath.py:230
+#: bCNC/plugins/trochoidal_3D.py:60 bCNC/plugins/trochoidPath.py:231
 msgid "Direction"
 msgstr "Direção"
 
@@ -4061,8 +4163,8 @@ msgstr "Direção"
 msgid "Should we machine on inside or outside of the shape?"
 msgstr "Usinar por dentro ou por fora do contorno?"
 
-#: bCNC/plugins/camProfile.py:126 bCNC/plugins/trochoidal_3D.py:64
-#: bCNC/plugins/trochoidPath.py:231
+#: bCNC/plugins/camProfile.py:126 bCNC/plugins/trochoidal_3D.py:65
+#: bCNC/plugins/trochoidPath.py:232
 msgid "Additional offset distance"
 msgstr "Distância de deslocamento adicional"
 
@@ -4086,7 +4188,18 @@ msgstr "Gerar bolsão após o perfil? Útil para bolsões com sobrecorte."
 msgid "Generate profile path"
 msgstr "Gerar caminho do perfil"
 
-#: bCNC/plugins/camProfile.py:241 bCNC/plugins/trochoidPath.py:211
+#: bCNC/plugins/camProfile.py:235 bCNC/plugins/endmilloffset.py:569
+#: bCNC/plugins/pocket.py:115 bCNC/plugins/trochoidPath.py:197
+msgid "Open paths"
+msgstr "Abrir caminhos"
+
+#: bCNC/plugins/camProfile.py:235 bCNC/plugins/endmilloffset.py:569
+#: bCNC/plugins/pocket.py:115 bCNC/plugins/trochoidPath.py:197
+#, fuzzy, python-brace-format
+msgid "WARNING: {}"
+msgstr "ATENÇÃO: {}"
+
+#: bCNC/plugins/camProfile.py:241 bCNC/plugins/trochoidPath.py:212
 #, fuzzy, python-brace-format
 msgid "Profile block distance={:g}"
 msgstr "Perfil distância bloco={:g}"
@@ -4116,29 +4229,46 @@ msgstr "Fechar o caminho"
 msgid "Generated: Closepath"
 msgstr "Gerado: Caminho fechado"
 
-#: bCNC/plugins/cut.py:327
+#: bCNC/plugins/cut.py:211
+msgid ""
+"ERROR: Starting cut height is higher than stock surface. Please change stock "
+"surface in Tools->Stock or cut depth."
+msgstr ""
+
+#: bCNC/plugins/cut.py:219
+#, python-brace-format
+msgid ""
+"ERROR: Cut depth {:g} outside stock surface: {:g} .. {:g}\n"
+"Please change stock surface in Tools->Stock or cut depth."
+msgstr ""
+
+#: bCNC/plugins/cut.py:277
+msgid "You must select toolpaths along with islands!"
+msgstr ""
+
+#: bCNC/plugins/cut.py:326
 msgid "Cut for the full stock thickness selected code"
 msgstr ""
 "Corte para o código de espessura estoque completo no código selecionado"
 
-#: bCNC/plugins/cut.py:337 bCNC/plugins/driller.py:64 bCNC/plugins/drill.py:159
-#: bCNC/plugins/spirograph.py:121 bCNC/plugins/trochoidal_3D.py:81
-#: bCNC/plugins/trochoidPath.py:243
+#: bCNC/plugins/cut.py:336 bCNC/plugins/driller.py:64 bCNC/plugins/drill.py:169
+#: bCNC/plugins/spirograph.py:121 bCNC/plugins/trochoidal_3D.py:82
+#: bCNC/plugins/trochoidPath.py:244
 msgid "Target Depth"
 msgstr "Profundidade alvo"
 
 # machine translation, needs review
-#: bCNC/plugins/cut.py:345
+#: bCNC/plugins/cut.py:344
 msgid "Cutting strategy"
 msgstr "Estratégia de corte"
 
 # machine translation, needs review
-#: bCNC/plugins/cut.py:351
+#: bCNC/plugins/cut.py:350
 msgid "Ramp length"
 msgstr "Compr. da rampa"
 
 # machine translation, needs review
-#: bCNC/plugins/cut.py:353
+#: bCNC/plugins/cut.py:352
 msgid ""
 "positive value = relative to tool diameter (5 to 10 probably makes sense), "
 "negative = absolute ramp distance (you probably don't need this). Also note "
@@ -4149,17 +4279,17 @@ msgstr ""
 "necessário). Note também que a rampa ainda não pode ser mais curta que o "
 "segmento de G-code afetado."
 
-#: bCNC/plugins/cut.py:360
+#: bCNC/plugins/cut.py:359
 msgid "First cut at surface height"
 msgstr "Primeiro corte na altura da superfície"
 
 # machine translation, needs review
-#: bCNC/plugins/cut.py:365
+#: bCNC/plugins/cut.py:364
 msgid "Spring pass"
 msgstr "Passe em vazio"
 
 # machine translation, needs review
-#: bCNC/plugins/cut.py:367
+#: bCNC/plugins/cut.py:366
 msgid ""
 "Do the last cut once more in opposite direction. Helix bottom is disabled in "
 "such case."
@@ -4168,32 +4298,32 @@ msgstr ""
 "desativado."
 
 # machine translation, needs review
-#: bCNC/plugins/cut.py:375
+#: bCNC/plugins/cut.py:374
 msgid "Exit strategy (useful for threads)"
 msgstr "Estratégia de saída (útil para roscas)"
 
 # machine translation, needs review
-#: bCNC/plugins/cut.py:377
+#: bCNC/plugins/cut.py:376
 msgid "You should probably always use 'on path', unless you are threadmilling!"
 msgstr "Use sempre 'no caminho', a não ser que esteja fresando roscas!"
 
 # machine translation, needs review
-#: bCNC/plugins/cut.py:381
+#: bCNC/plugins/cut.py:380
 msgid "Leave islands uncut"
 msgstr "Não cortar ilhas"
 
 # machine translation, needs review
-#: bCNC/plugins/cut.py:386
+#: bCNC/plugins/cut.py:385
 msgid "Only leave selected islands uncut"
 msgstr "Não cortar só ilhas selecionadas"
 
 # machine translation, needs review
-#: bCNC/plugins/cut.py:392
+#: bCNC/plugins/cut.py:391
 msgid "Compensate islands for cutter radius"
 msgstr "Compensar raio da fresa nas ilhas"
 
 # machine translation, needs review
-#: bCNC/plugins/cut.py:394
+#: bCNC/plugins/cut.py:393
 msgid ""
 "Add additional margin/offset around islands to compensate for endmill "
 "radius. This is automatically done for all islands if they are marked as "
@@ -4203,11 +4333,11 @@ msgstr ""
 "fresa. Isso é feito automaticamente para todas as ilhas marcadas como pontes."
 
 # machine translation, needs review
-#: bCNC/plugins/cut.py:399
+#: bCNC/plugins/cut.py:398
 msgid "Cut contours of selected islands"
 msgstr "Cortar contornos das ilhas selecionadas"
 
-#: bCNC/plugins/cut.py:431 bCNC/plugins/cut.py:492
+#: bCNC/plugins/cut.py:430 bCNC/plugins/cut.py:491
 msgid "CUT selected paths"
 msgstr "Caminhos de corte selecionados"
 
@@ -4454,13 +4584,13 @@ msgstr "Furação abortada: arquivo Excellon não é um arquivo"
 msgid "Driller abort: Please select some path"
 msgstr "Furos abortados: Por favor, selecione algum caminho"
 
-#: bCNC/plugins/driller.py:417
+#: bCNC/plugins/driller.py:418
 #, fuzzy, python-brace-format
 msgid "Generated Driller: {} holes"
 msgstr "Gerar Furos: {} furos"
 
 # machine translation, needs review
-#: bCNC/plugins/drillmark.py:23
+#: bCNC/plugins/drillmark.py:24
 msgid ""
 "This plugin is for creating drilling marks with a laser engraver\n"
 "        for manual drilling"
@@ -4468,147 +4598,175 @@ msgstr ""
 "Este plugin cria marcas de furação com um gravador a laser\n"
 "        para furação manual"
 
+#: bCNC/plugins/drillmark.py:29
+msgid "Marker for manual drilling"
+msgstr ""
+
 # machine translation, needs review
-#: bCNC/plugins/drillmark.py:44
+#: bCNC/plugins/drillmark.py:45
 msgid "Drill mark size"
 msgstr "Tamanho da marca"
 
 # machine translation, needs review
-#: bCNC/plugins/drillmark.py:46
+#: bCNC/plugins/drillmark.py:47
 msgid "Mark X center"
 msgstr "Centro X da marca"
 
 # machine translation, needs review
-#: bCNC/plugins/drillmark.py:47
+#: bCNC/plugins/drillmark.py:48
 msgid "Mark Y center"
 msgstr "Centro Y da marca"
 
 # machine translation, needs review
-#: bCNC/plugins/drillmark.py:48
+#: bCNC/plugins/drillmark.py:49
 msgid "Burn time for drillmark"
 msgstr "Tempo de queima da marca"
 
 # machine translation, needs review
-#: bCNC/plugins/drillmark.py:49
+#: bCNC/plugins/drillmark.py:50
 msgid "Burn power for drillmark"
 msgstr "Potência de queima da marca"
 
 # machine translation, needs review
-#: bCNC/plugins/drillmark.py:50
+#: bCNC/plugins/drillmark.py:51
 msgid "Mark drawing power"
 msgstr "Potência de desenho da marca"
 
 # machine translation, needs review
-#: bCNC/plugins/drillmark.py:56
+#: bCNC/plugins/drillmark.py:57
 msgid "Type of the mark"
 msgstr "Tipo de marca"
 
 # machine translation, needs review
-#: bCNC/plugins/drillmark.py:58
+#: bCNC/plugins/drillmark.py:59
 msgid "Ring mark (d/2)"
 msgstr "Marca de anel (d/2)"
 
 # machine translation, needs review
-#: bCNC/plugins/drillmark.py:317
+#: bCNC/plugins/drillmark.py:318
 msgid "Manual drill mark"
 msgstr "Marca de furação manual"
 
-#: bCNC/plugins/drillmark.py:319
+#: bCNC/plugins/drillmark.py:320
 #, fuzzy
 msgid "Generated: Manual drillmark"
 msgstr "Gerar para o fresa de extremidade cónica"
 
-#: bCNC/plugins/drill.py:149
+#: bCNC/plugins/drill.py:39
+#, python-brace-format
+msgid ""
+"ERROR: Drill depth {:g} outside stock surface: {:g} .. {:g}\n"
+"Please change stock surface in Tools->Stock or drill depth."
+msgstr ""
+
+#: bCNC/plugins/drill.py:54
+#, python-brace-format
+msgid ""
+"Invalid peck depth value of {:g}. In this configuration, peck value should "
+"be greater than zero."
+msgstr ""
+
+#: bCNC/plugins/drill.py:58
+#, python-brace-format
+msgid ""
+"Invalid peck depth value of {:g}. In this configuration, peck value should "
+"be less than zero."
+msgstr ""
+
+#: bCNC/plugins/drill.py:70
+#, python-brace-format
+msgid "Invalid number of holes {}, it should be positive."
+msgstr ""
+
+#: bCNC/plugins/drill.py:159
 msgid "Insert a drill cycle on current objects/location"
 msgstr "Inserir um ciclo de broca na corrente do objeto / localização"
 
+#: bCNC/plugins/drill.py:162
+msgid "Drill"
+msgstr "Broca"
+
 # machine translation, needs review
-#: bCNC/plugins/drill.py:158
+#: bCNC/plugins/drill.py:168
 msgid "Drill in center only"
 msgstr "Furar só no centro"
 
-#: bCNC/plugins/drill.py:160
+#: bCNC/plugins/drill.py:170
 msgid "Peck depth"
 msgstr "Profundidade debicar"
 
 # machine translation, needs review
-#: bCNC/plugins/drill.py:161
+#: bCNC/plugins/drill.py:171
 msgid "Dwell (s)"
 msgstr "Espera (s)"
 
-#: bCNC/plugins/drill.py:162
+#: bCNC/plugins/drill.py:172
 msgid "Distance (mm)"
 msgstr "Distância (mm)"
 
-#: bCNC/plugins/drill.py:163
+#: bCNC/plugins/drill.py:173
 msgid "Number"
 msgstr "Número"
 
-#: bCNC/plugins/drill.py:217
+#: bCNC/plugins/drill.py:227
 msgid "DRILL selected points"
 msgstr "Pontos de furação selecionado"
 
-#: bCNC/plugins/endmilloffset.py:13
+#: bCNC/plugins/endmilloffset.py:16
 #, fuzzy
 msgid "Offset"
 msgstr "Compensar:"
 
-#: bCNC/plugins/endmilloffset.py:174 bCNC/plugins/endmilloffset.py:182
-#: bCNC/plugins/endmilloffset.py:190 bCNC/plugins/endmilloffset.py:198
-#: bCNC/plugins/endmilloffset.py:206 bCNC/plugins/endmilloffset.py:214
-#: bCNC/plugins/endmilloffset.py:222 bCNC/plugins/endmilloffset.py:573
+#: bCNC/plugins/endmilloffset.py:88 bCNC/plugins/endmilloffset.py:575
 #: bCNC/plugins/pocket.py:121
 msgid "Generate pocket path"
 msgstr "Gerar caminho packet"
 
 # machine translation, needs review
-#: bCNC/plugins/endmilloffset.py:429
+#: bCNC/plugins/endmilloffset.py:447
 msgid "Generate a pocket or profile for selected shape (regarding islands)"
 msgstr "Gerar bolsão ou perfil para a forma selecionada (considerando ilhas)"
 
-#: bCNC/plugins/endmilloffset.py:443
+#: bCNC/plugins/endmilloffset.py:461
 #, fuzzy
 msgid "Operation"
 msgstr "Erro de operação"
 
 # machine translation, needs review
-#: bCNC/plugins/endmilloffset.py:445
+#: bCNC/plugins/endmilloffset.py:463
 msgid ""
 "indicates the number of profile passes (single,custom number,full pocket)"
 msgstr ""
 "indica o número de passes de perfil (único, número definido, bolsão completo)"
 
 # machine translation, needs review
-#: bCNC/plugins/endmilloffset.py:452
+#: bCNC/plugins/endmilloffset.py:470
 msgid "Custom offset count"
 msgstr "Nº de offsets definido"
 
-# machine translation, needs review
-#: bCNC/plugins/endmilloffset.py:454
+#: bCNC/plugins/endmilloffset.py:472
 msgid ""
 "Number of contours (Custom offset count) : indicates the number of contours "
-"if custom selected. MAX:"
+"if custom selected."
 msgstr ""
-"Número de contornos (Nº de offsets definido): indica o número de contornos "
-"se 'definido' for selecionado. MÁX:"
 
-#: bCNC/plugins/endmilloffset.py:462
+#: bCNC/plugins/endmilloffset.py:479
 #, fuzzy
 msgid "Offset side"
 msgstr "Conpensar raio"
 
 # machine translation, needs review
-#: bCNC/plugins/endmilloffset.py:463
+#: bCNC/plugins/endmilloffset.py:480
 msgid "indicates the direction (inside / outside) for making profiles"
 msgstr "indica a direção (dentro / fora) dos perfis"
 
 # machine translation, needs review
-#: bCNC/plugins/endmilloffset.py:469
+#: bCNC/plugins/endmilloffset.py:486
 msgid "Climb milling"
 msgstr "Fresam. concordante"
 
 # machine translation, needs review
-#: bCNC/plugins/endmilloffset.py:471
+#: bCNC/plugins/endmilloffset.py:488
 msgid ""
 "This can be used to switch between Conventional and Climb milling. If unsure "
 "use Convetional (default)."
@@ -4616,23 +4774,32 @@ msgstr ""
 "Alterna entre fresamento discordante (convencional) e concordante. Na dúvida "
 "use discordante (padrão)."
 
-#: bCNC/plugins/endmilloffset.py:478
+#: bCNC/plugins/endmilloffset.py:495
 #, fuzzy
 msgid "Additional offset (mm)"
 msgstr "Distância de deslocamento adicional"
 
 # machine translation, needs review
-#: bCNC/plugins/endmilloffset.py:479
+#: bCNC/plugins/endmilloffset.py:496
 msgid "acts like a tool corrector inside the profile"
 msgstr "atua como corretor de ferramenta dentro do perfil"
 
-#: bCNC/plugins/endmilloffset.py:485
+#: bCNC/plugins/endmilloffset.py:502
 #, fuzzy
 msgid "Overcut corners"
 msgstr "Sobrecorte"
 
+#: bCNC/plugins/endmilloffset.py:503
+msgid "Move into sharp inside corners until the tool reaches them"
+msgstr ""
+
 # machine translation, needs review
-#: bCNC/plugins/endmilloffset.py:487 bCNC/plugins/endmilloffset.py:496
+#: bCNC/plugins/endmilloffset.py:509
+msgid "Island behaviour"
+msgstr "Tratamento de ilhas"
+
+# machine translation, needs review
+#: bCNC/plugins/endmilloffset.py:511
 msgid ""
 "Tabs are always ignored. You can select if all islands are active, none, or "
 "only selected"
@@ -4641,34 +4808,13 @@ msgstr ""
 "nenhuma ou só as selecionadas"
 
 # machine translation, needs review
-#: bCNC/plugins/endmilloffset.py:494
-msgid "Island behaviour"
-msgstr "Tratamento de ilhas"
-
-# machine translation, needs review
-#: bCNC/plugins/endmilloffset.py:503
+#: bCNC/plugins/endmilloffset.py:518
 msgid "Link segments"
 msgstr "Ligar segmentos"
 
-# machine translation, needs review
-#: bCNC/plugins/endmilloffset.py:505
-msgid ""
-"Currently there is some weird behaviour sometimes when trying to link "
-"segments of pocket internally, so it can be disabled using this option. This "
-"workaround should be fixed and removed in future."
+#: bCNC/plugins/endmilloffset.py:520
+msgid "Connect the passes with cutting moves where safe instead of retracting"
 msgstr ""
-"Às vezes ocorre um comportamento estranho ao ligar internamente os segmentos "
-"do bolsão, então isso pode ser desativado com esta opção. Esta solução "
-"provisória deve ser corrigida e removida no futuro."
-
-#: bCNC/plugins/endmilloffset.py:567 bCNC/plugins/pocket.py:115
-msgid "Open paths"
-msgstr "Abrir caminhos"
-
-#: bCNC/plugins/endmilloffset.py:567 bCNC/plugins/pocket.py:115
-#, fuzzy, python-brace-format
-msgid "WARNING: {}"
-msgstr "ATENÇÃO: {}"
 
 # machine translation, needs review
 #: bCNC/plugins/flatpath.py:11
@@ -4883,7 +5029,7 @@ msgstr "Desenhar Borda"
 
 #: bCNC/plugins/halftone.py:52 bCNC/plugins/heightmap.py:65
 #: bCNC/plugins/pyrograph.py:39 bCNC/plugins/sketch.py:43
-#: bCNC/plugins/text.py:41
+#: bCNC/plugins/text.py:42
 msgid "Working Depth"
 msgstr "Profundidade de trabalho"
 
@@ -4990,121 +5136,125 @@ msgid "Generated Heightmap {} x {} x {}"
 msgstr "Gerar mapa de altura {} x {} x {} "
 
 # machine translation, needs review
-#: bCNC/plugins/Helical_Descent.py:54
+#: bCNC/plugins/Helical_Descent.py:55
 msgid "This is my Helical Descent"
 msgstr "Esta é a minha descida helicoidal"
 
-#: bCNC/plugins/Helical_Descent.py:76
+#: bCNC/plugins/Helical_Descent.py:59
+msgid "Helical"
+msgstr ""
+
+#: bCNC/plugins/Helical_Descent.py:77
 #, fuzzy
 msgid "Selected Block"
 msgstr "Selecionar"
 
 # machine translation, needs review
-#: bCNC/plugins/Helical_Descent.py:77
+#: bCNC/plugins/Helical_Descent.py:78
 msgid "X Initial"
 msgstr "X inicial"
 
 # machine translation, needs review
-#: bCNC/plugins/Helical_Descent.py:78
+#: bCNC/plugins/Helical_Descent.py:79
 msgid "Y Initial"
 msgstr "Y inicial"
 
 # machine translation, needs review
-#: bCNC/plugins/Helical_Descent.py:79
+#: bCNC/plugins/Helical_Descent.py:80
 msgid "Z Initial"
 msgstr "Z inicial"
 
-#: bCNC/plugins/Helical_Descent.py:80
+#: bCNC/plugins/Helical_Descent.py:81
 #, fuzzy
 msgid "Diameter Cut"
 msgstr "Diâmetro"
 
 # machine translation, needs review
-#: bCNC/plugins/Helical_Descent.py:82
+#: bCNC/plugins/Helical_Descent.py:83
 msgid "Drop by lap"
 msgstr "Descida por volta"
 
-#: bCNC/plugins/Helical_Descent.py:83
+#: bCNC/plugins/Helical_Descent.py:84
 #, fuzzy
 msgid "Final Depth"
 msgstr "Profundidade de trabalho"
 
 # machine translation, needs review
-#: bCNC/plugins/Helical_Descent.py:84
+#: bCNC/plugins/Helical_Descent.py:85
 msgid "Z Feed Multiplier"
 msgstr "Multiplicador de avanço Z"
 
 # machine translation, needs review
-#: bCNC/plugins/Helical_Descent.py:90
+#: bCNC/plugins/Helical_Descent.py:91
 msgid "Helical Type"
 msgstr "Tipo de hélice"
 
 # machine translation, needs review
-#: bCNC/plugins/Helical_Descent.py:92
+#: bCNC/plugins/Helical_Descent.py:93
 msgid "Entry and Exit"
 msgstr "Entrada e saída"
 
 # machine translation, needs review
-#: bCNC/plugins/Helical_Descent.py:93
+#: bCNC/plugins/Helical_Descent.py:94
 msgid "If Edge, Edge Clearance"
 msgstr "Se borda, folga da borda"
 
 # machine translation, needs review
-#: bCNC/plugins/Helical_Descent.py:94
+#: bCNC/plugins/Helical_Descent.py:95
 msgid "End in the Deep"
 msgstr "Terminar no fundo"
 
 # machine translation, needs review
-#: bCNC/plugins/Helical_Descent.py:170
+#: bCNC/plugins/Helical_Descent.py:171
 msgid "If block selected false, please make a value of x"
 msgstr "Se nenhum bloco selecionado, informe um valor de x"
 
-#: bCNC/plugins/Helical_Descent.py:174
+#: bCNC/plugins/Helical_Descent.py:175
 #, fuzzy
 msgid "Helical Abort: Please select helical type"
 msgstr "Furos abortados: Por favor, selecione algum caminho"
 
-#: bCNC/plugins/Helical_Descent.py:178
+#: bCNC/plugins/Helical_Descent.py:179
 #, fuzzy
 msgid "Helical Abort: Helix diameter must be greater than the end mill"
 msgstr ""
 "Intervalo mínimo de interrupção: Diâmetro mínimo deve ser menor do que o "
 "máximo"
 
-#: bCNC/plugins/Helical_Descent.py:184
+#: bCNC/plugins/Helical_Descent.py:185
 #, fuzzy
 msgid "Helical Abort: Helix diameter must be positive"
 msgstr ""
 "Intervalo mínimo de interrupção: Diâmetro mínimo deve ser menor do que o "
 "máximo"
 
-#: bCNC/plugins/Helical_Descent.py:188
+#: bCNC/plugins/Helical_Descent.py:189
 #, fuzzy
 msgid "Helical Abort: Drop must be greater than 0"
 msgstr "Mapa de altura Abortar: Profundidade deve ser < 0"
 
-#: bCNC/plugins/Helical_Descent.py:192
+#: bCNC/plugins/Helical_Descent.py:193
 #, fuzzy
 msgid "Helical Abort: Z Feed Multiplier must be greater than 0"
 msgstr "O tempo mínimo do pulso da etapa deve ser maior que 3usec"
 
-#: bCNC/plugins/Helical_Descent.py:198
+#: bCNC/plugins/Helical_Descent.py:199
 #, fuzzy
 msgid "Helical Abort: Please select Entry and Exit type"
 msgstr "Texto abortar: selecione um arquivo de fonte"
 
 # machine translation, needs review
-#: bCNC/plugins/Helical_Descent.py:203
+#: bCNC/plugins/Helical_Descent.py:204
 msgid "Helical Abort: Entry Edge Clearence may be positive"
 msgstr "Hélice abortada: folga de entrada na borda deve ser positiva"
 
-#: bCNC/plugins/Helical_Descent.py:233
+#: bCNC/plugins/Helical_Descent.py:234
 #, fuzzy
 msgid "Helical abort: Please select some path"
 msgstr "Furos abortados: Por favor, selecione algum caminho"
 
 # machine translation, needs review
-#: bCNC/plugins/Helical_Descent.py:450
+#: bCNC/plugins/Helical_Descent.py:451
 msgid "Generated: Helical_Descent Result"
 msgstr "Gerado: Resultado de Helical_Descent"
 
@@ -5228,58 +5378,66 @@ msgid "Generated: involute GEAR"
 msgstr "Gerar: Spirograph"
 
 # machine translation, needs review
-#: bCNC/plugins/island.py:38
+#: bCNC/plugins/island.py:39
 msgid "Toggle island"
 msgstr "Alternar ilha"
 
+#: bCNC/plugins/island.py:42
+msgid "Island"
+msgstr ""
+
 # machine translation, needs review
-#: bCNC/plugins/jigsaw.py:369
+#: bCNC/plugins/jigsaw.py:370
 msgid "Jigsaw puzzle generator"
 msgstr "Gerador de quebra-cabeça"
 
+#: bCNC/plugins/jigsaw.py:373
+msgid "Jigsaw"
+msgstr ""
+
 # machine translation, needs review
-#: bCNC/plugins/jigsaw.py:377
+#: bCNC/plugins/jigsaw.py:378
 msgid "Board width"
 msgstr "Largura da placa"
 
-#: bCNC/plugins/jigsaw.py:378
+#: bCNC/plugins/jigsaw.py:379
 #, fuzzy
 msgid "Board height"
 msgstr "Altura da sonda da ferramenta"
 
 # machine translation, needs review
-#: bCNC/plugins/jigsaw.py:379
+#: bCNC/plugins/jigsaw.py:380
 msgid "Piece count"
 msgstr "Nº de peças"
 
 # machine translation, needs review
-#: bCNC/plugins/jigsaw.py:380
+#: bCNC/plugins/jigsaw.py:381
 msgid "Random seed"
 msgstr "Semente aleatória"
 
-#: bCNC/plugins/jigsaw.py:381
+#: bCNC/plugins/jigsaw.py:382
 #, fuzzy
 msgid "Difference between pieces"
 msgstr "Distância entre os furos"
 
 # machine translation, needs review
-#: bCNC/plugins/jigsaw.py:385
+#: bCNC/plugins/jigsaw.py:386
 msgid "Shape of the tap"
 msgstr "Forma do encaixe"
 
 # machine translation, needs review
-#: bCNC/plugins/jigsaw.py:402
+#: bCNC/plugins/jigsaw.py:403
 msgid "Generating puzzle..."
 msgstr "Gerando quebra-cabeça..."
 
 # machine translation, needs review
-#: bCNC/plugins/jigsaw.py:418
+#: bCNC/plugins/jigsaw.py:419
 #, python-brace-format
 msgid "Jigsaw puzzle generated in {}s"
 msgstr "Quebra-cabeça gerado em {}s"
 
 # machine translation, needs review
-#: bCNC/plugins/jigsaw.py:421
+#: bCNC/plugins/jigsaw.py:422
 msgid "Error: Check the parameters and your endmill config"
 msgstr "Erro: verifique os parâmetros e a configuração da fresa"
 
@@ -5400,52 +5558,56 @@ msgstr ""
 msgid "Generated: Linearize"
 msgstr "Gerado: Linearizar"
 
-#: bCNC/plugins/midi2cnc.py:32
+#: bCNC/plugins/midi2cnc.py:33
 msgid "Sound your machine from a midi file"
 msgstr "Som sua máquina a partir de um arquivo midi"
 
-#: bCNC/plugins/midi2cnc.py:61
+#: bCNC/plugins/midi2cnc.py:36
+msgid "Midi2CNC"
+msgstr ""
+
+#: bCNC/plugins/midi2cnc.py:62
 msgid "Pulse per unit for X"
 msgstr "Pulso por unidade para X"
 
-#: bCNC/plugins/midi2cnc.py:62
+#: bCNC/plugins/midi2cnc.py:63
 msgid "Pulse per unit for Y"
 msgstr "Pulso por unidade para Y"
 
-#: bCNC/plugins/midi2cnc.py:63
+#: bCNC/plugins/midi2cnc.py:64
 msgid "Pulse per unit for Z"
 msgstr "Pulso por unidade para Z"
 
-#: bCNC/plugins/midi2cnc.py:64
+#: bCNC/plugins/midi2cnc.py:65
 msgid "Maximum X travel"
 msgstr "Maxima viagem X"
 
-#: bCNC/plugins/midi2cnc.py:65
+#: bCNC/plugins/midi2cnc.py:66
 msgid "Maximum Y travel"
 msgstr "Maxima viagem Y"
 
-#: bCNC/plugins/midi2cnc.py:66
+#: bCNC/plugins/midi2cnc.py:67
 msgid "Maximum Z travel"
 msgstr "Maxima viagem Z"
 
-#: bCNC/plugins/midi2cnc.py:70
+#: bCNC/plugins/midi2cnc.py:71
 msgid "Axis to be used"
 msgstr "Eixo para ser usado"
 
-#: bCNC/plugins/midi2cnc.py:71
+#: bCNC/plugins/midi2cnc.py:72
 msgid "Midi to process"
 msgstr "Midi para processar"
 
-#: bCNC/plugins/midi2cnc.py:116
+#: bCNC/plugins/midi2cnc.py:117
 msgid "Error: This plugin requires midiparser.py"
 msgstr "Erro: Este plugin requer midiparser.py"
 
-#: bCNC/plugins/midi2cnc.py:155
+#: bCNC/plugins/midi2cnc.py:156
 msgid "Error: Sorry can't parse the Midi file."
 msgstr "Erro: Não é possível analisar o arquivo Midi."
 
 # machine translation, needs review
-#: bCNC/plugins/midi2cnc.py:345
+#: bCNC/plugins/midi2cnc.py:346
 msgid "Generated Midi2CNC, ready to play?"
 msgstr "Midi2CNC gerado, pronto para tocar?"
 
@@ -5508,13 +5670,13 @@ msgstr "Aleatório"
 msgid "Generate replicas of selected code"
 msgstr "Gerar réplicas de código seleccionado"
 
-#: bCNC/plugins/Random.py:43 bCNC/plugins/simpleRotate.py:47
-#: bCNC/plugins/simpleTranslate.py:45 bCNC/plugins/tile.py:43
+#: bCNC/plugins/Random.py:43 bCNC/plugins/simpleRotate.py:48
+#: bCNC/plugins/simpleTranslate.py:46 bCNC/plugins/tile.py:43
 msgid "Tile error"
 msgstr "Erro ladrilho"
 
-#: bCNC/plugins/Random.py:44 bCNC/plugins/simpleRotate.py:48
-#: bCNC/plugins/simpleTranslate.py:46 bCNC/plugins/tile.py:43
+#: bCNC/plugins/Random.py:44 bCNC/plugins/simpleRotate.py:49
+#: bCNC/plugins/simpleTranslate.py:47 bCNC/plugins/tile.py:43
 msgid "No g-code blocks selected"
 msgstr "Não há blocos gcode selecionado"
 
@@ -5559,7 +5721,7 @@ msgid "X Y Center"
 msgstr "Centro"
 
 # machine translation, needs review
-#: bCNC/plugins/scaling.py:42 bCNC/plugins/trochoidal_3D.py:92
+#: bCNC/plugins/scaling.py:42 bCNC/plugins/trochoidal_3D.py:93
 msgid "RPM"
 msgstr "RPM"
 
@@ -5573,202 +5735,226 @@ msgstr "Escala abortada: selecione algum caminho"
 msgid "Scaling Generated"
 msgstr "Escala gerada"
 
-#: bCNC/plugins/simpleArc.py:58
+#: bCNC/plugins/simpleArc.py:59
 #, fuzzy
 msgid "Generate a simple Arc"
 msgstr "Gerar uma engrenagem de dentes retos"
 
-#: bCNC/plugins/simpleArc.py:65
+#: bCNC/plugins/simpleArc.py:62
+msgid "SimpleArc"
+msgstr ""
+
+#: bCNC/plugins/simpleArc.py:66
 #, fuzzy
 msgid "Center X"
 msgstr "Centro"
 
-#: bCNC/plugins/simpleArc.py:66
+#: bCNC/plugins/simpleArc.py:67
 #, fuzzy
 msgid "Center Y"
 msgstr "Centro"
 
 # machine translation, needs review
-#: bCNC/plugins/simpleArc.py:67
+#: bCNC/plugins/simpleArc.py:68
 msgid "Radius"
 msgstr "Raio"
 
 # machine translation, needs review
-#: bCNC/plugins/simpleArc.py:68
+#: bCNC/plugins/simpleArc.py:69
 msgid "Start Angle in Degrees"
 msgstr "Ângulo inicial em graus"
 
 # machine translation, needs review
-#: bCNC/plugins/simpleArc.py:69
+#: bCNC/plugins/simpleArc.py:70
 msgid "End Angle in Degrees "
 msgstr "Ângulo final em graus "
 
-#: bCNC/plugins/simpleArc.py:89
+#: bCNC/plugins/simpleArc.py:90
 #, fuzzy
 msgid "Create Simple Arc"
 msgstr "Criar uma engrenagem de dente reto"
 
-#: bCNC/plugins/simpleArc.py:91
+#: bCNC/plugins/simpleArc.py:92
 #, fuzzy
 msgid "Generated: Simple Arc"
 msgstr "Gerar: Spirograph"
 
-#: bCNC/plugins/simpleDrill.py:60
+#: bCNC/plugins/simpleDrill.py:61
 #, fuzzy
 msgid "Generate a simple Drill"
 msgstr "Gerar uma engrenagem de dentes retos"
 
+#: bCNC/plugins/simpleDrill.py:64
+msgid "SimpleDrill"
+msgstr ""
+
 # machine translation, needs review
-#: bCNC/plugins/simpleDrill.py:69
+#: bCNC/plugins/simpleDrill.py:70
 msgid "Target z (negative under surface)"
 msgstr "Z alvo (negativo abaixo da superfície)"
 
-#: bCNC/plugins/simpleDrill.py:70
+#: bCNC/plugins/simpleDrill.py:71
 #, fuzzy
 msgid "Peck depth (positive)"
 msgstr "Profundidade debicar"
 
 # machine translation, needs review
-#: bCNC/plugins/simpleDrill.py:71
+#: bCNC/plugins/simpleDrill.py:72
 msgid "Dwell time (s)"
 msgstr "Tempo de espera (s)"
 
 # machine translation, needs review
-#: bCNC/plugins/simpleDrill.py:72
+#: bCNC/plugins/simpleDrill.py:73
 msgid "Z feed for drilling"
 msgstr "Avanço Z para furar"
 
 # machine translation, needs review
-#: bCNC/plugins/simpleDrill.py:73
+#: bCNC/plugins/simpleDrill.py:74
 msgid "Safe z secu for G0"
 msgstr "Z de segurança para G0"
 
 # machine translation, needs review
-#: bCNC/plugins/simpleDrill.py:104
+#: bCNC/plugins/simpleDrill.py:105
 msgid "Create Simple Drill"
 msgstr "Criar furação simples"
 
-#: bCNC/plugins/simpleDrill.py:106
+#: bCNC/plugins/simpleDrill.py:107
 #, fuzzy
 msgid "Generated: Simple Drill"
 msgstr "Gerar: Spirograph"
 
-#: bCNC/plugins/simpleLine.py:44
+#: bCNC/plugins/simpleLine.py:45
 #, fuzzy
 msgid "Generate a simple line"
 msgstr "Gerar uma engrenagem de dentes retos"
 
-#: bCNC/plugins/simpleLine.py:51 bCNC/plugins/simpleRectangle.py:92
+#: bCNC/plugins/simpleLine.py:48
+msgid "SimpleLine"
+msgstr ""
+
+#: bCNC/plugins/simpleLine.py:52 bCNC/plugins/simpleRectangle.py:93
 #, fuzzy
 msgid "xStart"
 msgstr "Começar"
 
 # machine translation, needs review
-#: bCNC/plugins/simpleLine.py:52 bCNC/plugins/simpleRectangle.py:93
+#: bCNC/plugins/simpleLine.py:53 bCNC/plugins/simpleRectangle.py:94
 msgid "xEnd"
 msgstr "xFim"
 
-#: bCNC/plugins/simpleLine.py:53 bCNC/plugins/simpleRectangle.py:94
+#: bCNC/plugins/simpleLine.py:54 bCNC/plugins/simpleRectangle.py:95
 #, fuzzy
 msgid "yStart"
 msgstr "Começar"
 
 # machine translation, needs review
-#: bCNC/plugins/simpleLine.py:54 bCNC/plugins/simpleRectangle.py:95
+#: bCNC/plugins/simpleLine.py:55 bCNC/plugins/simpleRectangle.py:96
 msgid "yEnd"
 msgstr "yFim"
 
 # machine translation, needs review
-#: bCNC/plugins/simpleLine.py:73
+#: bCNC/plugins/simpleLine.py:74
 msgid "Create Simple Line"
 msgstr "Criar linha simples"
 
-#: bCNC/plugins/simpleLine.py:75
+#: bCNC/plugins/simpleLine.py:76
 #, fuzzy
 msgid "Generated: Simple Line"
 msgstr "Gerar: Caixa com dedos"
 
-#: bCNC/plugins/simpleRectangle.py:85
+#: bCNC/plugins/simpleRectangle.py:86
 #, fuzzy
 msgid "Generate a simple rectangle"
 msgstr "Gerar uma engrenagem de dentes retos"
 
-#: bCNC/plugins/simpleRectangle.py:96
+#: bCNC/plugins/simpleRectangle.py:89
+msgid "SimpleRectangle"
+msgstr ""
+
+#: bCNC/plugins/simpleRectangle.py:97
 #, fuzzy
 msgid "Corner Radius"
 msgstr "Raio interno"
 
 # machine translation, needs review
-#: bCNC/plugins/simpleRectangle.py:97
+#: bCNC/plugins/simpleRectangle.py:98
 msgid "clockwise"
 msgstr "sentido horário"
 
 # machine translation, needs review
-#: bCNC/plugins/simpleRectangle.py:118
+#: bCNC/plugins/simpleRectangle.py:119
 msgid "Create Simple Rectangle"
 msgstr "Criar retângulo simples"
 
-#: bCNC/plugins/simpleRectangle.py:120
+#: bCNC/plugins/simpleRectangle.py:121
 #, fuzzy
 msgid "Generated: Simple Rectangle"
 msgstr "Gerar: Zig-Zag"
 
 # machine translation, needs review
-#: bCNC/plugins/simpleRotate.py:18
+#: bCNC/plugins/simpleRotate.py:19
 msgid "Rotates a block to a new position"
 msgstr "Gira um bloco para uma nova posição"
 
-#: bCNC/plugins/simpleRotate.py:25
+#: bCNC/plugins/simpleRotate.py:22
+msgid "SimpleRotate"
+msgstr ""
+
+#: bCNC/plugins/simpleRotate.py:26
 #, fuzzy
 msgid "x center"
 msgstr "Centro"
 
-#: bCNC/plugins/simpleRotate.py:26
+#: bCNC/plugins/simpleRotate.py:27
 #, fuzzy
 msgid "y center"
 msgstr "Centro"
 
-#: bCNC/plugins/simpleRotate.py:27
+#: bCNC/plugins/simpleRotate.py:28
 #, fuzzy
 msgid "angle step (degrees)"
 msgstr "Resolução (graus)"
 
 # machine translation, needs review
-#: bCNC/plugins/simpleRotate.py:28 bCNC/plugins/simpleTranslate.py:27
+#: bCNC/plugins/simpleRotate.py:29 bCNC/plugins/simpleTranslate.py:28
 msgid "nb repeat including original"
 msgstr "nº de repetições incl. original"
 
 # machine translation, needs review
-#: bCNC/plugins/simpleRotate.py:29
+#: bCNC/plugins/simpleRotate.py:30
 msgid "Keep original yes/no"
 msgstr "Manter original sim/não"
 
-#: bCNC/plugins/simpleRotate.py:67
+#: bCNC/plugins/simpleRotate.py:68
 #, fuzzy
 msgid "Rotated selected blocks"
 msgstr "Crie furos ao longo de blocos selecionados"
 
 # machine translation, needs review
-#: bCNC/plugins/simpleTranslate.py:18
+#: bCNC/plugins/simpleTranslate.py:19
 msgid "Translates a block to a new position"
 msgstr "Translada um bloco para uma nova posição"
 
-#: bCNC/plugins/simpleTranslate.py:25
+#: bCNC/plugins/simpleTranslate.py:22
+msgid "SimpleTranslate"
+msgstr ""
+
+#: bCNC/plugins/simpleTranslate.py:26
 #, fuzzy
 msgid "x increment"
 msgstr "Incremento de profundidade"
 
-#: bCNC/plugins/simpleTranslate.py:26
+#: bCNC/plugins/simpleTranslate.py:27
 #, fuzzy
 msgid "y increment"
 msgstr "Incremento de profundidade"
 
 # machine translation, needs review
-#: bCNC/plugins/simpleTranslate.py:28
+#: bCNC/plugins/simpleTranslate.py:29
 msgid "Keep original Yes/No"
 msgstr "Manter original Sim/Não"
 
-#: bCNC/plugins/simpleTranslate.py:67
+#: bCNC/plugins/simpleTranslate.py:68
 #, fuzzy
 msgid "Moved selected blocks"
 msgstr "Selecionar"
@@ -5857,78 +6043,82 @@ msgstr ""
 "total:{}"
 
 # machine translation, needs review
-#: bCNC/plugins/slicemesh.py:20
+#: bCNC/plugins/slicemesh.py:21
 msgid "slicemesh"
 msgstr "slicemesh"
 
 # machine translation, needs review
-#: bCNC/plugins/slicemesh.py:26
+#: bCNC/plugins/slicemesh.py:27
 msgid "STL/PLY Slicer"
 msgstr "Fatiador STL/PLY"
 
+#: bCNC/plugins/slicemesh.py:31
+msgid "Slice Mesh"
+msgstr ""
+
 # machine translation, needs review
-#: bCNC/plugins/slicemesh.py:44
+#: bCNC/plugins/slicemesh.py:45
 msgid ".STL/.PLY file to slice"
 msgstr "Arquivo .STL/.PLY a fatiar"
 
 # machine translation, needs review
-#: bCNC/plugins/slicemesh.py:49
+#: bCNC/plugins/slicemesh.py:50
 msgid "Get flat slice"
 msgstr "Obter fatia plana"
 
 # machine translation, needs review
-#: bCNC/plugins/slicemesh.py:53
+#: bCNC/plugins/slicemesh.py:54
 msgid "3D slice (devel)"
 msgstr "Fatia 3D (devel)"
 
 # machine translation, needs review
-#: bCNC/plugins/slicemesh.py:54
+#: bCNC/plugins/slicemesh.py:55
 msgid "Flip upwards"
 msgstr "Virar para cima"
 
 # machine translation, needs review
-#: bCNC/plugins/slicemesh.py:60 bCNC/plugins/stlSlicer.py:699
+#: bCNC/plugins/slicemesh.py:61 bCNC/plugins/stlSlicer.py:699
 msgid "scale factor"
 msgstr "fator de escala"
 
 # machine translation, needs review
-#: bCNC/plugins/slicemesh.py:63
+#: bCNC/plugins/slicemesh.py:64
 msgid "z offset"
 msgstr "offset z"
 
 # machine translation, needs review
-#: bCNC/plugins/slicemesh.py:69
+#: bCNC/plugins/slicemesh.py:70
 msgid "layer height (0 = only single zmin)"
 msgstr "altura da camada (0 = só zmin único)"
 
 # machine translation, needs review
-#: bCNC/plugins/slicemesh.py:72
+#: bCNC/plugins/slicemesh.py:73
 msgid "minimum Z height"
 msgstr "altura Z mínima"
 
 # machine translation, needs review
-#: bCNC/plugins/slicemesh.py:74
+#: bCNC/plugins/slicemesh.py:75
 msgid "maximum Z height"
 msgstr "altura Z máxima"
 
-#: bCNC/plugins/slicemesh.py:117
+#: bCNC/plugins/slicemesh.py:118
 #, fuzzy, python-brace-format
 msgid "Loading mesh: {}"
 msgstr "Carregando: {} ..."
 
 # machine translation, needs review
-#: bCNC/plugins/slicemesh.py:159
+#: bCNC/plugins/slicemesh.py:160
 #, python-brace-format
 msgid "Slicing {} {:f} in {:f} -> {:f} of {}"
 msgstr "Fatiando {} {:f} em {:f} -> {:f} de {}"
 
 # machine translation, needs review
-#: bCNC/plugins/slicemesh.py:174
+#: bCNC/plugins/slicemesh.py:175
 msgid "Mesh sliced"
 msgstr "Malha fatiada"
 
 # machine translation, needs review
-#: bCNC/plugins/slicemesh.py:255
+#: bCNC/plugins/slicemesh.py:256
 #, python-brace-format
 msgid ""
 "Calculating distance {} of {} (SciPy not installed => using SLOW fallback "
@@ -5967,6 +6157,16 @@ msgstr "Espiral abortada: redução de profundidade deve ser negativa"
 msgid "Spiral abort: Step Over exceeds tool limits"
 msgstr "Espiral abortada: passo lateral excede limites da ferramenta"
 
+#: bCNC/plugins/spiral.py:86 bCNC/plugins/spiral.py:431
+msgid "Crash Risk"
+msgstr ""
+
+#: bCNC/plugins/spiral.py:87
+msgid ""
+"WARNING: Using a larger stepover value than tool's maximum with lines "
+"operation may result in a tool crash. Do you want to continue?"
+msgstr ""
+
 #: bCNC/plugins/spiral.py:94
 #, fuzzy
 msgid "Risk Accepted"
@@ -5992,6 +6192,12 @@ msgstr "Aplainar abortar: Área é muito pequena para esta broca."
 #: bCNC/plugins/spiral.py:426
 msgid "Spiral abort: Rotary Axis Not Assigned."
 msgstr "Espiral abortada: eixo rotativo não atribuído."
+
+#: bCNC/plugins/spiral.py:432
+msgid ""
+"WARNING: Check CAM file Header for Z move. If it exists, remove it to "
+"prevent tool crash."
+msgstr ""
 
 # machine translation, needs review
 #: bCNC/plugins/spiral.py:460
@@ -6233,80 +6439,92 @@ msgstr "ATENÇÃO: {}"
 msgid "Path Generated"
 msgstr "Gerar: BACIA"
 
-#: bCNC/plugins/tabs.py:69
+#: bCNC/plugins/tabs.py:70
 msgid "Insert holding tabs"
 msgstr "Insira guias que prendem"
 
-#: bCNC/plugins/tabs.py:78
+#: bCNC/plugins/tabs.py:73
+msgid "Tabs"
+msgstr "Abas"
+
+#: bCNC/plugins/tabs.py:79
 msgid "Number of tabs"
 msgstr "Número de separadores"
 
-#: bCNC/plugins/tabs.py:79
+#: bCNC/plugins/tabs.py:80
 msgid "Min. Distance of tabs"
 msgstr "Min. Distância de guias"
 
-#: bCNC/plugins/tabs.py:81
+#: bCNC/plugins/tabs.py:82
 msgid "Height"
 msgstr "Altura"
 
-#: bCNC/plugins/tabs.py:151
+#: bCNC/plugins/tabs.py:152
 msgid "Tabs error"
 msgstr "Erro abas"
 
-#: bCNC/plugins/tabs.py:152
+#: bCNC/plugins/tabs.py:153
 msgid "You cannot have both the number of tabs or distance equal to zero"
 msgstr "Você não pode ter tanto em número de guias ou a distância igual a zero"
 
-#: bCNC/plugins/tabs.py:158
+#: bCNC/plugins/tabs.py:159
 msgid "Create tabs on blocks"
 msgstr "Criar abas em blocos"
 
-#: bCNC/plugins/text.py:31
+#: bCNC/plugins/text.py:32
 msgid "Create text using a ttf font"
 msgstr "Criar um texto usando uma fonte ttf"
 
-#: bCNC/plugins/text.py:40
+#: bCNC/plugins/text.py:35
+msgid "Text"
+msgstr ""
+
+#: bCNC/plugins/text.py:41
 msgid "Text to generate"
 msgstr "Texto para gerar"
 
-#: bCNC/plugins/text.py:42
+#: bCNC/plugins/text.py:43
 msgid "Font size"
 msgstr "Tamanho da fonte"
 
-#: bCNC/plugins/text.py:43
+#: bCNC/plugins/text.py:44
 msgid "Font file"
 msgstr "Arquivo de fonte"
 
 # machine translation, needs review
-#: bCNC/plugins/text.py:44
+#: bCNC/plugins/text.py:45
 msgid "Close Contours"
 msgstr "Fechar contornos"
 
 # machine translation, needs review
-#: bCNC/plugins/text.py:45
+#: bCNC/plugins/text.py:46
 msgid "Dotted font (drill holes)"
 msgstr "Fonte pontilhada (furos)"
 
-#: bCNC/plugins/text.py:46
+#: bCNC/plugins/text.py:47
 msgid "Image to Ascii"
 msgstr "Imagem para Ascii"
 
-#: bCNC/plugins/text.py:47
+#: bCNC/plugins/text.py:48
 msgid "Image chars width"
 msgstr "Largura de caracteres de imagem"
 
-#: bCNC/plugins/text.py:66
+#: bCNC/plugins/text.py:67
 msgid "Text abort: please input a Font size > 0"
 msgstr "Texto abortar: por favor introduza um tamanho de fonte > 0"
 
-#: bCNC/plugins/text.py:69
+#: bCNC/plugins/text.py:70
 msgid "Text abort: please select a font file"
 msgstr "Texto abortar: selecione um arquivo de fonte"
 
-#: bCNC/plugins/text.py:99 bCNC/plugins/text.py:164
+#: bCNC/plugins/text.py:100 bCNC/plugins/text.py:165
 #, fuzzy
 msgid "Text abort: That's embarrassing, I can't read this font file!"
 msgstr "Texto abortar: Que embaraçoso, eu não posso ler este arquivo de fonte!"
+
+#: bCNC/plugins/text.py:156 bCNC/plugins/text.py:216
+msgid "Generated Text"
+msgstr ""
 
 #: bCNC/plugins/tile.py:12
 msgid "Tile"
@@ -6323,7 +6541,7 @@ msgid "Trochoidal g-code postprocessor"
 msgstr "Pós-processador trocoidal de G-code"
 
 # machine translation, needs review
-#: bCNC/plugins/trochoidal.py:44 bCNC/plugins/trochoidal_3D.py:91
+#: bCNC/plugins/trochoidal.py:44 bCNC/plugins/trochoidal_3D.py:92
 msgid "Clockwise"
 msgstr "Sentido horário"
 
@@ -6363,110 +6581,125 @@ msgid "Generated: Trochoidal"
 msgstr "Gerado: Trocoidal"
 
 # machine translation, needs review
-#: bCNC/plugins/trochoidal_3D.py:29
+#: bCNC/plugins/trochoidal_3D.py:30
 msgid "Trochoidcut"
 msgstr "Trochoidcut"
 
-#: bCNC/plugins/trochoidal_3D.py:37
+#: bCNC/plugins/trochoidal_3D.py:38
 #, fuzzy
 msgid "Create trochoids along selected blocks"
 msgstr "Crie furos ao longo de blocos selecionados"
 
+#: bCNC/plugins/trochoidal_3D.py:41
+msgid "Trochoidal 3D"
+msgstr ""
+
 # machine translation, needs review
-#: bCNC/plugins/trochoidal_3D.py:46
+#: bCNC/plugins/trochoidal_3D.py:47
 msgid "Trochoid Cut Diameter"
 msgstr "Diâmetro de corte da trocoide"
 
 # machine translation, needs review
-#: bCNC/plugins/trochoidal_3D.py:49
+#: bCNC/plugins/trochoidal_3D.py:50
 msgid "Trochoids Advance"
 msgstr "Avanço das trocoides"
 
 # machine translation, needs review
-#: bCNC/plugins/trochoidal_3D.py:55
+#: bCNC/plugins/trochoidal_3D.py:56
 msgid "Type of Splice"
 msgstr "Tipo de emenda"
 
 # machine translation, needs review
-#: bCNC/plugins/trochoidal_3D.py:71 bCNC/plugins/trochoidPath.py:238
+#: bCNC/plugins/trochoidal_3D.py:72 bCNC/plugins/trochoidPath.py:201
+#: bCNC/plugins/trochoidPath.py:239
 msgid "Adaptative"
 msgstr "Adaptativo"
 
 # machine translation, needs review
-#: bCNC/plugins/trochoidal_3D.py:99
+#: bCNC/plugins/trochoidal_3D.py:100
 msgid "splice steps every 360 degrees"
 msgstr "passos de emenda a cada 360 graus"
 
-#: bCNC/plugins/trochoidal_3D.py:230
+#: bCNC/plugins/trochoidal_3D.py:231
 #, fuzzy
 msgid "Trochoid abort: Please select some path"
 msgstr "Furos abortados: Por favor, selecione algum caminho"
 
-#: bCNC/plugins/trochoidal_3D.py:235
+#: bCNC/plugins/trochoidal_3D.py:236
 #, fuzzy
 msgid "Trochoid Cut Diameter has to be greater than End mill"
 msgstr ""
 "Intervalo mínimo de interrupção: Diâmetro mínimo deve ser menor do que o "
 "máximo"
 
-#: bCNC/plugins/trochoidal_3D.py:240
+#: bCNC/plugins/trochoidal_3D.py:241
 #, fuzzy
 msgid "Helical Descent Diameter has to be greater than End mill"
 msgstr ""
 "Intervalo mínimo de interrupção: Diâmetro mínimo deve ser menor do que o "
 "máximo"
 
-#: bCNC/plugins/trochoidal_3D.py:244
+#: bCNC/plugins/trochoidal_3D.py:245
 #, fuzzy
 msgid "Feed has to be greater than 0"
 msgstr "Mapa de altura Abortar: Profundidade deve ser < 0"
 
 # machine translation, needs review
-#: bCNC/plugins/trochoidal_3D.py:248
+#: bCNC/plugins/trochoidal_3D.py:249
 msgid "Plunge Feed has to be greater than 0"
 msgstr "Avanço de mergulho deve ser maior que 0"
 
-#: bCNC/plugins/trochoidal_3D.py:253
+#: bCNC/plugins/trochoidal_3D.py:254
 #, fuzzy
 msgid "Minimum Adaptative Feed has to be greater than 0"
 msgstr "O tempo mínimo do pulso da etapa deve ser maior que 3usec"
 
 # machine translation, needs review
-#: bCNC/plugins/trochoidal_3D.py:1271
+#: bCNC/plugins/trochoidal_3D.py:1272
 msgid "Trochoid Generated"
 msgstr "Trocoide gerada"
 
 # machine translation, needs review
-#: bCNC/plugins/trochoidPath.py:27
+#: bCNC/plugins/trochoidPath.py:28
 msgid "Trochoidal Path"
 msgstr "Caminho trocoidal"
 
-#: bCNC/plugins/trochoidPath.py:219
+#: bCNC/plugins/trochoidPath.py:202
+msgid ""
+"WARNING: Adaptive route generated, but Trocoidal still does not implement "
+"it. Use will give wrong results in the corners!"
+msgstr ""
+
+#: bCNC/plugins/trochoidPath.py:220
 #, fuzzy
 msgid "Create a trochoid route along selected blocks"
 msgstr "Crie furos ao longo de blocos selecionados"
 
-#: bCNC/plugins/trochoidPath.py:228
+#: bCNC/plugins/trochoidPath.py:223
+msgid "Trochoid_Path"
+msgstr ""
+
+#: bCNC/plugins/trochoidPath.py:229
 #, fuzzy
 msgid "Cut Diameter"
 msgstr "Diâmetro"
 
-#: bCNC/plugins/trochoidPath.py:249
+#: bCNC/plugins/trochoidPath.py:250
 #, fuzzy
 msgid "Number of Tabs 0 = Not Tabs"
 msgstr "Número de separadores"
 
-#: bCNC/plugins/trochoidPath.py:252
+#: bCNC/plugins/trochoidPath.py:253
 #, fuzzy
 msgid "Tabs Diameter"
 msgstr "Diâmetro"
 
-#: bCNC/plugins/trochoidPath.py:253
+#: bCNC/plugins/trochoidPath.py:254
 #, fuzzy
 msgid "Tabs Height"
 msgstr "Altura"
 
-#: bCNC/plugins/trochoidPath.py:296
+#: bCNC/plugins/trochoidPath.py:297
 #, fuzzy
 msgid "Generated path for trochoidal cutting"
 msgstr "Gerar para o fresa de extremidade cónica"
@@ -6528,6 +6761,24 @@ msgstr "Zig-Zag abortado: profundidade deve ser menor ou igual a zero"
 msgid "Generated: Zig-Zag"
 msgstr "Gerar: Zig-Zag"
 
+# machine translation, needs review
+#~ msgid ""
+#~ "Number of contours (Custom offset count) : indicates the number of "
+#~ "contours if custom selected. MAX:"
+#~ msgstr ""
+#~ "Número de contornos (Nº de offsets definido): indica o número de "
+#~ "contornos se 'definido' for selecionado. MÁX:"
+
+# machine translation, needs review
+#~ msgid ""
+#~ "Currently there is some weird behaviour sometimes when trying to link "
+#~ "segments of pocket internally, so it can be disabled using this option. "
+#~ "This workaround should be fixed and removed in future."
+#~ msgstr ""
+#~ "Às vezes ocorre um comportamento estranho ao ligar internamente os "
+#~ "segmentos do bolsão, então isso pode ser desativado com esta opção. Esta "
+#~ "solução provisória deve ser corrigida e removida no futuro."
+
 #, fuzzy
 #~ msgid ""
 #~ "There was an error sending the report\n"
@@ -6541,9 +6792,6 @@ msgstr "Gerar: Zig-Zag"
 
 #~ msgid "Circular Pitch"
 #~ msgstr "Passo circular"
-
-#~ msgid "Drill"
-#~ msgstr "Broca"
 
 #~ msgid "Error sending report"
 #~ msgstr "Envio relatório de erro"
@@ -6562,9 +6810,6 @@ msgstr "Gerar: Zig-Zag"
 
 #~ msgid "Send report"
 #~ msgstr "Enviar relatório"
-
-#~ msgid "Tabs"
-#~ msgstr "Abas"
 
 #, fuzzy
 #~ msgid "The following report is about to be send to the author of {}"
