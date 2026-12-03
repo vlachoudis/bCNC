@@ -3126,6 +3126,9 @@ class CNCCanvas(GLCanvas):
         cameraScale_loc = glGetUniformLocation(program=self.CrossHairProgram, name="cameraScale")
         glUniform1f(cameraScale_loc, self.cameraScale)
 
+        color_loc = glGetUniformLocation(program=self.CrossHairProgram, name="color")
+        glUniform3fv(color_loc, 1, value_ptr(vec3(self.rgb8(CAMERA_COLOR))))
+
         glLineWidth(1.5)
         size = glGetBufferParameteriv(GL_ARRAY_BUFFER, GL_BUFFER_SIZE) // 4
         glDrawArrays(GL_LINES, 0, size // PARAMETERS_PER_VERTEX)

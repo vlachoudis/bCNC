@@ -1,8 +1,9 @@
 #version 150
 
 in float alpha;
+uniform vec3 color; // 0..255
 out vec4 fragColor;
 
 void main() {
-    fragColor = vec4(0., 0., 0.5, alpha);
+    fragColor = vec4(color / 255., alpha);
 }
