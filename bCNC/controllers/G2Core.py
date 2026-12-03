@@ -3,7 +3,7 @@
 import json
 import time
 
-from _GenericController import POSPAT, TLOPAT, DOLLARPAT, _GenericController
+from ._GenericController import POSPAT, TLOPAT, DOLLARPAT, _GenericController
 from CNC import CNC
 
 

@@ -4,7 +4,6 @@
 #  Email: vvlachoudis@gmail.com
 #   Date: 17-Jun-2015
 
-import glob
 import os
 import re
 import sys
@@ -18,10 +17,12 @@ from queue import (
     Queue,
 )
 
+import controllers
 import Pendant
 import Utils
 import rexx
 from CNC import CNC, MODAL_MODES, MSG, PARENPAT, UPDATE, WAIT
+from discover import submodules
 from GCode import GCode
 import fileformats
 
@@ -130,17 +131,12 @@ class Sender:
 
     # ----------------------------------------------------------------------
     def controllerLoad(self):
-        # Find plugins in the controllers directory and load them
-        for f in glob.glob(f"{Utils.prgpath}/controllers/*.py"):
-            name, ext = os.path.splitext(os.path.basename(f))
-            if name[0] == "_":
-                continue
+        # Every module of the controllers package is a controller
+        for name, module in submodules(controllers):
             try:
-                package = __import__(name, globals(), locals(), [], 0)
-                self.controllers[name] = package.Controller(self)
-            except (ImportError, AttributeError):
-                typ, val, tb = sys.exc_info()
-                traceback.print_exception(typ, val, tb)
+                self.controllers[name] = module.Controller(self)
+            except AttributeError:
+                traceback.print_exc()
 
     # ----------------------------------------------------------------------
     def controllerList(self):

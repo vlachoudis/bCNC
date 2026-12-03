@@ -51,7 +51,7 @@ import tkExtra
 import Unicode
 import Utils
 from CNC import DISTANCE_MODE, FEED_MODE, PLANE, WCS
-from _GenericGRBL import ERROR_CODES
+from controllers._GenericGRBL import ERROR_CODES
 
 from Utils import N_
 

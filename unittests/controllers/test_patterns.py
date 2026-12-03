@@ -9,7 +9,7 @@ import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 import pathfix
-from _GenericController import (
+from controllers._GenericController import (
     DOLLARPAT,
     POSPAT,
     STATUSPAT,

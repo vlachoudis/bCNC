@@ -1,7 +1,7 @@
 # GRBL 1.0+ motion controller plugin
 
-from _GenericController import SPLITPAT
-from _GenericGRBL import _GenericGRBL
+from ._GenericController import SPLITPAT
+from ._GenericGRBL import _GenericGRBL
 from CNC import CNC
 import Utils
 

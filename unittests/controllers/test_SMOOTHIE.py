@@ -6,7 +6,7 @@ import sys
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 import pathfix
 
-import SMOOTHIE
+from controllers import SMOOTHIE
 from CNC import CNC
 from mocks import MockSender
 

@@ -2,10 +2,10 @@
 is registered on first use, a new format is one more module here."""
 
 import contextlib
-import importlib
 import os
-import pkgutil
-import traceback
+import sys
+
+from discover import submodules
 
 
 class FormatError(Exception):
@@ -38,14 +38,7 @@ _formats = []
 def formats():
     if not _formats:
         import Utils  # noqa: F401 installs _() the format modules use
-        for info in pkgutil.iter_modules(__path__):
-            if info.name.startswith("_"):
-                continue
-            try:
-                module = importlib.import_module(f"{__name__}.{info.name}")
-            except Exception:
-                traceback.print_exc()
-                continue
+        for _name, module in submodules(sys.modules[__name__]):
             _formats.extend(
                 cls() for cls in vars(module).values()
                 if isinstance(cls, type) and issubclass(cls, FileFormat)

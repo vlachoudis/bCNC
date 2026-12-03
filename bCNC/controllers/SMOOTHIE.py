@@ -2,7 +2,7 @@
 
 import time
 
-from _GenericController import DOLLARPAT, POSPAT, TLOPAT, _GenericController
+from ._GenericController import DOLLARPAT, POSPAT, TLOPAT, _GenericController
 from CNC import CNC
 
 

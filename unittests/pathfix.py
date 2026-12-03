@@ -11,7 +11,6 @@ for path in (
     PRGPATH,
     os.path.join(PRGPATH, "lib"),
     os.path.join(PRGPATH, "plugins"),
-    os.path.join(PRGPATH, "controllers"),
 ):
     if path not in sys.path:
         sys.path.append(path)

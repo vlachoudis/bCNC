@@ -3,7 +3,7 @@
 
 import time
 
-from _GenericController import _GenericController
+from ._GenericController import _GenericController
 
 # From https://github.com/grbl/grbl/wiki/Interfacing-with-Grbl
 # and  https://github.com/terjeio/grblHAL

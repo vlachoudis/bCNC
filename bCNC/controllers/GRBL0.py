@@ -1,7 +1,7 @@
 # GRBL <=0.9 motion controller plugin
 
-from _GenericController import DOLLARPAT, POSPAT, STATUSPAT, TLOPAT
-from _GenericGRBL import _GenericGRBL
+from ._GenericController import DOLLARPAT, POSPAT, STATUSPAT, TLOPAT
+from ._GenericGRBL import _GenericGRBL
 from CNC import CNC
 
 
