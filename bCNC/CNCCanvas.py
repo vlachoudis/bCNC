@@ -443,7 +443,17 @@ class CNCCanvas(GLCanvas):
         self.millAngle = DoubleVar(value=MILL_ANGLE)
         self.stockOpacity = IntVar(value=100)
         self.millSelectedPathsOnly = BooleanVar(value=False)
-    
+
+        # Animation state: the stock is milled along the toolpath up to
+        # simDistance (path length, not segment count, so the playback
+        # speed is even). The segment table is built by simPrepare().
+        self.simDistance = 0.0
+        self.simTotal = 0.0
+        self._simSource = None
+        self._simSelectedOnly = None
+        self._simP1 = self._simP2 = None
+        self._simLen = self._simCum = None
+
     def set_mode(self, mode):
         if mode == self.mode:
             return
@@ -4377,55 +4387,126 @@ class CNCCanvas(GLCanvas):
 
         glBindFramebuffer(GL_FRAMEBUFFER, 0)
 
-    def runSimulation(self):
+    def _millParams(self):
+        """(millType, toolRadius, toolSlope), or None when the tool is unset."""
         if self.millType.get() == '':
-            return
-        
-        if self.millDiameter.get() == '':
-            return
+            return None
 
-        lines16 = numpy.reshape(self.pathVertices, (-1, 16))
+        try:
+            toolRadius = self.millDiameter.get() / 2.
+        except Exception:
+            return None
 
         millType = MILL_TYPES[self.millType.get()]
-        toolRadius = self.millDiameter.get() / 2.
         toolSlope = 0.0
         if millType == MILL_TYPES["V-bit"]:
             angle = min(max(float(self.millAngle.get() or MILL_ANGLE), 1.0), 179.0)
             toolSlope = 1.0 / math.tan(math.radians(angle) * 0.5)
+        return millType, toolRadius, toolSlope
 
-        firstSegment = True
+    # ----------------------------------------------------------------------
+    # Animation: mill the toolpath progressively, by path length
+    # ----------------------------------------------------------------------
+    def simPrepare(self):
+        """Build the table of segments to mill from the current paths."""
+        lines16 = numpy.reshape(self.pathVertices, (-1, 16)).astype(numpy.float64)
+        flags = lines16[:, 7].astype(int)
+        mask = (flags & FLAG_ENABLED) != 0
+        selectedOnly = bool(self.millSelectedPathsOnly.get())
+        if selectedOnly:
+            mask &= (flags & FLAG_SELECTED) != 0
 
-        tr = time.time() + 0.5  # Time when we refresh
+        self._simP1 = lines16[mask, 1:4]
+        self._simP2 = lines16[mask, 9:12]
+        self._simLen = numpy.linalg.norm(self._simP2 - self._simP1, axis=1)
+        self._simCum = numpy.cumsum(self._simLen)
+        self.simTotal = float(self._simCum[-1]) if len(self._simCum) else 0.0
+        self._simSource = self.pathVertices
+        self._simSelectedOnly = selectedOnly
+
+    def simStale(self):
+        """True when the paths changed since simPrepare()."""
+        return (self._simSource is not self.pathVertices
+                or self._simSelectedOnly != bool(self.millSelectedPathsOnly.get()))
+
+    def simMillTo(self, fraction):
+        """Mill the stock along the toolpath up to fraction (0..1) of its length.
+
+        Going forward mills only the stretch since the last position.
+        Going back has to start over from fresh stock, as cuts can't be undone.
+        """
+        params = self._millParams()
+        if params is None:
+            return
+
+        fraction = min(max(fraction, 0.0), 1.0)
+        if self.simStale() or fraction * self.simTotal < self.simDistance:
+            self.resetStock()
+        if self.simDistance == 0.0:
+            # Fresh stock: pick up the current paths and selection
+            self.simPrepare()
+
+        self._millAlong(self.simDistance, fraction * self.simTotal, params)
+
+    def runSimulation(self):
+        """Mill the whole toolpath, on top of what is already milled (so a
+        finishing tool can follow a roughing one)."""
+        params = self._millParams()
+        if params is None:
+            return
+        self.simPrepare()
+        self._millAlong(0.0, self.simTotal, params)
+
+    def _millAlong(self, d0, d1, params):
+        """Mill the prepared toolpath from path length d0 to d1, splitting
+        the segments at both ends. A long run shows its progress."""
+        if d1 <= d0 or self.simTotal <= 0.0:
+            return
+
+        millType, toolRadius, toolSlope = params
+        cum, length = self._simCum, self._simLen
+        p1, p2 = self._simP1, self._simP2
+
+        # Segments ending after d0, up to the one holding d1
+        i0 = int(numpy.searchsorted(cum, d0, side='right'))
+        i1 = min(int(numpy.searchsorted(cum, d1, side='left')), len(cum) - 1)
+
         sb = self.app.statusbar
-        sb.setLimits(0, 100)
+        refresh = time.monotonic() + 0.5
+        progress = False
 
-        idx = 0
-        nl = len(lines16)
-
-        for line in lines16:
-            if time.time() >= tr:
-                sb.setProgress(idx / nl * 100)
+        b = None
+        for i in range(i0, i1 + 1):
+            if time.monotonic() >= refresh:
+                if not progress:
+                    sb.setLimits(0, 100)
+                    progress = True
+                sb.setProgress((i - i0) / (i1 + 1 - i0) * 100)
                 self.queueDraw()
                 self.app.update_idletasks()
-                tr += 0.5
+                refresh += 0.5
 
-            flags = int(line[7])
+            start = cum[i] - length[i]
+            if length[i] > 0.0:
+                ta = max(0.0, (d0 - start) / length[i])
+                tb = min(1.0, (d1 - start) / length[i])
+            else:
+                ta, tb = 0.0, 1.0
+            a = p1[i] + (p2[i] - p1[i]) * ta
+            b = p1[i] + (p2[i] - p1[i]) * tb
+            self.millSegment(vec3(a), vec3(b), millType, toolRadius, toolSlope, i == i0)
 
-            if flags & FLAG_ENABLED:
-                if not self.millSelectedPathsOnly.get() or ((flags & FLAG_SELECTED) != 0):
-                    p1 = vec3(line[1:4])
-                    p2 = vec3(line[9:12])
+        if progress:
+            sb.clear()
 
-                    self.millSegment(p1, p2, millType, toolRadius, toolSlope, firstSegment)
-
-                    firstSegment = False
-
-            idx += 1
-
-        sb.clear()
+        self.simDistance = d1
+        if b is not None:
+            self.updateGantry(float(b[0]), float(b[1]), float(b[2]))
         self.queueDraw()
 
     def resetStock(self):
+        self.simDistance = 0.0
+
         glDisable(GL_SCISSOR_TEST)
         
         glBindFramebuffer(GL_DRAW_FRAMEBUFFER, self.fbos[0])
@@ -4599,14 +4680,94 @@ class CanvasFrame(Frame):
         self.millSelectedPathsOnly = Checkbutton(self.simPanel, text=_("Mill selected paths only"), variable=self.canvas.millSelectedPathsOnly)
         self.millSelectedPathsOnly.pack(side='top', fill='x', pady=10)
 
-        b = Button(self.simPanel, text=_("Run simulation"), compound=LEFT, command=self.canvas.runSimulation, image=Utils.icons["start"], padx=2, pady=1)
+        b = Button(self.simPanel, text=_("Run simulation"), compound=LEFT, command=self.runSimulation, image=Utils.icons["start"], padx=2, pady=1)
         b.pack(side='top', fill='x', pady=10)
+
+        # --- Animation ---
+        lframe = LabelFrame(self.simPanel, text=_("Animation"), foreground="DarkBlue", padx=5)
+        lframe.pack(side='top', fill='x', pady=10)
+
+        self.simPos = DoubleVar(value=0.0)
+        self._simAnimJob = None
+        self._simSeekJob = None
+
+        s = Scale(
+            lframe,
+            from_=0,
+            to=100,
+            resolution=0.1,
+            variable=self.simPos,
+            orient='horizontal',
+            command=self.onSimSeek,
+        )
+        s.pack(side='top', fill='x')
+        tkExtra.Balloon.set(s, _("Drag to mill the toolpath up to this point [% of its length]"))
+
+        self.simPlayButton = Button(lframe, text=_("Play"), compound=LEFT, command=self.toggleAnimation, image=Utils.icons["start"], padx=2, pady=1)
+        self.simPlayButton.pack(side='top', fill='x', pady=5)
+
+        Label(lframe, text=_("Speed [%/s]:")).pack(side='top', fill='x')
+        self.simSpeed = DoubleVar(value=5.0)
+        Scale(
+            lframe,
+            from_=0.5,
+            to=25,
+            resolution=0.5,
+            variable=self.simSpeed,
+            orient='horizontal',
+        ).pack(side='top', fill='x')
 
         self.grid_rowconfigure(1, weight=1)
         self.grid_columnconfigure(1, weight=1)
 
     def changeStockOpacity(self, value):
         self.canvas.queueDraw()
+
+    # ----------------------------------------------------------------------
+    # Simulation animation
+    # ----------------------------------------------------------------------
+    def runSimulation(self):
+        self.stopAnimation()
+        self.canvas.runSimulation()
+        self.simPos.set(100.0)
+
+    def onSimSeek(self, value=None):
+        # The slider fires on every pixel of a drag: mill once, when idle
+        if self._simSeekJob is None:
+            self._simSeekJob = self.after_idle(self._simSeek)
+
+    def _simSeek(self):
+        self._simSeekJob = None
+        self.canvas.simMillTo(self.simPos.get() / 100.0)
+
+    def toggleAnimation(self):
+        if self._simAnimJob is not None:
+            self.stopAnimation()
+            return
+        if self.simPos.get() >= 100.0:
+            self.simPos.set(0.0)
+            self.canvas.simMillTo(0.0)
+        self.simPlayButton.config(text=_("Pause"), image=Utils.icons["pause"])
+        self._simLastTick = time.monotonic()
+        self._simAnimJob = self.after(40, self._animationTick)
+
+    def stopAnimation(self):
+        if self._simAnimJob is not None:
+            self.after_cancel(self._simAnimJob)
+            self._simAnimJob = None
+        self.simPlayButton.config(text=_("Play"), image=Utils.icons["start"])
+
+    def _animationTick(self):
+        now = time.monotonic()
+        pos = min(100.0, self.simPos.get() + self.simSpeed.get() * (now - self._simLastTick))
+        self._simLastTick = now
+        self.simPos.set(pos)
+        self.canvas.simMillTo(pos / 100.0)
+        if pos >= 100.0:
+            self._simAnimJob = None
+            self.stopAnimation()
+        else:
+            self._simAnimJob = self.after(40, self._animationTick)
 
     def onMillTypeChange(self, *args):
         state = 'normal' if self.canvas.millType.get() == "V-bit" else 'disabled'
@@ -4976,6 +5137,7 @@ class CanvasFrame(Frame):
                 self.loadMillConfig()
                 self.first_time_sim_shown = False
         else:
+            self.stopAnimation()
             self.canvas.set_mode(CNCCanvas.MODE_CNC)
             self.simPanel.grid_forget()
 
