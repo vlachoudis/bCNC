@@ -2724,9 +2724,13 @@ class GCode:
                         and "G53" not in [c.upper() for c in cmds]):
                     xyz = self.cnc.motionPath()
                     if not xyz:
-                        # while auto-levelling, do not ignore non-movement
-                        # commands, just append the line as-is
-                        add(line, None)
+                        # No movement (e.g. a repeated point): keep the other
+                        # words like the feed, but not the axes. Their Z is
+                        # not corrected and would plunge to the raw depth.
+                        words = [c for c in cmds
+                                 if c[0].upper() not in "XYZIJKR"]
+                        if words:
+                            add("".join(words), None)
                     else:
                         extra = ""
                         for c in cmds:
