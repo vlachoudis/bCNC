@@ -91,9 +91,9 @@ Go to the directory where is your bCNC installed and do the following:
 
     pip install pyinstaller
     set PYTHONPATH=.
-    pyinstaller --onefile --distpath . --hidden-import tkinter --collect-submodules fileformats --collect-submodules controllers --paths .;lib;plugins --icon bCNC.ico --name bCNC __main__.py
+    pyinstaller --onefile --distpath . --hidden-import tkinter --collect-submodules fileformats --collect-submodules controllers --collect-submodules plugins --paths .;lib --icon bCNC.ico --name bCNC __main__.py
 
-The modules of `fileformats` and `controllers` are found when bCNC runs,
+The modules of `fileformats`, `controllers` and `plugins` are found when bCNC runs,
 so PyInstaller has to be told to collect them; `PYTHONPATH=.` lets it
 import the packages to list their modules.
 

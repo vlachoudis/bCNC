@@ -10,7 +10,6 @@ PRGPATH = os.path.abspath(os.path.join(UNITTESTS_DIR, "..", "bCNC"))
 for path in (
     PRGPATH,
     os.path.join(PRGPATH, "lib"),
-    os.path.join(PRGPATH, "plugins"),
 ):
     if path not in sys.path:
         sys.path.append(path)

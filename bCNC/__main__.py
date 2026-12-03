@@ -7,7 +7,6 @@ import getopt
 PRGPATH = os.path.abspath(os.path.dirname(__file__))
 sys.path.append(PRGPATH)
 sys.path.append(os.path.join(PRGPATH, "lib"))
-sys.path.append(os.path.join(PRGPATH, "plugins"))
 
 # -----------------------------------------------------------------------------
 def usage(rc):

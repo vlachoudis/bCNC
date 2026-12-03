@@ -20,7 +20,7 @@ from CNC import CNC
 from GCode import Block
 from ToolsPage import Plugin
 from Utils import N_
-from cut import apply_cut
+from .cut import apply_cut
 
 __author__ = "Mario Basz"
 __email__ = "mariob_1960@yahoo.com.ar"

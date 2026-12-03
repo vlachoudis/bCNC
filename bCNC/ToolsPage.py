@@ -3,9 +3,6 @@
 # Author:       vvlachoudis@gmail.com
 # Date: 24-Aug-2014
 
-import glob
-import os
-import sys
 import time
 import traceback
 from tkinter import (
@@ -36,10 +33,12 @@ from tkinter import (
 )
 
 import CNCRibbon
+import plugins
 import Ribbon
 import tkExtra
 import Unicode
 import Utils
+from discover import submodules
 from CNC import CNC
 from Utils import N_
 
@@ -933,16 +932,12 @@ class Tools:
             tool = cls(self)
             self.addTool(tool)
 
-        # Find plugins in the plugins directory and load them
-        for f in glob.glob(f"{Utils.prgpath}/plugins/*.py"):
-            name, ext = os.path.splitext(os.path.basename(f))
+        # Every module of the plugins package is a tool
+        for name, module in submodules(plugins):
             try:
-                package = __import__(name, globals(), locals(), [], 0)
-                tool = package.Tool(self)
-                self.addTool(tool)
+                self.addTool(module.Tool(self))
             except (ImportError, AttributeError):
-                typ, val, tb = sys.exc_info()
-                traceback.print_exception(typ, val, tb)
+                traceback.print_exc()
 
     # ----------------------------------------------------------------------
     def addTool(self, tool):

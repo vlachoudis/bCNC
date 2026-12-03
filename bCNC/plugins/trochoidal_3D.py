@@ -22,7 +22,7 @@ from CNC import CNC
 from GCode import Block
 from ToolsPage import Plugin
 from Utils import N_
-from trochoidPath import run_trochprofile
+from .trochoidPath import run_trochprofile
 
 __author__ = "Mario S Basz"
 __email__ = "mariob_1960@yaho.com.ar"

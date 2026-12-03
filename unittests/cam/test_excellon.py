@@ -8,7 +8,7 @@ import pathfix  # noqa: F401,E402
 
 from excellon import Excellon  # noqa: E402
 from CNC import CNC  # noqa: E402
-import driller  # noqa: E402
+from plugins import driller  # noqa: E402
 
 KICAD = """M48
 ; DRILL file KiCad 10.0.8

@@ -8,7 +8,7 @@ import rexx
 from GCode import Block
 from ToolsPage import Plugin
 
-from pocket import apply_pocket
+from .pocket import apply_pocket
 
 __author__ = "Vasilis Vlachoudis"
 __email__ = "Vasilis.Vlachoudis@cern.ch"

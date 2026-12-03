@@ -27,13 +27,13 @@ from CNC import CNC
 from GCode import Block, GCode
 from bmath import Vector
 from bpath import Path, Segment
-from camProfile import apply_profile
-from cut import apply_cut
-from drill import apply_drill
-import driller
-from driller import anchor_holes
-from inkscape import apply_inkscape
-from pocket import apply_pocket
+from plugins.camProfile import apply_profile
+from plugins.cut import apply_cut
+from plugins.drill import apply_drill
+from plugins import driller
+from plugins.driller import anchor_holes
+from plugins.inkscape import apply_inkscape
+from plugins.pocket import apply_pocket
 import bcam
 
 
