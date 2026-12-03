@@ -1,7 +1,8 @@
 # Minimal Gerber (RS-274X) reader, enough for the layers KiCad writes.
 #
 # Reads the copper (flashed pads, drawn tracks, regions) into shapely
-# geometry and the drawn lines of an outline layer (Edge.Cuts). Supported:
+# geometry and the drawn lines and arcs of an outline layer (Edge.Cuts),
+# chained into contours with the arcs kept as arcs. Supported:
 # apertures C, R, O, P and aperture macros (primitives 1, 4, 5, 20, 21),
 # D01/D02/D03, G01/G02/G03 (multi quadrant), G36/G37 regions, LPD/LPC.
 # Not supported: step and repeat (%SR), block apertures (%AB), mirroring
@@ -11,12 +12,13 @@
 
 import math
 import re
+from typing import NamedTuple
 
 try:
     from shapely import affinity
     from shapely.geometry import (
-        LineString, MultiLineString, Point, Polygon, box)
-    from shapely.ops import linemerge, polygonize, unary_union
+        LineString, Point, Polygon, box)
+    from shapely.ops import unary_union
 except ImportError:  # optional dependency, see available()
     affinity = None
 
@@ -56,6 +58,31 @@ def arcPoints(start, end, center, cw):
            for i in range(1, n)]
     pts.append(end)
     return pts
+
+
+# -----------------------------------------------------------------------------
+class Draw(NamedTuple):
+    """A drawn line, or an arc when center is given (a full circle when
+    start == end)"""
+    start: tuple
+    end: tuple
+    center: tuple = None
+    cw: bool = False
+
+    def reversed(self):
+        return Draw(self.end, self.start, self.center, not self.cw)
+
+    def points(self):
+        """Points to the end, arcs approximated by chords"""
+        if self.center is None:
+            return [self.end]
+        return arcPoints(self.start, self.end, self.center, self.cw)
+
+
+class Contour(NamedTuple):
+    draws: list  # joined end to start
+    closed: bool
+    hole: bool  # closed, inside an odd number of others: a board cutout
 
 
 # -----------------------------------------------------------------------------
@@ -124,7 +151,7 @@ class Gerber:
     def __init__(self, filename=None):
         self.function = ""  # X2 file function, e.g. "Copper,L1,Top"
         self.shapes = []  # (dark, geometry) of the image in file order
-        self.lines = []  # drawn center lines (outline layers)
+        self.draws = []  # Draw of each line and arc drawn (outline layers)
         if filename is not None:
             self.read(filename)
 
@@ -209,20 +236,19 @@ class Gerber:
             nx = coord(sx) if sx else x
             ny = coord(sy) if sy else y
             if d == "1" or (d is None and (sx or sy)):
-                if interpolation == "1":
-                    pts = [(nx, ny)]
-                else:
+                center = None
+                if interpolation != "1":
                     center = (x + coord(si or "0"), y + coord(sj or "0"))
-                    pts = arcPoints((x, y), (nx, ny), center,
-                                    interpolation == "2")
+                draw = Draw((x, y), (nx, ny), center, interpolation == "2")
+                pts = draw.points()
                 if region is not None:
                     if not contour:
                         contour = [(x, y)]
                     contour.extend(pts)
                 else:
-                    line = LineString([(x, y)] + pts)
-                    self.lines.append(line)
+                    self.draws.append(draw)
                     width = apertures[aperture].bounds[2]  # round aperture
+                    line = LineString([(x, y)] + pts)
                     self.shapes.append((dark, line.buffer(width)))
             elif d == "2":
                 if region is not None:
@@ -260,7 +286,7 @@ class Gerber:
         """Board outline layer (Edge.Cuts), its lines are the shape"""
         if self.function:
             return self.function.startswith("Profile")
-        return bool(self.lines) and len(self.lines) == len(self.shapes)
+        return bool(self.draws) and len(self.draws) == len(self.shapes)
 
     # ----------------------------------------------------------------------
     def image(self):
@@ -282,14 +308,48 @@ class Gerber:
         return result
 
     # ----------------------------------------------------------------------
-    def outline(self):
-        """Closed polygons formed by the drawn lines and the remaining
-        open lines"""
-        merged = linemerge(MultiLineString(self.lines))
-        polygons = list(polygonize(merged))
-        lines = list(getattr(merged, "geoms", [merged]))
-        lines = [ln for ln in lines if not ln.is_closed]
-        return polygons, lines
+    def contours(self, tol=1e-6):
+        """The drawn lines and arcs joined into Contours, whatever order
+        and direction they were drawn in"""
+        def near(a, b):
+            return abs(a[0] - b[0]) <= tol and abs(a[1] - b[1]) <= tol
+
+        chains = []
+        todo = [d for d in self.draws if d.start != d.end or d.center]
+        while todo:
+            chain = [todo.pop(0)]
+            while not near(chain[0].start, chain[-1].end):
+                for k, draw in enumerate(todo):
+                    if near(draw.start, chain[-1].end):
+                        chain.append(todo.pop(k))
+                    elif near(draw.end, chain[-1].end):
+                        chain.append(todo.pop(k).reversed())
+                    elif near(draw.end, chain[0].start):
+                        chain.insert(0, todo.pop(k))
+                    elif near(draw.start, chain[0].start):
+                        chain.insert(0, todo.pop(k).reversed())
+                    else:
+                        continue
+                    break
+                else:
+                    break  # nothing joins, an open contour
+            chains.append(chain)
+
+        def polygon(chain):  # arcs as chords, to tell what is inside what
+            points = [chain[0].start]
+            for draw in chain:
+                points += draw.points()
+            return Polygon(points).buffer(0)
+
+        areas = {i: polygon(chain) for i, chain in enumerate(chains)
+                 if near(chain[0].start, chain[-1].end)}
+
+        def hole(i):  # inside an odd number of the other closed contours
+            return sum(area.contains(areas[i])
+                       for j, area in areas.items() if j != i) % 2 == 1
+
+        return [Contour(chain, i in areas, i in areas and hole(i))
+                for i, chain in enumerate(chains)]
 
 
 # -----------------------------------------------------------------------------

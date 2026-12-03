@@ -2,7 +2,7 @@
 
 Copper: merged copper outlines as a disabled reference block and,
         with a tool diameter set, the isolation paths around them.
-Outline: the board outline drawn in the layer.
+Outline: the board outline drawn in the layer, its arcs kept as arcs.
 """
 
 import os
@@ -12,6 +12,45 @@ from bmath import Vector
 from bpath import Path, Segment
 from CNC import CNC
 from fileformats import FileFormat, FormatError, framed
+
+def point(xy, scale):
+    return Vector(xy[0] * scale, xy[1] * scale)
+
+
+def polygonPaths(polygons, label, scale):
+    """Paths of the rings of shapely polygons, outside CW, holes CCW
+    (conventional milling as in DXF import)"""
+    for polygon in polygons:
+        for ring, direction in [(polygon.exterior, 1),
+                                *((hole, -1) for hole in polygon.interiors)]:
+            path = Path(label)
+            points = [point(xy, scale) for xy in ring.coords]
+            path.extend(Segment(Segment.LINE, A, B)
+                        for A, B in zip(points, points[1:]) if A != B)
+            if path:
+                path.directionSet(direction)
+                yield path
+
+
+def contourPath(contour, label, scale):
+    """Path of a gerber.Contour, its arcs as arcs, a full circle in two
+    halves; closed: outside CW, a cutout CCW"""
+    path = Path(label)
+    for draw in contour.draws:
+        A, B = point(draw.start, scale), point(draw.end, scale)
+        if draw.center is None:
+            path.append(Segment(Segment.LINE, A, B))
+            continue
+        C = point(draw.center, scale)
+        kind = Segment.CW if draw.cw else Segment.CCW
+        if A == B:
+            M = 2 * C - A
+            path.append(Segment(kind, A, M, C))
+            A = M
+        path.append(Segment(kind, A, B, C))
+    if contour.closed:
+        path.directionSet(-1 if contour.hole else 1)
+    return path
 
 
 class GerberFormat(FileFormat):
@@ -33,36 +72,22 @@ class GerberFormat(FileFormat):
         gcode.filename = ""
         scale = 1.0 / 25.4 if CNC.inch else 1.0
 
-        def ringPath(ring, cw, label):
-            path = Path(label)
-            pts = [Vector(x * scale, y * scale) for x, y in ring.coords]
-            for A, B in zip(pts, pts[1:]):
-                if A != B:
-                    path.append(Segment(Segment.LINE, A, B))
-            if ring.is_closed and path:
-                path.directionSet(1 if cw else -1)
-            return path
-
-        def add(rings, label, enable=True):
-            paths = [p for ring, cw in rings if (p := ringPath(ring, cw, label))]
+        def add(paths, enable=True):
+            paths = [p for p in paths if p]
             if paths:
                 gcode.importPath(None, paths, enable=enable, multiblock=False)
 
-        def rings(polygons):
-            # outside CW, holes CCW (conventional milling as in DXF import)
-            for polygon in polygons:
-                yield polygon.exterior, True
-                yield from ((hole, False) for hole in polygon.interiors)
-
         with framed(gcode):
             if layer.isOutline():
-                polygons, lines = layer.outline()
-                add([*rings(polygons), *((line, True) for line in lines)],
-                    f"{name} outline")
+                label = f"{name} outline"
+                add(contourPath(c, label, scale) for c in layer.contours())
             else:
                 copper = layer.image()
-                add(rings(gerber.polygons(copper)), f"{name} copper", False)
+                add(polygonPaths(gerber.polygons(copper), f"{name} copper",
+                                 scale), enable=False)
                 diameter = CNC.vars["diameter"] / scale  # in mm
                 if diameter > 0.0:
-                    add(rings(gerber.polygons(copper.buffer(diameter / 2.0))),
-                        f"{name} isolation D{CNC.vars['diameter']:.4g}")
+                    add(polygonPaths(
+                        gerber.polygons(copper.buffer(diameter / 2.0)),
+                        f"{name} isolation D{CNC.vars['diameter']:.4g}",
+                        scale))

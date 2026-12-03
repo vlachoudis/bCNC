@@ -11,6 +11,7 @@ import fileformats  # noqa: E402
 import gerber  # noqa: E402
 from CNC import CNC  # noqa: E402
 from GCode import GCode  # noqa: E402
+from bpath import Segment  # noqa: E402
 
 # Copper layer in the format KiCad 10 writes (RoundRect macro as KiCad
 # defines it), with four separate pieces of copper:
@@ -131,11 +132,55 @@ class TestGerberReader(unittest.TestCase):
         layer = gerber.Gerber()
         layer.parse(OUTLINE)
         self.assertTrue(layer.isOutline())
-        polygons, lines = layer.outline()
-        self.assertEqual(len(polygons), 1)
-        self.assertEqual(lines, [])
-        self.assertAlmostEqual(polygons[0].area, 800 - (4 - math.pi),
-                               delta=0.01)
+        contours = layer.contours()
+        self.assertEqual(len(contours), 1)
+        board = contours[0]
+        self.assertTrue(board.closed)
+        self.assertFalse(board.hole)
+        self.assertEqual(len(board.draws), 5)  # the corner is one arc
+        arcs = [d for d in board.draws if d.center is not None]
+        self.assertEqual(arcs, [gerber.Draw((40.0, 18.0), (38.0, 20.0),
+                                            (38.0, 18.0), False)])
+
+    def test_outline_chaining_and_cutouts(self):
+        # a square drawn out of order and partly backwards, a square
+        # cutout, a round cutout as one full circle G02, an open line
+        layer = gerber.Gerber()
+        layer.parse("""%FSLAX46Y46*%
+%MOMM*%
+%ADD10C,0.1*%
+D10*
+G01*
+X0Y0D02*
+X30000000Y0D01*
+X30000000Y30000000D02*
+X0Y30000000D01*
+X30000000Y0D02*
+X30000000Y30000000D01*
+X0Y0D02*
+X0Y30000000D01*
+X5000000Y5000000D02*
+X10000000Y5000000D01*
+X10000000Y10000000D01*
+X5000000Y10000000D01*
+X5000000Y5000000D01*
+G75*
+X25000000Y20000000D02*
+G02X25000000Y20000000I-3000000J0D01*
+G01*
+X40000000Y0D02*
+X40000000Y30000000D01*
+M02*
+""")
+        found = sorted((len(c.draws), c.closed, c.hole)
+                       for c in layer.contours())
+        self.assertEqual(found, [(1, False, False),  # open line
+                                 (1, True, True),  # round cutout
+                                 (4, True, False),  # board
+                                 (4, True, True)])  # square cutout
+        for contour in layer.contours():
+            for a, b in zip(contour.draws, contour.draws[1:]):
+                self.assertEqual(a.end, b.start)  # joined end to start
 
     def test_unsupported(self):
         layer = gerber.Gerber()
@@ -181,6 +226,25 @@ class TestImportGerber(unittest.TestCase):
         names = [b.name() for b in gcode.blocks]
         self.assertIn("board-F_Cu copper", names)
         self.assertFalse(any("isolation" in n for n in names))
+
+    def test_outline_arcs_and_directions(self):
+        CNC.inch = False
+        gcode = GCode()
+        self.load(gcode, self.write("cut-Edge_Cuts.gm1", OUTLINE.replace(
+            "M02*", "G75*\nX20000000Y10000000D02*\n"
+                    "G02X20000000Y10000000I-3000000J0D01*\nM02*")))
+        block = [i for i, b in enumerate(gcode.blocks)
+                 if b.name() == "cut-Edge_Cuts outline"][0]
+        board, hole = gcode.toPath(block)
+        self.assertEqual(board.direction(), 1)  # outside CW
+        self.assertEqual(hole.direction(), -1)  # cutout CCW
+        self.assertEqual([s.type for s in hole],
+                         [Segment.CCW, Segment.CCW])  # circle, 2 halves
+        xmin, ymin, xmax, ymax = hole.bbox()
+        self.assertAlmostEqual(xmax - xmin, 6.0, places=3)
+        self.assertEqual(sum(1 for s in board if s.type != Segment.LINE), 1)
+        lines = "\n".join(gcode.blocks[block])
+        self.assertIn("g2 x40 y18 i0 j-2", lines)
 
     def test_outline_inch(self):
         CNC.inch = True
