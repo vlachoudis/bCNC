@@ -1,4 +1,5 @@
 import unittest
+from unittest import mock
 
 import os
 import sys
@@ -160,3 +161,25 @@ class TestGRBL1(unittest.TestCase):
         self.assertEqual(self.sender.gcode.probe.points, [])
         self.assertEqual(CNC.vars["prbx"], 7.0)
         self.assertEqual(CNC.vars["prbz"], 7.0)
+
+    def test_purge_restores_modes(self):
+        # After the reset the feed is 0, so a restore line with G38.2 or G1
+        # fails with error:22 and loses the WCS and units too (#1208)
+        self.controller.parseBracketSquare(
+            "[GC:G38.2 G55 G18 G20 G91 G94 M5 M9 T0 F0 S0]")
+        CNC.vars["TLO"] = 1.5
+
+        class Serial:
+            def flush(self):
+                pass
+
+        self.sender.serial = Serial()
+        for name in ("stopProbe", "runEnded"):
+            setattr(self.sender, name, lambda: None)
+        self.sender.unlock = lambda clearAlarm=True: None
+        with mock.patch("time.sleep"):
+            self.controller.purgeController()
+        self.assertIn("G55 G18 G20 G91 G94", self.sender.written)
+        self.assertIn("G43.1Z1.5", self.sender.written)
+        for line in self.sender.written:
+            self.assertNotIn("G38", str(line))

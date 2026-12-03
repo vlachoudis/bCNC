@@ -216,8 +216,7 @@ class Controller(_GenericController):
         self.master.serial_write(b"!\004\n")
         self.master.serial.flush()
         time.sleep(1)
-        # remember and send all G commands
-        G = " ".join([x for x in CNC.vars["G"] if x[0] == "G" and x != "G43.1"])  # remember $G
+        G = self.restoreModes()  # remember $G
         TLO = CNC.vars["TLO"]
         self.softReset(False)  # reset controller
         self.purgeControllerExtra()

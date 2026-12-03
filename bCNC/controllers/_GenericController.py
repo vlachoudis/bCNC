@@ -4,7 +4,7 @@
 import re
 import time
 
-from CNC import CNC, WCS
+from CNC import CNC, MODAL_MODES, WCS
 
 import Utils
 
@@ -218,6 +218,21 @@ class _GenericController:
             self.master.feedHold()
 
     # ----------------------------------------------------------------------
+    # G modes from $G to send again after the reset of purgeController().
+    # Not the motion mode: after the reset the feed is 0, so an explicit
+    # G1/G2/G3/G38.x fails with error:22 and the controller rejects the
+    # whole line, WCS and units included (#1208). Not G43.1 either, TLO
+    # is restored on its own.
+    # ----------------------------------------------------------------------
+    RESTORE_MODES = ("WCS", "plane", "units", "distance", "feedmode")
+
+    def restoreModes(self):
+        return " ".join(
+            g for g in CNC.vars["G"]
+            if MODAL_MODES.get(g) in self.RESTORE_MODES
+        )
+
+    # ----------------------------------------------------------------------
     # Purge the buffer of the controller. Unfortunately we have to perform
     # a reset to clear the buffer of the controller
     # ---------------------------------------------------------------------
@@ -225,8 +240,7 @@ class _GenericController:
         self.master.serial_write(b"!")
         self.master.serial.flush()
         time.sleep(1)
-        # remember and send all G commands
-        G = " ".join([x for x in CNC.vars["G"] if x and x[0] == "G"])  # remember $G
+        G = self.restoreModes()  # remember $G
         TLO = CNC.vars["TLO"]
         self.softReset(False)  # reset controller
         self.purgeControllerExtra()
