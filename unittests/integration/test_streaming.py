@@ -215,6 +215,35 @@ class RunErrorTest(SimulatorTestCase):
         self.assertTrue(self.start(["G21", "M100"]), "run did not end")
         self.assertEqual(self.s.errors[0], "error:20")
 
+    def test_scan_margins_beyond_travel(self):
+        # #1260: Scan margins (with no G-code loaded) of an autolevel area
+        # beyond the machine travel: soft limit, a critical alarm GRBL only
+        # leaves with a reset. bCNC stayed "running" and nothing helped.
+        self.connect()
+        self.assertEqual(self.s.gcode.blocks, [])
+        probe = self.s.gcode.probe
+        probe.xmin, probe.xmax, probe.ymin, probe.ymax = 0, 2000, 0, 10
+        self.s.runLines(probe.scanMargins())  # what Scan margins runs
+        self.assertTrue(self.s.waitFor(lambda: not self.s.running, 10),
+                        "run did not end")
+        self.assertEqual(CNC.vars["state"], "ALARM:2")
+
+        self.s.mcontrol.softReset()  # Reset, then Unlock
+        self.s.waitFor(lambda: False, 1)
+        self.s.mcontrol.unlock()
+        self.s.mcontrol.viewStatusReport()
+        self.assertTrue(
+            self.s.waitFor(lambda: CNC.vars["state"] == "Idle", 5),
+            CNC.vars["state"])
+
+        probe.xmax = 10  # and a scan inside of the travel works again
+        self.s.runLines(probe.scanMargins())
+        self.assertTrue(self.s.waitFor(lambda: not self.s.running, 10))
+        self.s.mcontrol.viewStatusReport()
+        self.assertTrue(
+            self.s.waitFor(lambda: CNC.vars["state"] == "Idle", 5),
+            CNC.vars["state"])
+
 
 # What a user does every day: open a program, start it, pause, resume,
 # stop, jog. Against the default fake controller, or GRBL_SIM.

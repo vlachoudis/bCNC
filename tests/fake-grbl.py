@@ -12,6 +12,8 @@ state. Not a real simulator (see GRBL_SIM in the tests for that):
   state to G0 G54 G17 G21 G90 G94
 - $G, $#, $J=, $X, $H; G10 L2/L20 sets work offsets, G43.1 is accepted
 - G38.x fails with ALARM:5 (probe fail), M100 answers error:20
+- soft limits at +-TRAVEL mm: a move beyond gives ALARM:2, a critical
+  alarm (nothing but a reset is accepted, then $X), a jog error:15
 - everything is in mm internally, positions are reported in mm
 """
 import math
@@ -25,6 +27,7 @@ from collections import deque
 SPEEDUP = 10.0  # moves are this many times faster than the feed says
 RAPID = 3000.0  # mm/min of G0 and G53 moves
 PLANNER = 15  # planner blocks, including the one executing
+TRAVEL = 1000.0  # mm, soft limits of every axis in machine coordinates
 WORDPAT = re.compile(r"([A-Z])([-+]?[\d.]+)")
 
 pos = [0.0, 0.0, 0.0]  # machine position
@@ -35,6 +38,7 @@ current = None  # move being executed: [target, seconds left]
 rx = deque()  # received lines not yet planned
 state = "Idle"
 alarm = False
+critical = False  # critical alarm: wait for a reset, ignore all lines
 modes = {}
 
 
@@ -81,6 +85,21 @@ def target(words, relative, machine=False):
     return new
 
 
+def beyond_travel(move):
+    return any(abs(v) > TRAVEL for v in move)
+
+
+def soft_limit():
+    """GRBL stops, resets and waits for a reset of the user"""
+    global alarm, critical, current, state
+    planner.clear()
+    current = None
+    alarm = critical = True
+    state = "Alarm"
+    say("ALARM:2")
+    say("[MSG:Reset to continue]")
+
+
 def plan(move, rate):
     """Add a move at rate mm/min to the planner"""
     distance = math.dist(end_of_planner(), move)
@@ -117,7 +136,10 @@ def execute_line(line):
         words = dict((a, float(v)) for a, v in WORDPAT.findall(line[3:]))
         relative = "G91" in line or (
             "G90" not in line and modes["distance"] == 91)
-        plan(target(words, relative, "G53" in line), words.get("F", RAPID))
+        move = target(words, relative, "G53" in line)
+        if beyond_travel(move):
+            return "error:15"  # jog target exceeds machine travel
+        plan(move, words.get("F", RAPID))
         state = "Jog"
         return "ok"
     if line == "$H":
@@ -197,8 +219,12 @@ def execute_line(line):
         rapid = modes["motion"] == 0 or machine
         if not rapid and modes["f"] == 0:
             return "error:22"  # feed rate undefined
-        plan(target(words, modes["distance"] == 91 and not machine,
-                    machine), RAPID if rapid else modes["f"])
+        move = target(words, modes["distance"] == 91 and not machine,
+                      machine)
+        if beyond_travel(move):
+            soft_limit()
+            return None  # no response, GRBL waits for a reset
+        plan(move, RAPID if rapid else modes["f"])
     else:
         return "ok"
     if state == "Idle":
@@ -207,7 +233,7 @@ def execute_line(line):
 
 
 def realtime(c):
-    global state, alarm, current
+    global state, alarm, current, critical
     if c == b"?":
         status()
     elif c == b"!":
@@ -227,6 +253,7 @@ def realtime(c):
             say("ALARM:3")
         planner.clear()
         current = None
+        critical = False
         rx.clear()
         reset_modes()
         state = "Alarm" if alarm else "Idle"
@@ -279,8 +306,11 @@ def main():
                 else:
                     line += c
         # plan received lines while there is room (GRBL waits otherwise)
-        while rx and len(planner) + (current is not None) < PLANNER:
-            say(execute_line(rx.popleft()))
+        while (rx and not critical
+               and len(planner) + (current is not None) < PLANNER):
+            response = execute_line(rx.popleft())
+            if response is not None:
+                say(response)
         now = time.monotonic()
         execute(now - last)
         last = now
