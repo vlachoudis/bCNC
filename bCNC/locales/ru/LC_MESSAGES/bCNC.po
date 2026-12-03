@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 17:18+0100\n"
+"POT-Creation-Date: 2026-12-03 17:40+0100\n"
 "PO-Revision-Date: 2023-11-23 12:17+0300\n"
 "Last-Translator: Sergey Kazorin <translation-team@basealt.ru>\n"
 "Language-Team: Russian <kde-russian@lists.kde.ru>\n"
@@ -493,7 +493,7 @@ msgstr ""
 msgid "Update"
 msgstr "Обновления"
 
-#: bCNC/CNCCanvas.py:4524 bCNC/ToolsPage.py:1086 bCNC/plugins/camProfile.py:116
+#: bCNC/CNCCanvas.py:4524 bCNC/ToolsPage.py:1082 bCNC/plugins/camProfile.py:116
 #: bCNC/plugins/endmilloffset.py:456 bCNC/plugins/Helical_Descent.py:82
 #: bCNC/plugins/pocket.py:86 bCNC/plugins/stlSlicer.py:688
 #: bCNC/plugins/trochoidal_3D.py:48 bCNC/plugins/trochoidPath.py:234
@@ -653,8 +653,8 @@ msgid ""
 "{}"
 msgstr ""
 
-#: bCNC/CNCList.py:97 bCNC/EditorPage.py:64 bCNC/plugins/box.py:386
-msgid "Cut"
+#: bCNC/CNCList.py:97 bCNC/EditorPage.py:64
+msgid "Clip"
 msgstr "Вырезать"
 
 #: bCNC/CNCList.py:98 bCNC/EditorPage.py:80
@@ -666,16 +666,16 @@ msgid "Paste"
 msgstr "Вставка"
 
 #: bCNC/CNCList.py:101 bCNC/EditorPage.py:244 bCNC/ProbePage.py:701
-#: bCNC/ToolsPage.py:1121
+#: bCNC/ToolsPage.py:1117
 msgid "Add"
 msgstr "Добавить"
 
-#: bCNC/CNCList.py:102 bCNC/EditorPage.py:262 bCNC/ToolsPage.py:1138
+#: bCNC/CNCList.py:102 bCNC/EditorPage.py:262 bCNC/ToolsPage.py:1134
 msgid "Clone"
 msgstr "Клон"
 
 #: bCNC/CNCList.py:103 bCNC/EditorPage.py:278 bCNC/ProbePage.py:749
-#: bCNC/ToolsPage.py:1155
+#: bCNC/ToolsPage.py:1151
 msgid "Delete"
 msgstr "Удалить"
 
@@ -1835,7 +1835,7 @@ msgstr "Простая проверка поверхности по направ
 msgid "Autolevel Z surface"
 msgstr "Автоуровень поверхности Z"
 
-#: bCNC/ProbePage.py:148 bCNC/ProbePage.py:1657 bCNC/ToolsPage.py:1336
+#: bCNC/ProbePage.py:148 bCNC/ProbePage.py:1657 bCNC/ToolsPage.py:1332
 msgid "Camera"
 msgstr "Камера"
 
@@ -2758,7 +2758,7 @@ msgid "Connection init string"
 msgstr "Подключать при запуске"
 
 #: bCNC/ToolsPage.py:742 bCNC/ToolsPage.py:769 bCNC/ToolsPage.py:799
-#: bCNC/ToolsPage.py:1433 bCNC/lib/bFileDialog.py:303 bCNC/plugins/arcfit.py:31
+#: bCNC/ToolsPage.py:1429 bCNC/lib/bFileDialog.py:303 bCNC/plugins/arcfit.py:31
 #: bCNC/plugins/bowl.py:112 bCNC/plugins/box.py:376
 #: bCNC/plugins/camProfile.py:111 bCNC/plugins/center.py:35
 #: bCNC/plugins/cut.py:334 bCNC/plugins/difference.py:39
@@ -2804,7 +2804,7 @@ msgstr "Тип"
 msgid "Shape"
 msgstr "Форма"
 
-#: bCNC/ToolsPage.py:773 bCNC/ToolsPage.py:801 bCNC/ToolsPage.py:1070
+#: bCNC/ToolsPage.py:773 bCNC/ToolsPage.py:801 bCNC/ToolsPage.py:1066
 msgid "Material"
 msgstr "Материал"
 
@@ -2996,116 +2996,116 @@ msgstr "$141 Отход в безопасное положение по оси Y
 msgid "$142 Z homing pull-off [mm]"
 msgstr "$142 Отход в безопасное положение по оси Z [мм]"
 
-#: bCNC/ToolsPage.py:1046
+#: bCNC/ToolsPage.py:1042
 msgid "Database"
 msgstr "База данных"
 
-#: bCNC/ToolsPage.py:1054
+#: bCNC/ToolsPage.py:1050
 msgid "Stock"
 msgstr "Заготовка"
 
-#: bCNC/ToolsPage.py:1062
+#: bCNC/ToolsPage.py:1058
 msgid "Stock material currently on machine"
 msgstr "Заготовка в данный момент на станке"
 
-#: bCNC/ToolsPage.py:1078
+#: bCNC/ToolsPage.py:1074
 msgid "Editable database of material properties"
 msgstr "Редактируемая база свойств материалов"
 
-#: bCNC/ToolsPage.py:1094
+#: bCNC/ToolsPage.py:1090
 msgid "Editable database of EndMills properties"
 msgstr "Редактируемая база свойств фрез"
 
-#: bCNC/ToolsPage.py:1104
+#: bCNC/ToolsPage.py:1100
 msgid "Rename"
 msgstr "Переименовать"
 
-#: bCNC/ToolsPage.py:1110
+#: bCNC/ToolsPage.py:1106
 msgid "Edit name of current operation/object"
 msgstr "Редактировать название текущей операции/объекта"
 
-#: bCNC/ToolsPage.py:1127
+#: bCNC/ToolsPage.py:1123
 msgid "Add a new operation/object"
 msgstr "Добавить новую операцию/объект"
 
-#: bCNC/ToolsPage.py:1144
+#: bCNC/ToolsPage.py:1140
 msgid "Clone selected operation/object"
 msgstr "Клонировать выделенную операцию/объект"
 
-#: bCNC/ToolsPage.py:1161
+#: bCNC/ToolsPage.py:1157
 msgid "Delete selected operation/object"
 msgstr "Удалить выделенную операцию/объект"
 
-#: bCNC/ToolsPage.py:1175 bCNC/ToolsPage.py:1554
+#: bCNC/ToolsPage.py:1171 bCNC/ToolsPage.py:1550
 msgid "CAM"
 msgstr "CAM"
 
-#: bCNC/ToolsPage.py:1261 bCNC/ToolsPage.py:1287
+#: bCNC/ToolsPage.py:1257 bCNC/ToolsPage.py:1283
 msgid "Config"
 msgstr "Конфигурация"
 
-#: bCNC/ToolsPage.py:1276
+#: bCNC/ToolsPage.py:1272
 msgid "Change program language restart is required"
 msgstr "Изменить язык программы. Потребуется перезапуск"
 
-#: bCNC/ToolsPage.py:1295
+#: bCNC/ToolsPage.py:1291
 msgid "Machine configuration for bCNC"
 msgstr "Настройки станка для bCNC"
 
-#: bCNC/ToolsPage.py:1303
+#: bCNC/ToolsPage.py:1299
 msgid "Shortcuts"
 msgstr "Сочетания клавиш"
 
-#: bCNC/ToolsPage.py:1311
+#: bCNC/ToolsPage.py:1307
 msgid "Shortcuts configuration"
 msgstr "Настройка сочетаний клавиш"
 
-#: bCNC/ToolsPage.py:1320
+#: bCNC/ToolsPage.py:1316
 msgid "Controller"
 msgstr "Контроллер:"
 
-#: bCNC/ToolsPage.py:1328
+#: bCNC/ToolsPage.py:1324
 msgid "Controller (GRBL) configuration"
 msgstr "Настройка контроллера (GRBL)"
 
-#: bCNC/ToolsPage.py:1344
+#: bCNC/ToolsPage.py:1340
 msgid "Camera Configuration"
 msgstr "Настройка камеры"
 
-#: bCNC/ToolsPage.py:1363
+#: bCNC/ToolsPage.py:1359
 msgid "Language change"
 msgstr "Изменение языка"
 
-#: bCNC/ToolsPage.py:1364
+#: bCNC/ToolsPage.py:1360
 msgid "Please restart the program."
 msgstr "Перезапустите программу."
 
-#: bCNC/ToolsPage.py:1373
+#: bCNC/ToolsPage.py:1369
 msgid "User File"
 msgstr "Файл пользователя"
 
-#: bCNC/ToolsPage.py:1379
+#: bCNC/ToolsPage.py:1375
 msgid "Events"
 msgstr "События"
 
-#: bCNC/ToolsPage.py:1386
+#: bCNC/ToolsPage.py:1382
 #, fuzzy
 msgid "Canvas colors"
 msgstr "Цвета"
 
-#: bCNC/ToolsPage.py:1393
+#: bCNC/ToolsPage.py:1389
 msgid "Fonts"
 msgstr "Шрифты"
 
-#: bCNC/ToolsPage.py:1419
+#: bCNC/ToolsPage.py:1415
 msgid "Execute"
 msgstr "Выполнить"
 
-#: bCNC/ToolsPage.py:1433
+#: bCNC/ToolsPage.py:1429
 msgid "Value"
 msgstr "Значение"
 
-#: bCNC/ToolsPage.py:1553
+#: bCNC/ToolsPage.py:1549
 msgid "GCode manipulation tools and user plugins"
 msgstr "Инструменты для работы с g-кодом и пользовательские модули"
 
@@ -3966,6 +3966,10 @@ msgstr "Профиль"
 #: bCNC/plugins/trochoidal_3D.py:76 bCNC/plugins/trochoidPath.py:243
 msgid "Overcut"
 msgstr "Подрезка"
+
+#: bCNC/plugins/box.py:386
+msgid "Cut"
+msgstr "Вырезать"
 
 #: bCNC/plugins/box.py:387
 msgid "Include Top Cover"
@@ -6305,9 +6309,6 @@ msgstr "Создано: Зигзаг"
 #~ "отключения с помощью данного параметра. Ошибку необходимо исправить, "
 #~ "после чего данный параметр подлежит удалению."
 
-#~| msgid ""
-#~| "There was an error sending the report\n"
-#~| "Code={} {}"
 #~ msgid ""
 #~ "There was an error sending the report\n"
 #~ "Code={} {}"
@@ -6339,7 +6340,6 @@ msgstr "Создано: Зигзаг"
 #~ msgid "Send report"
 #~ msgstr "Отправить отчет"
 
-#~| msgid "The following report is about to be send to the author of {}"
 #~ msgid "The following report is about to be send to the author of {}"
 #~ msgstr "Следующий отчет будет отправлен автору {}"
 

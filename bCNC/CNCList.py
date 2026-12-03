@@ -94,7 +94,7 @@ class CNCListbox(Listbox):
 
         menu = Menu(self, tearoff=0)
         for item in (
-            (_("Cut"), "cut", self.cut),
+            (_("Clip"), "cut", self.cut),
             (_("Copy"), "copy", self.copy),
             (_("Paste"), "paste", self.paste),
             None,

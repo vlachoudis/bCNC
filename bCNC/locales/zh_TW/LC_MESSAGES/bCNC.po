@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: bCNC Traditional chinese\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 17:18+0100\n"
+"POT-Creation-Date: 2026-12-03 17:40+0100\n"
 "PO-Revision-Date: 2022-07-19 20:35+0200\n"
 "Last-Translator: E2D <engineer2designer@gmail.com>\n"
 "Language-Team: E2D <engineer2designer@gmail.com>\n"
@@ -494,7 +494,7 @@ msgstr "相對於 G-code 範圍"
 msgid "Update"
 msgstr "更新"
 
-#: bCNC/CNCCanvas.py:4524 bCNC/ToolsPage.py:1086 bCNC/plugins/camProfile.py:116
+#: bCNC/CNCCanvas.py:4524 bCNC/ToolsPage.py:1082 bCNC/plugins/camProfile.py:116
 #: bCNC/plugins/endmilloffset.py:456 bCNC/plugins/Helical_Descent.py:82
 #: bCNC/plugins/pocket.py:86 bCNC/plugins/stlSlicer.py:688
 #: bCNC/plugins/trochoidal_3D.py:48 bCNC/plugins/trochoidPath.py:234
@@ -662,9 +662,9 @@ msgstr ""
 "\n"
 "{}"
 
-#: bCNC/CNCList.py:97 bCNC/EditorPage.py:64 bCNC/plugins/box.py:386
-msgid "Cut"
-msgstr "切割"
+#: bCNC/CNCList.py:97 bCNC/EditorPage.py:64
+msgid "Clip"
+msgstr "剪下"
 
 #: bCNC/CNCList.py:98 bCNC/EditorPage.py:80
 msgid "Copy"
@@ -675,16 +675,16 @@ msgid "Paste"
 msgstr "貼上"
 
 #: bCNC/CNCList.py:101 bCNC/EditorPage.py:244 bCNC/ProbePage.py:701
-#: bCNC/ToolsPage.py:1121
+#: bCNC/ToolsPage.py:1117
 msgid "Add"
 msgstr "追加"
 
-#: bCNC/CNCList.py:102 bCNC/EditorPage.py:262 bCNC/ToolsPage.py:1138
+#: bCNC/CNCList.py:102 bCNC/EditorPage.py:262 bCNC/ToolsPage.py:1134
 msgid "Clone"
 msgstr "複製"
 
 #: bCNC/CNCList.py:103 bCNC/EditorPage.py:278 bCNC/ProbePage.py:749
-#: bCNC/ToolsPage.py:1155
+#: bCNC/ToolsPage.py:1151
 msgid "Delete"
 msgstr "刪除"
 
@@ -1867,7 +1867,7 @@ msgstr "沿著一個方向簡單探測"
 msgid "Autolevel Z surface"
 msgstr "自動水平在Z表面"
 
-#: bCNC/ProbePage.py:148 bCNC/ProbePage.py:1657 bCNC/ToolsPage.py:1336
+#: bCNC/ProbePage.py:148 bCNC/ProbePage.py:1657 bCNC/ToolsPage.py:1332
 msgid "Camera"
 msgstr "相機"
 
@@ -2798,7 +2798,7 @@ msgid "Connection init string"
 msgstr "啟動時連接"
 
 #: bCNC/ToolsPage.py:742 bCNC/ToolsPage.py:769 bCNC/ToolsPage.py:799
-#: bCNC/ToolsPage.py:1433 bCNC/lib/bFileDialog.py:303 bCNC/plugins/arcfit.py:31
+#: bCNC/ToolsPage.py:1429 bCNC/lib/bFileDialog.py:303 bCNC/plugins/arcfit.py:31
 #: bCNC/plugins/bowl.py:112 bCNC/plugins/box.py:376
 #: bCNC/plugins/camProfile.py:111 bCNC/plugins/center.py:35
 #: bCNC/plugins/cut.py:334 bCNC/plugins/difference.py:39
@@ -2844,7 +2844,7 @@ msgstr "類型"
 msgid "Shape"
 msgstr "形狀"
 
-#: bCNC/ToolsPage.py:773 bCNC/ToolsPage.py:801 bCNC/ToolsPage.py:1070
+#: bCNC/ToolsPage.py:773 bCNC/ToolsPage.py:801 bCNC/ToolsPage.py:1066
 msgid "Material"
 msgstr "素材"
 
@@ -3036,116 +3036,116 @@ msgstr "$141 Y 歸位拉開距離 [mm]"
 msgid "$142 Z homing pull-off [mm]"
 msgstr "$142 Z 歸位拉開距離 [mm]"
 
-#: bCNC/ToolsPage.py:1046
+#: bCNC/ToolsPage.py:1042
 msgid "Database"
 msgstr "資料庫"
 
-#: bCNC/ToolsPage.py:1054
+#: bCNC/ToolsPage.py:1050
 msgid "Stock"
 msgstr "物料"
 
-#: bCNC/ToolsPage.py:1062
+#: bCNC/ToolsPage.py:1058
 msgid "Stock material currently on machine"
 msgstr "目前在機器上的物料"
 
-#: bCNC/ToolsPage.py:1078
+#: bCNC/ToolsPage.py:1074
 msgid "Editable database of material properties"
 msgstr "材料屬性設置"
 
-#: bCNC/ToolsPage.py:1094
+#: bCNC/ToolsPage.py:1090
 msgid "Editable database of EndMills properties"
 msgstr "銑刀屬性設置"
 
-#: bCNC/ToolsPage.py:1104
+#: bCNC/ToolsPage.py:1100
 msgid "Rename"
 msgstr "改名"
 
-#: bCNC/ToolsPage.py:1110
+#: bCNC/ToolsPage.py:1106
 msgid "Edit name of current operation/object"
 msgstr "編輯當前操作/對象的名稱"
 
-#: bCNC/ToolsPage.py:1127
+#: bCNC/ToolsPage.py:1123
 msgid "Add a new operation/object"
 msgstr "添加新操作/物件"
 
-#: bCNC/ToolsPage.py:1144
+#: bCNC/ToolsPage.py:1140
 msgid "Clone selected operation/object"
 msgstr "複製選定的操作/物件"
 
-#: bCNC/ToolsPage.py:1161
+#: bCNC/ToolsPage.py:1157
 msgid "Delete selected operation/object"
 msgstr "刪除選定的操作/物件"
 
-#: bCNC/ToolsPage.py:1175 bCNC/ToolsPage.py:1554
+#: bCNC/ToolsPage.py:1171 bCNC/ToolsPage.py:1550
 msgid "CAM"
 msgstr "CAM"
 
-#: bCNC/ToolsPage.py:1261 bCNC/ToolsPage.py:1287
+#: bCNC/ToolsPage.py:1257 bCNC/ToolsPage.py:1283
 msgid "Config"
 msgstr "配置"
 
-#: bCNC/ToolsPage.py:1276
+#: bCNC/ToolsPage.py:1272
 msgid "Change program language restart is required"
 msgstr "變更語言需要重新啟動"
 
-#: bCNC/ToolsPage.py:1295
+#: bCNC/ToolsPage.py:1291
 msgid "Machine configuration for bCNC"
 msgstr "配置bCNC設備"
 
-#: bCNC/ToolsPage.py:1303
+#: bCNC/ToolsPage.py:1299
 msgid "Shortcuts"
 msgstr "快捷鍵"
 
-#: bCNC/ToolsPage.py:1311
+#: bCNC/ToolsPage.py:1307
 msgid "Shortcuts configuration"
 msgstr "快捷鍵設定"
 
-#: bCNC/ToolsPage.py:1320
+#: bCNC/ToolsPage.py:1316
 msgid "Controller"
 msgstr "控制器"
 
-#: bCNC/ToolsPage.py:1328
+#: bCNC/ToolsPage.py:1324
 msgid "Controller (GRBL) configuration"
 msgstr "控制器 (GRBL) 設定"
 
-#: bCNC/ToolsPage.py:1344
+#: bCNC/ToolsPage.py:1340
 msgid "Camera Configuration"
 msgstr "相機配置"
 
-#: bCNC/ToolsPage.py:1363
+#: bCNC/ToolsPage.py:1359
 msgid "Language change"
 msgstr "變更語言"
 
-#: bCNC/ToolsPage.py:1364
+#: bCNC/ToolsPage.py:1360
 msgid "Please restart the program."
 msgstr "請重新啟動軟體。"
 
-#: bCNC/ToolsPage.py:1373
+#: bCNC/ToolsPage.py:1369
 msgid "User File"
 msgstr "用戶文件"
 
-#: bCNC/ToolsPage.py:1379
+#: bCNC/ToolsPage.py:1375
 msgid "Events"
 msgstr "事件"
 
-#: bCNC/ToolsPage.py:1386
+#: bCNC/ToolsPage.py:1382
 #, fuzzy
 msgid "Canvas colors"
 msgstr "顔色"
 
-#: bCNC/ToolsPage.py:1393
+#: bCNC/ToolsPage.py:1389
 msgid "Fonts"
 msgstr "字體"
 
-#: bCNC/ToolsPage.py:1419
+#: bCNC/ToolsPage.py:1415
 msgid "Execute"
 msgstr "執行"
 
-#: bCNC/ToolsPage.py:1433
+#: bCNC/ToolsPage.py:1429
 msgid "Value"
 msgstr "値"
 
-#: bCNC/ToolsPage.py:1553
+#: bCNC/ToolsPage.py:1549
 msgid "GCode manipulation tools and user plugins"
 msgstr "GCode 操作工具和用戶插件"
 
@@ -3934,6 +3934,10 @@ msgstr "輪廓"
 #: bCNC/plugins/trochoidal_3D.py:76 bCNC/plugins/trochoidPath.py:243
 msgid "Overcut"
 msgstr "過切"
+
+#: bCNC/plugins/box.py:386
+msgid "Cut"
+msgstr "切割"
 
 # machine translation, needs review
 #: bCNC/plugins/box.py:387

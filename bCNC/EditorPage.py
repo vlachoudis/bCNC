@@ -61,7 +61,7 @@ class ClipboardGroup(CNCRibbon.ButtonGroup):
             self,
             "<<Cut>>",
             image=Utils.icons["cut"],
-            text=_("Cut"),
+            text=_("Clip"),
             compound=LEFT,
             anchor=W,
             takefocus=FALSE,

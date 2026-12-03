@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 17:18+0100\n"
+"POT-Creation-Date: 2026-12-03 17:40+0100\n"
 "PO-Revision-Date: 2022-07-19 20:30+0200\n"
 "Last-Translator: @SteveMoto [GitHub]\n"
 "Language-Team: \n"
@@ -505,7 +505,7 @@ msgstr "Relatief t.o.v. G-code-grenzen"
 msgid "Update"
 msgstr "Updates"
 
-#: bCNC/CNCCanvas.py:4524 bCNC/ToolsPage.py:1086 bCNC/plugins/camProfile.py:116
+#: bCNC/CNCCanvas.py:4524 bCNC/ToolsPage.py:1082 bCNC/plugins/camProfile.py:116
 #: bCNC/plugins/endmilloffset.py:456 bCNC/plugins/Helical_Descent.py:82
 #: bCNC/plugins/pocket.py:86 bCNC/plugins/stlSlicer.py:688
 #: bCNC/plugins/trochoidal_3D.py:48 bCNC/plugins/trochoidPath.py:234
@@ -675,9 +675,9 @@ msgstr ""
 "\n"
 "{}"
 
-#: bCNC/CNCList.py:97 bCNC/EditorPage.py:64 bCNC/plugins/box.py:386
-msgid "Cut"
-msgstr "Knip"
+#: bCNC/CNCList.py:97 bCNC/EditorPage.py:64
+msgid "Clip"
+msgstr "Knippen"
 
 #: bCNC/CNCList.py:98 bCNC/EditorPage.py:80
 msgid "Copy"
@@ -688,16 +688,16 @@ msgid "Paste"
 msgstr "Plak"
 
 #: bCNC/CNCList.py:101 bCNC/EditorPage.py:244 bCNC/ProbePage.py:701
-#: bCNC/ToolsPage.py:1121
+#: bCNC/ToolsPage.py:1117
 msgid "Add"
 msgstr "Voeg toe"
 
-#: bCNC/CNCList.py:102 bCNC/EditorPage.py:262 bCNC/ToolsPage.py:1138
+#: bCNC/CNCList.py:102 bCNC/EditorPage.py:262 bCNC/ToolsPage.py:1134
 msgid "Clone"
 msgstr "Kloon"
 
 #: bCNC/CNCList.py:103 bCNC/EditorPage.py:278 bCNC/ProbePage.py:749
-#: bCNC/ToolsPage.py:1155
+#: bCNC/ToolsPage.py:1151
 msgid "Delete"
 msgstr "Verwijder"
 
@@ -1922,7 +1922,7 @@ msgstr "Simpel sonderen langs een richting"
 msgid "Autolevel Z surface"
 msgstr "Autolevel Z vlak"
 
-#: bCNC/ProbePage.py:148 bCNC/ProbePage.py:1657 bCNC/ToolsPage.py:1336
+#: bCNC/ProbePage.py:148 bCNC/ProbePage.py:1657 bCNC/ToolsPage.py:1332
 msgid "Camera"
 msgstr "Camera"
 
@@ -2893,7 +2893,7 @@ msgid "Connection init string"
 msgstr "Verbind bij opstarten"
 
 #: bCNC/ToolsPage.py:742 bCNC/ToolsPage.py:769 bCNC/ToolsPage.py:799
-#: bCNC/ToolsPage.py:1433 bCNC/lib/bFileDialog.py:303 bCNC/plugins/arcfit.py:31
+#: bCNC/ToolsPage.py:1429 bCNC/lib/bFileDialog.py:303 bCNC/plugins/arcfit.py:31
 #: bCNC/plugins/bowl.py:112 bCNC/plugins/box.py:376
 #: bCNC/plugins/camProfile.py:111 bCNC/plugins/center.py:35
 #: bCNC/plugins/cut.py:334 bCNC/plugins/difference.py:39
@@ -2941,7 +2941,7 @@ msgstr "Type"
 msgid "Shape"
 msgstr "Vorm"
 
-#: bCNC/ToolsPage.py:773 bCNC/ToolsPage.py:801 bCNC/ToolsPage.py:1070
+#: bCNC/ToolsPage.py:773 bCNC/ToolsPage.py:801 bCNC/ToolsPage.py:1066
 msgid "Material"
 msgstr "Materiaal"
 
@@ -3156,117 +3156,117 @@ msgstr "$141 Y homing-terugtrekafstand [mm]"
 msgid "$142 Z homing pull-off [mm]"
 msgstr "$142 Z homing-terugtrekafstand [mm]"
 
-#: bCNC/ToolsPage.py:1046
+#: bCNC/ToolsPage.py:1042
 msgid "Database"
 msgstr "Gegevensbank"
 
-#: bCNC/ToolsPage.py:1054
+#: bCNC/ToolsPage.py:1050
 msgid "Stock"
 msgstr "Voorraad"
 
-#: bCNC/ToolsPage.py:1062
+#: bCNC/ToolsPage.py:1058
 msgid "Stock material currently on machine"
 msgstr "Voorraadmateriaal wordt momenteel door de machine gebruikt"
 
-#: bCNC/ToolsPage.py:1078
+#: bCNC/ToolsPage.py:1074
 msgid "Editable database of material properties"
 msgstr "Wijzigbare gegevensbank van materiaaleigenschappen"
 
-#: bCNC/ToolsPage.py:1094
+#: bCNC/ToolsPage.py:1090
 msgid "Editable database of EndMills properties"
 msgstr "Wijzigbare gegevensbank van vingerfrees eigenschappen"
 
-#: bCNC/ToolsPage.py:1104
+#: bCNC/ToolsPage.py:1100
 msgid "Rename"
 msgstr "Naam wijzigen"
 
-#: bCNC/ToolsPage.py:1110
+#: bCNC/ToolsPage.py:1106
 msgid "Edit name of current operation/object"
 msgstr "Verander naam van de huidige opdracht/object"
 
-#: bCNC/ToolsPage.py:1127
+#: bCNC/ToolsPage.py:1123
 msgid "Add a new operation/object"
 msgstr "Voeg een nieuwe opdracht/object toe"
 
-#: bCNC/ToolsPage.py:1144
+#: bCNC/ToolsPage.py:1140
 msgid "Clone selected operation/object"
 msgstr "Kloon de geselecteerde opdracht/object"
 
-#: bCNC/ToolsPage.py:1161
+#: bCNC/ToolsPage.py:1157
 msgid "Delete selected operation/object"
 msgstr "Verwijder geselecteerde opdracht/object toe"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:1175 bCNC/ToolsPage.py:1554
+#: bCNC/ToolsPage.py:1171 bCNC/ToolsPage.py:1550
 msgid "CAM"
 msgstr "CAM"
 
-#: bCNC/ToolsPage.py:1261 bCNC/ToolsPage.py:1287
+#: bCNC/ToolsPage.py:1257 bCNC/ToolsPage.py:1283
 msgid "Config"
 msgstr "Configuratie"
 
-#: bCNC/ToolsPage.py:1276
+#: bCNC/ToolsPage.py:1272
 msgid "Change program language restart is required"
 msgstr "Verander interface taal (herstart vereist)"
 
-#: bCNC/ToolsPage.py:1295
+#: bCNC/ToolsPage.py:1291
 msgid "Machine configuration for bCNC"
 msgstr "Machine configuratie voor bCNC"
 
-#: bCNC/ToolsPage.py:1303
+#: bCNC/ToolsPage.py:1299
 msgid "Shortcuts"
 msgstr "Snelkoppelingen"
 
-#: bCNC/ToolsPage.py:1311
+#: bCNC/ToolsPage.py:1307
 msgid "Shortcuts configuration"
 msgstr "Snelkoppelingen configuratie"
 
-#: bCNC/ToolsPage.py:1320
+#: bCNC/ToolsPage.py:1316
 msgid "Controller"
 msgstr "Controller"
 
-#: bCNC/ToolsPage.py:1328
+#: bCNC/ToolsPage.py:1324
 msgid "Controller (GRBL) configuration"
 msgstr "Controller (GRBL) configuratie"
 
-#: bCNC/ToolsPage.py:1344
+#: bCNC/ToolsPage.py:1340
 msgid "Camera Configuration"
 msgstr "Camera configuratie"
 
-#: bCNC/ToolsPage.py:1363
+#: bCNC/ToolsPage.py:1359
 msgid "Language change"
 msgstr "Taal veranderen"
 
-#: bCNC/ToolsPage.py:1364
+#: bCNC/ToolsPage.py:1360
 msgid "Please restart the program."
 msgstr "Start het programma alstublieft opnieuw."
 
-#: bCNC/ToolsPage.py:1373
+#: bCNC/ToolsPage.py:1369
 msgid "User File"
 msgstr "Gebruikersbestand"
 
-#: bCNC/ToolsPage.py:1379
+#: bCNC/ToolsPage.py:1375
 msgid "Events"
 msgstr "Evenementen"
 
-#: bCNC/ToolsPage.py:1386
+#: bCNC/ToolsPage.py:1382
 #, fuzzy
 msgid "Canvas colors"
 msgstr "Kleuren"
 
-#: bCNC/ToolsPage.py:1393
+#: bCNC/ToolsPage.py:1389
 msgid "Fonts"
 msgstr "Lettertypes"
 
-#: bCNC/ToolsPage.py:1419
+#: bCNC/ToolsPage.py:1415
 msgid "Execute"
 msgstr "Uitvoeren"
 
-#: bCNC/ToolsPage.py:1433
+#: bCNC/ToolsPage.py:1429
 msgid "Value"
 msgstr "Waarde"
 
-#: bCNC/ToolsPage.py:1553
+#: bCNC/ToolsPage.py:1549
 msgid "GCode manipulation tools and user plugins"
 msgstr "GCode bewerkmiddelen en plugins"
 
@@ -4148,6 +4148,10 @@ msgstr "Profiel"
 #: bCNC/plugins/trochoidal_3D.py:76 bCNC/plugins/trochoidPath.py:243
 msgid "Overcut"
 msgstr "Overmaat"
+
+#: bCNC/plugins/box.py:386
+msgid "Cut"
+msgstr "Snijden"
 
 # machine translation, needs review
 #: bCNC/plugins/box.py:387
