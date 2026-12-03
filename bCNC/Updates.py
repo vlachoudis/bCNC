@@ -3,8 +3,13 @@
 # Author:   vvlachoudis@gmail.com
 # Date:     5-Apr-2007
 
+import importlib.metadata
 import json
+import os
 import re
+import subprocess
+import sys
+import tempfile
 import time
 from datetime import datetime
 import http.client as http
@@ -20,6 +25,7 @@ from tkinter import (
     BOTTOM,
     RAISED,
     DISABLED,
+    NORMAL,
     IntVar,
     Tk,
     Toplevel,
@@ -28,6 +34,7 @@ from tkinter import (
     Label,
     Spinbox,
     LabelFrame,
+    messagebox,
 )
 
 import tkExtra
@@ -48,6 +55,7 @@ class CheckUpdateDialog(Toplevel):
 
         # Variables
         self.version = version
+        self.pip = None  # running pip upgrade
 
         # -----
         la = Label(self, image=Utils.icons["bCNC"],
@@ -178,13 +186,24 @@ class CheckUpdateDialog(Toplevel):
 
             if self.isNewer(latest_version):
                 self.webversion.config(background="LightGreen")
-                self.checkButton.config(
-                    text=_("Download"), background="LightYellow",
-                    command=self.download
-                )
-                tkExtra.Balloon.set(
-                    self.checkButton, _("Open web browser to download bCNC")
-                )
+                if pipInstalled():
+                    self.checkButton.config(
+                        text=_("Upgrade"), background="LightYellow",
+                        command=self.upgrade
+                    )
+                    tkExtra.Balloon.set(
+                        self.checkButton,
+                        _("Upgrade bCNC with pip, restart is required")
+                    )
+                else:
+                    self.checkButton.config(
+                        text=_("Download"), background="LightYellow",
+                        command=self.download
+                    )
+                    tkExtra.Balloon.set(
+                        self.checkButton,
+                        _("Open web browser to download bCNC")
+                    )
             else:
                 self.checkButton.config(state=DISABLED)
 
@@ -209,7 +228,52 @@ class CheckUpdateDialog(Toplevel):
         self.checkButton.config(background="LightGray")
 
     # ----------------------------------------------------------------------
+    # Upgrade with the pip of the running python, in the background
+    # ----------------------------------------------------------------------
+    def upgrade(self):
+        if getattr(self.master, "running", False):
+            messagebox.showwarning(
+                _("Upgrade"), _("Stop the running job first"), parent=self)
+            return
+        self.checkButton.config(text=_("Upgrading..."), state=DISABLED)
+        self.config(cursor="watch")
+        self.pipLog = tempfile.TemporaryFile("w+")
+        self.pip = subprocess.Popen(
+            [sys.executable, "-m", "pip", "install", "--upgrade",
+             "--disable-pip-version-check", "--progress-bar", "off", "bCNC"],
+            stdout=self.pipLog, stderr=subprocess.STDOUT, text=True,
+        )
+        self.after(500, self.upgradeDone)
+
+    # ----------------------------------------------------------------------
+    def upgradeDone(self):
+        if self.pip.poll() is None:
+            self.after(500, self.upgradeDone)
+            return
+        self.config(cursor="")
+        self.pipLog.seek(0)
+        output = self.pipLog.read().strip()
+        self.pipLog.close()
+        if self.pip.returncode == 0:
+            self.checkButton.config(text=_("Upgraded"))
+            messagebox.showinfo(
+                _("Upgrade"),
+                _("bCNC was upgraded. Restart bCNC to use the new version."),
+                parent=self,
+            )
+        else:
+            self.checkButton.config(text=_("Upgrade"), state=NORMAL)
+            messagebox.showerror(
+                _("Upgrade failed"),
+                "\n".join(output.splitlines()[-15:]),
+                parent=self,
+            )
+        self.pip = None
+
+    # ----------------------------------------------------------------------
     def close(self, event=None):
+        if self.pip is not None:  # wait for pip to finish
+            return
         try:
             Utils.config.set(
                 Utils.__prg__, "checkinterval",
@@ -218,6 +282,28 @@ class CheckUpdateDialog(Toplevel):
         except TypeError:
             pass
         self.destroy()
+
+
+# -----------------------------------------------------------------------------
+# True if the running bCNC was installed from PyPI by pip, so pip can
+# upgrade it. Not for a git checkout, an editable or local (pip install .)
+# install, or a pyinstaller exe.
+# -----------------------------------------------------------------------------
+def pipInstalled():
+    if getattr(sys, "frozen", False):
+        return False
+    try:
+        dist = importlib.metadata.distribution(Utils.__prg__)
+    except importlib.metadata.PackageNotFoundError:
+        return False
+    if (dist.read_text("INSTALLER") or "").strip() != "pip":
+        return False
+    if dist.read_text("direct_url.json") is not None:  # not from PyPI
+        return False
+    # Running from the installed files, not from a checkout
+    site = os.path.realpath(dist.locate_file(""))
+    here = os.path.realpath(Utils.prgpath)
+    return os.path.commonpath([site, here]) == site
 
 
 # -----------------------------------------------------------------------------
