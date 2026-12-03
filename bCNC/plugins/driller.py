@@ -373,16 +373,17 @@ class Tool(Plugin):
                     block.append(CNC.grapid(xH, yH))
 
                 if peck != 0:
-                    z = 0
-                    while z > targetDepth:
-                        z = max(z - peck, targetDepth)
-                        if self.useCustom:
-                            block.append(
-                                "( --- WARNING! Peck is not setup for laser mode --- )"
-                            )
-                            break
-                        else:
-                            block.append(CNC.zenter(zH + z))
+                    if self.useCustom:
+                        block.append(
+                            "( --- WARNING! Peck is not setup for laser mode --- )"
+                        )
+                    else:
+                        # Pecks from the stock surface, the last pass to
+                        # the target depth follows below
+                        z = CNC.vars["surface"]
+                        while z - peck > targetDepth:
+                            z -= peck
+                            block.append(CNC.zenter(z))
                             block.append(CNC.zsafe())
 
                 if self.useCustom:

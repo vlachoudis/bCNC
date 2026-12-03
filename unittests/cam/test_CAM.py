@@ -30,6 +30,7 @@ from bpath import Path, Segment
 from camProfile import apply_profile
 from cut import apply_cut
 from drill import apply_drill
+import driller
 from driller import anchor_holes
 from inkscape import apply_inkscape
 from pocket import apply_pocket
@@ -228,6 +229,38 @@ class TestDrillerAnchorIssue1301(unittest.TestCase):
             "g0 x0 y0", "g1 z-1", "g1 x10", "g1 y10", "g1 x0", "g1 y0",
         ])
         self.assertEqual(holes, [(0, 0), (10, 0), (10, 10), (0, 10)])
+
+
+class TestDrillerPeck(unittest.TestCase):
+    """Driller pecks went below the target depth by the Z of the hole,
+    twice as deep for Excellon holes."""
+
+    class Driller(driller.Tool):
+        def __init__(self, **values):
+            self.values = values
+            self.useCustom = False
+
+        def __getitem__(self, name):
+            return self.values.get(name, "")
+
+        def fromMm(self, name, default=0.0):
+            return float(self.values.get(name, default))
+
+    def depths(self, peck, hole_z):
+        tool = self.Driller(TargetDepth=-3.0, Peck=peck, Dwell=0.0)
+        block, count = tool.create_block([[(10.0, 5.0, hole_z)]], "holes")
+        self.assertEqual(count, 1)
+        return [float(line.split("z")[1].split()[0]) for line in block
+                if line.startswith("g1 z")]
+
+    def test_peck_to_target(self):
+        old = CNC.vars["surface"]
+        self.addCleanup(CNC.vars.__setitem__, "surface", old)
+        CNC.vars["surface"] = 0.0
+        # hole Z 0 (flat path), -2 (cut path), -3 (Excellon: target depth)
+        for hole_z in (0.0, -2.0, -3.0):
+            self.assertEqual(self.depths(1.0, hole_z), [-1.0, -2.0, -3.0])
+        self.assertEqual(self.depths(0.0, -3.0), [-3.0])  # no pecking
 
 
 class TestGCodeCAM(unittest.TestCase):
