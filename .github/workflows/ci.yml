@@ -41,7 +41,7 @@ jobs:
 
       - name: Run unit tests
         run: |
-          python -m unittest discover -s unittests/controllers -v
+          python -m unittest discover -s unittests/controller_tests -v
           python -m unittest discover -s unittests/cnc -v
           python -m unittest discover -s unittests/cam -v
           python -m unittest discover -s unittests/integration -v
