@@ -287,8 +287,10 @@ class Probe:
 
     # ----------------------------------------------------------------------
     def interpolate(self, x, y):
-        ix = (x - self.xmin) / self._xstep
-        jy = (y - self.ymin) / self._ystep
+        # Outside of the probed area use the height of the nearest edge,
+        # extrapolating the slope of the edge cell grows without limit (#954)
+        ix = min(max((x - self.xmin) / self._xstep, 0.0), self.xn - 1)
+        jy = min(max((y - self.ymin) / self._ystep, 0.0), self.yn - 1)
         i = int(math.floor(ix))
         j = int(math.floor(jy))
 
