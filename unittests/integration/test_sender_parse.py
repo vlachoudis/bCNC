@@ -42,5 +42,34 @@ class TestSenderParse(unittest.TestCase):
         self.assertEqual(self.logged(), [(Sender.MSG_RECEIVE, "hello")])
 
 
+# Sender.trackModes(): modal codes of the lines sent to the controller
+class TestTrackModes(unittest.TestCase):
+    def setUp(self):
+        self.sender = Sender()
+        CNC.vars["G"] = "G0 G54 G17 G21 G90 G94 M5 M9 T0 F0 S0".split()
+        CNC.updateG()
+
+    def test_program_modes_followed(self):
+        # The WCS/units set by the program must survive the reset after a
+        # stop, $G is not polled while running (#1208)
+        self.sender.trackModes("g01 g55 g20 x1 y2 f100\n")
+        self.sender.trackModes("G91.1 M3 S1000 ; comment G56\n")
+        self.assertEqual(
+            CNC.vars["G"],
+            "G1 G55 G17 G20 G90 G94 M3 M9 T0 F0 S0 G91.1".split())
+        self.assertEqual(CNC.vars["WCS"], "G55")
+        self.assertEqual(CNC.vars["units"], "G20")
+        self.assertTrue(self.sender._gUpdate)
+        self.assertEqual(
+            self.sender.mcontrol.restoreModes(), "G55 G17 G20 G90 G94")
+
+    def test_jog_and_non_modal_ignored(self):
+        before = list(CNC.vars["G"])
+        self.sender.trackModes("$J=G91 X10 F1000\n")
+        self.sender.trackModes("G10 L20 P1 X0\n")
+        self.sender.trackModes("G53 G0 X0\n")
+        self.assertEqual(CNC.vars["G"], before)
+        self.assertFalse(self.sender._gUpdate)
+
 if __name__ == "__main__":
     unittest.main()

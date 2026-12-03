@@ -22,7 +22,7 @@ from queue import (
 import Pendant
 import Utils
 import rexx
-from CNC import CNC, MSG, PARENPAT, UPDATE, WAIT
+from CNC import CNC, MODAL_MODES, MSG, PARENPAT, UPDATE, WAIT
 from GCode import GCode
 
 __author__ = "Vasilis Vlachoudis"
@@ -42,6 +42,7 @@ RX_BUFFER_SIZE = 128
 
 GPAT = re.compile(r"[A-Za-z]\s*[-+]?\d+.*")
 FEEDPAT = re.compile(r"^(.*)[fF](\d+\.?\d+)(.*)$")
+MODEPAT = re.compile(r"([GgMm])0*(\d+(?:\.\d+)?)")  # G01 -> G1
 
 CONNECTED = "Connected"
 NOT_CONNECTED = "Not connected"
@@ -567,6 +568,32 @@ class Sender:
             self.gcode.probe.clear()
 
     # ----------------------------------------------------------------------
+    # Follow the modal G/M codes of a line sent to the controller in
+    # CNC.vars["G"]. $G is not polled while running, so without this the
+    # modes set by the program (G55, G20, ...) were unknown and the reset
+    # after a stop restored the ones from before the run (#1208).
+    # ----------------------------------------------------------------------
+    def trackModes(self, line):
+        if line.startswith("$"):  # $J= jogging does not change the modes
+            return
+        modes = list(CNC.vars["G"])
+        for letter, number in MODEPAT.findall(line.split(";")[0]):
+            word = letter.upper() + number
+            group = MODAL_MODES.get(word)
+            if group is None:
+                continue
+            for i, g in enumerate(modes):
+                if MODAL_MODES.get(g) == group:
+                    modes[i] = word
+                    break
+            else:
+                modes.append(word)
+        if modes != CNC.vars["G"]:
+            CNC.vars["G"] = modes
+            CNC.updateG()
+            self._gUpdate = True
+
+    # ----------------------------------------------------------------------
     def getBufferFill(self):
         return self._sumcline * 100.0 / RX_BUFFER_SIZE
 
@@ -790,6 +817,7 @@ class Sender:
                         tosend = tosend.lower()
 
                     self.serial_write(tosend)
+                    self.trackModes(tosend)
 
                     self.log.put((Sender.MSG_BUFFER, tosend))
 
