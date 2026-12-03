@@ -164,17 +164,42 @@ class TestFormats(unittest.TestCase):
         self.assertEqual(back.filename, "")
 
     def test_svg_roundtrip(self):
-        back = self.roundtrip(".svg")
-        self.assertTrue(self.bbox(back))
+        # the size, the position is relative to the viewBox
+        xmin, ymin, xmax, ymax = self.bbox(self.roundtrip(".svg"))
+        self.assertAlmostEqual(xmax - xmin, 40, places=3)
+        self.assertAlmostEqual(ymax - ymin, 20, places=3)
 
-    @unittest.expectedFailure
-    def test_svg_roundtrip_size(self):
-        # The SVG export multiplies by the px to mm factor instead of
-        # dividing, a 40 mm square is saved 10.58 px wide
-        back = self.roundtrip(".svg")
+    def test_svg_roundtrip_arcs(self):
+        # 270 degrees clockwise around the origin and a full circle,
+        # after a Header with no motion (it was exported as a lone "Z",
+        # which the import choked on)
+        gcode = GCode()
+        gcode.addBlockFromString("Header", "G21")
+        gcode.addBlockFromString(
+            "arcs", "g0 x10 y0\ng1 z-1\ng2 x0 y10 i-10 j0\n"
+                    "g0 x30 y0\ng3 x30 y0 i-5 j0")
+        filename = self.file("arcs.svg")
+        self.assertTrue(fileformats.find(filename, "save").save(
+            gcode, filename))
+        with open(filename) as f:
+            text = f.read()
+        self.assertNotIn('d="\n\tZ\n', text)
+        back = GCode()
+        fileformats.find(filename).load(back, filename)
         xmin, ymin, xmax, ymax = self.bbox(back)
-        self.assertAlmostEqual(xmax - xmin, 40, places=2)
-        self.assertAlmostEqual(ymax - ymin, 20, places=2)
+        self.assertAlmostEqual(xmax - xmin, 40, places=3)
+        self.assertAlmostEqual(ymax - ymin, 20, places=3)
+
+    def test_svg_large_arc(self):
+        # a 270 degree arc, R would make it the short 90 degree one
+        filename = self.file("large.svg")
+        with open(filename, "w") as f:
+            f.write('<svg xmlns="http://www.w3.org/2000/svg">'
+                    '<path d="M10 0 A 10 10 0 1 1 0 -10"/></svg>')
+        gcode = GCode()
+        fileformats.find(filename).load(gcode, filename)
+        k = 25.4 / 96  # mm per px
+        self.assertBox(self.bbox(gcode), (-10 * k, -10 * k, 10 * k, 10 * k))
 
     def test_import_keeps_existing_blocks(self):
         filename = self.file("square.dxf")

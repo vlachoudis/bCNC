@@ -20,15 +20,20 @@ def pathGCode(path, samples_per_unit, digits):
 
     gcode = []
     for segment in path:
+        if segment.end is None:  # Close of a subpath with no Move
+            continue
         end = f"X{rv(segment.end.x)} Y{rv(-segment.end.y)}"
         if isinstance(segment, Move):
             gcode.append(f"G0 {end}")
         elif isinstance(segment, (Line, Close)):
             gcode.append(f"G1 {end}")
         elif isinstance(segment, Arc) and abs(segment.rx - segment.ry) < 1e-9:
-            # G-code arcs are circular only
+            # G-code arcs are circular only; I J, as R would always take
+            # the arc under 180 degrees
             garc = "G02" if segment.sweep > 0 else "G03"
-            gcode.append(f"{garc} {end} R{rv(segment.rx)}")
+            i = segment.center.x - segment.start.x
+            j = segment.start.y - segment.center.y
+            gcode.append(f"{garc} {end} I{rv(i)} J{rv(j)}")
         else:  # elliptic arc, cubic or quadratic Bezier curve
             subdiv = max(1, round(segment.length(error=1e-5)
                                   * samples_per_unit))
@@ -56,7 +61,7 @@ class SvgFormat(FileFormat):
 
     def save(self, gcode, filename):
         padding = 10
-        scale = svgScale()
+        scale = 1.0 / svgScale()  # px per mm or inch
         cnc = gcode.cnc
         minx, miny, maxx, maxy = gcode.getMargins()
 
@@ -64,11 +69,11 @@ class SvgFormat(FileFormat):
             return f"\t{cmd} {x * scale} {-y * scale}\n"
 
         def arc(ax, ay, bx, by):
-            # the large arc flag compares the unwrapped angles
-            sweep = (math.atan2(-by - yc, bx - xc)
-                     - math.atan2(-ay - yc, ax - xc))
-            large = 0 if sweep <= math.radians(180) else 1
+            ccw = (math.atan2(by - yc, bx - xc)
+                   - math.atan2(ay - yc, ax - xc)) % (2.0 * math.pi)
             cw = 1 if cnc.gcmd == 2 else 0
+            sweep = 2.0 * math.pi - ccw if cw else ccw
+            large = 1 if sweep > math.pi + 1e-9 else 0
             r = cnc.rval * scale
             return f"\tA {r} {r} 0 {large} {cw} {bx * scale} {-by * scale}\n"
 
@@ -79,9 +84,10 @@ class SvgFormat(FileFormat):
                       f"{(-maxy * scale) - padding} "
                       f"{((maxx - minx) * scale) + padding * 2} "
                       f"{((maxy - miny) * scale) + padding * 2}\">\n")
-            for block in gcode.blocks:
+            for i, block in enumerate(gcode.blocks):
                 svgpath = ""
-                first, last = None, (0, 0)
+                first = last = None
+                gcode.initPath(i)  # no motion mode left from before
                 for line in block:
                     cmds = CNC.parseLine(line)
                     if cmds is None:
@@ -89,7 +95,7 @@ class SvgFormat(FileFormat):
                     cnc.motionStart(cmds)
                     if cnc.gcmd == 0:  # rapid move
                         svgpath += point(cnc.xval, cnc.yval, "M")
-                    else:
+                    elif cnc.gcmd in (1, 2, 3):
                         last = cnc.xval, cnc.yval
                         first = first or (cnc.x, cnc.y)
                     if cnc.gcmd == 1:
@@ -104,7 +110,7 @@ class SvgFormat(FileFormat):
                             svgpath += arc(cnc.x, cnc.y, *mid)
                         svgpath += arc(*mid, cnc.xval, cnc.yval)
                     cnc.motionEnd()
-                if first == last:
+                if first is not None and first == last:
                     svgpath += "\tZ\n"
                 if svgpath:
                     color = "black" if block.color is None else block.color
