@@ -7,8 +7,6 @@
 import math
 import re
 
-from Helpers import to_zip
-
 PARENPAT = re.compile(r"(\(.*?\))")
 SEMIPAT = re.compile(r"(;.*)")
 CMDPAT = re.compile(r"([A-Za-z]+)")
@@ -225,125 +223,45 @@ class CNC:
     @staticmethod
     def loadConfig(config):
         section = "CNC"
-        try:
-            CNC.inch = bool(int(config.get(section, "units")))
-        except Exception:
-            pass
-        try:
-            CNC.lasercutter = bool(int(config.get(section, "lasercutter")))
-        except Exception:
-            pass
-        try:
-            CNC.laseradaptive = bool(int(config.get(section, "laseradaptive")))
-        except Exception:
-            pass
-        try:
-            CNC.enable6axisopt = bool(int(
-                config.get(section, "enable6axisopt")))
-        except Exception:
-            pass
-        try:
-            CNC.doublesizeicon = bool(int(
-                config.get(section, "doublesizeicon")))
-        except Exception:
-            pass
-        try:
-            CNC.acceleration_x = float(config.get(section, "acceleration_x"))
-        except Exception:
-            pass
-        try:
-            CNC.acceleration_y = float(config.get(section, "acceleration_y"))
-        except Exception:
-            pass
-        try:
-            CNC.acceleration_z = float(config.get(section, "acceleration_z"))
-        except Exception:
-            pass
-        try:
-            CNC.feedmax_x = float(config.get(section, "feedmax_x"))
-        except Exception:
-            pass
-        try:
-            CNC.feedmax_y = float(config.get(section, "feedmax_y"))
-        except Exception:
-            pass
-        try:
-            CNC.feedmax_z = float(config.get(section, "feedmax_z"))
-        except Exception:
-            pass
-        try:
-            CNC.travel_x = float(config.get(section, "travel_x"))
-        except Exception:
-            pass
-        try:
-            CNC.travel_y = float(config.get(section, "travel_y"))
-        except Exception:
-            pass
-        try:
-            CNC.travel_z = float(config.get(section, "travel_z"))
-        except Exception:
-            pass
-        try:
-            CNC.acceleration_a = float(config.get(section, "acceleration_a"))
-        except Exception:
-            pass
-        try:
-            CNC.acceleration_b = float(config.get(section, "acceleration_b"))
-        except Exception:
-            pass
-        try:
-            CNC.acceleration_c = float(config.get(section, "acceleration_c"))
-        except Exception:
-            pass
-        try:
-            CNC.feedmax_a = float(config.get(section, "feedmax_a"))
-        except Exception:
-            pass
-        try:
-            CNC.feedmax_b = float(config.get(section, "feedmax_b"))
-        except Exception:
-            pass
-        try:
-            CNC.feedmax_c = float(config.get(section, "feedmax_c"))
-        except Exception:
-            pass
-        try:
-            CNC.travel_a = float(config.get(section, "travel_a"))
-        except Exception:
-            pass
-        try:
-            CNC.travel_b = float(config.get(section, "travel_b"))
-        except Exception:
-            pass
-        try:
-            CNC.travel_c = float(config.get(section, "travel_c"))
-        except Exception:
-            pass
-        try:
-            CNC.accuracy = float(config.get(section, "accuracy"))
-        except Exception:
-            pass
-        try:
-            CNC.digits = int(config.get(section, "round"))
-        except Exception:
-            pass
-        try:
-            CNC.drozeropad = int(config.get(section, "drozeropad"))
-        except Exception:
-            pass
 
-        try:
-            CNC.startup = config.get(section, "startup")
-        except Exception:
-            pass
-        try:
-            CNC.header = config.get(section, "header")
-        except Exception:
-            pass
-        try:
-            CNC.footer = config.get(section, "footer")
-        except Exception:
-            pass
+        def booli(s):
+            return bool(int(s))
+
+        for attr, key, cast in (
+            ("inch", "units", booli),
+            ("lasercutter", "lasercutter", booli),
+            ("laseradaptive", "laseradaptive", booli),
+            ("enable6axisopt", "enable6axisopt", booli),
+            ("doublesizeicon", "doublesizeicon", booli),
+            ("acceleration_x", "acceleration_x", float),
+            ("acceleration_y", "acceleration_y", float),
+            ("acceleration_z", "acceleration_z", float),
+            ("feedmax_x", "feedmax_x", float),
+            ("feedmax_y", "feedmax_y", float),
+            ("feedmax_z", "feedmax_z", float),
+            ("travel_x", "travel_x", float),
+            ("travel_y", "travel_y", float),
+            ("travel_z", "travel_z", float),
+            ("acceleration_a", "acceleration_a", float),
+            ("acceleration_b", "acceleration_b", float),
+            ("acceleration_c", "acceleration_c", float),
+            ("feedmax_a", "feedmax_a", float),
+            ("feedmax_b", "feedmax_b", float),
+            ("feedmax_c", "feedmax_c", float),
+            ("travel_a", "travel_a", float),
+            ("travel_b", "travel_b", float),
+            ("travel_c", "travel_c", float),
+            ("accuracy", "accuracy", float),
+            ("digits", "round", int),
+            ("drozeropad", "drozeropad", int),
+            ("startup", "startup", str),
+            ("header", "header", str),
+            ("footer", "footer", str),
+        ):
+            try:
+                setattr(CNC, attr, cast(config.get(section, key)))
+            except Exception:
+                continue  # keep existing class default
 
         if CNC.inch:
             CNC.acceleration_x /= 25.4
@@ -366,7 +284,7 @@ class CNC:
             try:
                 ERROR_HANDLING[cmd.upper()] = int(value)
             except Exception:
-                pass
+                continue
 
     # ----------------------------------------------------------------------
     @staticmethod
@@ -416,7 +334,7 @@ class CNC:
         self.absolute = True  # G90/G91     absolute/relative motion
         self.arcabsolute = False  # G90.1/G91.1 absolute/relative arc
         self.retractz = True  # G98/G99     retract to Z or R
-        self.gcode = None
+        self.gcmd = None
         self.plane = XY
         self.feed = 0  # Actual gcode feed rate (not to confuse with cutfeed
         self.totalLength = 0.0
@@ -468,7 +386,7 @@ class CNC:
 
     # ----------------------------------------------------------------------
     @staticmethod
-    def gcode(g, pairs):
+    def gformat(g, pairs):
         s = f"g{int(g)}"
         for c, v in pairs:
             s += f" {c[0]}{round(v, CNC.digits):g}"
@@ -536,15 +454,15 @@ class CNC:
     # ----------------------------------------------------------------------
     @staticmethod
     def glinev(g, v, feed=None):
-        pairs = to_zip("xyz", v)
+        pairs = list(zip("xyz", v))
         if feed is not None:
             pairs.append(("f", feed))
-        return CNC.gcode(g, pairs)
+        return CNC.gformat(g, pairs)
 
     # ----------------------------------------------------------------------
     @staticmethod
     def garcv(g, v, ijk):
-        return CNC.gcode(g, to_zip("xyz", v) + to_zip("ij", ijk[:2]))
+        return CNC.gformat(g, list(zip("xyz", v)) + list(zip("ij", ijk[:2])))
 
     # ----------------------------------------------------------------------
     @staticmethod
@@ -718,11 +636,13 @@ class CNC:
                         ch = ")"
                     bracket -= 1
                     if bracket == 0:
+                        # FIXME show the error!!!!
                         try:
-                            out.append(compile(expr, "", "eval"))
+                            compiled = compile(expr, "", "eval")
                         except Exception:
-                            # FIXME show the error!!!!
-                            pass
+                            compiled = None
+                        if compiled is not None:
+                            out.append(compiled)
                         expr = ""
                     else:
                         expr += ch
@@ -849,7 +769,7 @@ class CNC:
 
                 elif gcode == 80:
                     # turn off canned cycles
-                    self.gcode = None
+                    self.gcmd = None
                     self.dz = 0
                     self.zval = self.z
 
@@ -875,7 +795,7 @@ class CNC:
                     self.retractz = False
 
                 else:
-                    self.gcode = gcode
+                    self.gcmd = gcode
 
             elif c == "I":
                 self.ival = value * self.unit
@@ -952,7 +872,7 @@ class CNC:
                 OC = math.sqrt(self.rval**2 - AB**2 / 4.0)
             except Exception:
                 OC = 0.0
-            if self.gcode == 2:
+            if self.gcmd == 2:
                 OC = -OC  # CW
             if AB != 0.0:
                 return Cx - OC * ABy / AB, Cy + OC * ABx / AB
@@ -980,7 +900,7 @@ class CNC:
         xyz = []
 
         # Execute g-code
-        if self.gcode in (0, 1):  # fast move or line
+        if self.gcmd in (0, 1):  # fast move or line
             if (
                 self.xval - self.x != 0.0
                 or self.yval - self.y != 0.0
@@ -989,33 +909,17 @@ class CNC:
                 xyz.append((self.x, self.y, self.z))
                 xyz.append((self.xval, self.yval, self.zval))
 
-        elif self.gcode in (2, 3):  # CW=2,CCW=3 circle
+        elif self.gcmd in (2, 3):  # CW=2,CCW=3 circle
             xyz.append((self.x, self.y, self.z))
             uc, vc = self.motionCenter()
 
-            gcode = self.gcode
-            if self.plane == XY:
-                u0 = self.x
-                v0 = self.y
-                w0 = self.z
-                u1 = self.xval
-                v1 = self.yval
-                w1 = self.zval
-            elif self.plane == XZ:
-                u0 = self.x
-                v0 = self.z
-                w0 = self.y
-                u1 = self.xval
-                v1 = self.zval
-                w1 = self.yval
-                gcode = 5 - gcode  # flip 2-3 when XZ plane is used
-            else:
-                u0 = self.y
-                v0 = self.z
-                w0 = self.x
-                u1 = self.yval
-                v1 = self.zval
-                w1 = self.xval
+            # Map axes to arc plane (u, v) and helix axis (w)
+            axes = {XY: (0, 1, 2), XZ: (0, 2, 1), YZ: (1, 2, 0)}[self.plane]
+            start = (self.x, self.y, self.z)
+            end = (self.xval, self.yval, self.zval)
+            u0, v0, w0 = (start[i] for i in axes)
+            u1, v1, w1 = (end[i] for i in axes)
+            ccw = (self.gcmd == 3) != (self.plane == XZ)  # XZ plane is mirrored
             phi0 = math.atan2(v0 - vc, u0 - uc)
             phi1 = math.atan2(v1 - vc, u1 - uc)
             try:
@@ -1024,49 +928,35 @@ class CNC:
                 sagitta = 0.0
             if sagitta > 0.0:
                 df = 2.0 * math.acos(sagitta)
-                df = min(df, math.pi / 4.0)
+                # Clamp step: at least 8 and at most 1000 segments per circle.
+                # Lower bound prevents runaway segment count on huge radii (#1574)
+                df = min(max(df, 2.0 * math.pi / 1000), math.pi / 4.0)
             else:
                 df = math.pi / 4.0
 
-            if gcode == 2:
-                if phi1 >= phi0 - 1e-10:
-                    phi1 -= 2.0 * math.pi
-                ws = (w1 - w0) / (phi1 - phi0)
-                phi = phi0 - df
-                while phi > phi1:
-                    u = uc + self.rval * math.cos(phi)
-                    v = vc + self.rval * math.sin(phi)
-                    w = w0 + (phi - phi0) * ws
-                    phi -= df
-                    if self.plane == XY:
-                        xyz.append((u, v, w))
-                    elif self.plane == XZ:
-                        xyz.append((u, w, v))
-                    else:
-                        xyz.append((w, u, v))
-            else:
+            if ccw:
                 if phi1 <= phi0 + 1e-10:
                     phi1 += 2.0 * math.pi
-                ws = (w1 - w0) / (phi1 - phi0)
-                phi = phi0 + df
-                while phi < phi1:
-                    u = uc + self.rval * math.cos(phi)
-                    v = vc + self.rval * math.sin(phi)
-                    w = w0 + (phi - phi0) * ws
-                    phi += df
-                    if self.plane == XY:
-                        xyz.append((u, v, w))
-                    elif self.plane == XZ:
-                        xyz.append((u, w, v))
-                    else:
-                        xyz.append((w, u, v))
+            else:
+                if phi1 >= phi0 - 1e-10:
+                    phi1 -= 2.0 * math.pi
+                df = -df
+            ws = (w1 - w0) / (phi1 - phi0)
+            phi = phi0 + df
+            while (phi1 - phi) * df > 0.0:  # until phi reaches phi1
+                point = [0.0, 0.0, 0.0]
+                point[axes[0]] = uc + self.rval * math.cos(phi)
+                point[axes[1]] = vc + self.rval * math.sin(phi)
+                point[axes[2]] = w0 + (phi - phi0) * ws
+                xyz.append(tuple(point))
+                phi += df
 
             xyz.append((self.xval, self.yval, self.zval))
 
-        elif self.gcode == 4:  # Dwell
+        elif self.gcmd == 4:  # Dwell
             self.totalTime = self.pval
 
-        elif self.gcode in (81, 82, 83, 85, 86, 89):  # Canned cycles
+        elif self.gcmd in (81, 82, 83, 85, 86, 89):  # Canned cycles
             # FIXME Assuming only on plane XY
             if self.absolute:
                 # FIXME is it correct?
@@ -1108,7 +998,7 @@ class CNC:
     # move to end position
     # ----------------------------------------------------------------------
     def motionEnd(self):
-        if self.gcode in (0, 1, 2, 3):
+        if self.gcmd in (0, 1, 2, 3):
             self.x = self.xval
             self.y = self.yval
             self.z = self.zval
@@ -1116,10 +1006,10 @@ class CNC:
             self.dy = 0
             self.dz = 0
 
-            if self.gcode >= 2:  # reset at the end
+            if self.gcmd >= 2:  # reset at the end
                 self.rval = self.ival = self.jval = self.kval = 0.0
 
-        elif self.gcode in (28, 30, 92):
+        elif self.gcmd in (28, 30, 92):
             self.x = 0.0
             self.y = 0.0
             self.z = 0.0
@@ -1128,7 +1018,7 @@ class CNC:
             self.dz = 0
 
         # FIXME L is not taken into account for repetitions!!!
-        elif self.gcode in (81, 82, 83):
+        elif self.gcmd in (81, 82, 83):
             # FIXME Assuming only on plane XY
             if self.absolute:
                 self.lval = 1
@@ -1164,17 +1054,19 @@ class CNC:
             )
             p = i
 
-        if self.gcode == 0:
+        if self.gcmd == 0:
             # FIXME calculate the correct time with the feed direction
             # and acceleration
             block.time += length / self.feedmax_x
             self.totalTime += length / self.feedmax_x
             block.rapid += length
-        elif ((self.gcode == 1 or self.gcode == 2 or self.gcode == 3)
+        elif ((self.gcmd == 1 or self.gcmd == 2 or self.gcmd == 3)
               and self.feed > 0):
             block.time += length / self.feed
             self.totalTime += length / self.feed
+            block.length += length
         else:
+            t = 0.0
             try:
                 if CNC.vars["feedmode"] == 94:
                     # Normal mode
@@ -1182,10 +1074,10 @@ class CNC:
                 elif CNC.vars["feedmode"] == 93:
                     # Inverse mode
                     t = length * self.feed
-                block.time += t
-                self.totalTime += t
             except Exception:
-                pass
+                t = 0.0
+            block.time += t
+            self.totalTime += t
             block.length += length
 
         self.totalLength += length
@@ -1368,7 +1260,7 @@ class CNC:
             retract = clearz
             drill = clearz + self.dz
 
-        if self.gcode == 83:  # peck drilling
+        if self.gcmd == 83:  # peck drilling
             peck = self.qval
         else:
             peck = 100000.0  # a large value
@@ -1399,14 +1291,14 @@ class CNC:
                     CNC.gline(z=z / self.unit, f=self.feed / self.unit))
 
             # 82=dwell, 86=boring-stop, 89=boring-dwell
-            if self.gcode in (82, 86, 89):
+            if self.gcmd in (82, 86, 89):
                 lines.append(CNC._gcode(4, p=self.pval))
 
-                if self.gcode == 86:
+                if self.gcmd == 86:
                     lines.append("M5")  # stop spindle???
 
             # Move to original position
-            if self.gcode in (85, 89):  # boring cycle
+            if self.gcmd in (85, 89):  # boring cycle
                 z = retract
                 lines.append(
                     CNC.gline(z=z / self.unit, f=self.feed / self.unit))
@@ -1414,7 +1306,7 @@ class CNC:
             z = clearz
             lines.append(CNC.grapid(z=z / self.unit))
 
-            if self.gcode == 86:
+            if self.gcmd == 86:
                 lines.append("M3")  # restart spindle???
         return lines
 

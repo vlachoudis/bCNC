@@ -4,6 +4,7 @@
 # Date:     5-Apr-2007
 
 import json
+import re
 import time
 from datetime import datetime
 import http.client as http
@@ -148,12 +149,9 @@ class CheckUpdateDialog(Toplevel):
 
     # ----------------------------------------------------------------------
     def isNewer(self, version):
-        av = map(int, self.version.split("."))
-        bv = map(int, version.split("."))
-        for a, b in zip(av, bv):
-            if b > a:
-                return True
-        return False
+        def parse(v):
+            return tuple(int(x) for x in re.findall(r"\d+", v))
+        return parse(version) > parse(self.version)
 
     # ----------------------------------------------------------------------
     def check(self):

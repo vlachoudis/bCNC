@@ -124,7 +124,7 @@ TODO
             if not Y[i] is None:
                 Ynn.append(Y[i])
 
-        block.append(CNC.gcode(1, [("f", CNC.vars["cutfeed"])]))  # Set feedrate
+        block.append(CNC.gformat(1, [("f", CNC.vars["cutfeed"])]))  # Set feedrate
 
         if draw:  # If the user selected to draw the coordinate system
             # X axis

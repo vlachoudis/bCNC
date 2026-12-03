@@ -4,22 +4,33 @@
 # Date: 24-Aug-2014
 
 import math
-import time
+import os
 import sys
 import threading
-from numpy import deg2rad
-from tkinter_gl import GLCanvas
+import time
+from ctypes import c_void_p
 
+try:
+    import OpenGL
+    if sys.platform == 'linux':
+        # PyOpenGL is broken with Wayland; must set platform before importing GL
+        OpenGL.setPlatform('x11')
+    from OpenGL.GL import *
+except ImportError as e:
+    raise ImportError(
+        "PyOpenGL is required. You can install it with 'pip install PyOpenGL'."
+    ) from e
+
+from pyglm.glm import (
+    mat4x4, mat3x3, ortho, identity, value_ptr, inverse, translate, rotate,
+    vec2, vec3, vec4, normalize, lookAt, dot, cross, distance, length2,
+)
+from tkinter_gl import GLCanvas
 
 try:
     import cv2 as cv
 except ImportError:
     cv = None
-
-from OpenGL.GL import *
-from ctypes import c_void_p
-from pyglm.glm import mat4x4, mat3x3, ortho, identity, value_ptr, inverse, translate, rotate, vec2, vec3, vec4, normalize, lookAt, dot, cross, distance, length2
-import os
 
 from tkinter import (
     TclError,
@@ -41,24 +52,17 @@ from tkinter import (
     VERTICAL,
     ALL,
     DISABLED,
-    LAST,
-    SCROLL,
-    UNITS,
     StringVar,
     IntVar,
     BooleanVar,
     DoubleVar,
     Button,
-    Canvas,
     Checkbutton,
     Frame,
     Label,
     Radiobutton,
-    Scrollbar,
     OptionMenu,
-    Toplevel,
     LabelFrame,
-    Variable,
     messagebox,
     Scale
 )
@@ -74,19 +78,9 @@ from CNC import CNC
 try:
     from PIL import Image, ImageFont, ImageDraw
     import numpy
-
 except Exception:
     from tkinter import Image
     numpy = None
-
-try:
-    import OpenGL
-    if sys.platform == 'linux':
-        # PyOpenGL is broken with wayland:
-        OpenGL.setPlatform('x11')
-    from OpenGL import GL
-except ImportError:
-    raise ImportError("PyOpenGL is required. You can install it with 'pip install PyOpenGL'.")
 
 
 VIEW_XY = 0
@@ -97,11 +91,6 @@ VIEW_ISO2 = 4
 VIEW_ISO3 = 5
 VIEWS = ["X-Y", "X-Z", "Y-Z", "ISO1", "ISO2", "ISO3"]
 
-INSERT_WIDTH2 = 3
-GANTRY_R = 4
-GANTRY_X = GANTRY_R * 2  # 10
-GANTRY_Y = GANTRY_R  # 5
-GANTRY_H = GANTRY_R * 5  # 20
 DRAW_TIME = 5  # Maximum draw time permitted
 
 # Customizable colors
@@ -120,7 +109,9 @@ PROBE_TEXT_COLOR = DEFAULT_PROBE_TEXT_COLOR = "Green"
 CANVAS_COLOR_UP = DEFAULT_CANVAS_COLOR_UP = "White" # If 2 different colors are given for the backgound, a vertical gradient is shown
 CANVAS_COLOR_DOWN = DEFAULT_CANVAS_COLOR_DOWN = "White"
 AXES_TEXT_COLOR = DEFAULT_AXES_TEXT_COLOR = "Black"
-RAPID_COLOR = DEFAULT_RAPID_COLOR = ""
+RAPID_COLOR = DEFAULT_RAPID_COLOR = "Gray"
+STOCK_COLOR = DEFAULT_STOCK_COLOR = "BurlyWood"  # Uncut stock surface (simulator)
+STOCK_CUT_COLOR = DEFAULT_STOCK_CUT_COLOR = "BurlyWood4"  # Machined stock surface (simulator)
 customColors = {
     "canvas.gantry": {"color": "GANTRY_COLOR", "description": "Gantry", "canBeBlank": False},
     "canvas.margin": {"color": "MARGIN_COLOR", "description": "Margin (Requires Redraw)", "canBeBlank": False},
@@ -137,11 +128,12 @@ customColors = {
     "canvas.backgroundUp": {"color": "CANVAS_COLOR_UP", "description": "Background Upper", "canBeBlank": False},
     "canvas.backgroundDown": {"color": "CANVAS_COLOR_DOWN", "description": "Background Lower", "canBeBlank": False},
     "canvas.axestext": {"color": "AXES_TEXT_COLOR", "description": "Axes Text (Requires App restart)", "canBeBlank": False},
-    "canvas.rapid": {"color": "RAPID_COLOR", "description": "Rapid Moves (G0) (Requires Redraw)", "canBeBlank": True}
+    "canvas.rapid": {"color": "RAPID_COLOR", "description": "Rapid Moves (G0) (Requires Redraw)", "canBeBlank": True},
+    "canvas.stock": {"color": "STOCK_COLOR", "description": "Simulator Stock", "canBeBlank": False},
+    "canvas.stockcut": {"color": "STOCK_CUT_COLOR", "description": "Simulator Stock Cut", "canBeBlank": False},
     }
 
 # Fixed colors
-INSERT_COLOR = "Blue"
 WORK_COLOR = "Orange"
 INFO_COLOR = "Gold"
 
@@ -168,7 +160,6 @@ ALT_MASK = 8
 CONTROLSHIFT_MASK = SHIFT_MASK | CONTROL_MASK
 CLOSE_DISTANCE = 5
 CLOSE_DISTANCE_TO_ENDS = 15 # Snap to line ends instead to line, if closer than this
-MAXDIST = 10000
 ZOOM = 1.25
 AXIS_LENGTH = 100 # Coord system axis length in pixels
 
@@ -232,16 +223,17 @@ class CNCCanvas(GLCanvas):
     MODE_SIM = 1
 
     def rgb8(self, colorName):
+        if not colorName:
+            colorName = "White"
         return (numpy.array(self.winfo_rgb(colorName)) * 255. / 65535.).astype(int)
     
 
-    def __init__(self, master, app, *kw, **kwargs):
-        super().__init__(master) # TODO: Handle takefocus and background parameters
+    def __init__(self, master, app):
+        super().__init__(master)
         
         self.parentFrame : Frame = master
 
         # Global variables
-        self.view = 0
         self.app = app
         self.cnc = app.cnc
         self.gcode = app.gcode
@@ -307,8 +299,6 @@ class CNCCanvas(GLCanvas):
         self.bind("<Control-Key-equal>", self.menuZoomIn)
         self.bind("<Control-Key-minus>", self.menuZoomOut)
 
-        self.x0 = 0.0
-        self.y0 = 0.0
         self.zoom = 1.
         self.__tzoom = 1.0  # delayed zoom (temporary)
         self._items = {}
@@ -318,7 +308,6 @@ class CNCCanvas(GLCanvas):
         self._mouseAction = None
         self._vector = None
         self._lastActive = None
-        self._lastGantry = None
         self._gantryLocation = vec3(0, 0, 0)
         self._drawRequested = False
 
@@ -374,6 +363,7 @@ class CNCCanvas(GLCanvas):
         
         self.infoVertices = numpy.array([], dtype=numpy.float32)
         self.pathVertices = numpy.array([], dtype=numpy.float32)
+        self.orientVertices = numpy.array([], dtype=numpy.float32)
 
         # Selection Rectangle
         self.SelectionRectVertices = numpy.array([], dtype=numpy.float32)
@@ -392,23 +382,26 @@ class CNCCanvas(GLCanvas):
         self.reset()
 
         # Print OpenGL version info
-        print("========== OpenGL ==========")
-        print("OpenGL version:", glGetString(GL_VERSION))
-        print("OpenGL renderer:", glGetString(GL_RENDERER))
-        print("GLSL version:", glGetString(GL_SHADING_LANGUAGE_VERSION))
+        print("================================ OpenGL ========================================")
+        Utils.openglInfo = (
+            f"OpenGL version : {glGetString(GL_VERSION).decode()}\n"
+            f"OpenGL renderer: {glGetString(GL_RENDERER).decode()}\n"
+            f"GLSL version   : {glGetString(GL_SHADING_LANGUAGE_VERSION).decode()}"
+        )
+        print(Utils.openglInfo)
 
         try:
             profile_mask = glGetIntegerv(GL_CONTEXT_PROFILE_MASK)
         except Exception:
             profile_mask = "?"
-            
-        print("Profile mask:", profile_mask)
+
+        print("Profile mask   :", profile_mask)
 
         # Try GLSL 1.20. If failed, change to 1.50
         global openglFolder
         try:
             self.initGL()
-            print("Running GLSL 1.20")
+            print("Running GLSL   : 1.20")
             self.glslVersion = "1.20"
         except Exception as e:
             print("----------")
@@ -419,7 +412,7 @@ class CNCCanvas(GLCanvas):
             try:
                 openglFolder = f"{os.path.abspath(os.path.dirname(__file__))}{os.sep}opengl{os.sep}v150{os.sep}"
                 self.initGL()
-                print("Running GLSL 1.50")
+                print("Running GLSL   : 1.50")
                 self.glslVersion = "1.50"
             except Exception as e:
                 print("----------")
@@ -428,10 +421,10 @@ class CNCCanvas(GLCanvas):
                 print("----------")
                 openglFolder = f"{os.path.abspath(os.path.dirname(__file__))}{os.sep}opengl{os.sep}v100{os.sep}"
                 self.initGL()
-                print("Running GLSL 1.00")
+                print("Running GLSL   : 1.00")
                 self.glslVersion = "1.00"
         
-        print("============================")
+        print("================================================================================")
 
         # Data of Texture atlas for text rendering
         self.create_char_texture(f"{os.path.abspath(os.path.dirname(__file__))}{os.sep}opengl{os.sep}DejaVuSans.ttf", 12)
@@ -1861,190 +1854,83 @@ class CNCCanvas(GLCanvas):
             glBindBuffer(GL_ARRAY_BUFFER, 0)
             self.queueDraw()
 
+    # ----------------------------------------------------------------------
+    # Path hit-testing helpers (pathVertices: 16 float32s per segment)
+    # ----------------------------------------------------------------------
+    def _canvas_rect_unit(self, x1, y1, x2, y2):
+        """Axis-aligned selection rect in canvas unit coords."""
+        a = self.canvas2Unit(vec2(x1, y1))
+        b = self.canvas2Unit(vec2(x2, y2))
+        return min(a.x, b.x), max(a.x, b.x), min(a.y, b.y), max(a.y, b.y)
+
+    def _lines_to_canvas_unit(self, lines):
+        """World segment endpoints -> (N, 4) canvas-unit x0,y0,x1,y1."""
+        xyz = numpy.reshape(lines, (-1, 8))[:, 1:4]
+        homog = numpy.c_[xyz, numpy.ones(len(xyz), dtype=numpy.float32)]
+        return (numpy.array(self.PMatrix * self.MVMatrix) @ homog.T).T[:, :2].reshape((-1, 4))
+
+    @staticmethod
+    def _lines_intersect_rect(linesCanvasUnit, xmin, xmax, ymin, ymax):
+        """Liang-Barsky style clip test: True where a segment overlaps the rect."""
+        dx = linesCanvasUnit[:, 2] - linesCanvasUnit[:, 0]
+        dy = linesCanvasUnit[:, 3] - linesCanvasUnit[:, 1]
+        p = numpy.stack([-dx, dx, -dy, dy], axis=1)
+        q = numpy.stack([
+            linesCanvasUnit[:, 0] - xmin, xmax - linesCanvasUnit[:, 0],
+            linesCanvasUnit[:, 1] - ymin, ymax - linesCanvasUnit[:, 1],
+        ], axis=1)
+        with numpy.errstate(divide='ignore', invalid='ignore'):
+            r = q / p
+        u1 = numpy.where(p < 0, r, 0.0)
+        u2 = numpy.where(p > 0, r, 1.0)
+        outside = numpy.any((p == 0) & (q < 0), axis=1)
+        return (numpy.max(u1, axis=1) <= numpy.min(u2, axis=1)) & ~outside
+
+    @staticmethod
+    def _ids_where(lines, mask):
+        return numpy.unique(lines.reshape((-1, 16))[:, 0][mask]).tolist()
+
+    def _items_from_ids(self, ids):
+        return [self._items[i] for i in ids if i in self._items]
+
+    def _try_find(self, fn, *args):
+        try:
+            return fn(*args)
+        except Exception:
+            return []
+
     def find_overlapping(self, x1, y1, x2, y2, lines):
-        # Unit coordinates of the selection area boundaries
-        xy1 = self.canvas2Unit(vec2(x1, y1))
-        xy2 = self.canvas2Unit(vec2(x2, y2))
+        rect = self._canvas_rect_unit(x1, y1, x2, y2)
+        segs = self._lines_to_canvas_unit(lines)
+        return self._ids_where(lines, self._lines_intersect_rect(segs, *rect))
 
-        xmin = min(xy1.x, xy2.x)
-        xmax = max(xy1.x, xy2.x)
-        ymin = min(xy1.y, xy2.y)
-        ymax = max(xy1.y, xy2.y)
-        
-        # lines is a numpy array containing data for n lines
-        # It has a size of 16·n, dtype=float32
-        # It contains alternatively the starting and end point of a line in World coordinates.
-        # A point is defined with 8 float32 numbers
-        
-        points = (numpy.reshape(lines, (-1, 8))[:, 1:4]).reshape((-1, 3))# x,y,z
-        additionalColumn = numpy.ones((points.shape[0], 1), dtype=numpy.float32)
-        
-        points = numpy.hstack((points, additionalColumn)).reshape((-1, 4))
-
-        # Change world coordinates of the line points to canvas unit coords
-        MVP = numpy.array(self.PMatrix * self.MVMatrix)
-        
-        pointsCanvasUnit = (MVP @ points.T).T
-        
-        # Keep just x and y. Reshape to have starting and end point of each line in the same row
-        linesCanvasUnit = pointsCanvasUnit[:, :2].reshape((-1, 4))
-
-        dx = linesCanvasUnit[:, 2] - linesCanvasUnit[:, 0]
-        dy = linesCanvasUnit[:, 3] - linesCanvasUnit[:, 1]
-
-        p = numpy.stack([-dx, dx, -dy, dy], axis=1)  # shape (N, 4)
-        q = numpy.stack([linesCanvasUnit[:, 0] - xmin, xmax - linesCanvasUnit[:, 0],
-                    linesCanvasUnit[:, 1] - ymin, ymax - linesCanvasUnit[:, 1]], axis=1)
-
-        with numpy.errstate(divide='ignore', invalid='ignore'):
-            r = q / p  # shape (N, 4)
-
-        # Identify conditions
-        mask_neg = p < 0
-        mask_pos = p > 0
-        mask_zero_and_q_neg = (p == 0) & (q < 0)
-        any_outside = numpy.any(mask_zero_and_q_neg, axis=1)
-
-        # Initialize u1 and u2
-        u1 = numpy.where(mask_neg, r, 0.0)
-        u2 = numpy.where(mask_pos, r, 1.0)
-
-        u1_max = numpy.max(u1, axis=1)
-        u2_min = numpy.min(u2, axis=1)
-
-        intersects = (u1_max <= u2_min) & ~any_outside
-        
-        # Get the ids of the overlapped lines (id is the 1st parameter of the lines array)
-        lineIds = lines.reshape((-1, 16))[:, 0]
-        
-        selectedIds = numpy.unique(lineIds[intersects]).tolist()
-        
-        return selectedIds
-        
     def find_enclosed(self, x1, y1, x2, y2, lines):
-        # Unit coordinates of the selection area boundaries
-        xy1 = self.canvas2Unit(vec2(x1, y1))
-        xy2 = self.canvas2Unit(vec2(x2, y2))
-
-        xmin = min(xy1.x, xy2.x)
-        xmax = max(xy1.x, xy2.x)
-        ymin = min(xy1.y, xy2.y)
-        ymax = max(xy1.y, xy2.y)
-        
-        # lines is a numpy array containing data for n lines
-        # It has a size of 16·n, dtype=float32
-        # It contains alternatively the starting and end point of a line in World coordinates.
-        # A point is defined with 8 float32 numbers
-        
-        points = (numpy.reshape(lines, (-1, 8))[:, 1:4]).reshape((-1, 3))# x,y,z
-        additionalColumn = numpy.ones((points.shape[0], 1), dtype=numpy.float32)
-        
-        points = numpy.hstack((points, additionalColumn)).reshape((-1, 4))
-
-        # Change world coordinates of the line points to canvas unit coords
-        MVP = numpy.array(self.PMatrix * self.MVMatrix)
-        
-        pointsCanvasUnit = (MVP @ points.T).T
-        
-        # Keep just x and y. Reshape to have starting and end point of each line in the same row
-        linesCanvasUnit = pointsCanvasUnit[:, :2].reshape((-1, 4))
-
-        # Boolean mask for both endpoints inside
+        xmin, xmax, ymin, ymax = self._canvas_rect_unit(x1, y1, x2, y2)
+        xa, ya, xb, yb = self._lines_to_canvas_unit(lines).T
         mask = (
-            (linesCanvasUnit[:, 0] >= xmin) & (linesCanvasUnit[:, 0] <= xmax) &
-            (linesCanvasUnit[:, 1] >= ymin) & (linesCanvasUnit[:, 1] <= ymax) &
-            (linesCanvasUnit[:, 2] >= xmin) & (linesCanvasUnit[:, 2] <= xmax) &
-            (linesCanvasUnit[:, 3] >= ymin) & (linesCanvasUnit[:, 3] <= ymax)
+            (xa >= xmin) & (xa <= xmax) & (ya >= ymin) & (ya <= ymax) &
+            (xb >= xmin) & (xb <= xmax) & (yb >= ymin) & (yb <= ymax)
         )
+        return self._ids_where(lines, mask)
 
-        lines_16 = numpy.reshape(lines, (-1, 16))[:, 0]
-        
-        return numpy.unique(lines_16[mask]).tolist() 
-    
-    def find_closest(self, x, y, lines, tolerance, returnIndex = False, excludeSelected = False):
-        # Unit coordinates of the selection area boundaries
+    def find_closest(self, x, y, lines, tolerance, returnIndex=False, excludeSelected=False):
         xy = self.canvas2Unit(vec2(x, y))
+        tx = tolerance / self.winfo_width() * 2
+        ty = tolerance / self.winfo_height() * 2
+        rect = (xy.x - tx, xy.x + tx, xy.y - ty, xy.y + ty)
 
-        # tolerance in unit distance
-        unitTolX = tolerance / self.winfo_width() * 2
-        unitTolY = tolerance / self.winfo_height() * 2
-        
-        xmin = xy.x - unitTolX
-        xmax = xy.x + unitTolX
-        ymin = xy.y - unitTolY
-        ymax = xy.y + unitTolY
-        
-        # lines is a numpy array containing data for n lines
-        # It has a size of 16·n, dtype=float32
-        # It contains alternatively the starting and end point of a line in World coordinates.
-        # A point is defined with 8 float32 numbers
-        
-        points = (numpy.reshape(lines, (-1, 8))[:, 1:4]).reshape((-1, 3))# x,y,z
-        additionalColumn = numpy.ones((points.shape[0], 1), dtype=numpy.float32)
-        
-        points = numpy.hstack((points, additionalColumn)).reshape((-1, 4))
-
-        # Change world coordinates of the line points to canvas unit coords
-        MVP = numpy.array(self.PMatrix * self.MVMatrix)
-        
-        pointsCanvasUnit = (MVP @ points.T).T
-        
-        # Keep just x and y. Reshape to have starting and end point of each line in the same row
-        linesCanvasUnit = pointsCanvasUnit[:, :2].reshape((-1, 4))
-
-        dx = linesCanvasUnit[:, 2] - linesCanvasUnit[:, 0]
-        dy = linesCanvasUnit[:, 3] - linesCanvasUnit[:, 1]
-
-        p = numpy.stack([-dx, dx, -dy, dy], axis=1)  # shape (N, 4)
-        q = numpy.stack([linesCanvasUnit[:, 0] - xmin, xmax - linesCanvasUnit[:, 0],
-                    linesCanvasUnit[:, 1] - ymin, ymax - linesCanvasUnit[:, 1]], axis=1)
-
-        with numpy.errstate(divide='ignore', invalid='ignore'):
-            r = q / p  # shape (N, 4)
-
-        # Identify conditions
-        mask_neg = p < 0
-        mask_pos = p > 0
-        mask_zero_and_q_neg = (p == 0) & (q < 0)
-        any_outside = numpy.any(mask_zero_and_q_neg, axis=1)
-
-        # Initialize u1 and u2
-        u1 = numpy.where(mask_neg, r, 0.0)
-        u2 = numpy.where(mask_pos, r, 1.0)
-
-        u1_max = numpy.max(u1, axis=1)
-        u2_min = numpy.min(u2, axis=1)
-
-        intersects = (u1_max <= u2_min) & ~any_outside
+        segs = self._lines_to_canvas_unit(lines)
+        hit = self._lines_intersect_rect(segs, *rect)
 
         if excludeSelected:
-            lines16 = numpy.reshape(lines, (-1, 16))
-            selection_mask = (lines16[:, 7].astype(int) & FLAG_SELECTED) == FLAG_SELECTED
-            intersects = intersects & ~selection_mask
-        
-        # TODO: Return the closest one, not the first in the list...
+            flags = numpy.reshape(lines, (-1, 16))[:, 7].astype(int)
+            hit &= (flags & FLAG_SELECTED) != FLAG_SELECTED
 
-        # If returnIndex is True, return the index of the closest line in the lines array, instead of the closest line ID
+        # First hit in the rect (not necessarily geometrically closest)
         if returnIndex:
-            indices = numpy.arange(lines.size / 16)
-            selectedIndices = indices[intersects].tolist()
+            return numpy.flatnonzero(hit).tolist()[:1]
+        return self._ids_where(lines, hit)[:1]
 
-            if len(selectedIndices) == 0:
-                return []
-            else:
-                return [selectedIndices[0]]
-            
-        else:
-            # Get the ids of the overlapped lines (id is the 1st parameter of the lines array)
-            lineIds = lines.reshape((-1, 16))[:, 0]
-            
-            selectedIds = numpy.unique(lineIds[intersects]).tolist()
-            
-            if len(selectedIds) == 0:
-                return []
-            else:
-                return [selectedIds[0]]
-    
     # ----------------------------------------------------------------------
     # Canvas release button1. Select area
     # ----------------------------------------------------------------------
@@ -2054,58 +1940,29 @@ class CNCCanvas(GLCanvas):
             ACTION_SELECT_DOUBLE,
             ACTION_SELECT_AREA,
         ):
-            closest = numpy.array([])
-            
+            items = []
+
             if self._mouseAction == ACTION_SELECT_AREA:
-                if self._x < event.x:  # From left->right enclosed
-                    try:
-                        closest = self.find_enclosed(
-                            self._x,
-                            self._y,
-                            event.x,
-                            event.y,
-                            self.pathVertices
-                        )
-                    except Exception:
-                        pass
-
-                else:  # From right->left overlapping
-                    try:
-                        closest = self.find_overlapping(
-                            self._x,
-                            self._y,
-                            event.x,
-                            event.y,
-                            self.pathVertices
-                        )
-                    except Exception:
-                        pass
-
-                items = []
-                for i in closest:
-                    try:
-                        items.append(self._items[i])
-                    except Exception:
-                        pass
+                # left->right = enclosed; right->left = overlapping
+                finder = self.find_enclosed if self._x < event.x else self.find_overlapping
+                items = self._items_from_ids(
+                    self._try_find(finder, self._x, self._y, event.x, event.y, self.pathVertices)
+                )
 
             elif self._mouseAction in (ACTION_SELECT_SINGLE,
                                        ACTION_SELECT_DOUBLE):
-                try:
-                    closest = self.find_closest(
-                        event.x,
-                        event.y,
-                        self.pathVertices,
-                        CLOSE_DISTANCE
+                closest = self._try_find(
+                    self.find_closest, event.x, event.y, self.orientVertices, CLOSE_DISTANCE
+                )
+                if closest:
+                    self.selectMarker(closest[0])
+                else:
+                    items = self._items_from_ids(
+                        self._try_find(
+                            self.find_closest, event.x, event.y, self.pathVertices, CLOSE_DISTANCE
+                        )
                     )
-                except Exception:
-                    pass
 
-                items = []
-                for i in closest:
-                    try:
-                        items.append(self._items[i])
-                    except KeyError:
-                        pass
             if items:
                 self.app.select(
                     items,
@@ -2263,21 +2120,26 @@ class CNCCanvas(GLCanvas):
                 return C2, 0
 
     def setCustomColors(self):
-        dialog = CustomColorsDialog(self.parentFrame, self)
-        dialog.transient(self.parentFrame)
-        self.wait_window(dialog)  # makes it modal-like
-        self.queueDraw()
+        self.app.ribbon.changePage("CAM")
+        self.app.tools.setActive("Color")
+
+    # ----------------------------------------------------------------------
+    def updateProjection(self, width, height):
+        # Depth range must cover the whole model in any rotation (#1574)
+        depth = max(10000.0, 2.0 * self._modelSize)
+        self.PMatrix = ortho(-width / 2.0 / self.zoom,
+                             width / 2.0 / self.zoom,
+                             -height / 2.0 / self.zoom,
+                             height / 2.0 / self.zoom,
+                             -depth,
+                             depth)
+
     # ----------------------------------------------------------------------
     def configureEvent(self, event):
         width = self.winfo_width()
         height = self.winfo_height()
         
-        self.PMatrix = ortho(-width / 2.0 / self.zoom, 
-                             width / 2.0 / self.zoom, 
-                             -height / 2.0 / self.zoom,
-                             height / 2.0 / self.zoom, 
-                             -10000,
-                             10000)
+        self.updateProjection(width, height)
         self.cameraPosition()
         self.queueDraw()
 
@@ -2554,12 +2416,7 @@ class CNCCanvas(GLCanvas):
         
         self.zoom *= zoom
         
-        self.PMatrix = ortho(-width / 2.0 / self.zoom, 
-                             width / 2.0 / self.zoom, 
-                             -height / 2.0 / self.zoom,
-                             height / 2.0 / self.zoom, 
-                             -10000,
-                             10000)
+        self.updateProjection(width, height)
         
         self.cameraPosition()
 
@@ -2606,12 +2463,7 @@ class CNCCanvas(GLCanvas):
         
         self.zoom = min(width, height) / modelSize
         
-        self.PMatrix = ortho(-width / 2.0 / self.zoom, 
-                             width / 2.0 / self.zoom, 
-                             -height / 2.0 / self.zoom,
-                             height / 2.0 / self.zoom, 
-                             -10000,
-                             10000)
+        self.updateProjection(width, height)
 
         self.cameraPosition()
         self.queueDraw()
@@ -2638,14 +2490,13 @@ class CNCCanvas(GLCanvas):
 
     # ----------------------------------------------------------------------
     def wheel(self, event):
-        # In windows, each wheel step counts 120
-        if self.windowing_system == "win32":
-            wheel_step = 120
-        else:
-            wheel_step = 1
+        # Only the direction matters, the delta size differs between
+        # platforms (Windows 120 per notch, macOS 1, touchpads anything)
+        if event.delta > 0:
+            self.mouseZoomIn(event)
+        elif event.delta < 0:
+            self.mouseZoomOut(event)
 
-        self.zoomCanvas(event.x, event.y, pow(ZOOM, (event.delta // wheel_step)))
-    
     # ----------------------------------------------------------------------
     # Zoom in/out with shift+midbutton
     # ----------------------------------------------------------------------
@@ -2681,7 +2532,6 @@ class CNCCanvas(GLCanvas):
     # Display gantry
     # ----------------------------------------------------------------------
     def gantry(self, wx, wy, wz, mx, my, mz):
-        self._lastGantry = (wx, wy, wz)
         self.updateGantry(wx, wy, wz)
         if self._showCamera and self.cameraAnchor == NONE:
             self.cameraPosition()
@@ -2801,19 +2651,11 @@ class CNCCanvas(GLCanvas):
     # Select orientation marker
     # ----------------------------------------------------------------------
     def selectMarker(self, item):
-        # find marker
+        item = int(item)
         for i, paths in enumerate(self.gcode.orient.paths):
             if item in paths:
-                self._orientSelected = i
-                for j in paths:
-                    self.orientDict[j][3] = FLAG_ENABLED | FLAG_SELECTED
-                
-                self.update_lines_buffer(self.orientVBO, self.orientDict)
-
                 self.event_generate("<<OrientSelect>>", data=i)
                 return
-            
-        self._orientSelected = None
 
     # ----------------------------------------------------------------------
     # Highlight marker that was selected
@@ -2833,7 +2675,8 @@ class CNCCanvas(GLCanvas):
         else:
             self._orientSelected = None
         
-        self.update_lines_buffer(self.orientVBO, self.orientDict)
+        self.orientVertices = self.update_lines_buffer(
+            self.orientVBO, self.orientDict)
 
         self.queueDraw()
 
@@ -2883,8 +2726,7 @@ class CNCCanvas(GLCanvas):
                 else:
                     ef = 0.0
                     sf = 2.0 * math.pi
-
-            elif closed is None:
+            else:  # empty block or multiple paths
                 continue
 
             n = 64
@@ -2955,8 +2797,9 @@ class CNCCanvas(GLCanvas):
         
         self.cameraPosition()
 
+        image = None
         try:
-            self.cameraImage = self.get_camera_image()
+            image = self.get_camera_image()
             glActiveTexture(GL_TEXTURE0)
             glBindTexture(GL_TEXTURE_2D, self.cameraTexture)
             glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE)
@@ -2964,14 +2807,13 @@ class CNCCanvas(GLCanvas):
             glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST)
             glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST)
             glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA,
-                         len(self.cameraImage[0]),
-                         len(self.cameraImage),
-                         0, GL_RGBA, GL_UNSIGNED_BYTE, self.cameraImage)
-            
-            self.queueDraw()
-
+                         len(image[0]), len(image),
+                         0, GL_RGBA, GL_UNSIGNED_BYTE, image)
         except Exception:
-            pass
+            image = None  # keep last good frame; refresh loop continues below
+        if image is not None:
+            self.cameraImage = image
+            self.queueDraw()
 
         self._cameraAfter = self.after(100, self.cameraRefresh)
 
@@ -3171,7 +3013,7 @@ class CNCCanvas(GLCanvas):
                 self.make_current()
                 self.draw(before_swap=before_swap)
             except Exception:
-                pass
+                result.clear()
             finally:
                 done.set()
 
@@ -3640,7 +3482,7 @@ class CNCCanvas(GLCanvas):
         
         self.after('idle', self.draw)
         
-    def updateAll(self, view=None):
+    def updateAll(self):
         
         self._last = (0.0, 0.0, 0.0)
         self.initPosition()
@@ -3662,15 +3504,11 @@ class CNCCanvas(GLCanvas):
     # Initialize gantry position
     # ----------------------------------------------------------------------
     def initPosition(self):
-        
-        # TODO: Anything apart from paths must be deleted...?
-        #self.delete(ALL)
         self.pathVertices = self.deleteLines(self.pathDict, self.pathVertices, self.pathVBO)
         self.deleteArrows(self.pathArrows, self.pathArrowsVBO)
 
         self.updateGantry(0, 0, 0)
 
-        self._lastInsert = None
         self._lastActive = None
         self._vector = None
         self._items.clear()
@@ -3868,29 +3706,26 @@ class CNCCanvas(GLCanvas):
     def updateGrid(self):
         gridLines = {}
         
-        xmin = (CNC.vars["axmin"] // 10) * 10
-        xmax = (CNC.vars["axmax"] // 10 + 1) * 10
-        ymin = (CNC.vars["aymin"] // 10) * 10
-        ymax = (CNC.vars["aymax"] // 10 + 1) * 10
-        
-        for i in range(
-            int(CNC.vars["aymin"] // 10), int(CNC.vars["aymax"] // 10) + 2
-        ):
-            y = i * 10.0
-            self.create_line(gridLines,
-                             [[xmin, y, 0], [xmax, y, 0]],
-                             self.rgb8(GRID_COLOR),
-                             0.25)
+        # 10mm grid, coarsened by powers of 10 to keep line count bounded (#1574)
+        step = 10.0
+        while max(CNC.vars["axmax"] - CNC.vars["axmin"],
+                  CNC.vars["aymax"] - CNC.vars["aymin"]) / step > 1000:
+            step *= 10.0
 
-        for i in range(
-            int(CNC.vars["axmin"] // 10), int(CNC.vars["axmax"] // 10) + 2
-        ):
-            x = i * 10.0
-            self.create_line(gridLines,
-                             [[x, ymin, 0], [x, ymax, 0]],
-                             self.rgb8(GRID_COLOR),
-                             0.25)
-        
+        xmin = (CNC.vars["axmin"] // step) * step
+        xmax = (CNC.vars["axmax"] // step + 1) * step
+        ymin = (CNC.vars["aymin"] // step) * step
+        ymax = (CNC.vars["aymax"] // step + 1) * step
+        color = self.rgb8(GRID_COLOR)
+
+        for i in range(round((ymax - ymin) / step) + 1):
+            y = ymin + i * step
+            self.create_line(gridLines, [[xmin, y, 0], [xmax, y, 0]], color, 0.25)
+
+        for i in range(round((xmax - xmin) / step) + 1):
+            x = xmin + i * step
+            self.create_line(gridLines, [[x, ymin, 0], [x, ymax, 0]], color, 0.25)
+
         self.update_lines_buffer(self.gridVBO, gridLines)
         
         self.queueDraw()
@@ -3971,10 +3806,11 @@ class CNCCanvas(GLCanvas):
                 for item in self.gcode.orient.paths[self._orientSelected]:
                     self.orientDict[item][3] = FLAG_ENABLED | FLAG_SELECTED
 
-            except (IndexError, TclError):
+            except IndexError:
                 pass
         
-        self.update_lines_buffer(self.orientVBO, self.orientDict)
+        self.orientVertices = self.update_lines_buffer(
+            self.orientVBO, self.orientDict)
         
         self.queueDraw()
 
@@ -4187,7 +4023,7 @@ class CNCCanvas(GLCanvas):
                         path = self.drawPath(block, cmd)
                         self._items[path] = i, j
                         block.addPath(path)
-                        if start and self.cnc.gcode in (1, 2, 3):
+                        if start and self.cnc.gcmd in (1, 2, 3):
                             # Mark as start the first non-rapid motion
                             block.startPath(self.cnc.x, self.cnc.y, self.cnc.z)
                             start = False
@@ -4204,7 +4040,7 @@ class CNCCanvas(GLCanvas):
         self.cnc.motionEnd()
         if xyz:
             self.cnc.pathLength(block, xyz)
-            if self.cnc.gcode in (1, 2, 3):
+            if self.cnc.gcmd in (1, 2, 3):
                 block.pathMargins(xyz)
                 self.cnc.pathMargins(block)
             
@@ -4213,12 +4049,12 @@ class CNCCanvas(GLCanvas):
             if block.enable:
                 flags |= FLAG_ENABLED
 
-                if self.cnc.gcode == 0 and self.draw_rapid:
+                if self.cnc.gcmd == 0 and self.draw_rapid:
                     xyz[0] = self._last
                 self._last = xyz[-1]
 
             else:
-                if self.cnc.gcode == 0:
+                if self.cnc.gcmd == 0:
                     return None                
 
             if block.color:
@@ -4227,7 +4063,7 @@ class CNCCanvas(GLCanvas):
             else:
                 fill = ENABLE_COLOR
 
-            if self.cnc.gcode == 0:
+            if self.cnc.gcmd == 0:
                 if self.draw_rapid:
                     if RAPID_COLOR != "":
                         fill = RAPID_COLOR
@@ -4270,6 +4106,8 @@ class CNCCanvas(GLCanvas):
         glUniform3f(glGetUniformLocation(self.stockTopProgram, "stockMax"), STOCK_MAX_X, STOCK_MAX_Y, STOCK_MAX_Z)
         glUniform1f(glGetUniformLocation(self.stockTopProgram, "meshResolution"), MESH_RES)
         glUniform1f(glGetUniformLocation(self.stockTopProgram, "opacity"), self.stockOpacity.get() / 100.)
+        glUniform3fv(glGetUniformLocation(self.stockTopProgram, "stockColor"), 1, value_ptr(vec3(self.rgb8(STOCK_COLOR))))
+        glUniform3fv(glGetUniformLocation(self.stockTopProgram, "stockCutColor"), 1, value_ptr(vec3(self.rgb8(STOCK_CUT_COLOR))))
 
         uvmin, uvmax = self.getStockVisibleArea()
         glUniform2f(glGetUniformLocation(self.stockTopProgram, "uvmin"), uvmin.x, uvmin.y)
@@ -4308,6 +4146,7 @@ class CNCCanvas(GLCanvas):
         glUniform3f(glGetUniformLocation(self.stockBottomProgram, "stockMin"), STOCK_MIN_X, STOCK_MIN_Y, STOCK_MIN_Z)
         glUniform3f(glGetUniformLocation(self.stockBottomProgram, "stockMax"), STOCK_MAX_X, STOCK_MAX_Y, STOCK_MAX_Z)
         glUniform1f(glGetUniformLocation(self.stockBottomProgram, "opacity"), self.stockOpacity.get() / 100.)
+        glUniform3fv(glGetUniformLocation(self.stockBottomProgram, "stockColor"), 1, value_ptr(vec3(self.rgb8(STOCK_COLOR))))
 
         light1dir = normalize(inverse(MVP) * vec4(1.0, -0.25, -1.0, 0)).xyz
         light2dir = normalize(inverse(MVP) * vec4(-0.5, -0.125, -0.5, 0)).xyz
@@ -4360,6 +4199,7 @@ class CNCCanvas(GLCanvas):
         glUniform3f(self.stockSideProgram_p1, p1.x, p1.y, p1.z)
         glUniform3f(self.stockSideProgram_p2, p2.x, p2.y, p2.z)
         glUniform1f(self.stockSideProgram_opacity, self.stockOpacity.get() / 100.)
+        glUniform3fv(glGetUniformLocation(self.stockSideProgram, "stockColor"), 1, value_ptr(vec3(self.rgb8(STOCK_COLOR))))
 
         light1dir = normalize(inverse(MVP) * vec4(1.0, -0.25, -1.0, 0)).xyz
         light2dir = normalize(inverse(MVP) * vec4(-0.5, -0.125, -0.5, 0)).xyz
@@ -4591,9 +4431,7 @@ class CanvasFrame(Frame):
         self.pack(side='top', fill='both', expand=True)
         self.update()
 
-        self.canvas = CNCCanvas(self, app, takefocus=True, background="White")
-        # OpenGL context
-        print(f"self.canvas.winfo_id(): {self.canvas.winfo_id()}")
+        self.canvas = CNCCanvas(self, app)
         self.canvas.grid(row=1, column=1, sticky=NSEW)
 
         self.createCanvasToolbar(toolbar)
@@ -4804,41 +4642,26 @@ class CanvasFrame(Frame):
 
     # ----------------------------------------------------------------------
     def loadConfig(self):
-        global INSERT_COLOR, GANTRY_COLOR, MARGIN_COLOR, GRID_COLOR
-        global ENABLE_COLOR, DISABLE_COLOR, SELECT_COLOR
-        global SELECT2_COLOR, PROCESS_COLOR, MOVE_COLOR, RULER_COLOR
-        global CAMERA_COLOR, PROBE_TEXT_COLOR, CANVAS_COLOR_UP, CANVAS_COLOR_DOWN
-        global DRAW_TIME, AXES_TEXT_COLOR, RAPID_COLOR
+        global DRAW_TIME
 
         self.draw_axes.set(bool(int(Utils.getBool("Canvas", "axes", True))))
         self.draw_grid.set(bool(int(Utils.getBool("Canvas", "grid", True))))
         self.draw_margin.set(bool(int(Utils.getBool("Canvas", "margin", True))))
-        self.draw_paths.set(bool(int(Utils.getBool("Canvas", "paths", True))))
+        self.draw_paths.set(True) #Always start with paths visible; ignore saved paths=0 from ini; it's confusing for newbies
         self.draw_rapid.set(bool(int(Utils.getBool("Canvas", "rapid", True))))
         self.draw_workarea.set(
             bool(int(Utils.getBool("Canvas", "workarea", True))))
 
         self.view.set(Utils.getStr("Canvas", "view", VIEWS[0]))
 
-        DRAW_TIME = Utils.getInt("Canvas", "drawtime", DRAW_TIME)
+        DRAW_TIME = Utils.getFloat("Canvas", "drawtime", DRAW_TIME)
 
-        INSERT_COLOR = Utils.getStr("Color", "canvas.insert", INSERT_COLOR)
-        GANTRY_COLOR = Utils.getStr("Color", "canvas.gantry", DEFAULT_GANTRY_COLOR)
-        MARGIN_COLOR = Utils.getStr("Color", "canvas.margin", DEFAULT_MARGIN_COLOR)
-        GRID_COLOR = Utils.getStr("Color", "canvas.grid", DEFAULT_GRID_COLOR)
-        ENABLE_COLOR = Utils.getStr("Color", "canvas.enable", DEFAULT_ENABLE_COLOR)
-        DISABLE_COLOR = Utils.getStr("Color", "canvas.disable", DEFAULT_DISABLE_COLOR)
-        SELECT_COLOR = Utils.getStr("Color", "canvas.select", DEFAULT_SELECT_COLOR)
-        SELECT2_COLOR = Utils.getStr("Color", "canvas.select2", DEFAULT_SELECT2_COLOR)
-        PROCESS_COLOR = Utils.getStr("Color", "canvas.process", DEFAULT_PROCESS_COLOR)
-        MOVE_COLOR = Utils.getStr("Color", "canvas.move", DEFAULT_MOVE_COLOR)
-        RULER_COLOR = Utils.getStr("Color", "canvas.ruler", DEFAULT_RULER_COLOR)
-        CAMERA_COLOR = Utils.getStr("Color", "canvas.camera", DEFAULT_CAMERA_COLOR)
-        PROBE_TEXT_COLOR = Utils.getStr("Color", "canvas.probetext", DEFAULT_PROBE_TEXT_COLOR)
-        CANVAS_COLOR_UP = Utils.getStr("Color", "canvas.backgroundUp", DEFAULT_CANVAS_COLOR_UP)
-        CANVAS_COLOR_DOWN = Utils.getStr("Color", "canvas.backgroundDown", DEFAULT_CANVAS_COLOR_DOWN)
-        AXES_TEXT_COLOR = Utils.getStr("Color", "canvas.axestext", DEFAULT_AXES_TEXT_COLOR)
-        RAPID_COLOR = Utils.getStr("Color", "canvas.rapid", DEFAULT_RAPID_COLOR)
+        for key, info in customColors.items():
+            default = globals()["DEFAULT_" + info["color"]]
+            value = Utils.getStr("Color", key, default)
+            if value == "" and not info.get("canBeBlank"):
+                value = default
+            globals()[info["color"]] = value
 
     def loadMillConfig(self):
         self.stockXmin.set(Utils.getFloat("Simulation", "xmin", STOCK_MIN_X))
@@ -4871,7 +4694,7 @@ class CanvasFrame(Frame):
 
     # ----------------------------------------------------------------------
     def saveConfig(self):
-        Utils.setInt("Canvas", "drawtime", DRAW_TIME)
+        Utils.setStr("Canvas", "drawtime", f"{DRAW_TIME:g}")
         Utils.setStr("Canvas", "view", self.view.get())
         Utils.setBool("Canvas", "axes", self.draw_axes.get())
         Utils.setBool("Canvas", "grid", self.draw_grid.get())
@@ -4880,12 +4703,6 @@ class CanvasFrame(Frame):
         Utils.setBool("Canvas", "paths", self.draw_paths.get())
         Utils.setBool("Canvas", "rapid", self.draw_rapid.get())
         Utils.setBool("Canvas", "workarea", self.draw_workarea.get())
-
-        # Save Canvas Colors
-        global customColors
-
-        for c in customColors:
-            Utils.setStr("Color", c, globals()[customColors[c]["color"]])
 
         if not self.first_time_sim_shown:
             Utils.addSection("Simulation")
@@ -5094,7 +4911,7 @@ class CanvasFrame(Frame):
         tkExtra.Balloon.set(self.drawTime, _("Draw timeout in seconds"))
         self.drawTime.fill(
             ["inf", "1", "2", "3", "5", "10", "20", "30", "60", "120"])
-        self.drawTime.set(DRAW_TIME)
+        self.drawTime.set(f"{DRAW_TIME:g}")
         self.drawTime.pack(side=RIGHT)
         Label(toolbar, text=_("Timeout:")).pack(side=RIGHT)
 
@@ -5250,99 +5067,7 @@ class CanvasFrame(Frame):
     def drawTimeChange(self):
         global DRAW_TIME
         try:
-            DRAW_TIME = int(self.drawTime.get())
+            DRAW_TIME = float(self.drawTime.get())
         except ValueError:
             DRAW_TIME = 5 * 60
         self.viewChange()
-
-class CustomColorsDialog(Toplevel):
-    def __init__(self, parent, canvas):
-        super().__init__(parent)
-
-        global customColors
-
-        self.canvas = canvas
-        self.title("Canvas Colors")
-
-        # Make it modal
-        self.transient(parent)     # keep on top of parent
-        self.grab_set()            # block interaction with parent
-        
-        self.buttons = {}
-
-        # List of customizable colors
-        for c in customColors:
-            item = Frame(self)
-            item.pack(fill="x", padx=10, pady=2)
-            labelText = customColors[c]["description"]
-            if customColors[c]["canBeBlank"]:
-                labelText = labelText + " - Right click to unset"
-            Label(item, text=labelText).pack(side="left")
-            buttonFrame = Frame(item, width=16, height=16)
-            buttonFrame.pack_propagate(False)
-            buttonFrame.pack(side="right")
-            currentColor = globals()[customColors[c]["color"]]
-            # We use labels as buttons. Buttons have some rendering issues when updating colors
-            if currentColor != "":
-                self.buttons[c] = Label(buttonFrame, bg=currentColor, height=16, width=16)
-            else:
-                self.buttons[c] = Label(buttonFrame, bg="White", text="x")
-            self.buttons[c].pack(fill="both")
-            self.buttons[c].bind("<Button-1>", lambda event, var=c: self.colorLeftClicked(var))
-            if customColors[c]["canBeBlank"]:
-                self.buttons[c].bind("<Button-3>", lambda event, var=c: self.colorRightClicked(var))
-
-        Button(self, text="Set Default Colors", command=self.setDefaultColors).pack(pady=10)
-        Button(self, text="Close", command=self.destroy).pack(pady=10)
-
-        # Optional: center the window
-        self.update_idletasks()
-        x = parent.winfo_rootx() + 50
-        y = parent.winfo_rooty() + 50
-        self.geometry(f"+{x}+{y}")
-    
-    def colorLeftClicked(self, varName):
-        global customColors
-
-        currentColor = globals()[customColors[varName]["color"]]
-
-        if currentColor != "":
-            initialColor = currentColor
-        else:
-            initialColor = "Black"
-
-        rgb, color = tkExtra.askcolor(title="Color",
-            initialcolor=initialColor,
-            parent = self
-            )
-    
-        if color is not None:
-            globals()[customColors[varName]["color"]] = color
-            self.buttons[varName].config(bg=color)
-            self.buttons[varName].config(text="")
-            self.canvas.queueDraw()
-    
-    def colorRightClicked(self, varName):
-        global customColors
-
-        currentColor = globals()[customColors[varName]["color"]]
-        globals()[customColors[varName]["color"]] = ""
-        self.buttons[varName].config(bg="White")
-        self.buttons[varName].config(text="x")
-
-        self.canvas.queueDraw()
-
-    def setDefaultColors(self):
-        global customColors
-
-        for c in customColors:
-            defaultColor = globals()["DEFAULT_" + customColors[c]["color"]]
-            globals()[customColors[c]["color"]] = defaultColor
-
-            if defaultColor != "":
-                self.buttons[c].config(bg=defaultColor)
-            else:
-                self.buttons[c].config(bg="White")
-                self.buttons[c].config(text="x")
-        
-        self.canvas.queueDraw()

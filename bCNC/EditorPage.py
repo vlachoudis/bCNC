@@ -26,7 +26,7 @@ import tkExtra
 import Utils
 from CNCCanvas import ACTION_MOVE, ACTION_ORIGIN
 
-from Helpers import N_
+from Utils import N_
 
 __author__ = "Vasilis Vlachoudis"
 __email__ = "vvlachoudis@gmail.com"
@@ -205,11 +205,6 @@ class EditGroup(CNCRibbon.ButtonMenuGroup):
                     lambda a=app: a.event_generate("<<ChangeColor>>"),
                 ),
                 (_("Import"), "load", lambda a=app: a.insertCommand("IMPORT", True)),
-                (
-                    _("Postprocess Inkscape g-code"),
-                    "inkscape",
-                    lambda a=app: a.insertCommand("INKSCAPE all", True),
-                ),
                 (_("Round"), "digits", lambda s=app: s.insertCommand("ROUND", True)),
             ],
         )

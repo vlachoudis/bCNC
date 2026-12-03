@@ -37,7 +37,6 @@ import sys
 
 import spline
 from bmath import Vector
-from Helpers import to_zip
 
 __author__ = "Vasilis Vlachoudis"
 __email__ = "Vasilis.Vlachoudis@cern.ch"
@@ -52,7 +51,7 @@ MULTIPLE_ENTRIES_TAGS = {
     "LEADER": (10,),
     "LWPOLYLINE": (10, 20, 40, 41, 42),
     "MLINE": (11, 12, 13),
-    "SPLINE": (10, 11, 20, 21, 30, 31, 40)
+    "SPLINE": (10, 11, 20, 21, 30, 31, 40, 41)
 }
 
 # Just to avoid repeating errors
@@ -477,6 +476,36 @@ class Entity(dict):
             self._start = self._end = self.point()
 
     # ----------------------------------------------------------------------
+    def ocs2wcs(self):
+        """Convert planar entities from Object to World Coordinate System.
+        Only extrusion direction (0,0,-1) is supported (mirrored X axis),
+        which is what CAD programs write for mirrored arcs/circles."""
+        if self.type not in ("ARC", "CIRCLE", "LWPOLYLINE", "POLYLINE"):
+            return
+        if self.type == "POLYLINE" and self.flag() & (8 | 16 | 64):
+            return  # 3D polyline and meshes are already in WCS
+        if abs(self.get(210, 0.0)) > 1e-9 or abs(self.get(220, 0.0)) > 1e-9:
+            error("Arbitrary extrusion direction not supported "
+                  + f"for {self.type} in layer: {self.name}\n")
+            return
+        if self.get(230, 1.0) > 0.0:
+            return
+
+        # x -> -x, which also reverses the orientation of arcs and bulges
+        def neg(value):
+            return [-v for v in value] if isinstance(value, list) else -value
+
+        self[10] = neg(self[10])
+        if 42 in self:
+            self[42] = neg(self[42])
+        if self.type == "ARC":
+            s, e = self.startPhi(), self.endPhi()
+            self[50] = (180.0 - e) % 360.0
+            self[51] = (180.0 - s) % 360.0
+        self[230] = 1.0
+        self._initCache()
+
+    # ----------------------------------------------------------------------
     def invert(self):
         """Invert entity if needed to allow continuity of motion"""
         self._invert = not self._invert
@@ -554,12 +583,13 @@ class Entity(dict):
         """Convert complex objects (SPLINE,ELLIPSE) to polylines"""
         if self.type == "SPLINE":
             # Convert to polyline
-            xyz = to_zip(self[10], self[20], self[30])
+            xyz = list(zip(self[10], self[20], self[30]))
             flag = int(self.get(70, 0))
             closed = bool(flag & Entity.CLOSED)
             knots = self[40]
+            weights = self.get(41) if flag & Entity.RATIONAL else None
             xx, yy, zz = spline.spline2Polyline(
-                xyz, int(self[71]), closed, splineSegs, knots
+                xyz, int(self[71]), closed, splineSegs, knots, weights
             )
             self[10] = xx
             self[20] = yy
@@ -613,10 +643,9 @@ class Entity(dict):
                 return
             if tag == 0:
                 if value == "SEQEND":
-                    # Vertex sequence end
-                    tag, value = dxf.read()
-                    if tag != 8:
-                        dxf.push(tag, value)
+                    # Vertex sequence end, skip its own tags
+                    # (R13+ writes handle, owner, subclass, layer, ...)
+                    dxf.skipBlock()
                     return
                 elif value == "VERTEX":
                     self[10].append(0.0)
@@ -637,14 +666,13 @@ class Entity(dict):
         while True:
             tag, value = dxf.read()
             if tag is None:
-                return
+                break
             if tag == 0:
                 if self.type == "POLYLINE":
                     self._readVertex(dxf)
-                    return self
                 else:
                     dxf.push(tag, value)
-                    return self
+                break
             elif tag == 8:
                 self.name = str(value)
             else:
@@ -664,6 +692,8 @@ class Entity(dict):
                         self[42] = [0.0]
                     else:
                         self[42].append(0.0)
+        self.ocs2wcs()
+        return self
 
 
 # =============================================================================
@@ -890,10 +920,10 @@ class DXF:
         1e6,  # KILOMETERS         = 7
         25.4e-6,  # MICROINCHES        = 8
         25.4e-3,  # MILS               = 9
-        915.4,  # YARDS              = 10
+        914.4,  # YARDS              = 10
         1e-7,  # ANGSTROMS          = 11
-        1e-9,  # NANOMETERS         = 12
-        1e-6,  # MICRONS            = 13
+        1e-6,  # NANOMETERS         = 12
+        1e-3,  # MICRONS            = 13
         100.0,  # DECIMETERS         = 14
         10000.0,  # DECAMETERS         = 15
         100000.0,  # HECTOMETERS        = 16
@@ -1127,6 +1157,8 @@ class DXF:
                             self.units = DXF.MILLIMETERS
                     elif var == "$INSUNITS":
                         self.units = int(value)
+                        if not 0 <= self.units < len(DXF._TOMM):
+                            self.units = DXF.UNITLESS  # e.g. US survey feet
 
                     elif var == "$SPLINESEGS":
                         self.splineSegs = int(value)
@@ -1148,6 +1180,8 @@ class DXF:
             tag, value = self.read()
             if tag is None:
                 return
+            elif tag != 0:
+                continue  # stray tag outside of entity, ignore
             elif value == "ENDSEC":
                 return None
             entity = Entity(value)

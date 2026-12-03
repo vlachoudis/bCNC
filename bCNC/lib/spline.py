@@ -5,7 +5,6 @@
 import sys
 
 import bmath
-from Helpers import to_zip
 
 
 # =============================================================================
@@ -168,7 +167,7 @@ class CubicSpline:
 #
 # FIXME to become adaptive
 # -----------------------------------------------------------------------------
-def spline2Polyline(xyz, degree, closed, segments, knots):
+def spline2Polyline(xyz, degree, closed, segments, knots, weights=None):
     # Check if last point coincide with the first one
     if (bmath.Vector(xyz[0]) - bmath.Vector(xyz[-1])).length2() < 1e-10:
         # it is already closed, treat it as open
@@ -176,8 +175,12 @@ def spline2Polyline(xyz, degree, closed, segments, knots):
         # FIXME we should verify if it is periodic,.... but...
         #       I am not sure :)
 
+    if weights is None or len(weights) != len(xyz):
+        weights = [1.0] * len(xyz)  # non rational
+
     if closed:
         xyz.extend(xyz[:degree])
+        weights = weights + weights[:degree]
         knots = None
     else:
         knots.insert(0, 0)
@@ -198,7 +201,7 @@ def spline2Polyline(xyz, degree, closed, segments, knots):
 
     # WARNING: base 1
     b = [0.0] * (npts * 3 + 1)  # polygon points
-    h = [1.0] * (npts + 1)  # set all homogeneous weighting factors to 1.0
+    h = [1.0] + weights  # homogeneous weighting factors
     p = [0.0] * (nseg * 3 + 1)  # returned curved points
 
     i = 1
@@ -363,8 +366,10 @@ def _rbspline(npts, k, p1, b, h, p, x):
         x = _knot(npts, k)
     icount = 0
     # calculate the points on the rational B-spline curve
-    t = 0
-    step = float(x[nplusc]) / float(p1 - 1)
+    # parameter range of a clamped knot vector is [x[k], x[nplusc]]
+    # knots don't have to start at 0 (e.g. DXF often uses arc length)
+    t = x[k]
+    step = float(x[nplusc] - x[k]) / float(p1 - 1)
     for _i1 in range(1, p1 + 1):
         if x[nplusc] - t < 5e-6:
             t = x[nplusc]
@@ -454,7 +459,7 @@ if __name__ == "__main__":
         for entity in layer.entities:
             if entity.type == "SPLINE":
                 x, y = spline2Polyline(
-                    to_zip(entity[10], entity[20]),
+                    list(zip(entity[10], entity[20])),
                     int(entity[71]),
                     True,
                     SPLINE_SEGMENTS,

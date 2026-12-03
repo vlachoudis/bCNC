@@ -190,7 +190,7 @@ class Box:
         pos -= self.r * Vector.Y  # r*V
         if flat == 0:
             pos -= self.thick * Vector.Y
-        block.append(CNC.gcode(0, zip("XY", pos[:2])))
+        block.append(CNC.gformat(0, zip("XY", pos[:2])))
         z = self.surface
         last = False
         while True:

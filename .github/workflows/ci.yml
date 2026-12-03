@@ -1,0 +1,83 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.14", "3.15"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+
+      - name: Check no bytecode committed
+        run: |
+          if git ls-files '*.pyc' '*.pyo' | grep -q .; then
+            echo "Bytecode files must not be committed:"
+            git ls-files '*.pyc' '*.pyo'
+            exit 1
+          fi
+
+      - name: Install package
+        run: pip install -e . build
+
+      - name: Compile and package
+        run: |
+          python -tt -m compileall -f bCNC
+          python -m build --sdist
+
+      - name: Run unit tests
+        run: |
+          python -m unittest discover -s unittests/controllers -v
+          python -m unittest discover -s unittests/cnc -v
+          python -m unittest discover -s unittests/cam -v
+          python -m unittest discover -s unittests/integration -v
+          python bCNC/lib/rexx.py
+          #python -m unittest discover -s unittests -v
+
+  shader-compile:
+    name: Shader compile (Mesa/EGL)
+    runs-on: ubuntu-latest
+    env:
+      PYOPENGL_PLATFORM: egl
+      LIBGL_ALWAYS_SOFTWARE: "1"
+      GALLIUM_DRIVER: llvmpipe
+      EGL_PLATFORM: surfaceless
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - name: Install Mesa / EGL
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libegl1 \
+            libgl1 \
+            libgl1-mesa-dri \
+            libgles2
+
+      - name: Install PyOpenGL
+        # NumPy is required: without it PyOpenGL skips NumpyHandler and shader
+        # uploads can silently misbehave while the unittest still reports OK.
+        run: pip install "PyOpenGL>=3.1" "numpy>=1.20"
+
+      - name: Compile and link shaders
+        run: python -m unittest discover -s unittests/opengl -p 'test_compile.py' -v

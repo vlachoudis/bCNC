@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 
+import runpy
 import sys
 from setuptools import find_namespace_packages, setup
 
@@ -12,17 +13,19 @@ print("Running bCNC setup...")
 with open("README.md") as fh:
     long_description = fh.read()
 
+about = runpy.run_path("bCNC/_version.py")
+
 setup(
     name="bCNC",
-    version="1.0.0",
-    license="GPLv2",
+    version=about["__version__"],
+    license="GPL-2.0-only",
     description="Swiss army knife for all your CNC/g-code needs",
     long_description=long_description,
     long_description_content_type="text/markdown",
     packages=find_namespace_packages(),
-    author="Vasilis Vlachoudis",
-    author_email="vvlachoudis@gmail.com",
-    url="https://github.com/vlachoudis/bCNC",
+    author=about["__author__"],
+    author_email=about["__email__"],
+    url=about["__www__"],
     include_package_data=True,
     install_requires=[
         "pyobjc ; sys_platform == 'darwin'",
@@ -30,8 +33,8 @@ setup(
         "pyobjc-framework-Quartz; sys_platform == 'darwin'",
         # Windows XP can't handle pyserial newer than 3.0.1
         #   (it can be installed, but does not work)
-        "pyserial>=3.5 ; sys_platform != 'win32'",
-        "pyserial<=3.0.1 ; sys_platform == 'win32'",
+        "pyserial>=3.5 ; sys_platform != 'win32' or platform_release != 'XP'",
+        "pyserial<=3.0.1 ; sys_platform == 'win32' and platform_release == 'XP'",
         "numpy>=1.21",
         "svgelements>=1,<2",
         "shxparser>=0.0.2",
@@ -53,8 +56,8 @@ setup(
     },
     classifiers=[
         "Development Status :: 4 - Beta",
-        "License :: OSI Approved :: GNU General Public License v2 (GPLv2)",
         "Operating System :: OS Independent",
+
         "Topic :: Multimedia :: Graphics :: 3D Modeling",
         "Topic :: Multimedia :: Graphics :: Capture",
         "Topic :: Multimedia :: Graphics :: Editors :: Vector-Based",
@@ -63,10 +66,12 @@ setup(
         "Topic :: Scientific/Engineering",
         "Topic :: Scientific/Engineering :: Electronic Design Automation (EDA)",
         "Topic :: Terminals :: Serial",
+        "Natural Language :: Czech",
         "Natural Language :: Dutch",
         "Natural Language :: English",
         "Natural Language :: German",
         "Natural Language :: Spanish",
+        "Natural Language :: Polish",
         "Natural Language :: Portuguese",
         "Natural Language :: Portuguese (Brazilian)",
         "Natural Language :: French",
@@ -74,6 +79,7 @@ setup(
         "Natural Language :: Japanese",
         "Natural Language :: Korean",
         "Natural Language :: Russian",
+        "Natural Language :: Ukrainian",
         "Natural Language :: Chinese (Simplified)",
         "Natural Language :: Chinese (Traditional)",
     ],

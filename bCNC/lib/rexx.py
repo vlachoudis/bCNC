@@ -48,15 +48,8 @@ def abbrev(information, info, mlngt=0):
     return true if the info is an abbreviation of information
     with minimum length mlngt
     """
-    if mlngt > 0:
-        length = mlngt
-    else:
-        length = len(info)
-
-    cond1 = len(information) >= len(info)
-    cond2 = len(info) >= length
-    cond3 = information[: len(info)] == info
-    return cond1 and cond2 and cond3
+    length = mlngt if mlngt > 0 else len(info)
+    return len(information) >= len(info) >= length and information.startswith(info)
 
 
 # center
@@ -128,7 +121,7 @@ def left(str_, length, pad=" "):
     if length < len(str_):
         return str_[0:length]
     else:
-        return str_ + (pad * (length - len(str_)))
+        return str_.ljust(length, pad)
 
 
 # translate
@@ -151,7 +144,7 @@ def translate(str_, tableo=None, tablei=None, pad=" "):
     else:
         tablei += pad * (-dl)
 
-    tbl = string.maketrans(tablei, tableo)
+    tbl = str.maketrans(tablei, tableo)
     return str_.translate(tbl)
 
 
@@ -253,9 +246,7 @@ def _isnum(str_):
 
 
 if __name__ == "__main__":
-    from .log import say
-
-    say("abbrev")
+    print("abbrev")
     assert abbrev("information", "info", 4)
     assert abbrev("information", "", 0)
     assert not abbrev("information", "Info", 4)
@@ -265,7 +256,7 @@ if __name__ == "__main__":
     assert not abbrev("info", "information", 3)
     assert not abbrev("info", "info", 5)
 
-    say("center")
+    print("center")
     assert center("****", 0, "-") == ""
     assert center("****", 8, "-") == "--****--"
     assert center("****", 7, "-") == "-****--"
@@ -276,7 +267,7 @@ if __name__ == "__main__":
     assert center("1234567", 4, "-") == "2345"
     assert center("1234567", 5, "-") == "23456"
 
-    say("datatype")
+    print("datatype")
     assert not datatype("")
     assert not datatype("foobar")
     assert not datatype("foo bar")
@@ -322,19 +313,19 @@ if __name__ == "__main__":
     assert not datatype("+.")
     assert not datatype("++0")
 
-    say("insert")
+    print("insert")
     assert insert("abc", "def", 2) == "deabcf"
     assert insert("abc", "def", 3) == "defabc"
     assert insert("abc", "def", 5) == "def  abc"
     assert insert("abc", "def", 5, "*") == "def**abc"
 
-    say("translate")
+    print("translate")
     assert translate("Foo Bar", "", "") == "Foo Bar"
     assert translate("Foo Bar", xrange(1, 255)) == "Gpp!Cbs"
     assert translate("", "klasjdf", "woieruw") == ""
     assert translate("foobar", "abcdef", "fedcba") == "aooefr"
 
-    say("verify")
+    print("verify")
     assert verify("foobar", "barfo", 0, 0) == -1
     assert verify("foobar", "barfo", 1, 0) == 0
     assert verify("", "barfo") == -1
@@ -343,4 +334,4 @@ if __name__ == "__main__":
     assert verify("foobar", "barf", 0, 3) == -1
     assert verify("", "") == -1
 
-    say("All Test passed")
+    print("All Test passed")

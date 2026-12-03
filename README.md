@@ -11,14 +11,14 @@ An advanced fully featured g-code sender for grblHAL (formerly GRBL). bCNC is a 
 
 ## IMPORTANT! If you have any troubles using bCNC, please read [WIKI](https://github.com/vlachoudis/bCNC/wiki) and [DISCUSS](https://github.com/vlachoudis/bCNC/discussions) it first. Only create new [issues](https://github.com/vlachoudis/bCNC/issues) when you are certain there is a problem with actual bCNC code.
 
-[![Build Status](https://travis-ci.com/vlachoudis/bCNC.svg?branch=master)](https://travis-ci.com/vlachoudis/bCNC)
+[![CI](https://github.com/vlachoudis/bCNC/actions/workflows/ci.yml/badge.svg)](https://github.com/vlachoudis/bCNC/actions/workflows/ci.yml)
 [![CodeFactor](https://www.codefactor.io/repository/github/vlachoudis/bcnc/badge)](https://www.codefactor.io/repository/github/vlachoudis/bcnc)
-[![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/vlachoudis/bCNC)
+[![Ask DeepWiki](https://img.shields.io/badge/Ask-DeepWiki-blue)](https://deepwiki.com/vlachoudis/bCNC)
 
 All pull requests that do change GUI should have attached screenshots of GUI before and after the changes.
-Please note that all pull requests should pass the Travis-CI build in order to get merged.
+Please note that all pull requests should pass the GitHub Actions CI build in order to get merged.
 Most pull requests should also pass CodeFactor checks if there is not good reason for failure.
-Before making pull request, please test your code on ~~both python2 and~~ python3.
+Before making pull request, please test your code on python3.
 
 ![bCNC screenshot](https://raw.githubusercontent.com/vlachoudis/bCNC/doc/Screenshots/bCNC.png)
 
@@ -34,6 +34,14 @@ You can use any of these commands (you need only one):
     pip install . #in git directory
     python -m pip install --upgrade bCNC
 
+On newer Linux distributions (e.g. Ubuntu 24.04+, Debian 12+) pip refuses to install
+into the system Python ("externally-managed-environment"). Use pipx instead,
+which installs bCNC into its own virtual environment:
+
+    pipx install bCNC
+
+and then launch it with the `bCNC` command (not `python -m bCNC`).
+
 This is how you launch bCNC:
 
     python -m bCNC
@@ -44,8 +52,6 @@ So please keep that in mind and make sure it's installed in case of problems.
 If you run the `python -m bCNC` command in root directory of this git repository it will launch the git version.
 Every developer should always use this to launch bCNC to ensure that his/her code will work after packaging.
 
-Note that on Windows XP you have to use `pyserial==3.0.1` or older as newer version do not work on XP.
-
 PyPI project: https://pypi.org/project/bCNC/
 
 # Installation (manual)
@@ -55,9 +61,12 @@ You will need the following packages to run bCNC
   or under the names tkinter, python3-tkinter, python-tk
 - pyserial or under the name python-serial, python-pyserial
 - numpy
+- Pillow (PIL)
+- tkinter-gl and PyOpenGL — required for the OpenGL 3D canvas
+- pyglm
 - Optionally:
-- python-imaging-tk: the PIL libraries for autolevel height map
-- python-opencv: for webcam streaming on web pendant
+- opencv-python: for webcam/camera overlay and web pendant streaming
+  (on 32-bit ARM / Raspberry Pi use the distro package instead)
 - scipy: for 100 times faster 3D mesh slicing
 
 Expand the directory or download it from github

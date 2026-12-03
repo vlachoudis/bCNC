@@ -6,7 +6,6 @@
 # Contributor: @harvie Tomas Mudrunka (2018)
 # Date:   10-Mar-2015
 
-from copy import deepcopy
 from math import (
     atan,
     atan2,
@@ -20,7 +19,6 @@ from math import (
 from operator import itemgetter
 
 from bmath import Vector, quadratic
-from Helpers import to_zip
 
 __author__ = "Vasilis Vlachoudis"
 __email__ = "Vasilis.Vlachoudis@cern.ch"
@@ -54,6 +52,7 @@ class Segment:
     CW = 2
     CCW = 3
     _TYPES = ["LINE", "CW  ", "CCW "]
+    tag = None  # user data (e.g. the path it was made from), kept by split()
 
     # ----------------------------------------------------------------------
     def __init__(self, t, s, e, c=None):  # , r=None): #, sPhi=None, ePhi=None):
@@ -378,6 +377,19 @@ class Segment:
         return self.radius * phi
 
     # ----------------------------------------------------------------------
+    # Contribution of the segment to the doubled signed area of a closed
+    # path (positive = CCW): shoelace term of the chord plus, for arcs,
+    # the circular segment between the arc and its chord
+    # ----------------------------------------------------------------------
+    def area2(self):
+        area = self.A[0] * self.B[1] - self.B[0] * self.A[1]
+        if self.type != Segment.LINE and self.radius > 0.0:
+            phi = self.length() / self.radius
+            arc = self.radius ** 2 * (phi - sin(phi))
+            area += arc if self.type == Segment.CCW else -arc
+        return area
+
+    # ----------------------------------------------------------------------
     # Tangent vector at start
     # ----------------------------------------------------------------------
     def tangentStart(self):
@@ -466,17 +478,28 @@ class Segment:
         return False
 
     # ----------------------------------------------------------------------
-    # Return if P is inside the segment
+    # How far you turn (in radians) when standing at P and watching someone
+    # walk this segment from A to B. Positive = counter-clockwise turn.
+    # Used by Path.isInside()
     # ----------------------------------------------------------------------
-    def inside(self, P):
+    def windingAngle(self, P):
+        ax, ay = self.A[0] - P[0], self.A[1] - P[1]
+        bx, by = self.B[0] - P[0], self.B[1] - P[1]
+        # turn from looking at A to looking at B, the short way (max 180 deg)
+        angle = atan2(ax * by - ay * bx, ax * bx + ay * by)
         if self.type == Segment.LINE:
-            if P[0] <= self.minx or P[0] >= self.maxx:
-                return False
-            if P[1] <= self.miny or P[1] >= self.maxy:
-                return False
-            return True
-        else:
-            return self._insideArc(P)
+            return angle
+
+        # Arc: from outside its circle the short way is always right.
+        # From inside, the arc walks around you in its own direction,
+        # so if the short way turns the wrong way, take the long way.
+        cx, cy = self.C[0] - P[0], self.C[1] - P[1]
+        if cx * cx + cy * cy < self.radius * self.radius:
+            if self.type == Segment.CCW and angle <= 0.0:
+                angle += PI2
+            elif self.type == Segment.CW and angle >= 0.0:
+                angle -= PI2
+        return angle
 
     # ----------------------------------------------------------------------
     # return a increasing number LINE:length2 or CW/CCW:angle of point P
@@ -686,20 +709,20 @@ class Segment:
                 return abs(sqrt(PCx**2 + PCy**2) - self.radius)
 
     # ----------------------------------------------------------------------
-    # Split segment at point P and return second part
+    # Split segment at crossing point P and mark the crossing with _cross
+    # @return the new second part, or None if P is an end point
     # ----------------------------------------------------------------------
     def split(self, P):
         if eq(P, self.A, EPS):
-            # XXX should flag previous segment as cross
-            return -1
-
-        elif eq(P, self.B, EPS):
+            return None  # it is the end of the previous segment
+        if eq(P, self.B, EPS):
             self._cross = True
-            return 0
+            return None
 
         new = Segment(self.type, P, self.B)
+        new.tag = self.tag
         new._cross = self._cross
-        self._cross = False
+        self._cross = True
         self.B = P
         self.AB = self.B - self.A
         if self.type > Segment.LINE:
@@ -785,10 +808,10 @@ class Path(list):
     #   -1 for Segment.CCW
     # ----------------------------------------------------------------------
     def directionSet(self, opdir):
-        curdir = self._direction(self.isClosed())
+        curdir = self._direction()
         if curdir == 0:
             return False
-        if curdir != 0 and curdir != opdir:
+        if curdir != opdir:
             self.invert()
         return True
 
@@ -801,51 +824,25 @@ class Path(list):
     def direction(self):
         if not self.isClosed():
             return 0
-        return self._direction(True)
+        return self._direction()
 
     # ----------------------------------------------------------------------
-    # Return -1/+1 even for open paths
-    # (experimental, but seems to work better, than previous version)
-    # https://stackoverflow.com/questions/1165647/how-to-determine-if-a-list-of-polygon-points-are-in-clockwise-order
+    # Return +1 for CW, -1 for CCW, 0 if undecidable (zero area)
+    # Open paths are treated as closed by a straight line.
+    # Arcs are accounted exactly, approximating them by their chords gives
+    # wrong results e.g. for U shapes (issue #1198)
     # ----------------------------------------------------------------------
-    def _direction(self, closed=True):
-        def dircalc(A, B):
-            _dir = (B[0] - A[0]) * (B[1] + A[1])
-            return _dir
-
-        sum_ = 0
-        cwarc = 0
-
-        for segment in self:
-            if segment.type == Segment.CW:
-                cwarc += segment.length()
-            if segment.type == Segment.CCW:
-                cwarc -= segment.length()
-
-            A = segment.A
-            B = segment.B
-            if A is not None and B is not None:
-                sum_ += dircalc(A, B)
-
-        # Decide direction
-        if sum_ < 0:
-            sum_ = -1  # CCW
-        if sum_ > 0:
-            sum_ = 1  # CW
-
-        # Arcs (and therefore circles) are now treated as lines (linear approximation)
-        # If we can't decide based on points, we will compare amount of distance traveled in CW and CCW arcs
-        # This is kinda heuristic. If we ever need better results, there's way to do it:
-        # Just split all arcs into 10 smaller arcs before processing.
-        # That will vastly increase the resolution of linear approximation.
-        # If you know to split arcs, please do it. For now we have this heuristic:
-
-        if sum_ == 0:
-            if cwarc < 0:
-                sum_ = -1  # CCW
-            if cwarc > 0:
-                sum_ = 1  # CW
-        return sum_
+    def _direction(self):
+        if not self:
+            return 0
+        area = sum(segment.area2() for segment in self)
+        # implicit closing chord (zero for closed paths)
+        area += self[-1].B[0] * self[0].A[1] - self[0].A[0] * self[-1].B[1]
+        if area < -EPSV2:
+            return 1  # CW
+        if area > EPSV2:
+            return -1  # CCW
+        return 0
 
     # ----------------------------------------------------------------------
     # @return the bounding box of the path (very crude)
@@ -1137,58 +1134,19 @@ class Path(list):
 
     # ----------------------------------------------------------------------
     # Return true if point P(x,y) is inside the path
-    # The solution is determined by the number N of crossings of a horizontal
-    # line starting from the point P(x,y)
-    # If N is odd the point is inside
-    # if N is even the point is outside
-    # WARNING: the path must be closed otherwise it is meaningless
+    # Stand at P and keep looking at someone walking once along the path.
+    # Count how many full turns you made when they are back at the start:
+    #   point inside  -> they walked around you -> 1 turn  (360 deg)
+    #   point outside -> you turned there and back -> 0 turns
+    # Odd number of turns = inside (paths looping twice count as outside).
+    # Unlike casting a ray, hitting a vertex exactly is not a special case.
+    # WARNING: the path must be closed otherwise it is meaningless,
+    #          and the result is undefined for points lying on the path
     # ----------------------------------------------------------------------
     def isInside(self, P):
-        maxx = self.bbox()[2]
-        # FIXME: this is strange. adding +1000 to line endpoint changes the
-        #        outcome of method i've found that doing this works around some
-        #        unknown problem in most cases, but it's not really ideal
-        #        solution
-        line = Segment(Segment.LINE, P, Vector(maxx * 1.1, P[1] + 1000))
-        count = 0
-        PP1 = None  # previous points to avoid double counting
-        PP2 = None
-        for segment in self:
-            P1, P2 = line.intersect(segment)
-            if P1 is not None:
-                if PP1 is None and PP2 is None:
-                    count += 1
-                elif (
-                    PP1 is not None
-                    and PP2 is not None
-                    and not eq(P1, PP1)
-                    and not eq(P1, PP2)
-                ):
-                    count += 1
-                elif PP1 is not None and not eq(P1, PP1):
-                    count += 1
-                elif PP2 is not None and not eq(P1, PP2):
-                    count += 1
-
-                if P2 is not None:
-                    if eq(P1, P2):
-                        P2 = None
-                    elif PP1 is None and PP2 is None:
-                        count += 1
-                    elif (
-                        PP1 is not None
-                        and PP2 is not None
-                        and not eq(P2, PP1)
-                        and not eq(P2, PP2)
-                    ):
-                        count += 1
-                    elif PP1 is not None and not eq(P2, PP1):
-                        count += 1
-                    elif PP2 is not None and not eq(P2, PP2):
-                        count += 1
-            PP1 = P1
-            PP2 = P2
-        return bool(count & 1)
+        # total turning / 360 deg = number of full turns
+        winding = round(sum(seg.windingAngle(P) for seg in self) / PI2)
+        return bool(winding & 1)
 
     # ----------------------------------------------------------------------
     # Invert the whole path
@@ -1216,52 +1174,53 @@ class Path(list):
         path = Path(self.name, self.color)
         paths = [path]
 
+        # Find the segment with an endpoint closest to P (within acc).
+        # Always prefer the closest one: tolerance of eq() is relative to the
+        # coordinates, so far from origin it can be larger than the length of
+        # finely subdivided segments (e.g. splines) and the first match found
+        # might skip over the real neighbour.
+        # @return (index, matched_on_B) or (None, None)
+        def closest(P):
+            best = None
+            bestd2 = float("inf")
+            for i, segment in enumerate(self):
+                for onB, Q in ((False, segment.A), (True, segment.B)):
+                    d2 = (P[0] - Q[0]) ** 2 + (P[1] - Q[1]) ** 2
+                    if d2 < bestd2:
+                        best, bestd2, bestQ = (i, onB), d2, Q
+                        if d2 == 0.0:
+                            return best
+            if eq(P, bestQ, acc):
+                return best
+            return None, None
+
         # Push first element as start point
         path.append(self.pop(0))
 
         # Repeat until all segments are used
         while self:
-            # End point
-            end = path[-1].B
-
-            # Find the segment that starts after the last one
-            for i, segment in enumerate(self):
-                # Try starting point
-                if eq(end, segment.A, acc):
-                    path.append(segment)
-                    del self[i]
-                    break
-
-                # Try ending point (inverse)
-                if eq(end, segment.B, acc):
+            # Find the segment that continues after the end point
+            i, onB = closest(path[-1].B)
+            if i is not None:
+                segment = self.pop(i)
+                if onB:
                     segment.invert()
-                    path.append(segment)
-                    del self[i]
-                    break
+                path.append(segment)
+                continue
 
-            else:
-                # Start point
-                start = path[0].A
+            # Find the segment that continues before the start point
+            i, onB = closest(path[0].A)
+            if i is not None:
+                segment = self.pop(i)
+                if not onB:
+                    segment.invert()
+                path.insert(0, segment)
+                continue
 
-                # Find the segment that starts after the last one
-                for i, segment in enumerate(self):
-                    # Try starting point
-                    if eq(start, segment.A, acc):
-                        segment.invert()
-                        path.insert(0, segment)
-                        del self[i]
-                        break
-
-                    # Try ending point (inverse)
-                    if eq(start, segment.B, acc):
-                        path.insert(0, segment)
-                        del self[i]
-                        break
-                else:
-                    # Not found push a path start point and
-                    path = Path(self.name, self.color)
-                    paths.append(path)
-                    path.append(self.pop(0))
+            # Not found push a path start point
+            path = Path(self.name, self.color)
+            paths.append(path)
+            path.append(self.pop(0))
 
         return paths
 
@@ -1338,7 +1297,7 @@ class Path(list):
             opath = opath.split2contours()
             if overcut:
                 for p in opath:
-                    p.overcut(D * offset)
+                    p.overcut(D * offset, path)
 
         return opath
 
@@ -1346,46 +1305,51 @@ class Path(list):
     # intersect path with self and mark all intersections
     # ----------------------------------------------------------------------
     def intersectSelf(self):
-        # FIXME: maybe use intersectPath() to implement this??
-        points = []  # list of intersection (segment#, order, point) pair
-
-        def addPoint(i, P):
-            # FIXME maybe add sorted and check for duplicates?
-            if eq(P, self[i].A, EPS):
-                return
-            if eq(P, self[i].B, EPS):
-                return
-            oi = self[i].order(P)
-            points.append((i, oi, P))
-
-        # Find all intersection points
-        for i, si in enumerate(self[:-2]):
+        n = len(self)
+        crossings = []
+        for i in range(n - 1):
+            si = self[i]
+            # neighbouring lines can't cross, but a line and an arc can
             if si.type == Segment.LINE and self[i + 1].type == Segment.LINE:
-                j = i + 2
+                first = i + 2
             else:
-                j = i + 1
-            while j < len(self):
-                P1, P2 = si.intersect(self[j])
-                # skip doublet solution
-                if P1 is not None and P2 is not None and eq(P1, P2, EPS):
-                    P2 = None
-                if P1:
-                    addPoint(i, P1)
-                    addPoint(j, P1)
-                if P2:
-                    addPoint(i, P2)
-                    addPoint(j, P2)
-                j += 1
+                first = i + 1
+            for j in range(first, n):
+                for P in si.intersect(self[j]):
+                    if P is None:
+                        continue
+                    # skip the joint shared by neighbouring segments
+                    if j == i + 1 and eq(P, si.B, EPS):
+                        continue
+                    if i == 0 and j == n - 1 and eq(P, si.A, EPS):
+                        continue
+                    crossings += [(i, P), (j, P)]
+        return self._splitAtCrossings(crossings)
 
-        # sort according to index, and position of point
+    # ----------------------------------------------------------------------
+    # Split segments at the crossing points [(segment#, point), ...]
+    # and mark the segments ending at a crossing with _cross
+    # @return sorted list of (segment#, order, point)
+    # ----------------------------------------------------------------------
+    def _splitAtCrossings(self, crossings):
+        closed = self.isClosed()
+        points = []
+        for i, P in crossings:
+            # crossing at the start of a segment = at the end of previous one
+            # (split() then only marks it as crossing, without splitting)
+            if eq(P, self[i].A, EPS):
+                if i == 0 and not closed:
+                    continue  # start of an open path, nothing to mark
+                i = (i - 1) % len(self)
+            points.append((i, self[i].order(P), P))
+
+        # split from the end, so the indexes of points not yet used stay valid
+        # (duplicate points only mark the already split segment as crossing)
         points.sort(key=itemgetter(0, 1))
-
-        # split paths
         for i, o, P in reversed(points):
-            split = self[i].split(P)
-            if not isinstance(split, int):
-                self.insert(i + 1, split)
-                self[i]._cross = True
+            new = self[i].split(P)
+            if new is not None:
+                self.insert(i + 1, new)
         return points
 
     # ----------------------------------------------------------------------
@@ -1400,38 +1364,14 @@ class Path(list):
     # intersect path with other path and mark all intersections
     # ----------------------------------------------------------------------
     def intersectPath(self, path, setinside=None):
-        points = []  # list of intersection (segment#, order, point) pair
-
-        def addPoint(i, P):
-            # FIXME maybe add sorted and check for duplicates?
-            if eq(P, self[i].A, EPS):
-                return
-            if eq(P, self[i].B, EPS):
-                return
-            oi = self[i].order(P)
-            points.append((i, oi, P))
-
-        # Find all intersection points
-        for i, si in enumerate(self):
-            for cut in path:
-                P1, P2 = si.intersect(cut)
-                # skip doublet solution
-                if P1 is not None and P2 is not None and eq(P1, P2, EPS):
-                    P2 = None
-                if P1:
-                    addPoint(i, P1)
-                if P2:
-                    addPoint(i, P2)
-
-        # sort according to index, and position of point
-        points.sort(key=itemgetter(0, 1))
-
-        # split paths
-        for i, o, P in reversed(points):
-            split = self[i].split(P)
-            if not isinstance(split, int):
-                self.insert(i + 1, split)
-                self[i]._cross = True
+        crossings = [
+            (i, P)
+            for i, si in enumerate(self)
+            for cut in path
+            for P in si.intersect(cut)
+            if P is not None
+        ]
+        points = self._splitAtCrossings(crossings)
 
         # Mark inside segments
         # FIXME: for some reason this fails if doing multiple intersections
@@ -1443,17 +1383,18 @@ class Path(list):
         return points
 
     # ----------------------------------------------------------------------
-    # remove the excluded segments from an intersect path
-    # @param include defines the first segment if it is to be included
-    # or not
+    # remove the excluded segments from an intersect path, which are closer
+    # to the original path than the offset. All segments between two
+    # crossings (marked by intersectSelf()) share the same decision.
     # ----------------------------------------------------------------------
     def removeExcluded(self, path, offset):
         chkofs = abs(offset) * (1.0 - EPS)
 
         # --------------------------------------------------------------
-        # Search if point P is closer than chkofs or not
+        # Return if point P is far enough (not closer than chkofs),
+        # and index of the segment of path to start the next search from
         # --------------------------------------------------------------
-        def isClose(P, last):
+        def isFar(P, last):
             # search in the close vicinity first
             i0 = last - min(10, len(path))
             if i0 < 0:
@@ -1466,8 +1407,15 @@ class Path(list):
                     return False, i
             return True, last
 
-        last = 0
-        include, last = isClose(self[0].midPoint(), last)
+        # The path may start in the middle of a run of segments between
+        # crossings. Decide for that run by its first segment, like for all
+        # the other runs, otherwise the run is decided twice by different
+        # segments and the result may be left open.
+        first = 0
+        for i, segment in enumerate(self):
+            if segment._cross:
+                first = i + 1
+        include, last = isFar(self[first % len(self)].midPoint(), 0)
         i = 0
         while i < len(self):
             cross = self[i]._cross
@@ -1480,54 +1428,52 @@ class Path(list):
                 #    check if really it crosses the segment
                 #    or it goes back (only touching)
                 # Check middle of next path
-                include, last = isClose(self[i % len(self)].midPoint(), last)
+                include, last = isFar(self[i % len(self)].midPoint(), last)
 
     # ----------------------------------------------------------------------
     # Perform overcut movements on corners, moving at half angle by
-    # a certain distance
+    # a certain distance, until the tool reaches the corner of the original
+    # path (or its fillet, which needs less)
     # ----------------------------------------------------------------------
-    def overcut(self, offset):
-        overcuts = Path("overcuts")
-        if self.isClosed():
-            prev = self[-1]
-            Op = prev.orthogonalEnd()
-        else:
-            prev = None
-            Op = None  # previous orthogonal
-        i = 0
+    def overcut(self, offset, path):
+        radius = abs(offset)
+        i = 0 if self.isClosed() else 1  # closed path has corner at start
         while i < len(self):
-            segment = self[i]
-            Oval = segment.orthogonalStart()
-            if Op is not None:
-                cross = Oval[0] * Op[1] - Oval[1] * Op[0]
-                if (
-                    prev.type == Segment.LINE
-                    and segment.type == Segment.LINE
-                    and cross * offset < -EPSV
-                ):
-                    # find direction
-                    D = Oval + Op
-                    D.normalize()
-                    if offset > 0.0:
-                        D = -D
-                    costheta = Oval * Op
-                    costheta2 = sqrt((1.0 + costheta) / 2.0)
-                    distance = abs(offset) * (1.0 / costheta2 - 1.0)
-                    D *= distance
-                    self.insert(i, Segment(Segment.LINE,
-                                           segment.A,
-                                           segment.A + D))
-                    self.insert(i + 1, Segment(Segment.LINE,
-                                               segment.A + D,
-                                               segment.A))
-                    overcuts.append(Segment(Segment.LINE,
-                                            segment.A,
-                                            segment.A + D))
+            prev, segment = self[i - 1], self[i]
+            O1 = prev.orthogonalEnd()
+            O2 = segment.orthogonalStart()
+            cross = O2[0] * O1[1] - O2[1] * O1[0]
+            # inner corners between two lines only
+            if (
+                prev.type == Segment.LINE
+                and segment.type == Segment.LINE
+                and cross * offset < -EPSV
+            ):
+                # direction towards the corner, at half angle
+                D = O1 + O2
+                D.normalize()
+                if offset > 0.0:
+                    D = -D
+                # distance to the corner, if the original one is sharp
+                reach = radius / sqrt((1.0 + O1 * O2) / 2.0)
+                # rounded original corner is closer
+                # (ray is longer, to surely hit the sharp corner too)
+                ray = Segment(Segment.LINE, segment.A,
+                              segment.A + D * 2.0 * reach)
+                for s in path:
+                    for P in ray.intersect(s):
+                        if P is not None:
+                            reach = min(reach, (P - segment.A).length())
+                # move until the tool edge reaches it
+                # (skip tiny moves, as removeZeroLength() would do)
+                if reach - radius >= radius / 100.0:
+                    tip = segment.A + D * (reach - radius)
+                    self[i:i] = [
+                        Segment(Segment.LINE, segment.A, tip),
+                        Segment(Segment.LINE, tip, segment.A),
+                    ]
                     i += 2
-            prev = segment
-            Op = prev.orthogonalEnd()
             i += 1
-        return overcuts
 
     # ----------------------------------------------------------------------
     def trochovercut(self, offset, overcut, adaptative, adaptedRadius):
@@ -1636,19 +1582,16 @@ class Path(list):
         return True
 
     # ----------------------------------------------------------------------
-    # @return True if distance of P to the current path is < EPS,
-    # referring to minimum distance from P to every Segment of path
+    # @return True if distance of P to the current path is < EPS
     # ----------------------------------------------------------------------
     def isOnPath(self, P):
-        mindist = float("inf")
-        for s in self:
-            d = s.distance(P)
-            if d < mindist:
-                mindist = d
-        if mindist < EPS:
-            return True
-        else:
-            return False
+        # cheap bounding box test first (boxes are padded by EPSV > EPS)
+        return any(
+            s.minx <= P[0] <= s.maxx
+            and s.miny <= P[1] <= s.maxy
+            and s.distance(P) < EPS
+            for s in self
+        )
 
     # ----------------------------------------------------------------------
     # @return values 1,-1,0,2
@@ -1656,79 +1599,35 @@ class Path(list):
     # -1 : segment is outside path
     # 0  : ambiguous : either seg is on the path, either it intersect the path
     # 2  : path is empty
-    # First we count the intersections of seg with the path
-    # the intersections added must be different from previous found
-    # if there is no intersection (nbInter == 0) ,
-    #     the the segment is inside if one of its points is inside,
-    #     else it is outside
-    # if there is one single intersection(nbInter == 1),
-    #     segment is inside if it has one point inisde
-    # if there are 2 or more intersections (nbInter >=2),
-    #     this is a little ambiguous, since the segment could make a
-    #     chord on an arc, or could be a chord of a seg
-    # in this case, we ignore chords, and consider that if 2 points of
-    #     the seg are on the path, we take the middle of the seg and
-    #     check if inside or outside
+    # Touching the path only with its own end points is fine (e.g. after
+    # the paths were split by intersectPath()). Otherwise, if the segment
+    # meets the path, part of it may be inside and part outside.
     # ----------------------------------------------------------------------
     def isSegInside(self, seg):
         if len(self) == 0:
             return 2
-        nbInter = 0
-        i1 = None
-        i2 = None
         for segpath in self:
-            a, b = segpath.intersect(seg)
-            if a is not None and not eq(a, i1) and not eq(a, i2):
-                nbInter += 1
-                i1 = a
-            if b is not None and not eq(b, i1) and not eq(b, i2):
-                nbInter += 1
-                i2 = a
-        if nbInter == 0:
-            result = 1 if self.isInside(seg.A) else -1
-        if nbInter == 1:
-            if self.isOnPath(seg.A):
-                if self.isOnPath(seg.B):
-                    result = 0
-                else:
-                    result = 1 if self.isInside(seg.B) else -1
-            elif self.isOnPath(seg.B):
-                result = 1 if self.isInside(seg.A) else -1
-            else:
-                result = 0
-        if nbInter >= 2:
-            if self.hasSeg(seg):
-                result = 0
-            else:
-                if self.isOnPath(seg.A) and self.isOnPath(seg.B):
-                    result = 1 if self.isInside(seg.midPoint()) else -1
-                else:
-                    result = -1
-        return result
+            for P in segpath.intersect(seg):
+                if P is not None and not eq(P, seg.A) and not eq(P, seg.B):
+                    return 0  # crosses or touches the path in the middle
+        # Whole segment is on one side of the path, its middle tells which.
+        mid = seg.midPoint()
+        if self.isOnPath(mid):
+            return 0  # lies along the path
+        return 1 if self.isInside(mid) else -1
 
     # ----------------------------------------------------------------------
-    # Checks if a path is inside another
-    # return values
-    # 1  : other is inside self
-    # -1 : other is outside self
-    # 0  : ambiguous; either paths intersect, either identical,
-    #      either have common segments
-    # we count intersections between the 2 paths
-    # if they have 0 intersection, we check if one point of
-    #     self is inisde other
-    # else, we consider that the case is ambiguous and return 0
+    # Checks if this path is inside the other one
+    # @return 1  : self is inside other
+    #         -1 : self is outside other
+    #         0  : ambiguous, the paths touch or intersect
     # ----------------------------------------------------------------------
     def isPathInside(self, other):
-        path = deepcopy(self)
-        otherpath = deepcopy(other)
-        points = path.intersectPath(otherpath)
-        inter = len(points) > 0
-        if not inter:
-            inside = other.isInside(self[0].A)
-            result = 1 if inside else -1
-        else:
-            result = 0
-        return result
+        for seg in self:
+            for oseg in other:
+                if any(P is not None for P in seg.intersect(oseg)):
+                    return 0
+        return 1 if other.isInside(self[0].A) else -1
 
     # ----------------------------------------------------------------------
     # push back cycle/rotate 0..idx segments to the end
@@ -1880,15 +1779,34 @@ class Path(list):
     # Remove zero length segments
     # Replace small arcs with lines
     # ----------------------------------------------------------------------
-    def removeZeroLength(self, eps=EPSV):
+    def removeZeroLength(self, eps=EPSV, sagitta=None):
+        # arcs bulging less than sagitta become lines
+        if sagitta is None:
+            sagitta = eps * 5
+        closed = self.isClosed()
         i = 0
         while i < len(self):
             if self[i].length() < eps:
                 start = self[i].A
+                end = self[i].B
+                # Delete it, together with following tiny segments that would
+                # shrink to a point when joined (an arc would turn into a full
+                # circle). Longer runs of tiny segments get merged instead.
                 del self[i]
-                # Join segments
-                if 0 < i < len(self):
+                while (
+                    i < len(self)
+                    and self[i].length() < eps
+                    and (self[i].B - start).length() < eps
+                ):
+                    end = self[i].B
+                    del self[i]
+                # Join segments, but only within a chain: after
+                # removeExcluded() the path can consist of several chains,
+                # and the next segment may start a different one
+                if i < len(self) and (self[i].A - end).length() < eps:
                     self[i].setStart(start)
+                elif i > 0 and (self[i - 1].B - start).length() < eps:
+                    self[i - 1].setEnd(end)
                 continue
 
             # Convert to line segments ones with small saggita
@@ -1898,13 +1816,12 @@ class Path(list):
                 else:
                     df = self[i].startPhi - self[i].endPhi
                 if df < pi / 2.0:
-                    sagitta = self[i].radius * (1.0 - cos(df / 2.0))
-                    if sagitta < eps * 5:
+                    if self[i].radius * (1.0 - cos(df / 2.0)) < sagitta:
                         self[i].change2Line()
             i += 1
 
-        # Join last and first node if closed
-        if self and eq(self[0].A, self[-1].B, eps):
+        # Keep closed paths closed
+        if closed and self:
             self[-1].setEnd(self[0].A)
 
     # ----------------------------------------------------------------------
@@ -1940,10 +1857,10 @@ class Path(list):
 
             elif entity.type in ("POLYLINE", "LWPOLYLINE", "SPLINE"):
                 # split it into multiple line segments
-                xy = to_zip(
+                xy = list(zip(
                     dxf.convert(entity[10], units),
                     dxf.convert(entity[20], units)
-                )
+                ))
                 if entity.isClosed():
                     xy.append(xy[0])
                 bulge = entity.bulge()

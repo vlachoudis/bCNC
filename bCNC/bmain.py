@@ -4,6 +4,7 @@
 # Author: vvlachoudis@gmail.com
 # Date: 24-Aug-2014
 
+import contextlib
 import os
 import socket
 import sys
@@ -58,6 +59,11 @@ except ImportError:
 
 import Utils
 
+# Load configuration before anything else
+# and if needed replace the  translate function _()
+# before any string is initialized
+Utils.loadConfiguration()
+
 import bFileDialog
 import CNCCanvas
 
@@ -65,9 +71,6 @@ import rexx
 import Updates
 import tkDialogs
 import tkExtra
-# Load configuration before anything else
-# and if needed replace the  translate function _()
-# before any string is initialized
 from CNC import CNC, WAIT
 from GCode import GCode
 import Ribbon
@@ -81,23 +84,9 @@ from Sender import NOT_CONNECTED, STATECOLOR, STATECOLORDEF, Sender
 from TerminalPage import TerminalPage
 from ToolsPage import Tools, ToolsPage
 
-Utils.loadConfiguration()
-
-__version__ = Utils.__version__
-__date__ = Utils.__date__
-__author__ = Utils.__author__
-__email__ = Utils.__email__
-
 if not (sys.version_info.major == 3 and sys.version_info.minor >= 8):
     print("ERROR: Python3.8 or newer is required to run bCNC!!")
     exit(1)
-
-__platform_fingerprint__ = "".join([
-    f"({sys.platform} ",
-    f"py{sys.version_info.major}.",
-    f"{sys.version_info.minor}.",
-    f"{sys.version_info.micro})"
-])
 
 _openserial = True  # override ini parameters
 _device = None
@@ -153,13 +142,19 @@ class Application(Tk, Sender):
 
         photo = PhotoImage(file=f"{Utils.prgpath}/bCNC.png")
         self.iconphoto(True, photo)
-        self.title(f"{Utils.__prg__} {__version__} {__platform_fingerprint__}")
+        self.title(Utils.__title__)
         self.widgets = []
 
         # Global variables
         self.tools = Tools(self.gcode)
+        self.registerCommands()
         self.controller = None
         self.loadConfig()
+
+        # Disable dark mode on MacOS
+        with contextlib.suppress(TclError):
+            self.tk.call('tk::unsupported::MacWindowStyle', 'appearance', self, 'aqua')
+
         # --- Ribbon ---
         self.ribbon = Ribbon.TabRibbonFrame(self)
         self.ribbon.pack(side=TOP, fill=X)
@@ -284,8 +279,7 @@ class Application(Tk, Sender):
             messagebox.showwarning(
                 "bCNC configuration",
                 f"The following pages \"{' '.join(errors)}\" are found in "
-                "your ${HOME}/.bCNC initialization "
-                "file, which are either spelled wrongly or "
+                "your bCNC config file, which are either spelled wrongly or "
                 "no longer exist in bCNC",
                 parent=self,
             )
@@ -384,10 +378,8 @@ class Application(Tk, Sender):
         self.bind("<<Delete>>", self.editor.deleteBlock)
         self.canvas.bind("<Delete>", self.editor.deleteBlock)
         self.canvas.bind("<BackSpace>", self.editor.deleteBlock)
-        try:
+        with contextlib.suppress(Exception):
             self.canvas.bind("<KP_Delete>", self.editor.deleteBlock)
-        except Exception:
-            pass
         self.bind("<<Invert>>", self.editor.invertBlocks)
         self.bind("<<Expand>>", self.editor.toggleExpand)
         self.bind("<<EnableToggle>>", self.editor.toggleEnable)
@@ -587,10 +579,9 @@ class Application(Tk, Sender):
         to_=None,
     ):
         d = tkDialogs.InputDialog(
-            self, title, message, input, type_, from_, to_)
+            self, title, message, input_, type_, from_, to_)
         v = d.show()
 
-        # XXX: basestring replaced
         if isinstance(v, (str, bytes)):
             v = v.strip()
         print("entered " + str(type(v)) + ": " + str(v))
@@ -640,8 +631,6 @@ class Application(Tk, Sender):
         Sender.quit(self)
         self.saveConfig()
         self.destroy()
-        if Utils.errors and Utils._errorReport:
-            Utils.ReportDialog.sendErrorReport()
 
     # ---------------------------------------------------------------------
     def configWidgets(self, var, value):
@@ -689,7 +678,7 @@ class Application(Tk, Sender):
     # ----------------------------------------------------------------------
     def checkUpdates(self):
         # Find bCNC version
-        Updates.CheckUpdateDialog(self, __version__)
+        Updates.CheckUpdateDialog(self, Utils.__version__)
 
     # ----------------------------------------------------------------------
     # Show the error message, if no serial is present
@@ -731,16 +720,12 @@ class Application(Tk, Sender):
                 f"{Utils.getInt(Utils.__prg__, 'width', 900)}",
                 f"{Utils.getInt(Utils.__prg__, 'height', 650)}"
             ])
-        try:
+        with contextlib.suppress(Exception):
             self.geometry(geometry)
-        except Exception:
-            pass
 
         # restore windowsState
-        try:
+        with contextlib.suppress(Exception):
             self.wm_state(Utils.getStr(Utils.__prg__, "windowstate", "normal"))
-        except Exception:
-            pass
 
         self._swapKeyboard = Utils.getInt("Control", "swap", 0)
 
@@ -848,7 +833,8 @@ class Application(Tk, Sender):
     def about(self, event=None, timer=None):
         toplevel = Toplevel(self)
         toplevel.transient(self)
-        toplevel.title(_("About {} v{}").format(Utils.__prg__, __version__))
+        toplevel.title(
+            _("About {} v{}").format(Utils.__prg__, Utils.__version__))
 
         bg = "#707070"
         fg = "#ffffff"
@@ -930,7 +916,7 @@ class Application(Tk, Sender):
 
         la = Label(
             frame,
-            text=__email__,
+            text=Utils.__email__,
             foreground=fg,
             background=bg,
             justify=LEFT,
@@ -952,7 +938,7 @@ class Application(Tk, Sender):
 
         la = Label(
             frame,
-            text=__author__,
+            text=Utils.__author__,
             foreground=fg,
             background=bg,
             justify=LEFT,
@@ -1040,7 +1026,7 @@ class Application(Tk, Sender):
 
         la = Label(
             frame,
-            text=__version__,
+            text=Utils.__full_version__,
             foreground=fg,
             background=bg,
             justify=LEFT,
@@ -1062,7 +1048,7 @@ class Application(Tk, Sender):
 
         la = Label(
             frame,
-            text=__date__,
+            text=Utils.__date__,
             foreground=fg,
             background=bg,
             justify=LEFT,
@@ -1085,10 +1071,8 @@ class Application(Tk, Sender):
         toplevel.wait_visibility()
         toplevel.resizable(False, False)
 
-        try:
+        with contextlib.suppress(Exception):
             toplevel.grab_set()
-        except Exception:
-            pass
         b.focus_set()
         toplevel.lift()
         if timer:
@@ -1312,17 +1296,11 @@ class Application(Tk, Sender):
         toplevel.wait_visibility()
         toplevel.resizable(False, False)
 
-        try:
+        with contextlib.suppress(Exception):
             toplevel.grab_set()
-        except Exception:
-            pass
         b.focus_set()
         toplevel.lift()
         toplevel.wait_window()
-
-    # -----------------------------------------------------------------------
-    def reportDialog(self, event=None):
-        Utils.ReportDialog(self)
 
     # -----------------------------------------------------------------------
     def viewChange(self, event=None):
@@ -1337,8 +1315,7 @@ class Application(Tk, Sender):
 
     # ----------------------------------------------------------------------
     def draw(self):
-        view = CNCCanvas.VIEWS.index(self.canvasFrame.view.get())
-        self.canvas.updateAll(view)
+        self.canvas.updateAll()
         self.selectionChange()
 
     # ----------------------------------------------------------------------
@@ -1444,6 +1421,92 @@ class Application(Tk, Sender):
         self.execute(line)
 
     # -----------------------------------------------------------------------
+    # Register CLI handlers (plugins + builtins)
+    # -----------------------------------------------------------------------
+    def registerCommands(self):
+        for tool in self.tools.pluginList():
+            for name, spec in getattr(tool, "commands", {}).items():
+                self.registerCommand(
+                    name, *(spec if isinstance(spec, tuple) else (spec,))
+                )
+
+        R = self.registerCommand
+        A = Application
+        # one-liners as lambdas; heavier cmds as methods below
+        R("ABOUT", lambda a, args, o: a.about(), 3)
+        R("AUTOLEVEL", lambda a, args, o: a.executeOnSelection(True, a.gcode.autolevel), 4)
+        R("CAMERA", A.cmdCamera, 3)
+        R("CLEAR", A.cmdClear, 3)
+        R("CLS", A.cmdClear)
+        R("CONTROL", lambda a, args, o: a.ribbon.changePage("Control"), 4)
+        R("DOWN", lambda a, args, o: a.editor.orderDown())
+        R("UP", lambda a, args, o: a.editor.orderUp())
+        R("ECHO", A.cmdEcho)
+        R("FEED", A.cmdFeed)
+        R("INVERT", lambda a, args, o: a.editor.invertBlocks(), 3)
+        R("MSG", A.cmdMsg)
+        R("MESSAGE", A.cmdMsg)
+        R("FILTER", A.cmdFilter, 3)
+        R("ALL", A.cmdFilter)
+        R("EDIT", lambda a, args, o: a.edit(), 2)
+        R("IMPORT", A.cmdImport, 2)
+        R("ISO1", lambda a, args, o: a.canvasFrame.viewISO1())
+        R("ISO2", lambda a, args, o: a.canvasFrame.viewISO2())
+        R("ISO3", lambda a, args, o: a.canvasFrame.viewISO3())
+        R("LOAD", A.cmdLoad, 2)
+        R("MIRROR", A.cmdMirror, 3)
+        R("ORDER", A.cmdOrder, 2)
+        R("MOVE", A.cmdMove, 2)
+        R("OPTIMIZE", A.cmdOptimize, 3)
+        R("ORIENT", A.cmdOrient, 4)
+        R("ORIGIN", A.cmdOrigin, 3)
+        R("ROTATE", A.cmdRotate, 3)
+        R("ROUND", A.cmdRound, 3)
+        R("RULER", lambda a, args, o: a.canvas.setActionRuler(), 2)
+        R("STATISTICS", lambda a, args, o: a.showStats(), 4)
+        R("STEP", A.cmdStep)
+        R("SPINDLE", A.cmdSpindle, 3)
+        R("STOP", lambda a, args, o: a.stopRun())
+        R("TERMINAL", lambda a, args, o: a.ribbon.changePage("Terminal"), 4)
+        R("BIT", A.cmdTool)
+        R("TOOL", A.cmdTool)
+        R("MILL", A.cmdTool)
+        R("TOOLS", lambda a, args, o: a.ribbon.changePage("CAM"))
+        R("UNLOCK", lambda a, args, o: a.unlock(), 3)
+        R("USER", A.cmdUser, 2)
+        R("RRAPID", lambda a, args, o: Page.frames["Probe:Probe"].recordRapid(), 2)
+        R("RFEED", lambda a, args, o: Page.frames["Probe:Probe"].recordFeed(), 2)
+        R("RPOINT", lambda a, args, o: Page.frames["Probe:Probe"].recordPoint(), 2)
+        R("RCIRCLE", lambda a, args, o: Page.frames["Probe:Probe"].recordCircle(), 2)
+        R("RFINISH", lambda a, args, o: Page.frames["Probe:Probe"].recordFinishAll(), 3)
+        R("XY", lambda a, args, o: a.canvasFrame.viewXY())
+        R("YX", lambda a, args, o: a.canvasFrame.viewXY())
+        R("XZ", lambda a, args, o: a.canvasFrame.viewXZ())
+        R("ZX", lambda a, args, o: a.canvasFrame.viewXZ())
+        R("YZ", lambda a, args, o: a.canvasFrame.viewYZ())
+        R("ZY", lambda a, args, o: a.canvasFrame.viewYZ())
+        R("ABSOLUTE", lambda a, args, o: a.sendGCode("G90"), 3)
+        R("HELP", lambda a, args, o: a.help())
+        R("HOME", lambda a, args, o: a.home())
+        R("OPEN", lambda a, args, o: a.openClose())
+        R("QUIT", lambda a, args, o: a.quit(), 2)
+        R("EXIT", lambda a, args, o: a.quit(), 2)
+        R("PAUSE", lambda a, args, o: a.pause())
+        R("RESUME", lambda a, args, o: a.resume())
+        R("FEEDHOLD", lambda a, args, o: a.feedHold())
+        R("RELATIVE", lambda a, args, o: a.sendGCode("G91"), 3)
+        R("RESET", lambda a, args, o: a.softReset())
+        R("RUN", lambda a, args, o: a.run())
+        R("SAFE", A.cmdSafe)
+        R("SAVE", A.cmdSave, 2)
+        R("SENDHEX", lambda a, args, o: a.sendHex(args[1]))
+        R("SET", A.cmdSet)
+        R("SET0", lambda a, args, o: a._wcsSet(0.0, 0.0, 0.0))
+        R("SETX", A.cmdSetX)
+        R("SETY", A.cmdSetY)
+        R("SETZ", A.cmdSetZ)
+
+    # -----------------------------------------------------------------------
     # Execute a single command
     # -----------------------------------------------------------------------
     def execute(self, line):
@@ -1461,523 +1524,315 @@ class Application(Tk, Sender):
         if self.executeGcode(line):
             return "break"
 
-        oline = line.strip()
-        line = oline.replace(",", " ").split()
-        cmd = line[0].upper()
+        rc = self.executeCommand(line.strip())
+        if rc:
+            messagebox.showerror(rc[0], rc[1], parent=self)
+        return "break"
 
-        # ABO*UT: About dialog
-        if rexx.abbrev("ABOUT", cmd, 3):
-            self.about()
+    def cmdCamera(self, args, oline=None):
+        # FIXME will make crazy the button state
+        if rexx.abbrev("SWITCH", args[1].upper(), 1):
+            Page.groups["Probe:Camera"].switchCamera()
+        elif rexx.abbrev("SPINDLE", args[1].upper(), 2):
+            Page.frames["Probe:Camera"].registerSpindle()
+        elif rexx.abbrev("CAMERA", args[1].upper(), 1):
+            Page.frames["Probe:Camera"].registerCamera()
 
-        elif rexx.abbrev("AUTOLEVEL", cmd, 4):
-            self.executeOnSelection("AUTOLEVEL", True)
+    def cmdClear(self, args, oline=None):
+        self.ribbon.changePage("Terminal")
+        Page.frames["Terminal"].clear()
 
-        # CAM*ERA: camera actions
-        elif rexx.abbrev("CAMERA", cmd, 3):
-            # FIXME will make crazy the button state
-            if rexx.abbrev("SWITCH", line[1].upper(), 1):
-                Page.groups["Probe:Camera"].switchCamera()
+    def cmdEcho(self, args, oline):
+        self.setStatus(oline[5:].strip())
 
-            elif rexx.abbrev("SPINDLE", line[1].upper(), 2):
-                Page.frames["Probe:Camera"].registerSpindle()
+    def cmdFeed(self, args, oline=None):
+        try:
+            CNC.appendFeed = args[1].upper() == "ON"
+        except Exception:
+            CNC.appendFeed = True
+        self.setStatus(
+            CNC.appendFeed
+            and "Feed appending turned on"
+            or "Feed appending turned off"
+        )
 
-            elif rexx.abbrev("CAMERA", line[1].upper(), 1):
-                Page.frames["Probe:Camera"].registerCamera()
+    def cmdMsg(self, args, oline):
+        messagebox.showinfo(
+            "Message", oline[oline.find(" ") + 1:].strip(), parent=self
+        )
 
-        # CLE*AR: clear terminal
-        elif rexx.abbrev("CLEAR", cmd, 3) or cmd == "CLS":
-            self.ribbon.changePage("Terminal")
-            Page.frames["Terminal"].clear()
+    def cmdFilter(self, args, oline=None):
+        try:
+            self.editor.filter = args[1]
+        except Exception:
+            self.editor.filter = None
+        self.editor.fill()
 
-        # CLOSE: close path - join end with start with a line segment
-        elif rexx.abbrev("CLOSE", cmd, 4):
-            self.executeOnSelection("CLOSE", True)
+    def cmdImport(self, args, oline=None):
+        try:
+            self.importFile(args[1])
+        except Exception:
+            self.importFile()
 
-        # CONT*ROL: switch to control tab
-        elif rexx.abbrev("CONTROL", cmd, 4):
-            self.ribbon.changePage("Control")
-
-        # CUT [depth] [pass-per-depth] [z-surface] [feed] [feedz]: replicate
-        # selected blocks to cut-height
-        # default values are taken from the active material
-        elif cmd == "CUT":
-            try:
-                depth = float(line[1])
-            except Exception:
-                depth = None
-
-            try:
-                step = float(line[2])
-            except Exception:
-                step = None
-
-            try:
-                surface = float(line[3])
-            except Exception:
-                surface = None
-
-            try:
-                feed = float(line[4])
-            except Exception:
-                feed = None
-
-            try:
-                feedz = float(line[5])
-            except Exception:
-                feedz = None
-            self.executeOnSelection(
-                "CUT", True, depth, step, surface, feed, feedz)
-
-        # DOWN: move downward in cutting order the selected blocks
-        # UP: move upwards in cutting order the selected blocks
-        elif cmd == "DOWN":
-            self.editor.orderDown()
-        elif cmd == "UP":
-            self.editor.orderUp()
-
-        # DIR*ECTION
-        elif rexx.abbrev("DIRECTION", cmd, 3):
-            if rexx.abbrev("CLIMB", line[1].upper(), 2):
-                direction = -2
-            elif rexx.abbrev("CONVENTIONAL", line[1].upper(), 2):
-                direction = 2
-            elif rexx.abbrev("CW", line[1].upper(), 2):
-                direction = 1
-            elif rexx.abbrev("CCW", line[1].upper(), 2):
-                direction = -1
-            else:
-                messagebox.showerror(
-                    _("Direction command error"),
-                    _("Invalid direction {} specified").format(line[1]),
-                    parent=self,
-                )
-                return "break"
-            self.executeOnSelection("DIRECTION", True, direction)
-
-        # DRI*LL [depth] [peck]: perform drilling at all penetrations points
-        elif rexx.abbrev("DRILL", cmd, 3):
-            try:
-                h = float(line[1])
-            except Exception:
-                h = None
-
-            try:
-                p = float(line[2])
-            except Exception:
-                p = None
-            self.executeOnSelection("DRILL", True, h, p)
-
-        # ECHO <msg>: echo message
-        elif cmd == "ECHO":
-            self.setStatus(oline[5:].strip())
-
-        # FEED on/off: append feed commands on every motion line for
-        # feed override testing
-        elif cmd == "FEED":
-            try:
-                CNC.appendFeed = line[1].upper() == "ON"
-            except Exception:
-                CNC.appendFeed = True
-            self.setStatus(
-                CNC.appendFeed
-                and "Feed appending turned on"
-                or "Feed appending turned off"
-            )
-
-        # INV*ERT: invert selected blocks
-        elif rexx.abbrev("INVERT", cmd, 3):
-            self.editor.invertBlocks()
-
-        # MSG|MESSAGE <msg>: echo message
-        elif cmd in ("MSG", "MESSAGE"):
-            messagebox.showinfo(
-                "Message", oline[oline.find(" ") + 1:].strip(), parent=self
-            )
-
-        # FIL*TER: filter editor blocks with text
-        elif rexx.abbrev("FILTER", cmd, 3) or cmd == "ALL":
-            try:
-                self.editor.filter = line[1]
-            except Exception:
-                self.editor.filter = None
-            self.editor.fill()
-
-        # ED*IT: edit current line or item
-        elif rexx.abbrev("EDIT", cmd, 2):
-            self.edit()
-
-        # IM*PORT <filename>: import filename with gcode or dxf at cursor
-        # location or at the end of the file
-        elif rexx.abbrev("IMPORT", cmd, 2):
-            try:
-                self.importFile(line[1])
-            except Exception:
-                self.importFile()
-
-        # INK*SCAPE: remove unnecessary Z motion as a result of inkscape
-        # gcodetools
-        elif rexx.abbrev("INKSCAPE", cmd, 3):
-            if len(line) > 1 and rexx.abbrev("ALL", line[1].upper()):
-                self.editor.selectAll()
-            self.executeOnSelection("INKSCAPE", True)
-
-        # ISLAND set or toggle island tag
-        elif rexx.abbrev("ISLAND", cmd, 3):
-            if len(line) > 1:
-                if line[1].upper() == "1":
-                    isl = True
-                else:
-                    isl = False
-            else:
-                isl = None
-            self.executeOnSelection("ISLAND", True, isl)
-
-        # ISO1: switch to ISO1 projection
-        elif cmd == "ISO1":
-            self.canvasFrame.viewISO1()
-        # ISO2: switch to ISO2 projection
-        elif cmd == "ISO2":
-            self.canvasFrame.viewISO2()
-        # ISO3: switch to ISO3 projection
-        elif cmd == "ISO3":
-            self.canvasFrame.viewISO3()
-
-        # LO*AD [filename]: load filename containing g-code
-        elif rexx.abbrev("LOAD", cmd, 2) and len(line) == 1:
+    def cmdLoad(self, args, oline=None):
+        if len(args) == 1:
             self.loadDialog()
+        else:
+            self.load(args[1])
 
-        # MIR*ROR [H*ORIZONTAL/V*ERTICAL]: mirror selected objects
-        # horizontally or vertically
-        elif rexx.abbrev("MIRROR", cmd, 3):
-            if len(line) == 1:
-                return "break"
-            line1 = line[1].upper()
-            if not self.editor.curselection():
-                self.editor.selectAll()
-            if rexx.abbrev("HORIZONTAL", line1):
-                self.executeOnSelection("MIRRORH", False)
-            elif rexx.abbrev("VERTICAL", line1):
-                self.executeOnSelection("MIRRORV", False)
+    def cmdMirror(self, args, oline=None):
+        if len(args) == 1:
+            return "break"
+        line1 = args[1].upper()
+        if not self.editor.curselection():
+            self.editor.selectAll()
+        if rexx.abbrev("HORIZONTAL", line1):
+            self.executeOnSelection(False, self.gcode.mirrorHLines)
+        elif rexx.abbrev("VERTICAL", line1):
+            self.executeOnSelection(False, self.gcode.mirrorVLines)
 
-        elif rexx.abbrev("ORDER", cmd, 2):
-            if line[1].upper() == "UP":
-                self.editor.orderUp()
-            elif line[1].upper() == "DOWN":
-                self.editor.orderDown()
+    def cmdOrder(self, args, oline=None):
+        if args[1].upper() == "UP":
+            self.editor.orderUp()
+        elif args[1].upper() == "DOWN":
+            self.editor.orderDown()
 
-        # MO*VE [|CE*NTER|BL|BR|TL|TR|UP|DOWN|x] [[y [z]]]:
-        # move selected objects either by mouse or by coordinates
-        elif rexx.abbrev("MOVE", cmd, 2):
-            if len(line) == 1:
-                self.canvas.setActionMove()
-                return "break"
-            line1 = line[1].upper()
-            dz = 0.0
-            if rexx.abbrev("CENTER", line1, 2):
-                dx = -(CNC.vars["xmin"] + CNC.vars["xmax"]) / 2.0
-                dy = -(CNC.vars["ymin"] + CNC.vars["ymax"]) / 2.0
-                self.editor.selectAll()
-            elif line1 == "BL":
-                dx = -CNC.vars["xmin"]
-                dy = -CNC.vars["ymin"]
-                self.editor.selectAll()
-            elif line1 == "BC":
-                dx = -(CNC.vars["xmin"] + CNC.vars["xmax"]) / 2.0
-                dy = -CNC.vars["ymin"]
-                self.editor.selectAll()
-            elif line1 == "BR":
-                dx = -CNC.vars["xmax"]
-                dy = -CNC.vars["ymin"]
-                self.editor.selectAll()
-            elif line1 == "TL":
-                dx = -CNC.vars["xmin"]
-                dy = -CNC.vars["ymax"]
-                self.editor.selectAll()
-            elif line1 == "TC":
-                dx = -(CNC.vars["xmin"] + CNC.vars["xmax"]) / 2.0
-                dy = -CNC.vars["ymax"]
-                self.editor.selectAll()
-            elif line1 == "TR":
-                dx = -CNC.vars["xmax"]
-                dy = -CNC.vars["ymax"]
-                self.editor.selectAll()
-            elif line1 == "LC":
-                dx = -CNC.vars["xmin"]
-                dy = -(CNC.vars["ymin"] + CNC.vars["ymax"]) / 2.0
-                self.editor.selectAll()
-            elif line1 == "RC":
-                dx = -CNC.vars["xmax"]
-                dy = -(CNC.vars["ymin"] + CNC.vars["ymax"]) / 2.0
-                self.editor.selectAll()
-            elif line1 in ("UP", "DOWN"):
-                dx = line1
-                dy = dz = line1
-            else:
-                try:
-                    dx = float(line[1])
-                except Exception:
-                    dx = 0.0
-                try:
-                    dy = float(line[2])
-                except Exception:
-                    dy = 0.0
-                try:
-                    dz = float(line[3])
-                except Exception:
-                    dz = 0.0
-            self.executeOnSelection("MOVE", False, dx, dy, dz)
-
-        # OPT*IMIZE: reorder selected blocks to minimize rapid motions
-        elif rexx.abbrev("OPTIMIZE", cmd, 3):
-            if not self.editor.curselection():
-                messagebox.showinfo(
-                    _("Optimize"),
-                    _("Please select the blocks of gcode you want "
-                      + "to optimize."),
-                    parent=self,
-                )
-            else:
-                self.executeOnSelection("OPTIMIZE", True)
-
-        # # FIXME comment for ORIENT not OPTIMIZE
-        # OPT*IMIZE: reorder selected blocks to minimize rapid motions
-        elif rexx.abbrev("ORIENT", cmd, 4):
-            if not self.editor.curselection():
-                self.editor.selectAll()
-            self.executeOnSelection("ORIENT", False)
-
-        # ORI*GIN x y z: move origin to x,y,z by moving all to -x -y -z
-        elif rexx.abbrev("ORIGIN", cmd, 3):
+    def cmdMove(self, args, oline=None):
+        if len(args) == 1:
+            self.canvas.setActionMove()
+            return "break"
+        line1 = args[1].upper()
+        dz = 0.0
+        if rexx.abbrev("CENTER", line1, 2):
+            dx = -(CNC.vars["xmin"] + CNC.vars["xmax"]) / 2.0
+            dy = -(CNC.vars["ymin"] + CNC.vars["ymax"]) / 2.0
+            self.editor.selectAll()
+        elif line1 == "BL":
+            dx = -CNC.vars["xmin"]
+            dy = -CNC.vars["ymin"]
+            self.editor.selectAll()
+        elif line1 == "BC":
+            dx = -(CNC.vars["xmin"] + CNC.vars["xmax"]) / 2.0
+            dy = -CNC.vars["ymin"]
+            self.editor.selectAll()
+        elif line1 == "BR":
+            dx = -CNC.vars["xmax"]
+            dy = -CNC.vars["ymin"]
+            self.editor.selectAll()
+        elif line1 == "TL":
+            dx = -CNC.vars["xmin"]
+            dy = -CNC.vars["ymax"]
+            self.editor.selectAll()
+        elif line1 == "TC":
+            dx = -(CNC.vars["xmin"] + CNC.vars["xmax"]) / 2.0
+            dy = -CNC.vars["ymax"]
+            self.editor.selectAll()
+        elif line1 == "TR":
+            dx = -CNC.vars["xmax"]
+            dy = -CNC.vars["ymax"]
+            self.editor.selectAll()
+        elif line1 == "LC":
+            dx = -CNC.vars["xmin"]
+            dy = -(CNC.vars["ymin"] + CNC.vars["ymax"]) / 2.0
+            self.editor.selectAll()
+        elif line1 == "RC":
+            dx = -CNC.vars["xmax"]
+            dy = -(CNC.vars["ymin"] + CNC.vars["ymax"]) / 2.0
+            self.editor.selectAll()
+        elif line1 in ("UP", "DOWN"):
+            dx = line1
+            dy = dz = line1
+        else:
             try:
-                dx = -float(line[1])
+                dx = float(args[1])
             except Exception:
                 dx = 0.0
             try:
-                dy = -float(line[2])
+                dy = float(args[2])
             except Exception:
                 dy = 0.0
             try:
-                dz = -float(line[3])
+                dz = float(args[3])
             except Exception:
                 dz = 0.0
-            self.editor.selectAll()
-            self.executeOnSelection("MOVE", False, dx, dy, dz)
+        self.executeOnSelection(False, self.gcode.moveLines, dx, dy, dz)
 
-        # POC*KET: create pocket path
-        elif rexx.abbrev("POCKET", cmd, 3):
-            self.pocket()
-
-        # PROF*ILE [offset]: create profile path
-        elif rexx.abbrev("PROFILE", cmd, 3):
-            if len(line) > 1:
-                self.profile(line[1])
-            else:
-                self.profile()
-
-        # REV*ERSE: reverse path direction
-        elif rexx.abbrev("REVERSE", cmd, 3):
-            self.executeOnSelection("REVERSE", True)
-
-        # ROT*ATE [CCW|CW|FLIP|ang] [x0 [y0]]: rotate selected blocks
-        # counter-clockwise(90) / clockwise(-90) / flip(180)
-        # 90deg or by a specific angle and a pivot point
-        elif rexx.abbrev("ROTATE", cmd, 3):
-            line1 = line[1].upper()
-            x0 = y0 = 0.0
-            if line1 == "CCW":
-                ang = 90.0
-            elif line1 == "CW":
-                ang = -90.0
-            elif line1 == "FLIP":
-                ang = 180.0
-            else:
-                try:
-                    ang = float(line[1])
-                except Exception:
-                    pass
-                try:
-                    x0 = float(line[2])
-                except Exception:
-                    pass
-                try:
-                    y0 = float(line[3])
-                except Exception:
-                    pass
-            self.executeOnSelection("ROTATE", False, ang, x0, y0)
-
-        # ROU*ND [n]: round all digits to n fractional digits
-        elif rexx.abbrev("ROUND", cmd, 3):
-            acc = None
-            if len(line) > 1:
-                if rexx.abbrev("ALL", line[1].upper()):
-                    self.editor.selectAll()
-                else:
-                    try:
-                        acc = int(line[1])
-                    except Exception:
-                        pass
-            self.executeOnSelection("ROUND", False, acc)
-
-        # RU*LER: measure distances with mouse ruler
-        elif rexx.abbrev("RULER", cmd, 2):
-            self.canvas.setActionRuler()
-
-        # STAT*ISTICS: show statistics of current job
-        elif rexx.abbrev("STATISTICS", cmd, 4):
-            self.showStats()
-
-        # STEP [s]: set motion step size to s
-        elif cmd == "STEP":
-            try:
-                self.control.setStep(float(line[1]))
-            except Exception:
-                pass
-
-        # SPI*NDLE [ON|OFF|speed]: turn on/off spindle
-        elif rexx.abbrev("SPINDLE", cmd, 3):
-            if len(line) > 1:
-                if line[1].upper() == "OFF":
-                    self.gstate.spindle.set(False)
-                elif line[1].upper() == "ON":
-                    self.gstate.spindle.set(True)
-                else:
-                    try:
-                        rpm = int(line[1])
-                        if rpm == 0:
-                            self.gstate.spindleSpeed.set(0)
-                            self.gstate.spindle.set(False)
-                        else:
-                            self.gstate.spindleSpeed.set(rpm)
-                            self.gstate.spindle.set(True)
-                    except Exception:
-                        pass
-            else:
-                # toggle spindle
-                self.gstate.spindle.set(not self.gstate.spindle.get())
-            self.gstate.spindleControl()
-
-        # STOP: stop current run
-        elif cmd == "STOP":
-            self.stopRun()
-
-        # TAB*S [ntabs] [dtabs] [dx] [dy] [z]: create tabs on selected blocks
-        # default values are taken from the active tab
-        elif rexx.abbrev("TABS", cmd, 3):
-            tabs = self.tools["TABS"]
-            try:
-                ntabs = int(line[1])
-            except Exception:
-                ntabs = int(tabs["ntabs"])
-            try:
-                dtabs = float(line[2])
-            except Exception:
-                dtabs = tabs.fromMm("dtabs")
-            try:
-                dx = float(line[3])
-            except Exception:
-                dx = tabs.fromMm("dx")
-            try:
-                dy = float(line[4])
-            except Exception:
-                dy = tabs.fromMm("dy")
-            try:
-                z = float(line[5])
-            except Exception:
-                z = tabs.fromMm("z")
-            try:
-                circular = bool(line[6])
-            except Exception:
-                circular = True
-            self.executeOnSelection(
-                "TABS", True, ntabs, dtabs, dx, dy, z, circular)
-
-        # TERM*INAL: switch to terminal tab
-        elif rexx.abbrev("TERMINAL", cmd, 4):
-            self.ribbon.changePage("Terminal")
-
-        # TOOL [diameter]: set diameter of cutting tool
-        elif cmd in ("BIT", "TOOL", "MILL"):
-            try:
-                diam = float(line[1])
-            except Exception:
-                tool = self.tools["EndMill"]
-                diam = self.tools.fromMm(tool["diameter"])
-            self.setStatus(_("EndMill: {} {}").format(tool["name"], diam))
-
-        # TOOLS
-        elif cmd == "TOOLS":
-            self.ribbon.changePage("CAM")
-
-        # UNL*OCK: unlock grbl
-        elif rexx.abbrev("UNLOCK", cmd, 3):
-            self.unlock()
-
-        # US*ER cmd: execute user command, cmd=number or name
-        elif rexx.abbrev("USER", cmd, 2):
-            n = Utils.getInt("Buttons", "n", 6)
-            try:
-                idx = int(line[1])
-            except Exception:
-                try:
-                    name = line[1].upper()
-                    for i in range(n):
-                        if name == Utils.getStr("Buttons", f"name.{int(i)}", "").upper():
-                            idx = i
-                            break
-                except Exception:
-                    return "break"
-            if idx < 0 or idx >= n:
-                self.setStatus(_("Invalid user command {}").format(line[1]))
-                return "break"
-            cmd = Utils.getStr("Buttons", f"command.{int(idx)}", "")
-            for line in cmd.splitlines():
-                self.execute(line)
-
-        # RR*APID:
-        elif rexx.abbrev("RRAPID", cmd, 2):
-            Page.frames["Probe:Probe"].recordRapid()
-
-        # RF*EED:
-        elif rexx.abbrev("RFEED", cmd, 2):
-            Page.frames["Probe:Probe"].recordFeed()
-
-        # RP*OINT:
-        elif rexx.abbrev("RPOINT", cmd, 2):
-            Page.frames["Probe:Probe"].recordPoint()
-
-        # RC*IRCLE:
-        elif rexx.abbrev("RCIRCLE", cmd, 2):
-            Page.frames["Probe:Probe"].recordCircle()
-
-        # RFI*NISH:
-        elif rexx.abbrev("RFINISH", cmd, 3):
-            Page.frames["Probe:Probe"].recordFinishAll()
-
-        # XY: switch to XY view
-        # YX: switch to XY view
-        elif cmd in ("XY", "YX"):
-            self.canvasFrame.viewXY()
-
-        # XZ: switch to XZ view
-        # ZX: switch to XZ view
-        elif cmd in ("XZ", "ZX"):
-            self.canvasFrame.viewXZ()
-
-        # YZ: switch to YZ view
-        # ZY: switch to YZ view
-        elif cmd in ("YZ", "ZY"):
-            self.canvasFrame.viewYZ()
-
+    def cmdOptimize(self, args, oline=None):
+        if not self.editor.curselection():
+            messagebox.showinfo(
+                _("Optimize"),
+                _("Please select the blocks of gcode you want "
+                  + "to optimize."),
+                parent=self,
+            )
         else:
-            rc = self.executeCommand(oline)
-            if rc:
-                messagebox.showerror(rc[0], rc[1], parent=self)
+            self.executeOnSelection(True, self.gcode.optimize)
+
+    def cmdOrient(self, args, oline=None):
+        if not self.editor.curselection():
+            self.editor.selectAll()
+        self.executeOnSelection(False, self.gcode.orientLines)
+
+    def cmdOrigin(self, args, oline=None):
+        try:
+            dx = -float(args[1])
+        except Exception:
+            dx = 0.0
+        try:
+            dy = -float(args[2])
+        except Exception:
+            dy = 0.0
+        try:
+            dz = -float(args[3])
+        except Exception:
+            dz = 0.0
+        self.editor.selectAll()
+        self.executeOnSelection(False, self.gcode.moveLines, dx, dy, dz)
+
+    def cmdRotate(self, args, oline=None):
+        line1 = args[1].upper()
+        x0 = y0 = 0.0
+        if line1 == "CCW":
+            ang = 90.0
+        elif line1 == "CW":
+            ang = -90.0
+        elif line1 == "FLIP":
+            ang = 180.0
+        else:
+            try:
+                ang = float(args[1])
+            except Exception:
+                ang = 0.0
+            try:
+                x0 = float(args[2])
+            except Exception:
+                x0 = 0.0
+            try:
+                y0 = float(args[3])
+            except Exception:
+                y0 = 0.0
+        self.executeOnSelection(False, self.gcode.rotateLines, ang, x0, y0)
+
+    def cmdRound(self, args, oline=None):
+        acc = None
+        if len(args) > 1:
+            if rexx.abbrev("ALL", args[1].upper()):
+                self.editor.selectAll()
+            else:
+                try:
+                    acc = int(args[1])
+                except Exception:
+                    acc = None
+        self.executeOnSelection(False, self.gcode.roundLines, acc)
+
+    def cmdStep(self, args, oline=None):
+        with contextlib.suppress(Exception):
+            self.control.setStep(float(args[1]))
+
+    def cmdSpindle(self, args, oline=None):
+        if len(args) > 1:
+            if args[1].upper() == "OFF":
+                self.gstate.spindle.set(False)
+            elif args[1].upper() == "ON":
+                self.gstate.spindle.set(True)
+            else:
+                try:
+                    rpm = int(args[1])
+                except Exception:
+                    rpm = None
+                if rpm == 0:
+                    self.gstate.spindleSpeed.set(0)
+                    self.gstate.spindle.set(False)
+                elif rpm is not None:
+                    self.gstate.spindleSpeed.set(rpm)
+                    self.gstate.spindle.set(True)
+        else:
+            self.gstate.spindle.set(not self.gstate.spindle.get())
+        self.gstate.spindleControl()
+
+    def cmdTool(self, args, oline=None):
+        tool = self.tools["EndMill"]
+        try:
+            diam = float(args[1])
+        except Exception:
+            diam = self.tools.fromMm(tool["diameter"])
+        self.setStatus(_("EndMill: {} {}").format(tool["name"], diam))
+
+    def cmdUser(self, args, oline=None):
+        n = Utils.getInt("Buttons", "n", 6)
+        idx = -1  # stays invalid if no button name matches
+        try:
+            idx = int(args[1])
+        except Exception:
+            try:
+                name = args[1].upper()
+                for i in range(n):
+                    if name == Utils.getStr(
+                        "Buttons", f"name.{int(i)}", ""
+                    ).upper():
+                        idx = i
+                        break
+            except Exception:
+                return "break"
+        if idx < 0 or idx >= n:
+            self.setStatus(_("Invalid user command {}").format(args[1]))
             return "break"
+        cmd = Utils.getStr("Buttons", f"command.{int(idx)}", "")
+        for line in cmd.splitlines():
+            self.execute(line)
+
+    def cmdSafe(self, args, oline=None):
+        with contextlib.suppress(Exception):
+            CNC.vars["safe"] = float(args[1])
+        self.statusbar["text"] = f"Safe Z= {CNC.vars['safe']:g}"
+
+    def cmdSave(self, args, oline=None):
+        if len(args) > 1:
+            self.save(args[1])
+        else:
+            self.saveAll()
+
+    def cmdSet(self, args, oline=None):
+        try:
+            x = float(args[1])
+        except Exception:
+            x = None
+        try:
+            y = float(args[2])
+        except Exception:
+            y = None
+        try:
+            z = float(args[3])
+        except Exception:
+            z = None
+        self._wcsSet(x, y, z)
+
+    def cmdSetX(self, args, oline=None):
+        try:
+            x = float(args[1])
+        except Exception:
+            x = ""
+        self._wcsSet(x, None, None)
+
+    def cmdSetY(self, args, oline=None):
+        try:
+            y = float(args[1])
+        except Exception:
+            y = ""
+        self._wcsSet(None, y, None)
+
+    def cmdSetZ(self, args, oline=None):
+        try:
+            z = float(args[1])
+        except Exception:
+            z = ""
+        self._wcsSet(None, None, z)
 
     # -----------------------------------------------------------------------
-    # Execute a command over the selected lines
+    # Run fn(items, *args) on the editor selection with busy/redraw.
+    # fn may return: None, an error string, or a new selection.
     # -----------------------------------------------------------------------
-    def executeOnSelection(self, cmd, blocksonly, *args):
+    def executeOnSelection(self, blocksonly, fn, *args):
         if blocksonly:
             items = self.editor.getSelectedBlocks()
         else:
@@ -1985,50 +1840,13 @@ class Application(Tk, Sender):
         if not items:
             messagebox.showwarning(
                 _("Nothing to do"),
-                _("Operation {} requires some gcode to be selected").format(
-                    cmd),
+                _("Operation requires some gcode to be selected"),
                 parent=self,
             )
             return
 
         self.busy()
-        sel = None
-        if cmd == "AUTOLEVEL":
-            sel = self.gcode.autolevel(items)
-        elif cmd == "CUT":
-            sel = self.gcode.cut(items, *args)
-        elif cmd == "CLOSE":
-            sel = self.gcode.close(items)
-        elif cmd == "DIRECTION":
-            sel = self.gcode.cutDirection(items, *args)
-        elif cmd == "DRILL":
-            sel = self.gcode.drill(items, *args)
-        elif cmd == "ORDER":
-            self.gcode.orderLines(items, *args)
-        elif cmd == "INKSCAPE":
-            self.gcode.inkscapeLines()
-        elif cmd == "ISLAND":
-            self.gcode.island(items, *args)
-        elif cmd == "MIRRORH":
-            self.gcode.mirrorHLines(items)
-        elif cmd == "MIRRORV":
-            self.gcode.mirrorVLines(items)
-        elif cmd == "MOVE":
-            self.gcode.moveLines(items, *args)
-        elif cmd == "OPTIMIZE":
-            self.gcode.optimize(items)
-        elif cmd == "ORIENT":
-            self.gcode.orientLines(items)
-        elif cmd == "REVERSE":
-            self.gcode.reverse(items, *args)
-        elif cmd == "ROUND":
-            self.gcode.roundLines(items, *args)
-        elif cmd == "ROTATE":
-            self.gcode.rotateLines(items, *args)
-        elif cmd == "TABS":
-            sel = self.gcode.createTabs(items, *args)
-
-        # Fill listbox and update selection
+        sel = fn(items, *args)
         self.editor.fill()
         if sel is not None:
             if isinstance(sel, str):
@@ -2037,151 +1855,7 @@ class Application(Tk, Sender):
                 self.editor.select(sel, clear=True)
         self.drawAfter()
         self.notBusy()
-        self.setStatus(
-            f"{cmd} {' '.join([str(a) for a in args if a is not None])}"
-        )
-
-    # -----------------------------------------------------------------------
-    def profile(
-        self,
-        direction=None,
-        offset=0.0,
-        overcut=False,
-        name=None,
-        pocket=False,
-    ):
-        tool = self.tools["EndMill"]
-        ofs = self.tools.fromMm(tool["diameter"]) / 2.0
-        sign = 1.0
-
-        if direction is None:
-            pass
-        elif rexx.abbrev("INSIDE", direction.upper()):
-            sign = -1.0
-        elif rexx.abbrev("OUTSIDE", direction.upper()):
-            sign = 1.0
-        else:
-            try:
-                ofs = float(direction) / 2.0
-            except Exception:
-                pass
-
-        # additional offset
-        try:
-            ofs += float(offset)
-        except Exception:
-            pass
-
-        self.busy()
-        blocks = self.editor.getSelectedBlocks()
-        # on return we have the blocks with the new blocks to select
-        msg = self.gcode.profile(blocks, ofs * sign, overcut, name, pocket)
-        if msg:
-            messagebox.showwarning(
-                "Open paths", f"WARNING: {msg}", parent=self)
-        self.editor.fill()
-        self.editor.selectBlocks(blocks)
-        self.draw()
-        self.notBusy()
-        self.setStatus(_("Profile block distance={:g}").format(ofs * sign))
-
-    # -----------------------------------------------------------------------
-    def pocket(self, name=None):
-        tool = self.tools["EndMill"]
-        diameter = self.tools.fromMm(tool["diameter"])
-        try:
-            stepover = tool["stepover"] / 100.0
-        except TypeError:
-            stepover = 0.0
-
-        self.busy()
-        blocks = self.editor.getSelectedBlocks()
-        # on return we have the blocks with the new blocks to select
-        msg = self.gcode.pocket(blocks, diameter, stepover, name)
-        if msg:
-            messagebox.showwarning(
-                _("Open paths"), _("WARNING: {}").format(msg), parent=self
-            )
-        self.editor.fill()
-        self.editor.selectBlocks(blocks)
-        self.draw()
-        self.notBusy()
-
-    # -----------------------------------------------------------------------
-    def trochprofile_bcnc(
-        self,
-        cutDiam=0.0,
-        direction=None,
-        offset=0.0,
-        overcut=False,
-        adaptative=False,
-        adaptedRadius=0.0,
-        tooldiameter=0.0,
-        targetDepth=0.0,
-        depthIncrement=0.0,
-        tabsnumber=0.0,
-        tabsWidth=0.0,
-        tabsHeight=0.0,
-    ):
-        adaptedRadius = float(adaptedRadius)
-        ofs = float(cutDiam) / 2.0
-        sign = 1.0
-
-        if direction is None:
-            pass
-        elif rexx.abbrev("INSIDE", direction.upper()):
-            sign = -1.0
-        elif rexx.abbrev("OUTSIDE", direction.upper()):
-            sign = 1.0
-        elif rexx.abbrev("ON", direction.upper()):
-            ofs = 0
-        else:
-            try:
-                ofs = float(direction) / 2.0
-            except Exception:
-                pass
-
-        # additional offset
-        try:
-            ofs += float(offset)
-        except Exception:
-            pass
-
-        self.busy()
-        blocks = self.editor.getSelectedBlocks()
-        # on return we have the blocks with the new blocks to select
-        msg = self.gcode.trochprofile_cnc(
-            blocks,
-            ofs * sign,
-            overcut,
-            adaptative,
-            adaptedRadius,
-            cutDiam,
-            tooldiameter,
-            targetDepth,
-            depthIncrement,
-            tabsnumber,
-            tabsWidth,
-            tabsHeight,
-        )
-        if msg:
-            messagebox.showwarning(
-                "Open paths", f"WARNING: {msg}", parent=self)
-        msg2 = adaptative
-        if msg2:
-            messagebox.showwarning(
-                "Adaptative",
-                "WARNING: Adaptive route generated, but Trocoidal still does "
-                + "not implement it. Use will give wrong results in the "
-                + "corners!",
-                parent=self,
-            )
-
-        self.editor.fill()
-        self.editor.selectBlocks(blocks)
-        self.draw()
-        self.notBusy()
-        self.setStatus(_("Profile block distance={:g}").format(ofs * sign))
+        return sel
 
     # -----------------------------------------------------------------------
     def edit(self, event=None):
@@ -2285,7 +1959,7 @@ class Application(Tk, Sender):
         self.gcode.headerFooter()
         self.editor.fill()
         self.draw()
-        self.title(f"{Utils.__prg__} {__version__} {__platform_fingerprint__}")
+        self.title(Utils.__title__)
 
     # -----------------------------------------------------------------------
     # load dialog
@@ -2402,8 +2076,8 @@ class Application(Tk, Sender):
         else:
             self.setStatus(_("'{}' loaded").format(filename))
         self.title(
-            f"{Utils.__prg__} {__version__}: {self.gcode.filename} "
-            + f"{__platform_fingerprint__}"
+            f"{Utils.__prg__} {Utils.__full_version__}: "
+            + f"{self.gcode.filename} {Utils.__platform_fingerprint__}"
         )
 
     # -----------------------------------------------------------------------
@@ -2411,8 +2085,8 @@ class Application(Tk, Sender):
         Sender.save(self, filename)
         self.setStatus(_("'{}' saved").format(filename))
         self.title(
-            f"{Utils.__prg__} {__version__}: {self.gcode.filename} "
-            + f"{__platform_fingerprint__}"
+            f"{Utils.__prg__} {Utils.__full_version__}: "
+            + f"{self.gcode.filename} {Utils.__platform_fingerprint__}"
         )
 
     # -----------------------------------------------------------------------
@@ -2577,10 +2251,8 @@ class Application(Tk, Sender):
         CNC.vars["running"] = True  # enable running status
         CNC.vars["_OvChanged"] = True  # force a feed change if any
         if self._onStart:
-            try:
+            with contextlib.suppress(Exception):
                 os.system(self._onStart)
-            except Exception:
-                pass
 
         if lines is None:
             self.statusbar.setLimits(0, 9999)

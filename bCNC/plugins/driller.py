@@ -28,6 +28,25 @@ class Driller:
         self.name = name
 
 
+# -----------------------------------------------------------------------------
+# Hole at every start and end point of cutting (non-rapid) segments.
+# Rapids and Z-only moves are skipped, so no hole at the origin or other
+# travel positions, and holes are deduplicated by XY only.
+# -----------------------------------------------------------------------------
+def anchor_holes(segments):
+    holes = []
+    seen = set()
+    for A, B, exclude, _length in segments:
+        if exclude:
+            continue
+        for P in (A, B):
+            key = (round(P[0], 6), round(P[1], 6))
+            if key not in seen:
+                seen.add(key)
+                holes.append((P[0], P[1], P[2]))
+    return holes
+
+
 # =============================================================================
 # Create holes along selected blocks
 # =============================================================================
@@ -71,6 +90,32 @@ class Tool(Plugin):
             ),
         ]
         self.buttons.append("exe")
+        self.help = "\n".join([
+            "Create drill holes along the selected blocks (all blocks if "
+            + "nothing is selected), or from an Excellon drill file.",
+            "",
+            "MODULE PARAMETERS:",
+            "",
+            "* Distance between holes: holes are spread evenly along the "
+            + "path with this spacing (holes falling on rapid moves are "
+            + "skipped).",
+            "",
+            "* Target Depth: depth of the holes.",
+            "",
+            "* Peck: peck step depth, 0 drills in one pass.",
+            "",
+            "* Dwell: dwell time at the bottom of each hole (laser pulse "
+            + "length in laser mode), 0 for none.",
+            "",
+            "* Use anchor: instead of spacing holes by distance, drill one "
+            + "hole at the start and end point of every cutting segment.",
+            "",
+            "* Excellon-File: if given, holes are imported from this file "
+            + "and the selected blocks are ignored.",
+            "",
+            "* M3 for laser: generate laser pulses with M3 and the power "
+            + "settings below instead of Z drilling moves.",
+        ])
 
     # Excellon Coordsconvert
     def coord2float(self, text, unitinch, decimals=0.001):
@@ -243,23 +288,7 @@ class Tool(Plugin):
                 continue
 
             if useAnchor is True:
-                bidHoles = []
-                for idx, anchor in enumerate(bidSegment):
-                    if idx > 0:
-                        if self.useCustom:
-                            if (
-                                anchor[0][0] != anchor[1][0]
-                                and anchor[0][1] != anchor[1][1]
-                            ):
-                                newHolePoint = (
-                                    anchor[1][0],
-                                    anchor[1][1],
-                                    anchor[0][2],
-                                )
-                                bidHoles.append(newHolePoint)
-                        else:
-                            newHolePoint = (anchor[0][0], anchor[0][1], anchor[0][2])
-                            bidHoles.append(newHolePoint)
+                bidHoles = anchor_holes(bidSegment)
             else:
                 # Sum all path length
                 fullPathLength = 0.0
@@ -364,7 +393,7 @@ class Tool(Plugin):
 
                 # Dwell time only on last pass
                 if dwell != 0:
-                    block.append(CNC.gcode(4, [("P", dwell)]))
+                    block.append(CNC.gformat(4, [("P", dwell)]))
 
                 if self.useCustom:
                     block.append(f"G1 S{self.spinMin}")

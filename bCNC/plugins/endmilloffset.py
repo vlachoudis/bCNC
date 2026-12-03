@@ -1,17 +1,20 @@
 # Author: @DodoLaSaumure Pierre KLein
 # Date: 9 feb 2021
 
-import sys
-from copy import deepcopy
+from collections import namedtuple
+from copy import copy
+
+import numpy
 from tkinter import messagebox
 
-from bpath import Path, Segment
+from bmath import Vector
+from bpath import EPSV, Path, Segment, eq
 from ToolsPage import Plugin
 
 __author__ = "@DodoLaSaumure  (Pierre Klein)"
 
 __name__ = _("Offset")
-__version__ = "0.0.1"
+__version__ = "0.0.4"
 
 
 # =============================================================================
@@ -27,7 +30,6 @@ def pocket(
     allowG1,
     diameter,
     stepover,
-    name,
     gcode,
     app,
 ):
@@ -37,66 +39,88 @@ def pocket(
     allblocks = gcode.blocks
     islandslist = []
     outpathslist = []
-    ignoreIslandschoicedict = {
-        "Regard all islands except tabs": 0,
-        "Ignore all islands": 1,
-        "Regard only selected islands": 2,
-    }
-    ignoreIslandschoice = ignoreIslandschoicedict.get(ignoreIslands, 0)
-    for bid, block in enumerate(allblocks):  # all blocks
-        if block.operationTest("island") and not block.operationTest("tab"):
-            if ignoreIslandschoice == 0:
-                for islandPath in gcode.toPath(bid):
-                    islandslist.append(islandPath)
-    for bid in reversed(selectedblocks):  # selected blocks
-        if allblocks[bid].name() in ("Header", "Footer"):
-            continue
+    if ignoreIslands == "Regard all islands except tabs":
+        for bid, block in enumerate(allblocks):
+            if block.operationTest("island") and not block.operationTest("tab"):
+                islandslist.extend(gcode.toPath(bid))
+    fullPocket = RecursiveDepth == "Full pocket"
+    passes = {
+        "Single profile": 1,
+        "Custom offset count": int(CustomRecursiveDepth),
+        # until nothing is left, the limit only guards against a geometry
+        # problem that never converges
+        "Full pocket": 100000,
+    }.get(RecursiveDepth, 1)
+    options = dict(
+        diameter=diameter,
+        additional=float(AdditionalCut),
+        # a full pocket is always inside
+        profiledir=1.0 if fullPocket or ProfileDir != "outside" else -1.0,
+        cutdir=-1.0 if CutDir else 1.0,
+    )
+    for bid in reversed(selectedblocks):
         block = allblocks[bid]
-        if (
-            block.operationTest("island")
-            and not block.operationTest("tab")
-            and ignoreIslandschoice == 2
-        ):
-            for islandPath in gcode.toPath(bid):
-                islandslist.append(islandPath)
+        if block.name() in ("Header", "Footer"):
+            continue
+        if (ignoreIslands == "Regard only selected islands"
+                and block.operationTest("island")
+                and not block.operationTest("tab")):
+            islandslist.extend(gcode.toPath(bid))
         for path in gcode.toPath(bid):
             if not path.isClosed():
                 m = f"Path: '{path.name}' is OPEN"
                 if m not in msg:
-                    if msg:
-                        msg += "\n"
-                    msg += m
+                    msg += ("\n" if msg else "") + m
                 path.close()
-            # Remove tiny segments
-            path.removeZeroLength(abs(diameter) / 100.0)
-            # Convert very small arcs to lines
-            path.convert2Lines(abs(diameter) / 10.0)
+            path.removeZeroLength(abs(diameter) / 100.0)  # tiny segments
+            path.convert2Lines(abs(diameter) / 10.0)  # very small arcs
             if not block.operationTest("island"):
                 outpathslist.append(path)
-        MyPocket = PocketIsland(
-            outpathslist,
-            RecursiveDepth,
-            ProfileDir,
-            CutDir,
-            AdditionalCut,
-            Overcuts,
-            CustomRecursiveDepth,
-            ignoreIslands,
-            allowG1,
-            diameter,
-            stepover,
-            0,
-            app,
-            islandslist,
-        )
-        newpathList = MyPocket.getfullpath()
-        # concatenate newpath in a single list and split2contours
+
+        # One offset pass after the other, each working on the contours left
+        # by the previous one, until nothing is left to cut
+        pieces = []  # (order, path): passes 0, 2, 4.. their gaps 1, 3..
+        excursions = []  # (order, contour, point on it, gap piece)
+        outpaths, islands = outpathslist, islandslist
+        previous = None  # contours of the previous pass
+        depth = 0
+        while depth < passes:
+            app.setStatus(_("Generate pocket path") + f" - depth:{depth + 1}",
+                          True)
+            step = offsetPass(outpaths, islands, depth, stepover, Overcuts,
+                              **options)
+            if previous and fullPocket:
+                # Where two fronts met, their offsets cancelled each other
+                # out and left a gap up to two stepovers wide between the
+                # previous contours: clear it with the same pass at half
+                # the stepover, where the full one is missing
+                half = offsetPass(outpaths, islands, depth, stepover / 2.0,
+                                  False, **options)
+                for path in halfPassGaps(half.contours, step.contours,
+                                         diameter * stepover, diameter):
+                    tie = gapTie(path, previous, step.contours) \
+                        if allowG1 else None
+                    if tie:
+                        excursions.append((2 * depth - 1,) + tie)
+                    else:
+                        pieces.append((2 * depth - 1, path))
+            if not step.contours:
+                break
+            pieces.extend((2 * depth, path) for path in step.contours)
+            if depth == 0 and Overcuts:
+                # Overcut moves (only on the first pass) must not be offset
+                # into the next passes, continue from the plain contours
+                step = offsetPass(outpaths, islands, depth, stepover, False,
+                                  **options)
+            previous = step.contours
+            outpaths, islands = step.outer, step.islands
+            depth += 1
+
         if allowG1:
-            MyFullPath = Path("Pocket")
-            for path in newpathList:
-                for seg in path:
-                    MyFullPath.append(seg)
-            newpathList = MyFullPath.split2contours()
+            attachGaps(pieces, excursions)
+            newpathList = joinPaths(schedule(pieces))
+        else:
+            newpathList = [path for order, path in pieces]
         if newpathList:
             # remember length to shift all new blocks
             # the are inserted before
@@ -115,312 +139,308 @@ def pocket(
     return msg
 
 
-class PocketIsland:
-    def __init__(
-        self,
-        pathlist,
-        RecursiveDepth,
-        ProfileDir,
-        CutDir,
-        AdditionalCut,
-        Overcuts,
-        CustomRecursiveDepth,
-        ignoreIslands,
-        allowG1,
-        diameter,
-        stepover,
-        depth,
-        app,
-        islandslist=[],
-    ):
-        self.outpaths = pathlist
-        self.islands = islandslist
-        self.diameter = diameter
-        self.stepover = stepover
-        self.RecursiveDepth = RecursiveDepth
-        self.ProfileDir = ProfileDir
-        self.CutDir = CutDir
-        self.AdditionalCut = float(AdditionalCut)
-        self.Overcuts = bool(Overcuts)
-        self.CustomRecursiveDepth = CustomRecursiveDepth
-        self.childrenIslands = []
-        self.childrenOutpath = []
-        self.fullpath = []
-        self.depth = depth
-        self.islandG1SegList = Path("islandG1SegList")
-        self.outPathG1SegList = Path("outPathG1SegList")
-        self.ignoreIslands = ignoreIslands
-        self.allowG1 = allowG1
-        self.app = app
-        maxdepthchoice = {
-            "Single profile": 0,
-            "Custom offset count": int(self.CustomRecursiveDepth - 1),
-            "Full pocket": 100,
-        }
-        profileDirChoice = {"inside": 1.0, "outside": -1.0}
-        cutDirChoice = {False: 1.0, True: -1.0}
-        self.selectCutDir = cutDirChoice.get(self.CutDir, 1.0)
-        self.profiledir = profileDirChoice.get(self.ProfileDir, 1.0)
-        if self.RecursiveDepth == "Full pocket":
-            # to avoid making full pockets, with full recursive depth,
-            # outside the path
-            self.profiledir = 1.0
-        maxdepth = maxdepthchoice.get(self.RecursiveDepth, 0)
-        maxdepth = min(maxdepth, 999)
-        sys.setrecursionlimit(max(sys.getrecursionlimit(), maxdepth + 1))
-        if depth > maxdepth:
-            return None
-        self.app.setStatus(
-            _("Generate pocket path")
-            + " - depth:"
-            + str(self.depth + 1)
-            + " -> eliminateOutsideIslands",
-            True,
-        )
-        self.eliminateOutsideIslands()
-        self.app.setStatus(
-            _("Generate pocket path")
-            + " - depth:"
-            + str(self.depth + 1)
-            + " -> inoutprofile",
-            True,
-        )
-        self.inoutprofile()
-        self.app.setStatus(
-            _("Generate pocket path")
-            + " - depth:"
-            + str(self.depth + 1)
-            + " -> removeOutofProfileLinkingSegs",
-            True,
-        )
-        self.removeOutofProfileLinkingSegs()
-        self.app.setStatus(
-            _("Generate pocket path")
-            + " - depth:"
-            + str(self.depth + 1)
-            + " -> intersect",
-            True,
-        )
-        self.intersect()
-        self.app.setStatus(
-            _("Generate pocket path")
-            + " - depth:"
-            + str(self.depth + 1)
-            + " -> removeOutOfProfile",
-            True,
-        )
-        self.removeOutOfProfile()
-        self.app.setStatus(
-            _("Generate pocket path")
-            + " - depth:"
-            + str(self.depth + 1)
-            + " -> removeInsideIslands",
-            True,
-        )
-        self.removeInsideIslands()
-        self.app.setStatus(
-            _("Generate pocket path")
-            + " - depth:"
-            + str(self.depth + 1)
-            + " -> getNewPathAndIslands",
-            True,
-        )
-        self.getNewPathAndIslands()
-        self.getPaths()
-        if len(self.CleanPath) > 0:
-            self.recurse()
+# One offset pass: the contours to cut (each with its linking segment from
+# the previous contours, contour.link or None) and the contours the next pass
+# works on (outer ones and islands)
+Pass = namedtuple("Pass", "contours outer islands")
 
-    def eliminateOutsideIslands(self):
-        self.insideIslandList = []
-        for island in self.islands:
-            for path in self.outpaths:
-                if island.isPathInside(path) >= 0:
-                    self.insideIslandList.append(island)
 
-    def inoutprofile(self):
-        if self.depth == 0:
-            self.offset = -self.diameter / 2.0 + self.AdditionalCut
-            self.offsetLastPass = self.offset
+# ----------------------------------------------------------------------------
+# Offset the outer contours inwards and the islands outwards by one stepover
+# (the first pass by the tool radius), merge where they overlap and split
+# the result into the outer contours and the islands of the next pass.
+# ----------------------------------------------------------------------------
+def offsetPass(outpaths, islands, depth, stepover, overcut,
+               diameter, additional, profiledir, cutdir):
+    if depth == 0:
+        offset = last = -diameter / 2.0 + additional
+    else:
+        offset = -diameter * stepover
+        # when nothing is left after a full stepover: a last, smaller one
+        last = -min(diameter * stepover / 2.0, diameter * 0.49)
+
+    def offsetContour(path, sign, lastPass):
+        if depth == 0:
+            path.directionSet(sign * cutdir * profiledir)
+        dist = sign * profiledir * float(path.direction())
+        opath = _offset(path, dist * offset)
+        if lastPass and not opath:
+            opath = _offset(path, dist * last)
+        # keep the arcs: an arc flattened to a line would be offset to two
+        # new arcs by the next pass, doubling the lines every pass
+        opath.removeZeroLength(abs(diameter) / 100.0, abs(diameter) / 2000.0)
+        if depth == 0 and overcut:
+            opath.overcut(dist * offset, path)
+        for seg in opath:
+            seg.tag = path  # made from: tells the order of cutting
+        if depth > 0 and path and opath:
+            links.append(Segment(Segment.LINE, path[0].A, opath[0].A))
+        return opath
+
+    previous = outpaths + islands
+    islands = [island for island in islands for path in outpaths
+               if island.isPathInside(path) >= 0]
+    links = []
+    outer = [o for o in (offsetContour(p, 1.0, True) for p in outpaths) if o]
+    islands = [offsetContour(island, -1.0, False) for island in islands]
+
+    # split the contours where they cross each other
+    for island in islands:
+        for path in outer:
+            path.intersectPath(island)
+            island.intersectPath(path)
+        for island2 in islands:
+            island.intersectPath(island2)
+
+    # keep the outer contours and the parts of the islands inside them,
+    # without the parts inside of other islands
+    merged = Path("path")
+    for path in outer:
+        merged.extend(path)
+    for path in outer:
+        for island in islands:
+            merged.extend(seg for seg in island
+                          if path.isSegInside(seg) != -1)
+    clean = Path("Path")
+    for path in merged.split2contours():
+        clean.extend(
+            seg for seg in path
+            if not any(island.isSegInside(seg) == 1 and seg not in island
+                       for island in islands))
+    contours = clean.split2contours()
+
+    # contours inside other ones are islands for the next pass
+    inner = []
+    if len(contours) > 1:
+        for path in contours:
+            for path2 in contours:
+                if (path2.isPathInside(path) == 1
+                        and not path2.isidentical(path)
+                        and path2 not in inner):
+                    inner.append(path2)
+    # a linking segment must stay in the strip between the previous and
+    # this pass, it may not cross any of their contours (e.g. an island)
+    links = [link for link in links
+             if all(path.isSegInside(link) != 0
+                    for path in previous + contours)]
+    for path in contours:
+        path.link = next((link for link in links
+                          if eq(link.B, path[0].A, EPSV)), None)
+        if path.link:
+            links.remove(path.link)
+    return Pass(contours, [path for path in contours if path not in inner],
+                inner)
+
+
+def _offset(path, distance):
+    opath = path.offset(distance)
+    opath.intersectSelf()
+    if opath:
+        opath.removeExcluded(path, abs(distance))
+    return opath
+
+
+# ----------------------------------------------------------------------------
+# Parts of the half stepover pass farther than 3/4 of a stepover from the
+# next full pass: there the full offsets of two fronts cancelled each other
+# out. Exact distances to the segments of the next pass; the half pass is
+# split into pieces of at most half a stepover (arcs stay arcs) to decide.
+# ----------------------------------------------------------------------------
+def halfPassGaps(half, nextContours, step, minlength):
+    far = 0.75 * step
+    segments = [seg for path in nextContours for seg in path]
+    boxes = numpy.array([_box(seg) for seg in segments]).reshape(-1, 4)
+
+    result = []
+    for path in half:
+        runs = []
+        current = None
+        for seg in path:
+            # the segments of the next pass that may come within far
+            x0, x1, y0, y1 = _box(seg)
+            near = [segments[k] for k in numpy.flatnonzero(
+                (boxes[:, 0] < x1 + far) & (boxes[:, 1] > x0 - far)
+                & (boxes[:, 2] < y1 + far) & (boxes[:, 3] > y0 - far))]
+            # decide in the middle of pieces of at most half a stepover,
+            # split only where the decision changes
+            length = seg.length()
+            n = max(1, int(length / (step / 2.0)) + 1)
+            gaps = [all(other.distance(seg.distPoint(length * (k + 0.5) / n))
+                        >= far for other in near) for k in range(n)]
+            cuts = [k for k in range(1, n) if gaps[k] != gaps[k - 1]]
+            for piece, gap in zip(_splitAt(seg, cuts, n),
+                                  [gaps[k] for k in [0] + cuts]):
+                if not gap:
+                    current = None
+                    continue
+                if current is None:
+                    current = Path("Gap")
+                    runs.append(current)
+                current.append(piece)
+        # a closed path may start in the middle of a run
+        if (len(runs) > 1 and path.isClosed()
+                and eq(runs[-1][-1].B, runs[0][0].A, EPSV)):
+            runs[-1].extend(runs[0])
+            del runs[0]
+        result.extend(run for run in runs if run.length() >= minlength)
+    return result
+
+
+# Split a segment into n equal parts, at the parts in cuts
+def _splitAt(seg, cuts, n):
+    rest = copy(seg)  # shallow: keep the tag (made from) as is
+    done = 0
+    for k in cuts:
+        second = rest.split(
+            rest.distPoint(rest.length() * (k - done) / (n - done)))
+        if second is not None:
+            yield rest
+            rest = second
+            done = k
+    yield rest
+
+
+# Bounding box of a segment: x0, x1, y0, y1
+def _box(seg):
+    if seg.type == Segment.LINE:
+        return (min(seg.A[0], seg.B[0]), max(seg.A[0], seg.B[0]),
+                min(seg.A[1], seg.B[1]), max(seg.A[1], seg.B[1]))
+    return (seg.C[0] - seg.radius, seg.C[0] + seg.radius,
+            seg.C[1] - seg.radius, seg.C[1] + seg.radius)
+
+
+# ----------------------------------------------------------------------------
+# A gap piece of the half stepover pass runs along the contour it was offset
+# from, half a stepover inside. Instead of a retract, cut it as an excursion
+# from that contour: when the contour gets to the point next to the end of
+# the piece, tie over to it, cut the piece backwards, come back along it and
+# tie back to continue the contour. The contour next to the whole piece is
+# cut by then, so the piece cuts no more than a stepover.
+# @return (contour, point on it, piece) or None when the tie isn't safe
+# ----------------------------------------------------------------------------
+def gapTie(piece, contours, nextContours):
+    E = piece[-1].B
+    source = piece[-1].tag
+    if not any(source is path for path in contours):
+        return None
+    F = min((_nearestPoint(seg, E) for seg in source),
+            key=lambda P: (P[0] - E[0]) ** 2 + (P[1] - E[1]) ** 2)
+    tie = Segment(Segment.LINE, F, E)
+    # it may not cross other contours, like the linking segments
+    if not all(path.isSegInside(tie) != 0 for path in contours + nextContours):
+        return None
+    return source, F, piece
+
+
+# Splice the excursions into the paths of the contours they start from
+def attachGaps(pieces, excursions):
+    index = {id(path): i for i, (order, path) in enumerate(pieces)}
+    inserted = set()  # segments of the excursions already in place
+    for gapOrder, source, F, piece in excursions:
+        if id(source) not in index:  # contour not cut as is (overcut)
+            pieces.append((gapOrder, piece))
+            continue
+        path = source
+        i = min((i for i, seg in enumerate(path) if id(seg) not in inserted),
+                key=lambda i: path[i].distance(F))
+        seg = copy(path[i])
+        second = seg.split(F)
+        back = [copy(s) for s in reversed(piece)]
+        for s in back:
+            s.invert()
+        excursion = ([Segment(Segment.LINE, F, piece[-1].B)] + back
+                     + list(piece) + [Segment(Segment.LINE, piece[-1].B, F)])
+        inserted.update(id(s) for s in excursion)
+        if second is None and eq(F, path[i].A, EPSV):
+            path[i:i] = excursion  # F at the start of the segment
+        elif second is None:
+            path[i + 1:i + 1] = excursion  # F at its end
         else:
-            self.offset = -self.diameter * self.stepover
-            self.offsetLastPass = -min(
-                self.diameter * self.stepover / 2.0, self.diameter * 0.49
-            )
-        self.OutOffsetPathList = []
-        for path in self.outpaths:
-            p1 = p2 = None
-            if len(path) > 0:
-                p1 = path[0].A
-            if self.depth == 0:
-                path.directionSet(self.selectCutDir * float(self.profiledir))
-            direct = path.direction()
-            opathCopy = path.offset(self.profiledir
-                                    * self.offset
-                                    * float(direct))
-            opathCopy.removeExcluded(path, abs(self.offset))
-            if (
-                len(opathCopy) > 0
-            ):  # there remains some path after full offset : not the last pass
-                opath = path.offset(self.profiledir
-                                    * self.offset
-                                    * float(direct))
-                offset = self.offset
-            # nothing remaining after the last pass => apply offsetLastPass
-            else:
-                opath = path.offset(
-                    self.profiledir * self.offsetLastPass * float(direct)
-                )
-                offset = self.offsetLastPass
-            opath.intersectSelf()
-            if len(opath) > 0:
-                opath.removeExcluded(path, abs(offset))
-            opath.removeZeroLength(abs(self.diameter) / 100.0)
-            opath.convert2Lines(abs(self.diameter) / 10.0)
-            if self.depth == 0 and self.Overcuts:
-                opath.overcut(self.profiledir * self.offset * float(direct))
-            if len(opath) > 0:
-                p2 = opath[0].A
-                self.OutOffsetPathList.append(opath)
-                if self.depth > 0 and p1 is not None:
-                    self.outPathG1SegList.append(Segment(Segment.LINE, p1, p2))
-        self.islandOffPaths = []
-        for island in self.insideIslandList:
-            p3 = p4 = None
-            if len(island) > 0:
-                p3 = island[0].A
-            if self.depth == 0:
-                island.directionSet(-self.selectCutDir
-                                    * float(self.profiledir))
-            direct = island.direction()
-            offIsl = island.offset(-self.profiledir
-                                   * self.offset
-                                   * float(direct))
-            offIsl.intersectSelf()
-            if len(offIsl) > 0:
-                offIsl.removeExcluded(island, abs(self.offset))
-            offIsl.removeZeroLength(abs(self.diameter) / 100.0)
-            offIsl.convert2Lines(abs(self.diameter) / 10.0)
-            if len(offIsl) > 0:
-                p4 = offIsl[0].A
-            if self.depth > 0 and p3 is not None and p4 is not None:
-                self.islandG1SegList.append(Segment(Segment.LINE, p3, p4))
-            if self.depth == 0 and self.Overcuts:
-                offIsl.overcut(-self.profiledir * self.offset * float(direct))
-            self.islandOffPaths.append(offIsl)
+            path[i:i + 1] = [seg] + excursion + [second]
 
-    def removeOutofProfileLinkingSegs(self):
-        self.tmpoutG1 = deepcopy(self.outPathG1SegList)
-        self.tmpinG1 = deepcopy(self.islandG1SegList)
-        for i, seg in enumerate(self.outPathG1SegList):
-            for path in self.islandOffPaths:
-                # outseg inside offsetislands =>pop
-                inside = path.isSegInside(seg) == 1
-                if inside and seg in self.tmpoutG1:
-                    self.tmpoutG1.remove(seg)
-        for i, seg in enumerate(self.islandG1SegList):
-            for path in self.OutOffsetPathList:
-                outside = (
-                    path.isSegInside(seg) < 1
-                )  # inseg outside offsetOutpaths => pop
-                if outside and seg in self.tmpinG1:
-                    self.tmpinG1.remove(seg)
-        self.outPathG1SegList = self.tmpoutG1
-        self.islandG1SegList = self.tmpinG1
 
-    def intersect(self):
-        self.IntersectedIslands = []
-        for island in self.islandOffPaths:
-            for path in self.OutOffsetPathList:
-                path.intersectPath(island)
-                island.intersectPath(path)
-            for island2 in self.islandOffPaths:
-                island.intersectPath(island2)
-            self.IntersectedIslands.append(island)
+# Nearest point of a segment to P
+def _nearestPoint(seg, P):
+    if seg.type == Segment.LINE:
+        AB = seg.B - seg.A
+        t = ((P[0] - seg.A[0]) * AB[0] + (P[1] - seg.A[1]) * AB[1]) \
+            / max(AB[0] ** 2 + AB[1] ** 2, 1e-30)
+        return seg.A + AB * min(1.0, max(0.0, t))
+    CP = Vector(P[0] - seg.C[0], P[1] - seg.C[1])
+    if CP.length() > 1e-12:
+        Q = seg.C + CP * (seg.radius / CP.length())
+        if seg.distance(Q) < EPSV:
+            return Q  # on the arc
+    return min((seg.A, seg.B),
+               key=lambda X: (X[0] - P[0]) ** 2 + (X[1] - P[1]) ** 2)
 
-    def removeOutOfProfile(self):
-        self.NewPaths = []
-        newoutpath = Path("path")
-        for path in self.OutOffsetPathList:
-            for seg in path:
-                newoutpath.append(seg)
-        for OutoffsetPath in self.OutOffsetPathList:
-            for path in self.IntersectedIslands:
-                for seg in path:
-                    inside = not OutoffsetPath.isSegInside(seg) == -1
-                    if inside:
-                        newoutpath.append(seg)
-        purgednewoutpath = newoutpath.split2contours()  # list of paths
-        self.NewPaths.extend(purgednewoutpath)
 
-    def removeInsideIslands(self):
-        self.CleanPath = []
-        cleanpath = Path("Path")
-        for path in self.NewPaths:
-            for seg in path:
-                inside = False
-                for island in self.IntersectedIslands:
-                    issegin = island.isSegInside(seg) == 1
-                    if issegin:
-                        if seg not in island:
-                            inside = True
-                            break
-                if not inside:
-                    cleanpath.append(seg)
-        cleanpath = cleanpath.split2contours()
-        self.CleanPath.extend(cleanpath)
+# ----------------------------------------------------------------------------
+# Order the pieces (offset passes and the half stepover gaps) to keep the
+# tool moves between them short. A piece may be cut once the contours it was
+# offset from (its segments are tagged with them) are cut; it doesn't have to
+# wait for the whole pass on the other side of the pocket. Of those, take
+# one continuing exactly where the tool is (through its linking segment from
+# the contour just cut), otherwise the one starting nearest to the tool.
+# ----------------------------------------------------------------------------
+def schedule(pieces):
+    index = {id(path): i for i, (order, path) in enumerate(pieces)}
+    after = []  # pieces to be cut before each piece
+    for order, path in pieces:
+        deps = set()
+        for seg in path:
+            if seg.tag is not None:
+                i = index.get(id(seg.tag))
+                if i is None:  # made from a contour that wasn't cut as is
+                    deps.update(k for k, p in enumerate(pieces)
+                                if p[0] < order)
+                elif pieces[i][0] < order:
+                    deps.add(i)
+        after.append(deps)
 
-    def getNewPathAndIslands(self):
-        if len(self.CleanPath) == 1:
-            self.childrenOutpath = self.CleanPath
+    # with the linking segment in front, where there is one
+    paths = []
+    for order, path in pieces:
+        link = getattr(path, "link", None)
+        if link:
+            linked = Path(path.name)
+            linked.append(link)
+            linked.extend(path)
+            path = linked
+        paths.append(path)
+
+    done = set()
+    result = []
+    left = set(range(len(pieces)))
+    position = None
+    while left:
+        ready = [i for i in left if after[i] <= done]
+        if position is None:
+            i = min(ready, key=lambda i: (pieces[i][0], i))
         else:
-            for elt in self.CleanPath:  # List of paths
-                for elt2 in self.CleanPath:
-                    ins = elt2.isPathInside(elt) == 1
-                    ident = elt2.isidentical(elt)
-                    addedelt2 = elt2 in self.childrenIslands
-                    if ins and not ident and not addedelt2:
-                        self.childrenIslands.append(elt2)
-            for elt in self.CleanPath:  # List of paths
-                for elt2 in self.CleanPath:
-                    if (
-                        elt2 not in self.childrenIslands
-                        and elt2 not in self.childrenOutpath
-                    ):
-                        self.childrenOutpath.append(elt2)
+            i = min(ready, key=lambda i: (
+                not eq(paths[i][0].A, position, EPSV),
+                (paths[i][0].A[0] - position[0]) ** 2
+                + (paths[i][0].A[1] - position[1]) ** 2, i))
+        result.append(paths[i])
+        position = paths[i][-1].B
+        done.add(i)
+        left.discard(i)
+    return result
 
-    def getPaths(self):
-        if len(self.CleanPath) > 0:
-            if len(self.islandG1SegList) > 0:
-                self.outPathG1SegList.extend(self.islandG1SegList)
-            if self.allowG1 and len(self.outPathG1SegList) > 0:
-                for seg in self.outPathG1SegList:
-                    path = Path("SegPath")
-                    path.append(seg)
-                    self.CleanPath.append(path)
-            self.fullpath.extend(self.CleanPath)
-        return self.CleanPath
 
-    def recurse(self):
-        pcket = PocketIsland(
-            self.childrenOutpath,
-            self.RecursiveDepth,
-            self.ProfileDir,
-            self.CutDir,
-            self.AdditionalCut,
-            self.Overcuts,
-            self.CustomRecursiveDepth,
-            self.ignoreIslands,
-            self.allowG1,
-            self.diameter,
-            self.stepover,
-            self.depth + 1,
-            self.app,
-            self.childrenIslands,
-        )
-        self.fullpath.extend(pcket.getfullpath())
-
-    def getfullpath(self):
-        return self.fullpath
+# ----------------------------------------------------------------------------
+# Join consecutive paths where one ends at the start of the next
+# ----------------------------------------------------------------------------
+def joinPaths(paths):
+    result = []
+    for path in paths:
+        if result and eq(result[-1][-1].B, path[0].A, EPSV):
+            result[-1].extend(path)
+        else:
+            result.append(Path(path.name))
+            result[-1].extend(path)
+    return result
 
 
 class Tool(Plugin):
@@ -429,7 +449,8 @@ class Tool(Plugin):
     def __init__(self, master):
         Plugin.__init__(self, master, "Offset")
         self.icon = "offset"
-        self.group = "CAM_Core+"
+        self.group = "CAM-core-big"
+        self.order = 20
         self.variables = [
             ("name", "db", "", _("Name")),
             ("endmill", "db", "", _("End Mill")),
@@ -448,8 +469,7 @@ class Tool(Plugin):
                 2,
                 _("Custom offset count"),
                 _(
-                    "Number of contours (Custom offset count) : indicates the number of contours if custom selected. MAX:"
-                    + str(sys.getrecursionlimit() - 1)
+                    "Number of contours (Custom offset count) : indicates the number of contours if custom selected."
                 ),
             ),
             (
@@ -480,9 +500,7 @@ class Tool(Plugin):
                 "bool",
                 False,
                 _("Overcut corners"),
-                _(
-                    "Tabs are always ignored. You can select if all islands are active, none, or only selected"
-                ),
+                _("Move into sharp inside corners until the tool reaches them"),
             ),
             (
                 "ignoreIslands",
@@ -499,7 +517,7 @@ class Tool(Plugin):
                 True,
                 _("Link segments"),
                 _(
-                    "Currently there is some weird behaviour sometimes when trying to link segments of pocket internally, so it can be disabled using this option. This workaround should be fixed and removed in future."
+                    "Connect the passes with cutting moves where safe instead of retracting"
                 ),
             ),
         ]
@@ -524,38 +542,25 @@ Grey is simulation of how part will look after machining
     def execute(self, app):
         if self["endmill"]:
             self.master["endmill"].makeCurrent(self["endmill"])
-        RecursiveDepth = self["RecursiveDepth"]
-        ProfileDir = self["ProfileDir"]
-        CutDir = self["CutDir"]
-        AdditionalCut = self["AdditionalCut"]
-        Overcuts = self["Overcuts"]
-        CustomRecursiveDepth = self["CustomRecursiveDepth"]
-        ignoreIslands = self["ignoreIslands"]
-        allowG1 = self["allowG1"]
-        name = self["name"]
-        if name == "default" or name == "":
-            name = None
-        tool = app.tools["EndMill"]
-        diameter = app.tools.fromMm(tool["diameter"])
+        endmill = app.tools["EndMill"]
         try:
-            stepover = tool["stepover"] / 100.0
+            stepover = endmill["stepover"] / 100.0
         except TypeError:
             stepover = 0.0
         app.busy()
         selectedblocks = app.editor.getSelectedBlocks()
         msg = pocket(
             selectedblocks,
-            RecursiveDepth,
-            ProfileDir,
-            CutDir,
-            AdditionalCut,
-            Overcuts,
-            CustomRecursiveDepth,
-            ignoreIslands,
-            bool(allowG1),
-            diameter,
+            self["RecursiveDepth"],
+            self["ProfileDir"],
+            self["CutDir"],
+            self["AdditionalCut"],
+            self["Overcuts"],
+            self["CustomRecursiveDepth"],
+            self["ignoreIslands"],
+            bool(self["allowG1"]),
+            app.tools.fromMm(endmill["diameter"]),
             stepover,
-            name,
             app.gcode,
             app,
         )

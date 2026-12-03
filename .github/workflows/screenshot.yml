@@ -1,0 +1,81 @@
+name: Screenshot
+
+on:
+  push:
+    branches: [master]
+    paths-ignore: ['**.md', 'flatpak/**', 'unittests/**']
+  pull_request:
+    branches: [master]
+    paths-ignore: ['**.md', 'flatpak/**', 'unittests/**']
+  workflow_dispatch:
+
+# Don't waste runner time on superseded commits
+concurrency:
+  group: screenshot-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  screenshot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      DISPLAY: ":99"
+      LIBGL_ALWAYS_SOFTWARE: "1"
+      GALLIUM_DRIVER: llvmpipe
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - name: Install Xvfb and Mesa (only if missing)
+        # The runner image usually ships these already; skip the slow
+        # apt-get update + install when everything is present.
+        run: |
+          PKGS="xvfb libgl1 libglx-mesa0 libgl1-mesa-dri"
+          if dpkg -s $PKGS >/dev/null 2>&1; then
+            echo "All packages already installed"
+          else
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends $PKGS
+          fi
+
+      - name: Install bCNC
+        run: pip install -e .
+
+      - name: Prepare user config
+        # Fixed window size matching the virtual screen, and disable the
+        # update check (lastcheck must be non-zero, otherwise it checks anyway).
+        run: |
+          cat > ~/.bCNC <<'EOF'
+          [bCNC]
+          width = 1280
+          height = 800
+          lastcheck = 1
+          checkinterval = 0
+
+          [Canvas]
+          view = ISO2
+          EOF
+
+      - name: Launch bCNC and take screenshot
+        # tests/screenshot.py hooks Tk mainloop (entered only after the file
+        # is loaded), waits for deferred redraws, grabs the window and quits.
+        run: |
+          mkdir -p screenshots
+          Xvfb :99 -screen 0 1280x800x24 +extension GLX +render -nolisten tcp &
+          for i in $(seq 50); do python -c "from PIL import ImageGrab; ImageGrab.grab(xdisplay=':99')" 2>/dev/null && break; sleep 0.1; done
+          timeout 120 python tests/screenshot.py screenshots/bCNC.png \
+            "$PWD/tests/static/sample.gcode" 2>&1 | tee screenshots/bCNC.log
+          test -f screenshots/bCNC.png
+
+      - name: Upload screenshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshot
+          path: screenshots/
+          retention-days: 14

@@ -4,7 +4,6 @@
 # Date: 18-Jun-2015
 
 import os
-import sys
 from tkinter import (
     YES,
     W,
@@ -25,7 +24,7 @@ import Ribbon
 import tkExtra
 import Utils
 
-from Helpers import N_
+from Utils import N_
 
 __author__ = "Vasilis Vlachoudis"
 __email__ = "vvlachoudis@gmail.com"
@@ -33,7 +32,12 @@ __email__ = "vvlachoudis@gmail.com"
 try:
     from serial.tools.list_ports import comports
 except Exception:
-    print("Using fallback Utils.comports()!")
+    print(
+        "WARNING: serial.tools.list_ports not available, "
+        "using fallback Utils.comports()!\n"
+        "Make sure 'pyserial' is installed and the conflicting "
+        "'serial' package is not (pip uninstall serial)."
+    )
     from Utils import comports
 
 BAUDS = [2400, 4800, 9600, 19200, 38400, 57600, 115200, 230400]
@@ -175,7 +179,7 @@ class OptionsGroup(CNCRibbon.ButtonGroup):
             text=_("Report"),
             image=Utils.icons["debug"],
             compound=LEFT,
-            command=Utils.ReportDialog.sendErrorReport,
+            command=lambda: Utils.ReportDialog(app),
             anchor=W,
             background=Ribbon._BACKGROUND,
         )
@@ -288,6 +292,7 @@ class SerialFrame(CNCRibbon.PageLabelFrame):
             width=16,
             command=self.comportClean,
         )
+        self.portCombo._listbox.configure(font=("Courier", 9))
         self.portCombo.grid(row=row, column=col + 1, sticky=EW)
         tkExtra.Balloon.set(
             self.portCombo, _("Select (or manual enter) port to connect")
@@ -374,7 +379,7 @@ class SerialFrame(CNCRibbon.PageLabelFrame):
 
     # -----------------------------------------------------------------------
     def comportClean(self, event=None):
-        clean = self.portCombo.get().split("\t")[0]
+        clean = (self.portCombo.get().split() or [""])[0]
         if self.portCombo.get() != clean:
             print("comport fix")
             self.portCombo.set(clean)
@@ -405,14 +410,18 @@ class SerialFrame(CNCRibbon.PageLabelFrame):
         devices += [""]
         devices += sorted(set(hwgrep))
         devices += [""]
-        # Pyserial raw spy currently broken in python3
-        # TODO: search for python3 replacement for raw spy
-        if sys.version_info[0] != 3:
+        # spy://?raw broken on py3 until pyserial 3.6+ (#467)
+        import serial
+        try:
+            pyserial_ver = tuple(map(int, serial.__version__.split(".")[:2]))
+        except (AttributeError, ValueError):
+            pyserial_ver = (0, 0)
+        if pyserial_ver >= (3, 6):
             devices += sorted(
                 "spy://" + x[0] + "?raw&color" + "\t(Debug) " + x[1]
                 for x in self.comportsGet()
             )
-        else:
+        else: #Fallback for broken pyserial version
             devices += sorted(
                 "spy://" + x[0] + "?color" + "\t(Debug) " + x[1]
                 for x in self.comportsGet()
@@ -427,13 +436,22 @@ class SerialFrame(CNCRibbon.PageLabelFrame):
                 devices_clean += [i]
             devprev = i.split("\t")[0]
 
+        # Align tab-separated columns with spaces for the dropdown menu
+        width = max(len(i.split("\t")[0]) for i in devices_clean)
+        devices_clean = [
+            i.replace("\t", " " * (width - len(i.split("\t")[0]) + 1), 1)
+            if "\t" in i
+            else i
+            for i in devices_clean
+        ]
+
         self.portCombo.fill(devices_clean)
 
     # -----------------------------------------------------------------------
     def saveConfig(self):
         # Connection
         Utils.setStr("Connection", "controller", self.app.controller)
-        Utils.setStr("Connection", "port", self.portCombo.get().split("\t")[0])
+        Utils.setStr("Connection", "port", (self.portCombo.get().split() or [""])[0])
         Utils.setStr("Connection", "baud", self.baudCombo.get())
         Utils.setBool("Connection", "openserial", self.autostart.get())
 

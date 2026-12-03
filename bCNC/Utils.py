@@ -10,6 +10,11 @@ import os
 import sys
 import traceback
 
+# Bootstrap: make _() available in builtins before other bCNC modules are imported
+# (they use _ at class/definition time). loadConfiguration() may replace this
+# with a selected language later.
+gettext.install("bCNC", localedir=None)
+
 from tkinter import (
     TclError,
     YES,
@@ -31,6 +36,7 @@ from tkinter import (
     TkVersion,
     TclVersion,
     BooleanVar,
+    Tk,
     Toplevel,
     Button,
     Checkbutton,
@@ -46,21 +52,14 @@ from tkinter import (
 import tkinter.font as tkfont
 import configparser
 
-import Ribbon
 import tkExtra
-
-from lib.log import say
 
 try:
     import serial
 except Exception:
     serial = None
 
-__author__ = "Vasilis Vlachoudis"
-__email__ = "vvlachoudis@gmail.com"
-__version__ = "1.0.0-dev"
-__date__ = "1 October 2026"
-__prg__ = "bCNC"
+from _version import *  # noqa: F401,F403 (program metadata, used as Utils.__xxx__)
 
 
 __platform_fingerprint__ = "({} py{}.{}.{})".format(
@@ -69,9 +68,8 @@ __platform_fingerprint__ = "({} py{}.{}.{})".format(
     sys.version_info.minor,
     sys.version_info.micro,
 )
-__title__ = f"{__prg__} {__version__} {__platform_fingerprint__}"
+__title__ = f"{__prg__} {__full_version__} {__platform_fingerprint__}"
 
-__prg__ = "bCNC"
 prgpath = os.path.abspath(os.path.dirname(__file__))
 if getattr(sys, "frozen", False):
     # When being bundled by pyinstaller, paths are different
@@ -91,39 +89,9 @@ def N_(message):
     return message
 
 
-__www__ = "https://github.com/vlachoudis/bCNC"
-__contribute__ = (
-    "@effer Filippo Rivato\n"
-    "@carlosgs Carlos Garcia Saura\n"
-    "@dguerizec\n"
-    "@buschhardt\n"
-    "@MARIOBASZ\n"
-    "@harvie Tomas Mudrunka"
-)
-__credits__ = (
-    "@1bigpig\n"
-    "@chamnit Sonny Jeon\n"
-    "@harvie Tomas Mudrunka\n"
-    "@onekk Carlo\n"
-    "@SteveMoto\n"
-    "@willadams William Adams"
-)
-__translations__ = (
-    "Dutch - @hypothermic\n"
-    "French - @ThierryM\n"
-    "German - @feistus, @SteveMoto\n"
-    "Italian - @onekk\n"
-    "Japanese - @stm32f1\n"
-    "Korean - @jjayd\n"
-    "Portuguese - @moacirbmn \n"
-    "Russian - @minithc\n"
-    "Simplified Chinese - @Bluermen\n"
-    "Spanish - @carlosgs\n"
-    "Traditional Chinese - @Engineer2Designer"
-)
-
 LANGUAGES = {
     "": "<system>",
+    "cs": "Czech",
     "de": "Deutsch",
     "en": "English",
     "es": "Espa\u00f1ol",
@@ -132,7 +100,9 @@ LANGUAGES = {
     "ja": "Japanese",
     "kr": "Korean",
     "nl": "Nederlands",
+    "pl": "Polish",
     "pt_BR": "Brazilian - Portuguese",
+    "uk": "Ukrainian",
     "ru": "Russian",
     "zh_cn": "Simplified Chinese",
     "zh_tw": "Traditional Chinese",
@@ -148,6 +118,7 @@ language = ""
 
 _errorReport = True
 errors = []
+openglInfo = ""
 _maxRecent = 10
 
 _FONT_SECTION = "Font"
@@ -241,7 +212,7 @@ def saveConfiguration():
 def cleanConfiguration():
     global config
     newconfig = config  # Remember config
-    config = configparser.ConfigParser()
+    config = configparser.ConfigParser(interpolation=None)
 
     loadConfiguration(True)
 
@@ -482,7 +453,7 @@ def comports(include_links=True):
             device = f"{prefix}{i}"
             try:
                 os.stat(device)
-                comports.append((device, None, None))
+                comports.append((device, "n/a", "n/a"))
             except OSError:
                 pass
 
@@ -490,7 +461,7 @@ def comports(include_links=True):
             try:
                 s = serial.Serial(device)
                 s.close()
-                comports.append((device, None, None))
+                comports.append((device, "n/a", "n/a"))
             except Exception:
                 pass
     return comports
@@ -506,12 +477,12 @@ def addException():
             errors.append("")
         exception = traceback.format_exception(typ, val, tb)
         errors.extend(exception)
-        if len(errors) > 100:
-            # If too many errors are found send the error report
-            # FIXME: self outside of Class
-            ReportDialog(self.widget)  # noqa: F821 - see fixme
+        #if len(errors) > 100:
+        #    # If too many errors are found send the error report
+        #    # FIXME: self outside of Class
+        #    ReportDialog(self.widget)  # noqa: F821 - see fixme
     except Exception:
-        say(str(sys.exc_info()))
+        print(sys.exc_info())
 
 
 # =============================================================================
@@ -544,6 +515,7 @@ class CallWrapper:
 # =============================================================================
 class ReportDialog(Toplevel):
     _shown = False  # avoid re-entry when multiple errors are displayed
+    MAXBODY = 6000  # GitHub rejects URLs longer than ~8KB
 
     def __init__(self, master):
         if ReportDialog._shown:
@@ -551,7 +523,8 @@ class ReportDialog(Toplevel):
         ReportDialog._shown = True
 
         Toplevel.__init__(self, master)
-        if master is not None:
+        # Transient of a hidden window would never be shown (freeze)
+        if master.winfo_viewable():
             self.transient(master)
         self.title(_("Error Reporting"))
 
@@ -559,14 +532,13 @@ class ReportDialog(Toplevel):
         frame = LabelFrame(self, text=_("Report"))
         frame.pack(side=TOP, expand=YES, fill=BOTH)
 
-        la = Label(
+        Label(
             frame,
-            text=_("The following report is about to be send "
-                   + "to the author of {}").format(__prg__),
+            text=_("Review the report below. It will open a pre-filled "
+                   "GitHub issue in your web browser."),
             justify=LEFT,
             anchor=W,
-        )
-        la.pack(side=TOP)
+        ).pack(side=TOP, fill=X)
 
         self.text = Text(frame, background=tkExtra.GLOBAL_CONTROL_BACKGROUND)
         self.text.pack(side=LEFT, expand=YES, fill=BOTH)
@@ -575,327 +547,92 @@ class ReportDialog(Toplevel):
         sb.pack(side=RIGHT, fill=Y)
         self.text.config(yscrollcommand=sb.set)
 
-        # email frame
-        frame = Frame(self)
-        frame.pack(side=TOP, fill=X)
-
-        la = Label(frame, text=_("Your email"))
-        la.pack(side=LEFT)
-
-        self.email = Entry(frame, background=tkExtra.GLOBAL_CONTROL_BACKGROUND)
-        self.email.pack(side=LEFT, expand=YES, fill=X)
-
-        # Automatic error reporting
-        self.err = BooleanVar()
-        self.err.set(_errorReport)
-        b = Checkbutton(
-            frame,
-            text=_("Automatic error reporting"),
-            variable=self.err,
-            anchor=E,
-            justify=RIGHT,
-        )
-        b.pack(side=RIGHT)
-
-        # Buttons
+        # Message frame
         frame = Frame(self)
         frame.pack(side=BOTTOM, fill=X)
 
-        b = Button(frame, text=_("Close"), compound=LEFT, command=self.cancel)
-        b.pack(side=RIGHT)
-        b = Button(
+        self.err = BooleanVar(value=_errorReport)
+        Checkbutton(
             frame,
-            text=_("Send report"),
-            # Error reporting endpoint is currently offline (#824),
-            # disabled this to avoid timeout and confusion
-            state=DISABLED,
-            compound=LEFT,
-            command=self.send,
-        )
-        b.pack(side=RIGHT)
+            text=_("Show this dialog on exit after errors"),
+            variable=self.err,
+        ).pack(side=LEFT)
 
-        # Fill report
+        Button(frame, text=_("Close"), command=self.close).pack(side=RIGHT)
+        Button(frame, text=_("Report on GitHub"),
+               command=self.send).pack(side=RIGHT)
+
         txt = [
             f"Program     : {__prg__}",
-            f"Version     : {__version__}",
+            f"Version     : {__full_version__}",
             f"Last Change : {__date__}",
             f"Platform    : {sys.platform}",
             f"Python      : {sys.version}",
             f"TkVersion   : {TkVersion}",
             f"TclVersion  : {TclVersion}",
-            "\nTraceback:",
         ]
-        for e in errors:
-            if e != "" and e[-1] == "\n":
-                txt.append(e[:-1])
-            else:
-                txt.append(e)
-
+        if openglInfo:
+            txt.extend(openglInfo.splitlines())
+        if errors:
+            txt.append("\nTraceback:")
+            txt.extend(e.rstrip("\n") for e in errors)
         self.text.insert("0.0", "\n".join(txt))
-
-        # Guess email
-        user = os.getenv("USER")
-        host = os.getenv("HOSTNAME")
-        if user and host:
-            email = f"{user}@{host}"
-        else:
-            email = ""
-        self.email.insert(0, email)
 
         self.protocol("WM_DELETE_WINDOW", self.close)
         self.bind("<Escape>", self.close)
 
-        # Wait action
         self.wait_visibility()
         self.grab_set()
         self.focus_set()
         self.wait_window()
 
     # ----------------------------------------------------------------------
+    def send(self):
+        """Open a pre-filled GitHub issue in the web browser"""
+        import webbrowser
+        from urllib.parse import urlencode
+
+        report = self.text.get("1.0", END).strip()
+        lines = [x for x in report.splitlines() if x.strip()]
+        title = lines[-1].strip()[:80] if errors and lines else ""
+
+        if len(report) > self.MAXBODY:
+            # Keep system info at the start and the most recent errors
+            half = self.MAXBODY // 2
+            report = (report[:half] + "\n\n... (truncated) ...\n\n"
+                      + report[-half:])
+        body = ("### What were you doing when the error occurred:\n\n\n"
+                f"### Report:\n```\n{report}\n```\n")
+
+        webbrowser.open(
+            __www__ + "/issues/new?"
+            + urlencode({"title": "\U0001f916 "+title, "labels": "autoreport", "body": body}),
+            new=2,
+        )
+        self.close()
+
+    # ----------------------------------------------------------------------
     def close(self, event=None):
+        global _errorReport
+        _errorReport = self.err.get()
+        if config.has_section("Connection"):  # not loaded on early crash
+            config.set("Connection", "errorreport", str(int(_errorReport)))
+        del errors[:]
         ReportDialog._shown = False
         self.destroy()
 
     # ----------------------------------------------------------------------
-    def send(self):
-        import httplib
-        import urllib
-
-        global errors
-        email = self.email.get()
-        desc = self.text.get("1.0", END).strip()
-
-        # Send information
-        self.config(cursor="watch")
-        self.text.config(cursor="watch")
-        self.update_idletasks()
-        params = urllib.urlencode({"email": email, "desc": desc})
-        headers = {
-            "Content-type": "application/x-www-form-urlencoded",
-            "Accept": "text/plain",
-        }
-        conn = httplib.HTTPConnection("www.bcnc.org:80")
-        try:
-            conn.request("POST", "/flair/send_email_bcnc.php", params, headers)
-            response = conn.getresponse()
-        except Exception:
-            messagebox.showwarning(
-                _("Error sending report"),
-                _("There was a problem connecting to the web site"),
-                parent=self,
-            )
-        else:
-            if response.status == 200:
-                messagebox.showinfo(
-                    _("Report successfully send"),
-                    _("Report was successfully uploaded to web site"),
-                    parent=self,
-                )
-                del errors[:]
-            else:
-                messagebox.showwarning(
-                    _("Error sending report"),
-                    _("There was an error sending the report\n"
-                      + "Code={} {}").format(int(response.status),
-                                             response.reason),
-                    parent=self,
-                )
-        conn.close()
-        self.config(cursor="")
-        self.cancel()
-
-    # ----------------------------------------------------------------------
-    def cancel(self):
-        global _errorReport, errors
-        _errorReport = self.err.get()
-        config.set("Connection", "errorreport", str(bool(self.err.get())))
-        del errors[:]
-        self.close()
-
-    # ----------------------------------------------------------------------
     @staticmethod
-    def sendErrorReport():
-        ReportDialog(None)
+    def show():
+        """Show report even without main window (before start, after exit)"""
+        import tkinter
 
-
-# =============================================================================
-# User Button
-# =============================================================================
-class UserButton(Ribbon.LabelButton):
-    TOOLTIP = "User configurable button.\n<RightClick> to configure"
-
-    def __init__(self, master, cnc, button, *args, **kwargs):
-        if button == 0:
-            Button.__init__(self, master, *args, **kwargs)
-        else:
-            Ribbon.LabelButton.__init__(self, master, *args, **kwargs)
-        self.cnc = cnc
-        self.button = button
-        self.get()
-        self.bind("<Button-3>", self.edit)
-        self.bind("<Control-Button-1>", self.edit)
-        self["command"] = self.execute
-
-    # ----------------------------------------------------------------------
-    # get information from configuration
-    # ----------------------------------------------------------------------
-    def get(self):
-        if self.button == 0:
+        root = tkinter._default_root
+        if root is not None:
+            ReportDialog(root)
             return
-        name = self.name()
-        self["text"] = name
-        self["image"] = icons.get(self.icon(), icons["material"])
-        self["compound"] = LEFT
-        tooltip = self.tooltip()
-        if not tooltip:
-            tooltip = UserButton.TOOLTIP
-        tkExtra.Balloon.set(self, tooltip)
-
-    # ----------------------------------------------------------------------
-    def name(self):
-        try:
-            return config.get("Buttons", f"name.{int(self.button)}")
-        except Exception:
-            return str(self.button)
-
-    # ----------------------------------------------------------------------
-    def icon(self):
-        try:
-            return config.get("Buttons", f"icon.{int(self.button)}")
-        except Exception:
-            return None
-
-    # ----------------------------------------------------------------------
-    def tooltip(self):
-        try:
-            return config.get("Buttons", f"tooltip.{int(self.button)}")
-        except Exception:
-            return ""
-
-    # ----------------------------------------------------------------------
-    def command(self):
-        try:
-            return config.get("Buttons", f"command.{int(self.button)}")
-        except Exception:
-            return ""
-
-    # ----------------------------------------------------------------------
-    # Edit button
-    # ----------------------------------------------------------------------
-    def edit(self, event=None):
-        UserButtonDialog(self, self)
-        self.get()
-
-    # ----------------------------------------------------------------------
-    # Execute command
-    # ----------------------------------------------------------------------
-    def execute(self):
-        cmd = self.command()
-        if not cmd:
-            self.edit()
-            return
-        for line in cmd.splitlines():
-            self.cnc.pendant.put(line)
-
-
-# =============================================================================
-# User Configurable Buttons
-# =============================================================================
-class UserButtonDialog(Toplevel):
-    NONE = "<none>"
-
-    def __init__(self, master, button):
-        Toplevel.__init__(self, master)
-        self.title(_("User configurable button"))
-        self.transient(master)
-        self.button = button
-
-        # Name
-        row, col = 0, 0
-        Label(self, text=_("Name:")).grid(row=row, column=col, sticky=E)
-        col += 1
-        self.name = Entry(self, background=tkExtra.GLOBAL_CONTROL_BACKGROUND)
-        self.name.grid(row=row, column=col, columnspan=2, sticky=EW)
-        tkExtra.Balloon.set(self.name, _("Name to appear on button"))
-
-        # Icon
-        row, col = row + 1, 0
-        Label(self, text=_("Icon:")).grid(row=row, column=col, sticky=E)
-        col += 1
-        self.icon = Label(self, relief=RAISED)
-        self.icon.grid(row=row, column=col, sticky=EW)
-        col += 1
-        self.iconCombo = tkExtra.Combobox(
-            self, True, width=5, command=self.iconChange)
-        lst = list(sorted(icons.keys()))
-        lst.insert(0, UserButtonDialog.NONE)
-        self.iconCombo.fill(lst)
-        self.iconCombo.grid(row=row, column=col, sticky=EW)
-        tkExtra.Balloon.set(self.iconCombo, _("Icon to appear on button"))
-
-        # Tooltip
-        row, col = row + 1, 0
-        Label(self, text=_("Tool Tip:")).grid(row=row, column=col, sticky=E)
-        col += 1
-        self.tooltip = Entry(self,
-                             background=tkExtra.GLOBAL_CONTROL_BACKGROUND)
-        self.tooltip.grid(row=row, column=col, columnspan=2, sticky=EW)
-        tkExtra.Balloon.set(self.tooltip, _("Tooltip for button"))
-
-        # Tooltip
-        row, col = row + 1, 0
-        Label(self, text=_("Command:")).grid(row=row, column=col, sticky=N + E)
-        col += 1
-        self.command = Text(
-            self, background=tkExtra.GLOBAL_CONTROL_BACKGROUND,
-            width=40, height=10
-        )
-        self.command.grid(row=row, column=col, columnspan=2, sticky=EW)
-
-        self.grid_columnconfigure(2, weight=1)
-        self.grid_rowconfigure(row, weight=1)
-
-        # Actions
-        row += 1
-        f = Frame(self)
-        f.grid(row=row, column=0, columnspan=3, sticky=EW)
-        Button(f, text=_("Cancel"), command=self.cancel).pack(side=RIGHT)
-        Button(f, text=_("Ok"), command=self.ok).pack(side=RIGHT)
-
-        # Set variables
-        self.name.insert(0, self.button.name())
-        self.tooltip.insert(0, self.button.tooltip())
-        icon = self.button.icon()
-        if icon is None:
-            self.iconCombo.set(UserButtonDialog.NONE)
-        else:
-            self.iconCombo.set(icon)
-        self.icon["image"] = icons.get(icon, "")
-        self.command.insert("1.0", self.button.command())
-
-        # Wait action
-        self.wait_visibility()
-        self.grab_set()
-        self.focus_set()
-        self.wait_window()
-
-    # ----------------------------------------------------------------------
-    def ok(self, event=None):
-        n = self.button.button
-        config.set("Buttons", f"name.{int(n)}", self.name.get().strip())
-        icon = self.iconCombo.get()
-        if icon == UserButtonDialog.NONE:
-            icon = ""
-        config.set("Buttons", f"icon.{int(n)}", icon)
-        config.set("Buttons", f"tooltip.{int(n)}", self.tooltip.get().strip())
-        config.set("Buttons", f"command.{int(n)}",
-                   self.command.get("1.0", END).strip())
-        self.destroy()
-
-    # ----------------------------------------------------------------------
-    def cancel(self):
-        self.destroy()
-
-    # ----------------------------------------------------------------------
-    def iconChange(self):
-        self.icon["image"] = icons.get(self.iconCombo.get(), "")
+        # Own hidden root, otherwise Tk would create an empty visible one
+        root = Tk()
+        root.withdraw()
+        ReportDialog(root)
+        root.destroy()

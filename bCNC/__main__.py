@@ -15,7 +15,7 @@ def usage(rc):
     import Utils
     wrt = sys.stdout.write
     wrt(
-        f"{Utils.__prg__} V{Utils.__version__} [{Utils.__date__}] "
+        f"{Utils.__prg__} V{Utils.__full_version__} [{Utils.__date__}] "
         + f"{Utils.__platform_fingerprint__}\n"
     )
     wrt(f"{Utils.__author__} <{Utils.__email__}>\n\n")
@@ -42,7 +42,23 @@ def usage(rc):
 
 # -----------------------------------------------------------------------------
 def main():
-    import Helpers
+    """Run bCNC and report errors from anywhere: startup, runtime or exit"""
+    import Utils
+
+    try:
+        _main()
+    except Exception:
+        Utils.addException()
+
+    if Utils.errors and Utils._errorReport:
+        Utils.ReportDialog.show()
+        # Remember checkbox, but never overwrite ini if config was not loaded
+        if Utils.config.sections():
+            Utils.saveConfiguration()
+
+
+# -----------------------------------------------------------------------------
+def _main():
     import bmain
     import tkExtra
     import Utils
@@ -150,7 +166,7 @@ def main():
         elif opt == "--run":
             run = True
 
-    application = bmain.Application(className=f"  {Utils.__prg__}  ")
+    application = bmain.Application(className=Utils.__prg__)
 
     palette = {"background": application.cget("background")}
 

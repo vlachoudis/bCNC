@@ -52,10 +52,7 @@ import Utils
 from CNC import CNC
 from GCode import Block
 
-from Helpers import N_
-
-__author__ = Utils.__author__
-__email__ = Utils.__email__
+from Utils import N_
 
 PROBE_CMD = [
     _("G38.2 stop on contact else error"),
@@ -63,6 +60,13 @@ PROBE_CMD = [
     _("G38.4 stop on loss contact else error"),
     _("G38.5 stop on loss contact"),
 ]
+
+
+def probeCode(text):
+    # "G38.x" g-code at the start of a (translated) PROBE_CMD entry.
+    # Not split() as some translations have no space after it.
+    return text[:5]
+
 
 TOOL_POLICY = [
     _("Send M6 commands"),  # 0
@@ -400,8 +404,7 @@ class ProbeCommonFrame(CNCRibbon.PageFrame):
             CNC.vars["fastprbfeed"] = float(
                 ProbeCommonFrame.fastProbeFeed.get())
             CNC.vars["prbfeed"] = float(ProbeCommonFrame.probeFeed.get())
-            CNC.vars["prbcmd"] = str(
-                ProbeCommonFrame.probeCmd.get().split()[0])
+            CNC.vars["prbcmd"] = probeCode(ProbeCommonFrame.probeCmd.get())
             return False
         except Exception:
             return True
@@ -424,7 +427,7 @@ class ProbeCommonFrame(CNCRibbon.PageFrame):
         Utils.setFloat("Probe", "feed", ProbeCommonFrame.probeFeed.get())
         Utils.setFloat("Probe", "tlo", ProbeCommonFrame.tlo.get())
         Utils.setFloat("Probe", "cmd",
-                       ProbeCommonFrame.probeCmd.get().split()[0])
+                       probeCode(ProbeCommonFrame.probeCmd.get()))
 
     # -----------------------------------------------------------------------
     def loadConfig(self):
@@ -433,7 +436,7 @@ class ProbeCommonFrame(CNCRibbon.PageFrame):
         ProbeCommonFrame.tlo.set(Utils.getFloat("Probe", "tlo"))
         cmd = Utils.getStr("Probe", "cmd")
         for p in PROBE_CMD:
-            if p.split()[0] == cmd:
+            if probeCode(p) == cmd:
                 ProbeCommonFrame.probeCmd.set(p)
                 break
 
@@ -1144,6 +1147,8 @@ class ProbeFrame(CNCRibbon.PageFrame):
     def selectMarker(self, marker):
         self.orientUpdateScale()
         self.scale_orient.set(marker + 1)
+        # Scale.set does not invoke command — update fields/canvas explicitly
+        self.changeMarker(marker + 1)
 
     def recordAppend(self, line):
         hasblock = None
@@ -1624,9 +1629,9 @@ class CameraGroup(CNCRibbon.ButtonGroup):
             self.sendGCode("G92.1")
             self.app.canvas.cameraSwitch = False
         if z is None:
-            self.sendGCode(f"G0X{wx:g}Y{wy:g}")
+            self.sendGCode(f"G90G0X{wx:g}Y{wy:g}")
         else:
-            self.sendGCode(f"G0X{wx:g}Y{wy:g}Z{z:g}")
+            self.sendGCode(f"G90G0X{wx:g}Y{wy:g}Z{z:g}")
 
     # -----------------------------------------------------------------------
     def switchCamera(self, event=None):
@@ -2230,14 +2235,17 @@ class ToolFrame(CNCRibbon.PageFrame):
 
     # -----------------------------------------------------------------------
     def setProbeParams(self, dummy=None):
-        print("probe chg handler")
-        CNC.vars["toolchangex"] = float(self.changeX.get())
-        CNC.vars["toolchangey"] = float(self.changeY.get())
-        CNC.vars["toolchangez"] = float(self.changeZ.get())
-        CNC.vars["toolprobex"] = float(self.probeX.get())
-        CNC.vars["toolprobey"] = float(self.probeY.get())
-        CNC.vars["toolprobez"] = float(self.probeZ.get())
-        CNC.vars["tooldistance"] = float(self.probeDistance.get())
+        try:
+            CNC.vars["toolchangex"] = float(self.changeX.get())
+            CNC.vars["toolchangey"] = float(self.changeY.get())
+            CNC.vars["toolchangez"] = float(self.changeZ.get())
+            CNC.vars["toolprobex"] = float(self.probeX.get())
+            CNC.vars["toolprobey"] = float(self.probeY.get())
+            CNC.vars["toolprobez"] = float(self.probeZ.get())
+            CNC.vars["tooldistance"] = float(self.probeDistance.get())
+        except ValueError:
+            # Incomplete number while typing (e.g. "-" or "")
+            return
 
     # -----------------------------------------------------------------------
     def getChange(self):
