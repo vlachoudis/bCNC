@@ -16,4 +16,7 @@ for path in (
     if path not in sys.path:
         sys.path.append(path)
 
+# Tests compare messages in English, bCNC follows the system language
+os.environ["LANGUAGE"] = "en"
+
 import Utils
