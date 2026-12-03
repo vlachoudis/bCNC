@@ -60,6 +60,14 @@ def apply_drill(
             )
     # pecking value is well defined.
 
+    # Holes along the path: a spacing of 0 or less never advanced along
+    # the path and froze bCNC (#1406, #1411), take it as not given
+    if distance is not None and distance <= 0.0:
+        distance = None
+    number = number or 0
+    if number < 0:
+        return f"Invalid number of holes {number}, it should be positive."
+
     undoinfo = []
 
     def drillHole(lines):

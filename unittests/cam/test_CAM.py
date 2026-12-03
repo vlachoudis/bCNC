@@ -275,6 +275,23 @@ class TestGCodeCAM(unittest.TestCase):
         self.assertTrue(any("z-2" in line for line in lines))
         self.assertTrue(any(line.startswith("g0 z") for line in lines))
 
+    def test_drill_bad_spacing(self):
+        # Distance 0 or negative looped forever (#1406, #1411): drill at the
+        # path start instead, like an empty distance
+        for distance in (0.0, -5.0):
+            block = rect_block()
+            block.insert(1, "G1 Z-1")  # plunge = path start to drill
+            self.gcode.blocks = [block]
+            err = apply_drill(self.gcode, [0], depth=-2.0, distance=distance,
+                              center=False)
+            self.assertIsNone(err)
+            lines = [line.lower() for line in self.gcode.blocks[0]]
+            self.assertEqual(sum("z-2" in line for line in lines), 1)
+
+        err = apply_drill(self.gcode, [0], depth=-2.0, number=-3,
+                          center=False)
+        self.assertIn("Invalid number", err)
+
     def test_cut_multiple_depth_passes(self):
         err = apply_cut(self.gcode, [0], depth=-2.0, stepz=1.0)
         self.assertIsNone(err)
