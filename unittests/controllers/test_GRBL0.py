@@ -27,6 +27,8 @@ class TestGRBL0(unittest.TestCase):
         self.assertEqual(CNC.vars["wx"], -40.000)
         self.assertEqual(CNC.vars["wy"], 0.000)
         self.assertEqual(CNC.vars["wz"], 2.042)
+        # Status reports are polled, they must not flood the log (#1250)
+        self.assertTrue(self.sender.log.empty())
 
     def test_params_parsing(self):
         params_lines = [

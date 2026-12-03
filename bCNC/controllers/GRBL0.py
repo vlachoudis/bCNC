@@ -39,8 +39,6 @@ class Controller(_GenericGRBL):
             ):
                 self.master.sio_wait = False
                 self.master._gcount += 1
-            else:
-                self.master.log.put((self.master.MSG_RECEIVE, line))
 
     def parseBracketSquare(self, line):
         try:
