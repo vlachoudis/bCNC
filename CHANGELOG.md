@@ -2,6 +2,38 @@
 
 There are too much commits, so i've created this brief overview of new features in bCNC.
 
+## 1.0.2
+- New features:
+  - Gerber file import directly from KiCAD (also pre-generates isolation outline, so select correct endmill before importing!) #1264
+  - Upgrade bCNC with one click in the Updates dialog when it was installed with pip #1130
+  - Czech, Polish and Ukrainian translations, big update of the other translations
+- Improvements:
+  - Offset plugin pockets much better: passes are linked by direct cuts instead of retracts, no uncut material left between passes, arcs are kept
+- Bug fixes:
+  - Lots of tiny bugfixes
+  - The "<system>" language setting follows the system language again #836
+  - Camera crosshair uses the configured camera color again (Cyan by default)
+  - Current pyserial is used on Windows (old pinned version only on Windows XP)
+  - Safety: after stop or at the end of a job the machine could fall back to G54 and millimeters, so a resumed job cut in the wrong place #1208
+  - Safety: with "Automatic GOTO after probing", reset and unlock after a failed probe rapided to machine zero #1216
+  - Laser mode: path plugins (drag knife, ...) and DXF import switched the laser off after each path but never on again #1887
+  - Driller pecked deeper than the target depth (twice as deep for Excellon files)
+  - Drill froze bCNC with a hole distance of 0
+  - Autoleveling no longer changes G53 (machine coordinate) moves
+  - A g-code line could be skipped after a garbled reply from the controller
+  - Crash at startup with some X11 font settings #1315
+  - GRBL 0.9: status reports no longer flood the terminal #1250
+
+## 1.0.1
+- Improvements:
+  - Error reports are sent as GitHub issues #824
+- Bug fixes:
+  - Profile and pocket: inside/outside on the wrong side, broken profiles of arcs, overcuts of arcs too long, extra or missing segments, island cutting #1198
+  - DXF splines and polylines are loaded correctly #1097
+  - Huge memory use and freeze on files with very large arcs #1574
+  - Driller "Use anchor" drilled the origin, duplicate and missing holes #1301
+  - Crash when refreshing the list of serial ports #1297
+
 ## 1.0.0
 - Breaking changes:
   - Canvas is now using OpenGL [#591](https://github.com/vlachoudis/bCNC/issues/591) Thanks to [koneklaudio](https://github.com/koneklaudio)
@@ -9,6 +41,11 @@ There are too much commits, so i've created this brief overview of new features 
   - Antialiasing
   - Freely rotating 3D view in realtime
   - G-code cutting simulator (Raspberry Pi support is not ready yet)
+  - DragKnife plugin can overcut back into the beginning of closed paths #1987
+  - Mesh slicing supports both binary and ASCII PLY files #1558
+  - Driller imports KiCad drill files
+  - Updates are checked on PyPI
+  - Modernized web pendant
 
 ## 0.9.16
 - Breaking changes:
