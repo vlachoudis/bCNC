@@ -186,7 +186,7 @@ FLAG_ENABLED = 0b10
 #FLAG_XXX = 0b100
 #FLAG_XXX = 0b1000
 
-openglFolder = f"{os.path.abspath(os.path.dirname(__file__))}{os.sep}opengl{os.sep}v120{os.sep}"
+openglFolder = f"{Utils.prgpath}{os.sep}opengl{os.sep}v120{os.sep}"
 
 # Simulator variables
 HEIGHTMAP_RES = 1024
@@ -410,7 +410,7 @@ class CNCCanvas(GLCanvas):
             print("----------")
 
             try:
-                openglFolder = f"{os.path.abspath(os.path.dirname(__file__))}{os.sep}opengl{os.sep}v150{os.sep}"
+                openglFolder = f"{Utils.prgpath}{os.sep}opengl{os.sep}v150{os.sep}"
                 self.initGL()
                 print("Running GLSL   : 1.50")
                 self.glslVersion = "1.50"
@@ -419,7 +419,7 @@ class CNCCanvas(GLCanvas):
                 print(e)
                 print("GLSL 1.50 failed. Trying GLSL 1.00...")
                 print("----------")
-                openglFolder = f"{os.path.abspath(os.path.dirname(__file__))}{os.sep}opengl{os.sep}v100{os.sep}"
+                openglFolder = f"{Utils.prgpath}{os.sep}opengl{os.sep}v100{os.sep}"
                 self.initGL()
                 print("Running GLSL   : 1.00")
                 self.glslVersion = "1.00"
@@ -427,7 +427,7 @@ class CNCCanvas(GLCanvas):
         print("================================================================================")
 
         # Data of Texture atlas for text rendering
-        self.create_char_texture(f"{os.path.abspath(os.path.dirname(__file__))}{os.sep}opengl{os.sep}DejaVuSans.ttf", 12)
+        self.create_char_texture(f"{Utils.prgpath}{os.sep}opengl{os.sep}DejaVuSans.ttf", 12)
 
         self.createAxes(AXIS_LENGTH)
         self.createGantry()

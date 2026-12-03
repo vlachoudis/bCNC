@@ -91,11 +91,14 @@ Go to the directory where is your bCNC installed and do the following:
 
     pip install pyinstaller
     set PYTHONPATH=.
-    pyinstaller --onefile --distpath . --hidden-import tkinter --collect-submodules fileformats --collect-submodules controllers --collect-submodules plugins --paths .;lib --icon bCNC.ico --name bCNC __main__.py
+    pyinstaller --onefile --distpath . --hidden-import tkinter --collect-submodules fileformats --collect-submodules controllers --collect-submodules plugins --collect-all tkinter_gl --paths .;lib --icon bCNC.ico --name bCNC __main__.py
 
 The modules of `fileformats`, `controllers` and `plugins` are found when bCNC runs,
 so PyInstaller has to be told to collect them; `PYTHONPATH=.` lets it
-import the packages to list their modules.
+import the packages to list their modules. `tkinter_gl` keeps its Tk
+extension as data, collected with it. The executable reads the icons,
+translations, shaders and `bCNC.ini` from its own directory, so it has
+to stay in the bCNC directory.
 
 This will take a minute or two. But in the end it should create `bCNC.exe`.
 Also note that there is `make-exe.bat` file which will do just that for you.
