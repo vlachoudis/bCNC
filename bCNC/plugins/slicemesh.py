@@ -13,6 +13,7 @@ import bstl
 
 from GCode import Block
 from ToolsPage import Plugin
+from Utils import N_
 
 __author__ = "@harvie Tomas Mudrunka"
 # __email__  = ""
@@ -27,7 +28,7 @@ class Tool(Plugin):
     )  # <<< This comment will be show as tooltip for the ribbon button
 
     def __init__(self, master):
-        Plugin.__init__(self, master, "Slice Mesh")
+        Plugin.__init__(self, master, N_("Slice Mesh"))
         # Helical_Descent: is the name of the plugin show in the tool ribbon button
         self.icon = "mesh"  # <<< This is the name of file used as icon for the ribbon button. It will be search in the "icons" subfolder
         self.group = "CAM"  # <<< This is the name of group that plugin belongs

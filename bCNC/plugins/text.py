@@ -6,6 +6,7 @@
 from CNC import CNC
 from GCode import Block
 from ToolsPage import Plugin
+from Utils import N_
 from PIL.FontFile import FontFile
 from shxparser.shxparser import ShxFont,ShxPath
 from svgelements import Arc
@@ -31,7 +32,7 @@ class Tool(Plugin):
     __doc__ = _("Create text using a ttf font")
 
     def __init__(self, master):
-        Plugin.__init__(self, master, "Text")
+        Plugin.__init__(self, master, N_("Text"))
         self.icon = "text"
         self.group = "Generator"
 
@@ -152,7 +153,7 @@ class Tool(Plugin):
             active = 1
         app.gcode.insBlocks(active, self.blocks, "Text")
         app.refresh()
-        app.setStatus("Generated Text")
+        app.setStatus(_("Generated Text"))
 
     def ttftoGcode(self,fontFileName,textToWrite,closed,drillDots,fontSize,depth,block,app):
         try:
@@ -212,7 +213,7 @@ class Tool(Plugin):
             active = 1
         app.gcode.insBlocks(active, self.blocks, "Text")
         app.refresh()
-        app.setStatus("Generated Text")
+        app.setStatus(_("Generated Text"))
 
     # Write GCode from glyph contours
     def writeGlyphContour(

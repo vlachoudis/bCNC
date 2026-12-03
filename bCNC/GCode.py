@@ -2531,7 +2531,7 @@ class GCode:
     # ----------------------------------------------------------------------
     def orientLines(self, items):
         if not self.orient.valid:
-            return "ERROR: Orientation information is not valid"
+            return _("ERROR: Orientation information is not valid")
         c = math.cos(self.orient.phi)
         s = math.sin(self.orient.phi)
         return self.modify(

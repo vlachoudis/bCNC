@@ -62,7 +62,7 @@ def apply_profile(
                 path.directionSet(1)  # CW — conventional inside
 
             if not path.isClosed():
-                m = f"Path: '{path.name}' is OPEN"
+                m = _("Path: '{}' is OPEN").format(path.name)
                 if m not in msg:
                     if msg:
                         msg += "\n"
@@ -232,7 +232,7 @@ class Tool(Plugin):
         )
         if msg:
             messagebox.showwarning(
-                "Open paths", f"WARNING: {msg}", parent=app
+                _("Open paths"), _("WARNING: {}").format(msg), parent=app
             )
         app.editor.fill()
         app.editor.selectBlocks(blocks)

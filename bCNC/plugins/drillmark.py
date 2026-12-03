@@ -9,6 +9,7 @@ import math
 from CNC import CNC
 from GCode import Block
 from ToolsPage import Plugin
+from Utils import N_
 
 __author__ = "Attila Kolinger"
 # <<< here put an email where plugins users can contact you
@@ -25,7 +26,7 @@ class Tool(Plugin):
     )  # <<< This comment will be show as tooltip for the ribbon button
 
     def __init__(self, master):
-        Plugin.__init__(self, master, "Marker for manual drilling")
+        Plugin.__init__(self, master, N_("Marker for manual drilling"))
         self.icon = "crosshair"
         self.group = "Generator"
 

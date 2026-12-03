@@ -68,7 +68,7 @@ def pocket(
             islandslist.extend(gcode.toPath(bid))
         for path in gcode.toPath(bid):
             if not path.isClosed():
-                m = f"Path: '{path.name}' is OPEN"
+                m = _("Path: '{}' is OPEN").format(path.name)
                 if m not in msg:
                     msg += ("\n" if msg else "") + m
                 path.close()

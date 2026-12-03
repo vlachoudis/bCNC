@@ -38,6 +38,7 @@ from math import (
 from CNC import CNC
 from GCode import Block
 from ToolsPage import Plugin
+from Utils import N_
 
 __author__ = "Mario Basz"
 __email__ = "mariob_1960@yahoo.com.ar"
@@ -55,7 +56,7 @@ class Tool(Plugin):
     )  # <<< This comment will be show as tooltip for the ribbon button
 
     def __init__(self, master):
-        Plugin.__init__(self, master, "Helical")
+        Plugin.__init__(self, master, N_("Helical"))
         # Helical_Descent: is the name of the plugin show in the tool
         # ribbon button
 

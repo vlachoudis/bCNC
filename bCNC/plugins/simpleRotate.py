@@ -6,6 +6,7 @@
 from tkinter import messagebox
 
 from ToolsPage import Plugin
+from Utils import N_
 
 __author__ = "DodoLaSaumure"
 __email__ = ""
@@ -18,7 +19,7 @@ class Tool(Plugin):
     __doc__ = _("Rotates a block to a new position")
 
     def __init__(self, master):
-        Plugin.__init__(self, master, "SimpleRotate")
+        Plugin.__init__(self, master, N_("SimpleRotate"))
         self.icon = "SimpleRotate"
         self.group = "Generator"
         self.variables = [

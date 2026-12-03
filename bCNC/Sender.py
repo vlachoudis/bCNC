@@ -336,10 +336,10 @@ class Sender:
             self.gcode.orient.load(filename)
         elif ext == ".stl" or ext == ".ply":
             messagebox.showinfo(
-                "Open 3D Mesh",
-                "Importing of 3D mesh files in .STL and .PLY format is "
-                + "supported by SliceMesh plugin.\n"
-                + "You can find it in CAM->SliceMesh.",
+                _("Open 3D Mesh"),
+                _("Importing of 3D mesh files in .STL and .PLY format is "
+                  "supported by SliceMesh plugin.\n"
+                  "You can find it in CAM->SliceMesh."),
             )
 
         elif ext == ".dxf":

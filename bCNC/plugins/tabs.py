@@ -6,6 +6,7 @@ from tkinter import messagebox
 import bcam
 from GCode import Block
 from ToolsPage import Plugin, run_on_selection
+from Utils import N_
 
 __author__ = "Vasilis Vlachoudis"
 __email__ = "Vasilis.Vlachoudis@cern.ch"
@@ -69,7 +70,7 @@ class Tool(Plugin):
     __doc__ = _("Insert holding tabs")
 
     def __init__(self, master):
-        Plugin.__init__(self, master, "Tabs")
+        Plugin.__init__(self, master, N_("Tabs"))
         self.icon = "tab"
         self.group = "CAM-core"
         self.order = 30

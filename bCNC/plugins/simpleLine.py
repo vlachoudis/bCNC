@@ -7,6 +7,7 @@ from bmath import Vector
 from CNC import CNC
 from GCode import Block
 from ToolsPage import Plugin
+from Utils import N_
 
 __author__ = "DodoLaSaumure"
 __email__ = ""
@@ -44,7 +45,7 @@ class Tool(Plugin):
     __doc__ = _("Generate a simple line")
 
     def __init__(self, master):
-        Plugin.__init__(self, master, "SimpleLine")
+        Plugin.__init__(self, master, N_("SimpleLine"))
         self.icon = "SimpleLine"
         self.group = "Generator"
         self.variables = [

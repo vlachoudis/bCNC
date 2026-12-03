@@ -11,6 +11,7 @@ import time
 from CNC import CCW, CNC, CW
 from GCode import Block
 from ToolsPage import Plugin
+from Utils import N_
 
 __author__ = "Gonzalo Cobos Bergillos"
 __email__ = "gcobos@gmail.com"
@@ -369,7 +370,7 @@ class Tool(Plugin):
     __doc__ = _("""Jigsaw puzzle generator""")
 
     def __init__(self, master):
-        Plugin.__init__(self, master, "Jigsaw")
+        Plugin.__init__(self, master, N_("Jigsaw"))
         self.icon = "jigsaw"
         self.group = "Generator"
         self.variables = [

@@ -207,7 +207,7 @@ def apply_cut(
 
     # Test if cutting within stock boundaries
     if surface > gcode.cnc["surface"]:
-        return (
+        return _(
             "ERROR: Starting cut height is higher than stock surface. "
             "Please change stock surface in Tools->Stock or cut depth."
         )
@@ -215,12 +215,11 @@ def apply_cut(
         depth < gcode.cnc["surface"] - gcode.cnc["thickness"]
         or depth > gcode.cnc["surface"]
     ):
-        return (
-            f"ERROR: Cut depth {depth:g} outside stock surface: "
-            f"{gcode.cnc['surface']:g} .. "
-            f"{gcode.cnc['surface'] - gcode.cnc['thickness']:g}\n"
+        return _(
+            "ERROR: Cut depth {:g} outside stock surface: {:g} .. {:g}\n"
             "Please change stock surface in Tools->Stock or cut depth."
-        )
+        ).format(depth, gcode.cnc["surface"],
+                 gcode.cnc["surface"] - gcode.cnc["thickness"])
 
     # Determine operation block name
     if abs(depth - (gcode.cnc["surface"] - gcode.cnc["thickness"])) < 1e-7:
@@ -275,7 +274,7 @@ def apply_cut(
                 items.remove(island)
     # Check if there are any paths left
     if not items:
-        return "You must select toolpaths along with islands!"
+        return _("You must select toolpaths along with islands!")
 
     for bid in items:
         block = gcode.blocks[bid]

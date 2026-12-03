@@ -63,7 +63,7 @@ class CheckUpdateDialog(Toplevel):
         la.pack(side=TOP, fill=BOTH)
 
         # ----
-        frame = LabelFrame(self, text="Version", padx=3, pady=5)
+        frame = LabelFrame(self, text=_("Version"), padx=3, pady=5)
         frame.pack(side=TOP, fill=BOTH)
 
         la = Label(frame, text=_("Installed Version:"))

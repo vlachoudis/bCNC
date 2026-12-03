@@ -21,6 +21,7 @@ from math import (
 from CNC import CNC
 from GCode import Block
 from ToolsPage import Plugin
+from Utils import N_
 from trochoidPath import run_trochprofile
 
 __author__ = "Mario S Basz"
@@ -37,7 +38,7 @@ class Tool(Plugin):
     __doc__ = _("Create trochoids along selected blocks")
 
     def __init__(self, master):
-        Plugin.__init__(self, master, "Trochoidal 3D")
+        Plugin.__init__(self, master, N_("Trochoidal 3D"))
         self.icon = "trochoidal"
         self.group = "CAM"
 

@@ -6,6 +6,7 @@
 from CNC import CNC
 from GCode import Block
 from ToolsPage import Plugin
+from Utils import N_
 
 __author__ = "DodoLaSaumure"
 __email__ = ""
@@ -60,7 +61,7 @@ class Tool(Plugin):
     __doc__ = _("Generate a simple Drill")
 
     def __init__(self, master):
-        Plugin.__init__(self, master, "SimpleDrill")
+        Plugin.__init__(self, master, N_("SimpleDrill"))
         self.icon = "SimpleDrill"
         self.group = "Generator"
         self.variables = [

@@ -5,6 +5,7 @@ import math
 
 from CNC import CNC
 from ToolsPage import Plugin, run_on_selection
+from Utils import N_
 
 __author__ = "Vasilis Vlachoudis"
 __email__ = "Vasilis.Vlachoudis@cern.ch"
@@ -34,12 +35,11 @@ def apply_drill(
         depth < gcode.cnc["surface"] - gcode.cnc["thickness"]
         or depth > gcode.cnc["surface"]
     ):
-        return (
-            f"ERROR: Drill depth {depth:g} outside stock surface: "
-            f"{gcode.cnc['surface']:g} .. "
-            f"{gcode.cnc['surface'] - gcode.cnc['thickness']:g}\n"
-            f"Please change stock surface in Tools->Stock or drill depth."
-        )
+        return _(
+            "ERROR: Drill depth {:g} outside stock surface: {:g} .. {:g}\n"
+            "Please change stock surface in Tools->Stock or drill depth."
+        ).format(depth, gcode.cnc["surface"],
+                 gcode.cnc["surface"] - gcode.cnc["thickness"])
     if abs(depth - (gcode.cnc["surface"] - gcode.cnc["thickness"])) < 1e-7:
         opname = "drill"
     else:
@@ -50,14 +50,15 @@ def apply_drill(
         peck = None
     if peck is not None:
         if math.copysign(1.0, depth) * math.copysign(1.0, peck) != -1:
-            pecksignstr = "less"
-            if math.copysign(1.0, peck) < 0:
-                pecksignstr = "greater"
-            return (
-                f"Invalid peck depth value of {peck:g}. In this "
-                f"configuration, peck value should be {pecksignstr} than "
-                f"zero."
-            )
+            if peck < 0:
+                msg = _("Invalid peck depth value of {:g}. In this "
+                        "configuration, peck value should be greater than "
+                        "zero.")
+            else:
+                msg = _("Invalid peck depth value of {:g}. In this "
+                        "configuration, peck value should be less than "
+                        "zero.")
+            return msg.format(peck)
     # pecking value is well defined.
 
     # Holes along the path: a spacing of 0 or less never advanced along
@@ -66,7 +67,8 @@ def apply_drill(
         distance = None
     number = number or 0
     if number < 0:
-        return f"Invalid number of holes {number}, it should be positive."
+        return _("Invalid number of holes {}, it should be positive.").format(
+            number)
 
     undoinfo = []
 
@@ -157,7 +159,7 @@ class Tool(Plugin):
     __doc__ = _("Insert a drill cycle on current objects/location")
 
     def __init__(self, master):
-        Plugin.__init__(self, master, "Drill")
+        Plugin.__init__(self, master, N_("Drill"))
         self.icon = "drill"
         self.group = "CAM-core"
         self.order = 20

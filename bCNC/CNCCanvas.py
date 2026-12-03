@@ -4587,7 +4587,8 @@ class CanvasFrame(Frame):
             zmin = float(self.stockZmin.get())
             zmax = float(self.stockZmax.get())
         except Exception:
-            messagebox.showinfo("Warning", "Please fill in all the stock dimensions")
+            messagebox.showinfo(
+                _("Warning"), _("Please fill in all the stock dimensions"))
             return
         
         # Resolve to absolute stock size first; all checks below use that.
@@ -4617,15 +4618,18 @@ class CanvasFrame(Frame):
                 zmax = zmin+1
 
         if xmax <= xmin:
-            messagebox.showinfo("Warning", "Xmax must be greater than Xmin")
+            messagebox.showinfo(
+                _("Warning"), _("Xmax must be greater than Xmin"))
             return
         
         if ymax <= ymin:
-            messagebox.showinfo("Warning", "Ymax must be greater than Ymin")
+            messagebox.showinfo(
+                _("Warning"), _("Ymax must be greater than Ymin"))
             return
         
         if zmax <= zmin:
-            messagebox.showinfo("Warning", "Zmax must be greater than Zmin")
+            messagebox.showinfo(
+                _("Warning"), _("Zmax must be greater than Zmin"))
             return
         
         global STOCK_MIN_X, STOCK_MAX_X, STOCK_MIN_Y, STOCK_MAX_Y, STOCK_MIN_Z, STOCK_MAX_Z

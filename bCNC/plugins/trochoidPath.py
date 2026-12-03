@@ -19,6 +19,7 @@ import rexx
 from CNC import CNC
 from GCode import Block
 from ToolsPage import Plugin
+from Utils import N_
 from cut import apply_cut
 
 __author__ = "Mario Basz"
@@ -72,7 +73,7 @@ def apply_trochprofile(
             newname = Block.operationName(path.name, explain)
 
             if not path.isClosed():
-                m = f"Path: '{path.name}' is OPEN"
+                m = _("Path: '{}' is OPEN").format(path.name)
                 if m not in msg:
                     if msg:
                         msg += "\n"
@@ -193,14 +194,14 @@ def run_trochprofile(
     )
     if msg:
         messagebox.showwarning(
-            "Open paths", f"WARNING: {msg}", parent=app
+            _("Open paths"), _("WARNING: {}").format(msg), parent=app
         )
     if adaptative:
         messagebox.showwarning(
-            "Adaptative",
-            "WARNING: Adaptive route generated, but Trocoidal still does "
-            + "not implement it. Use will give wrong results in the "
-            + "corners!",
+            _("Adaptative"),
+            _("WARNING: Adaptive route generated, but Trocoidal still does "
+              "not implement it. Use will give wrong results in the "
+              "corners!"),
             parent=app,
         )
 
@@ -219,7 +220,7 @@ class Tool(Plugin):
     __doc__ = _("Create a trochoid route along selected blocks")
 
     def __init__(self, master):
-        Plugin.__init__(self, master, "Trochoid_Path")  # NAME OF THE PLUGIN
+        Plugin.__init__(self, master, N_("Trochoid_Path"))  # NAME OF THE PLUGIN
         self.icon = "trochoidal"
         self.group = "Development"
 

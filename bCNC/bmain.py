@@ -279,10 +279,10 @@ class Application(Tk, Sender):
 
         if errors:
             messagebox.showwarning(
-                "bCNC configuration",
-                f"The following pages \"{' '.join(errors)}\" are found in "
-                "your bCNC config file, which are either spelled wrongly or "
-                "no longer exist in bCNC",
+                _("bCNC configuration"),
+                _("The following pages \"{}\" are found in your bCNC config "
+                  "file, which are either spelled wrongly or no longer exist "
+                  "in bCNC").format(" ".join(errors)),
                 parent=self,
             )
 
@@ -1040,7 +1040,7 @@ class Application(Tk, Sender):
         row += 1
         la = Label(
             frame,
-            text="last change:",
+            text=_("last change:"),
             foreground=fg,
             background=bg,
             justify=LEFT,
@@ -1554,13 +1554,13 @@ class Application(Tk, Sender):
             CNC.appendFeed = True
         self.setStatus(
             CNC.appendFeed
-            and "Feed appending turned on"
-            or "Feed appending turned off"
+            and _("Feed appending turned on")
+            or _("Feed appending turned off")
         )
 
     def cmdMsg(self, args, oline):
         messagebox.showinfo(
-            "Message", oline[oline.find(" ") + 1:].strip(), parent=self
+            _("Message"), oline[oline.find(" ") + 1:].strip(), parent=self
         )
 
     def cmdFilter(self, args, oline=None):

@@ -2,6 +2,7 @@
 # Date: 24-Aug-2014
 
 from ToolsPage import Plugin, run_on_selection
+from Utils import N_
 
 __author__ = "Vasilis Vlachoudis"
 __email__ = "Vasilis.Vlachoudis@cern.ch"
@@ -38,7 +39,7 @@ class Tool(Plugin):
     __doc__ = _("Toggle island")
 
     def __init__(self, master):
-        Plugin.__init__(self, master, "Island")
+        Plugin.__init__(self, master, N_("Island"))
         self.icon = "island"
         self.group = "CAM-core"
         self.order = 40

@@ -9,6 +9,7 @@ import math
 from CNC import CNC
 from GCode import Block
 from ToolsPage import Plugin
+from Utils import N_
 
 __author__ = "Filippo Rivato"
 __email__ = "f.rivato@gmail.com"
@@ -32,7 +33,7 @@ class Tool(Plugin):
     __doc__ = _("Sound your machine from a midi file")
 
     def __init__(self, master):
-        Plugin.__init__(self, master, "Midi2CNC")
+        Plugin.__init__(self, master, N_("Midi2CNC"))
         self.icon = "midi2cnc"
         self.group = "Artistic"
 

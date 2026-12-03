@@ -27,7 +27,7 @@ def apply_pocket(
         newpath = []
         for path in gcode.toPath(bid):
             if not path.isClosed():
-                m = f"Path: '{path.name}' is OPEN"
+                m = _("Path: '{}' is OPEN").format(path.name)
                 if m not in msg:
                     if msg:
                         msg += "\n"

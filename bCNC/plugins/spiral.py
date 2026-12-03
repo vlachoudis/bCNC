@@ -83,10 +83,10 @@ class Spiral:
             Stepover > StepOverInUnitMax and SpiralType == "Lines"
         ):  # This could cause a tool crash, but could also be used to make faceted shapes.
             dr = messagebox.askyesno(
-                "Crash Risk",
-                "WARNING: Using a larger stepover value than tool's "
-                + "maximum with lines operation may result in a tool crash. "
-                + "Do you want to continue?",
+                _("Crash Risk"),
+                _("WARNING: Using a larger stepover value than tool's "
+                  "maximum with lines operation may result in a tool crash. "
+                  "Do you want to continue?"),
             )
             sys.stdout.write(f"{dr}")
             if dr is True or dr == "yes":
@@ -428,9 +428,9 @@ class Spiral:
         block.append(CNC.zexit(ZApproach))
         blocks.append(block)
         messagebox.showinfo(
-            "Crash Risk",
-            "WARNING: Check CAM file Header for Z move. If it exists, "
-            + "remove it to prevent tool crash.",
+            _("Crash Risk"),
+            _("WARNING: Check CAM file Header for Z move. If it exists, "
+              "remove it to prevent tool crash."),
         )
 
         return blocks
