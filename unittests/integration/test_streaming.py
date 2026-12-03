@@ -29,6 +29,7 @@ Utils.loadConfiguration(True)  # system bCNC.ini only, ignore ~/.bCNC
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 FAKE_GRBL = os.path.join(REPO, "tests", "fake-grbl.sh")
+FAKE_GRBL_ALARM = os.path.join(REPO, "tests", "fake-grbl-alarm.py")
 SIM_CMD = os.environ.get("GRBL_SIM")
 REALISTIC = bool(SIM_CMD)
 RUN_TIMEOUT = float(os.environ.get("GRBL_SIM_TIMEOUT", "120"))
@@ -106,10 +107,14 @@ class HeadlessSender(Sender):
 
 
 
-@unittest.skipUnless(hasattr(os, "openpty"), "pty not available")
-class StreamingTest(unittest.TestCase):
+class SimulatorTestCase(unittest.TestCase):
+    """Headless sender connected to a simulated controller"""
+
+    def simulator(self):
+        return SIM_CMD or f"{shlex.quote(FAKE_GRBL)} -c"
+
     def setUp(self):
-        cmd = SIM_CMD or f"{shlex.quote(FAKE_GRBL)} -c"
+        cmd = self.simulator()
         # Simulator talks on the pty master, bCNC opens the slave like a
         # real serial port. Raw mode: no echo, no CR/LF translation.
         master, slave = os.openpty()
@@ -133,6 +138,9 @@ class StreamingTest(unittest.TestCase):
             pass
         self.sim.wait(timeout=5)
 
+
+@unittest.skipUnless(hasattr(os, "openpty"), "pty not available")
+class StreamingTest(SimulatorTestCase):
     def test_connect_and_status(self):
         self.assertTrue(
             self.s.waitFor(lambda: CNC.vars["state"] == "Idle", 10),
@@ -164,6 +172,40 @@ class StreamingTest(unittest.TestCase):
             self.assertAlmostEqual(CNC.vars["wy"], 5.0, places=2)
             self.assertAlmostEqual(CNC.vars["wz"], 2.0, places=2)
 
+
+
+# A run stopped by the controller (error, alarm) must end, so bCNC accepts
+# commands again: before, only Stop or a hard reset recovered (#642)
+@unittest.skipUnless(hasattr(os, "openpty"), "pty not available")
+class RunErrorTest(SimulatorTestCase):
+    def simulator(self):
+        return f"{shlex.quote(sys.executable)} {shlex.quote(FAKE_GRBL_ALARM)}"
+
+    def start(self, program):
+        self.assertTrue(
+            self.s.waitFor(lambda: CNC.vars["state"] == "Idle", 10))
+        self.s._alarm = False
+        # Many lines after the failing one, so the queue still holds lines
+        # when the error arrives and the run can't just finish by itself
+        self.s.runLines(program + [f"G0 X{i}" for i in range(200)])
+        return self.s.waitFor(lambda: not self.s.running, 10)
+
+    def test_failed_probe_ends_run(self):
+        self.assertTrue(self.start(["G21", "G38.2 Z-5 F100"]),
+                        "run did not end")
+        self.assertEqual(CNC.vars["state"], "ALARM:5")
+        # Unlock is accepted now and the controller gets Idle again
+        self.s.mcontrol.unlock()
+        self.assertTrue(
+            self.s.waitFor(lambda: "$X" in self.s.sent, 5), self.s.sent)
+        self.s.mcontrol.viewStatusReport()
+        self.assertTrue(
+            self.s.waitFor(lambda: CNC.vars["state"] == "Idle", 5),
+            CNC.vars["state"])
+
+    def test_error_ends_run(self):
+        self.assertTrue(self.start(["G21", "M100"]), "run did not end")
+        self.assertEqual(self.s.errors[0], "error:20")
 
 if __name__ == "__main__":
     unittest.main()

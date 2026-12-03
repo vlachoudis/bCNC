@@ -816,6 +816,9 @@ class Sender:
                     # so don't stop
                     if self._runLines != sys.maxsize:
                         self._stop = False
+                        # The run is over (error, alarm, reset): nothing
+                        # more to execute, so the main loop ends it (#642)
+                        self._runLines = 0
 
                 if tosend is not None and sum(cline) < RX_BUFFER_SIZE:
                     self._sumcline = sum(cline)
