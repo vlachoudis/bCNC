@@ -1654,14 +1654,14 @@ class GCode:
             block.append(f"g0 {self.fmt('x', x, 7)} {self.fmt('y', y, 7)}")
 
             # Descend to pass (plunge to the beginning of path)
-            if entry:
-                # if entry feed to Z
+            if entry or CNC.lasercutter:
+                # if entry feed to Z, in laser mode start the laser
                 block.append(CNC.zenter(max(zh, ztab), 7))
             else:
                 # without entry just rapid to Z
                 block.append(f"g0 {self.fmt('z', max(zh, ztab), 7)}")
-                if dwell:
-                    block.append(f"g4 {self.fmt('p', float(dwell))}")
+            if dwell and not entry:
+                block.append(f"g4 {self.fmt('p', float(dwell))}")
 
             # Begin pass
             if comments:
