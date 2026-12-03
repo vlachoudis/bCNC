@@ -933,7 +933,7 @@ class Tools:
             self.addTool(tool)
 
         # Every module of the plugins package is a tool
-        for name, module in submodules(plugins):
+        for name, module in submodules(plugins, Utils.addException):
             try:
                 self.addTool(module.Tool(self))
             except (ImportError, AttributeError):

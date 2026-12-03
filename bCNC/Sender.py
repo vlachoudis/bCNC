@@ -132,7 +132,7 @@ class Sender:
     # ----------------------------------------------------------------------
     def controllerLoad(self):
         # Every module of the controllers package is a controller
-        for name, module in submodules(controllers):
+        for name, module in submodules(controllers, Utils.addException):
             try:
                 self.controllers[name] = module.Controller(self)
             except AttributeError:

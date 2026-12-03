@@ -253,6 +253,11 @@ def _main():
     if run:
         application.run()
 
+    # A plugin, controller or file format that failed to load: report it
+    # now, bCNC runs without it
+    if Utils.errors and Utils._errorReport:
+        application.after_idle(Utils.ReportDialog.show)
+
     try:
         application.mainloop()
     except KeyboardInterrupt:

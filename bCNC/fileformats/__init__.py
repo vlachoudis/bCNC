@@ -38,7 +38,8 @@ _formats = []
 def formats():
     if not _formats:
         import Utils  # noqa: F401 installs _() the format modules use
-        for _name, module in submodules(sys.modules[__name__]):
+        for _name, module in submodules(sys.modules[__name__],
+                                        Utils.addException):
             _formats.extend(
                 cls() for cls in vars(module).values()
                 if isinstance(cls, type) and issubclass(cls, FileFormat)
