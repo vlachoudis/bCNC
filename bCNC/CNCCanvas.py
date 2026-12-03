@@ -188,6 +188,9 @@ FLAG_RAPID = 0b100  # G0 motion: shown or hidden apart from cutting paths
 
 openglFolder = f"{Utils.prgpath}{os.sep}opengl{os.sep}v120{os.sep}"
 
+# Smallest on-screen width of the tool cone [pixels]
+GANTRY_MIN_PX = 16
+
 # Simulator variables
 HEIGHTMAP_RES = 1024
 MESH_RES = 1000
@@ -3297,6 +3300,18 @@ class CNCCanvas(GLCanvas):
         glDrawArrays(GL_LINES, 0, size // PARAMETERS_PER_VERTEX)
         glBindBuffer(GL_ARRAY_BUFFER, 0)
     
+    def gantryDiameter(self):
+        """The cone is sized by the tool (in the simulator, its end mill),
+        but never drawn smaller than GANTRY_MIN_PX on screen, or a few mm
+        tool vanishes when zoomed out to a whole job."""
+        diameter = CNC.vars["diameter"]
+        if self.mode == CNCCanvas.MODE_SIM:
+            try:
+                diameter = float(self.millDiameter.get())
+            except Exception:
+                pass
+        return max(diameter, GANTRY_MIN_PX / max(self.zoom, 1e-9))
+
     def drawGantry(self):
 
         # Draw cone faces
@@ -3328,8 +3343,7 @@ class CNCCanvas(GLCanvas):
         light2dir_loc = glGetUniformLocation(program=self.gantryProgram, name="light2dir")
         glUniform3fv(light2dir_loc, 1, value_ptr(light2dir))
 
-        #diameter = max(6., CNC.vars["diameter"])
-        diameter = CNC.vars["diameter"]
+        diameter = self.gantryDiameter()
         diameter_loc = glGetUniformLocation(program=self.gantryProgram, name="diameter")
         glUniform1f(diameter_loc, diameter)
         
@@ -3338,6 +3352,20 @@ class CNCCanvas(GLCanvas):
         glHint(GL_LINE_SMOOTH_HINT, GL_NICEST)
         size = glGetBufferParameteriv(GL_ARRAY_BUFFER, GL_BUFFER_SIZE) // 4
         glDrawArrays(GL_TRIANGLES, 0, size // PARAMETERS_PER_VERTEX)
+
+        # In the simulator the tool is buried in the stock as it cuts:
+        # draw the hidden part again, faint, as if seen through the stock
+        if self.mode == CNCCanvas.MODE_SIM:
+            glDepthFunc(GL_GREATER)
+            glDepthMask(GL_FALSE)
+            glEnable(GL_BLEND)
+            glBlendColor(0.0, 0.0, 0.0, 0.4)
+            glBlendFunc(GL_CONSTANT_ALPHA, GL_ONE_MINUS_CONSTANT_ALPHA)
+            glDrawArrays(GL_TRIANGLES, 0, size // PARAMETERS_PER_VERTEX)
+            glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA)
+            glDepthMask(GL_TRUE)
+            glDepthFunc(GL_LEQUAL)
+
         glBindBuffer(GL_ARRAY_BUFFER, 0)
 
         # Draw gantry lines (When the view is so close to XY that the cone tip is hidden)
@@ -3360,8 +3388,7 @@ class CNCCanvas(GLCanvas):
             location_loc = glGetUniformLocation(program=self.gantryLinesProgram, name="location")
             glUniform3fv(location_loc, 1, value_ptr(self._gantryLocation))
 
-            #diameter = max(6., CNC.vars["diameter"])
-            diameter = CNC.vars["diameter"]
+            diameter = self.gantryDiameter()
             diameter_loc = glGetUniformLocation(program=self.gantryLinesProgram, name="diameter")
             glUniform1f(diameter_loc, diameter)
             
