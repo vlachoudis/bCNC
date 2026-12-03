@@ -29,6 +29,7 @@ class TestDispatch(unittest.TestCase):
             "a.gtl": "Gerber", "a.gbr": "Gerber", "a.gm1": "Gerber",
             "a.probe": "Probe", "a.orient": "Orient",
             "a.stl": "Stl", "a.ply": "Stl",
+            "a.drl": "Excellon", "a.xln": "Excellon",
         }
         for name, module in expected.items():
             with self.subTest(name=name):
@@ -40,7 +41,7 @@ class TestDispatch(unittest.TestCase):
             "a.dxf": "Dxf", "a.svg": "Svg", "a.probe": "Probe",
             "a.xyz": "Probe", "a.orient": "Orient", "a.stl": "Stl",
             # cannot be saved, written as G-code as before
-            "a.gtl": "GCode", "a.ply": "GCode",
+            "a.gtl": "GCode", "a.ply": "GCode", "a.drl": "GCode",
         }
         for name, module in expected.items():
             with self.subTest(name=name):
@@ -63,7 +64,7 @@ class TestDispatch(unittest.TestCase):
         self.assertTrue({"*.ngc", "*.txt", "*.dxf", "*.svg", "*.probe",
                          "*.xyz", "*.orient", "*.stl"} <= save)
         self.assertNotIn("*.gtl", save)
-        self.assertTrue({"*.ngc", "*.dxf", "*.svg", "*.gtl"} <= imp)
+        self.assertTrue({"*.ngc", "*.dxf", "*.svg", "*.gtl", "*.drl"} <= imp)
         self.assertFalse({"*.probe", "*.orient", "*.stl"} & imp)
 
     def test_every_module_registers(self):

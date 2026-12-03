@@ -1365,6 +1365,21 @@ class GCode:
         return block
 
     # ----------------------------------------------------------------------
+    # Import holes as a block plunging to the surface at each (x, y),
+    # for CAM > Drill to drill to depth. Return the block.
+    # ----------------------------------------------------------------------
+    def importHoles(self, name, points, enable=True, color=None):
+        block = Block(name)
+        block.enable = enable
+        block.color = color
+        for x, y in points:
+            block.append(f"g0 {self.fmt('x', x, 7)} {self.fmt('y', y, 7)}")
+            block.append(CNC.zenter(self.cnc["surface"]))
+            block.append(CNC.zsafe())
+        self.addBlockUndo(None, block)
+        return block
+
+    # ----------------------------------------------------------------------
     # Import paths as block
     # return ids of blocks added in newblocks list if declared
     # ----------------------------------------------------------------------

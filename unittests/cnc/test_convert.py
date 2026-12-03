@@ -80,6 +80,9 @@ class TestConvert(unittest.TestCase):
     def test_gerber_outline(self):
         self.convert("board-Edge_Cuts.gm1.ngc", "board-Edge_Cuts.gm1")
 
+    def test_excellon_import(self):
+        self.convert("board.drl.ngc", "board.drl")
+
     def test_exports(self):
         for ext in ("dxf", "svg", "txt"):
             with self.subTest(ext=ext):

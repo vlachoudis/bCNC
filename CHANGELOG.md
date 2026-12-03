@@ -5,6 +5,7 @@ There are too much commits, so i've created this brief overview of new features 
 ## 1.0.2
 - New features:
   - Gerber file import directly from KiCAD (also pre-generates isolation outline, so select correct endmill before importing!) #1264
+  - Excellon drill files (.drl) open and import as blocks of holes for CAM > Drill, one per drill size
   - Upgrade bCNC with one click in the Updates dialog when it was installed with pip #1130
   - Czech, Polish and Ukrainian translations, big update of the other translations
   - Convert files without the GUI: `bCNC --convert in.dxf out.ngc` (DXF, SVG, Gerber, G-code...)

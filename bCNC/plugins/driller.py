@@ -5,11 +5,11 @@
 # A special thanks to Vasilis for his patient explanations
 
 import os.path
-import re
 from collections import OrderedDict
 
 import Utils
 from CNC import CNC
+from excellon import Excellon
 from GCode import Block
 from ToolsPage import Plugin
 
@@ -117,87 +117,14 @@ class Tool(Plugin):
             + "settings below instead of Z drilling moves.",
         ])
 
-    # Excellon Coordsconvert
-    def coord2float(self, text, unitinch, decimals=0.001):
-        if "." in text:
-            return float(text)
-        if unitinch is True:
-            return float(text) * 0.0001
-        # Unit mm
-        # modified to read the number of decimals from file
-        return int(text) * decimals
-
-    # Convert to systemsetting
-    def convunit(self, value, unitinch):
-        if unitinch == CNC.inch:
-            return value
-        if unitinch is True and CNC.inch is False:
-            return value * 25.4
-        if unitinch is False and CNC.inch:
-            return value / 25.4
-
     # Excellon Import
     def excellonimport(self, filename, app):
-        fo = open(filename)
-        header = None
-        current_tool = None
-        incrementcoord = False
-        unitinch = True
-        data = {"tools": {}}
+        drill = Excellon(filename)
+
+        def unit(value):  # file units to bCNC units
+            return drill.to(CNC.inch, value)
+
         targetDepth = self.fromMm("TargetDepth")
-        for row in fo.readlines():
-            line = row.strip()
-            if len(line) != 0:
-                if line[0] != ";":
-                    # Read header
-                    if line == "M48":
-                        header = True
-                    if header is True:
-                        if (line.startswith("INCH")
-                                or line.startswith("METRIC")):
-                            unitinch = line.startswith("INCH")
-                            decimals = 0.1 ** len(
-                                line[line.find("."): -1]
-                            )  # calculates the multiplier for decimal places
-                        if line == "M95" or line == "%":
-                            header = False
-                        if line[0] == "T":
-                            # Tools
-                            m = re.match(r"(T\d+)C(.+)", line)
-                            data["tools"][m.group(1)] = {
-                                "diameter": float(m.group(2)),
-                                "holes": [],
-                            }
-                        if line == "ICI":
-                            incrementcoord = True
-                    if header is False:
-                        if line[0] == "T":
-                            current_tool = line
-                        if line[0] == "X":
-                            m = re.match(r"X([\d\.-]+)Y([\d\.-]+)", line)
-                            # Convert to system
-                            x = self.convunit(
-                                self.coord2float(m.group(1),
-                                                 unitinch, decimals),
-                                unitinch,
-                            )
-                            y = self.convunit(
-                                self.coord2float(m.group(2),
-                                                 unitinch, decimals),
-                                unitinch,
-                            )
-                            if incrementcoord is True:
-                                if len(data["tools"][current_tool]["holes"]) == 0:
-                                    prevx = 0
-                                    prevy = 0
-                                else:
-                                    prevx = data["tools"][current_tool]["holes"][-1][0]
-                                    prevy = data["tools"][current_tool]["holes"][-1][1]
-                                x = x + prevx
-                                y = y + prevy
-                            data["tools"][current_tool]["holes"].append(
-                                (x, y, targetDepth)
-                            )
 
         unittext = "inch" if CNC.inch else "mm"
         n = self["name"]
@@ -205,10 +132,10 @@ class Tool(Plugin):
             n = "Driller"
         holesCounter = 0
         blocks = []
-        for tool in data["tools"]:
-            dia = self.convunit(data["tools"][tool]["diameter"], unitinch)
-            # Duplicates shouldn't be in the list - remove unnecessary
-            blockholes = [data["tools"][tool]["holes"]]
+        for tool in drill.tools.values():
+            dia = unit(tool.diameter)
+            blockholes = [[(unit(x), unit(y), targetDepth)
+                           for x, y in tool.holes]]
             block, holesCount = self.create_block(
                 blockholes, n + " (" + str(dia) + " " + unittext + ")"
             )

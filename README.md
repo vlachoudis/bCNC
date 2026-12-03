@@ -134,13 +134,13 @@ drawings are defaults for the CAM tools to redo, and Gerber copper gets no
 isolation path, as that needs a chosen end mill.
 
     bCNC --convert drawing.dxf drawing.ngc
-    bCNC --convert board-Edge_Cuts.gm1 board-F_Cu.gtl board.ngc
+    bCNC --convert board-Edge_Cuts.gm1 board-F_Cu.gtl board-PTH.drl board.ngc
     bCNC -i other.ini --convert part.svg part.ngc
 
 # Features:
 - simple and intuitive interface for small screens
 - 3-axis and 6-axis GUI modes
-- import/export **g-code**, **dxf**, **svg** and **gerber** files
+- import/export **g-code**, **dxf**, **svg**, **gerber** and **excellon** drill files
 - converting files from the command line, without the GUI
 - 3D mesh slicing **stl** and **ply** files
 - fast g-code sender (works nicely on RPi and old hardware)

@@ -1,0 +1,39 @@
+(Block-name: Header)
+(Block-expand: 0)
+(Block-enable: 1)
+M3 S12000
+G4 P3
+G0 Z10
+(Block-name: board T1 D0.8)
+(Block-expand: 0)
+(Block-enable: 1)
+g0 x5 y5
+g1 z0 f500
+g0 z3
+g0 x10 y5
+g1 z0 f500
+g0 z3
+g0 x15 y5
+g1 z0 f500
+g0 z3
+(Block-name: board T2 D1)
+(Block-expand: 0)
+(Block-enable: 1)
+(routed slots not imported: 1)
+g0 x5 y15
+g1 z0 f500
+g0 z3
+g0 x5 y20
+g1 z0 f500
+g0 z3
+(Block-name: board T3 D3.2)
+(Block-expand: 0)
+(Block-enable: 1)
+g0 x45 y25
+g1 z0 f500
+g0 z3
+(Block-name: Footer)
+(Block-expand: 0)
+(Block-enable: 1)
+G0 Z10
+M5

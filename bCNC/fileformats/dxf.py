@@ -6,7 +6,6 @@ import Utils
 from bpath import Path
 from dxf import DXF
 from CNC import CNC
-from GCode import Block
 from fileformats import FileFormat, framed
 
 
@@ -56,16 +55,9 @@ class DxfFormat(FileFormat):
         """A drill block for each POINT entity, removed from entities."""
         for entity in [e for e in entities if e.type == "POINT"]:
             entities.remove(entity)
-            block = Block(f"{name} [P]")
-            block.enable = enable
-            block.color = entity.color()
-            if block.color is None:
-                block.color = color
-            x, y = entity.start()
-            block.append(f"g0 {gcode.fmt('x', x, 7)} {gcode.fmt('y', y, 7)}")
-            block.append(CNC.zenter(gcode.cnc["surface"]))
-            block.append(CNC.zsafe())
-            gcode.addBlockUndo(None, block)
+            gcode.importHoles(f"{name} [P]", [entity.start()], enable,
+                              color if entity.color() is None
+                              else entity.color())
 
     def save(self, gcode, filename):
         cnc = gcode.cnc
