@@ -3,6 +3,7 @@ numpy>=1.21
 Pillow>=4.0
 opencv-python>=4.10,<6
 svgelements>=1,<2
+shapely>=2.0
 shxparser>=0.0.2
 tkinter-gl>=1.0
 PyOpenGL>=3.1

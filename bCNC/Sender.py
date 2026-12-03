@@ -24,6 +24,7 @@ import Utils
 import rexx
 from CNC import CNC, MODAL_MODES, MSG, PARENPAT, UPDATE, WAIT
 from GCode import GCode
+import gerber
 
 __author__ = "Vasilis Vlachoudis"
 __email__ = "vvlachoudis@gmail.com"
@@ -348,6 +349,13 @@ class Sender:
         elif ext == ".svg":
             self.gcode.init()
             self.gcode.importSVG(filename)
+            self._saveConfigFile(filename)
+        elif ext in gerber.EXTENSIONS:
+            self.gcode.init()
+            try:
+                self.gcode.importGerber(filename)
+            except (ImportError, ValueError) as e:
+                messagebox.showerror(_("Gerber import"), str(e))
             self._saveConfigFile(filename)
         else:
             self.gcode.load(filename)

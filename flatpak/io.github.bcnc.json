@@ -27,6 +27,7 @@
         "pip3 install --prefix=${FLATPAK_DEST} 'Pillow>=4.0'",
         "pip3 install --prefix=${FLATPAK_DEST} 'numpy>=1.21'",
         "pip3 install --prefix=${FLATPAK_DEST} 'opencv-python>=4.10,<6'",
+        "pip3 install --prefix=${FLATPAK_DEST} 'shapely>=2.0'",
         "pip3 install --prefix=${FLATPAK_DEST} 'tkinter-gl>=1.0'",
         "pip3 install --prefix=${FLATPAK_DEST} 'PyOpenGL>=3.1'",
         "pip3 install --prefix=${FLATPAK_DEST} 'pyglm>=2.8.3'",

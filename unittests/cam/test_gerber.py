@@ -1,0 +1,195 @@
+import math
+import os
+import sys
+import tempfile
+import unittest
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+import pathfix  # noqa: F401,E402
+
+import gerber  # noqa: E402
+from CNC import CNC  # noqa: E402
+from GCode import GCode  # noqa: E402
+
+# Copper layer in the format KiCad 10 writes (RoundRect macro as KiCad
+# defines it), with four separate pieces of copper:
+# - two round pads joined by a track (10 mm, 1 mm wide)
+# - a rounded rectangle pad 2 x 1.5 mm, corner radius 0.25 mm
+# - a 5 x 5 mm region (zone)
+# - a half circle track (radius 5 mm, 1 mm wide) drawn as an arc
+COPPER = """\
+G04 test copper*
+%TF.FileFunction,Copper,L1,Top*%
+%FSLAX46Y46*%
+%MOMM*%
+%AMRoundRect*
+0 Rectangle with rounded corners*
+4,1,4,$2,$3,$4,$5,$6,$7,$8,$9,$2,$3,0*
+1,1,$1+$1,$2,$3*
+1,1,$1+$1,$4,$5*
+1,1,$1+$1,$6,$7*
+1,1,$1+$1,$8,$9*
+20,1,$1+$1,$2,$3,$4,$5,0*
+20,1,$1+$1,$4,$5,$6,$7,0*
+20,1,$1+$1,$6,$7,$8,$9,0*
+20,1,$1+$1,$8,$9,$2,$3,0*%
+%TA.AperFunction,SMDPad,CuDef*%
+%ADD10C,1.000000*%
+%ADD11RoundRect,0.250000X-0.750000X-0.500000X0.750000X-0.500000X0.750000X0.500000X-0.750000X0.500000*%
+%TD*%
+%LPD*%
+D10*
+X0Y0D03*
+X10000000Y0D03*
+%TO.N,GND*%
+G01*
+X0Y0D02*
+X10000000Y0D01*
+%TD*%
+D11*
+X20000000Y0D03*
+G36*
+X0Y5000000D02*
+G01*
+X5000000Y5000000D01*
+X5000000Y10000000D01*
+X0Y10000000D01*
+X0Y5000000D01*
+G37*
+G75*
+D10*
+X30000000Y0D02*
+G03X30000000Y10000000I0J5000000D01*
+M02*
+"""
+
+# Board outline 40 x 20 mm with one rounded corner (radius 2 mm)
+OUTLINE = """\
+%TF.FileFunction,Profile,NP*%
+%FSLAX46Y46*%
+%MOMM*%
+%ADD10C,0.100000*%
+D10*
+X0Y0D02*
+G01*
+X40000000Y0D01*
+X40000000Y18000000D01*
+G75*
+G03X38000000Y20000000I-2000000J0D01*
+G01*
+X0Y20000000D01*
+X0Y0D01*
+M02*
+"""
+
+
+@unittest.skipUnless(gerber.available(), "shapely is not installed")
+class TestGerberReader(unittest.TestCase):
+    def copper(self):
+        layer = gerber.Gerber()
+        layer.parse(COPPER)
+        return layer
+
+    def test_copper_merged(self):
+        layer = self.copper()
+        self.assertEqual(layer.function, "Copper,L1,Top")
+        self.assertFalse(layer.isOutline())
+        pieces = sorted(gerber.polygons(layer.image()),
+                        key=lambda p: p.bounds[0])
+        self.assertEqual(len(pieces), 4)
+        stadium, region, roundrect, arc = (
+            pieces[0], pieces[1], pieces[2], pieces[3])
+        # pads and track merge into one stadium shape
+        self.assertAlmostEqual(stadium.area, 10 + math.pi * 0.25, delta=0.01)
+        self.assertAlmostEqual(region.area, 25.0, places=6)
+        self.assertAlmostEqual(roundrect.area, 3.0 - (4 - math.pi) * 0.0625,
+                               delta=0.01)
+        self.assertEqual([round(v, 6) for v in roundrect.bounds],
+                         [19.0, -0.75, 21.0, 0.75])
+        # half circle G03 from (30,0) to (30,10) around (30,5) bulges to +X
+        self.assertAlmostEqual(arc.bounds[2], 35.5, places=2)
+        self.assertAlmostEqual(arc.area, math.pi * 5 + math.pi * 0.25,
+                               delta=0.05)
+
+    def test_isolation(self):
+        copper = self.copper().image()
+        iso = gerber.polygons(copper.buffer(0.1))
+        self.assertEqual(len(iso), 4)
+        # a tool wider than the 4.5 mm gap merges the region and the stadium
+        self.assertEqual(len(gerber.polygons(copper.buffer(2.0))), 4)
+        self.assertEqual(len(gerber.polygons(copper.buffer(2.5))), 3)
+
+    def test_clear_polarity(self):
+        layer = gerber.Gerber()
+        layer.parse(COPPER.replace("M02*", "%LPC*%\nD10*\nX2500000Y7500000D03*\nM02*"))
+        region = [p for p in gerber.polygons(layer.image())
+                  if p.bounds[0] == 0.0 and p.bounds[1] == 5.0][0]
+        self.assertEqual(len(region.interiors), 1)  # 1 mm hole in the zone
+
+    def test_outline(self):
+        layer = gerber.Gerber()
+        layer.parse(OUTLINE)
+        self.assertTrue(layer.isOutline())
+        polygons, lines = layer.outline()
+        self.assertEqual(len(polygons), 1)
+        self.assertEqual(lines, [])
+        self.assertAlmostEqual(polygons[0].area, 800 - (4 - math.pi),
+                               delta=0.01)
+
+    def test_unsupported(self):
+        layer = gerber.Gerber()
+        with self.assertRaises(ValueError):
+            layer.parse("%FSLAX46Y46*%\n%MOMM*%\n%SRX2Y2I10J10*%\nM02*")
+
+
+@unittest.skipUnless(gerber.available(), "shapely is not installed")
+class TestImportGerber(unittest.TestCase):
+    def setUp(self):
+        self.saved = CNC.inch, CNC.vars["diameter"]
+        self.dir = tempfile.TemporaryDirectory()
+
+    def tearDown(self):
+        CNC.inch, CNC.vars["diameter"] = self.saved
+        self.dir.cleanup()
+
+    def write(self, name, text):
+        filename = os.path.join(self.dir.name, name)
+        with open(filename, "w") as f:
+            f.write(text)
+        return filename
+
+    def test_copper_and_isolation(self):
+        CNC.inch = False
+        CNC.vars["diameter"] = 0.2
+        gcode = GCode()
+        gcode.importGerber(self.write("board-F_Cu.gtl", COPPER))
+        blocks = [(b.name(), b.enable, len(gcode.toPath(i)))
+                  for i, b in enumerate(gcode.blocks)
+                  if b.name() not in ("Header", "Footer")]
+        self.assertEqual(blocks, [("board-F_Cu copper", False, 4),
+                                  ("board-F_Cu isolation D0.2", True, 4)])
+
+    def test_no_diameter_no_isolation(self):
+        CNC.inch = False
+        CNC.vars["diameter"] = 0.0
+        gcode = GCode()
+        gcode.importGerber(self.write("board-F_Cu.gtl", COPPER))
+        names = [b.name() for b in gcode.blocks]
+        self.assertIn("board-F_Cu copper", names)
+        self.assertFalse(any("isolation" in n for n in names))
+
+    def test_outline_inch(self):
+        CNC.inch = True
+        gcode = GCode()
+        gcode.importGerber(self.write("board-Edge_Cuts.gm1", OUTLINE))
+        block = [i for i, b in enumerate(gcode.blocks)
+                 if b.name() == "board-Edge_Cuts outline"][0]
+        paths = gcode.toPath(block)
+        self.assertEqual(len(paths), 1)
+        xmin, ymin, xmax, ymax = paths[0].bbox()
+        self.assertAlmostEqual(xmax - xmin, 40 / 25.4, places=4)
+        self.assertAlmostEqual(ymax - ymin, 20 / 25.4, places=4)
+
+
+if __name__ == "__main__":
+    unittest.main()

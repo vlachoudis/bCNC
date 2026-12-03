@@ -26,6 +26,7 @@ from bpath import Path, Segment
 import bcam
 from bstl import Binary_STL_Writer
 from dxf import DXF
+import gerber
 from svgcode import SVGcode
 
 from CNC import CNC, ERROR_HANDLING, SKIP, XY, XZ, YZ
@@ -1165,6 +1166,73 @@ class GCode:
                 undoinfo.extend(self.importPath(None, longest, None, enable))
 
             undoinfo.extend(self.importPath(None, opath, None, enable))
+
+        if empty:
+            self.addBlockFromString("Footer", self.footer)
+        return True
+
+    # ----------------------------------------------------------------------
+    # Load Gerber file (e.g. KiCad copper or Edge.Cuts layer) into gcode
+    # Copper: merged copper outlines as a disabled reference block and,
+    #         with a tool diameter set, the isolation paths around them.
+    # Outline: the board outline drawn in the layer.
+    # ----------------------------------------------------------------------
+    def importGerber(self, filename):
+        if not gerber.available():
+            raise ImportError(
+                "Gerber import needs the shapely python module "
+                "(pip install shapely)")
+        layer = gerber.Gerber(filename)
+        name = os.path.splitext(os.path.basename(filename))[0]
+        self.filename = ""
+        scale = 1.0 / 25.4 if CNC.inch else 1.0
+
+        def ringPath(ring, cw, label):
+            path = Path(label)
+            pts = [Vector(px * scale, py * scale) for px, py in ring.coords]
+            for A, B in zip(pts, pts[1:]):
+                if A != B:
+                    path.append(Segment(Segment.LINE, A, B))
+            if ring.is_closed and path:
+                path.directionSet(1 if cw else -1)
+            return path
+
+        def polygonPaths(polygons, label):
+            # outside CW, holes CCW (conventional milling as in importDXF)
+            paths = []
+            for polygon in polygons:
+                paths.append(ringPath(polygon.exterior, True, label))
+                paths.extend(ringPath(h, False, label)
+                             for h in polygon.interiors)
+            return [p for p in paths if p]
+
+        empty = len(self.blocks) == 0
+        if empty:
+            self.addBlockFromString("Header", self.header)
+
+        undoinfo = []
+        if layer.isOutline():
+            label = f"{name} outline"
+            polygons, lines = layer.outline()
+            paths = polygonPaths(polygons, label)
+            paths.extend(p for p in (ringPath(ln, True, label)
+                                     for ln in lines) if p)
+            if paths:
+                undoinfo.extend(self.importPath(None, paths, multiblock=False))
+        else:
+            copper = layer.image()
+            paths = polygonPaths(gerber.polygons(copper), f"{name} copper")
+            if paths:
+                undoinfo.extend(self.importPath(
+                    None, paths, enable=False, multiblock=False))
+            diameter = CNC.vars["diameter"] / scale  # in mm
+            if diameter > 0.0:
+                paths = polygonPaths(
+                    gerber.polygons(copper.buffer(diameter / 2.0)),
+                    f"{name} isolation D{CNC.vars['diameter']:.4g}")
+                if paths:
+                    undoinfo.extend(self.importPath(
+                        None, paths, multiblock=False))
 
         if empty:
             self.addBlockFromString("Footer", self.footer)

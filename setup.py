@@ -44,6 +44,10 @@ setup(
         "opencv-python>=4.10,<6 ; "
         + "platform_machine != 'armv6l' and "
         + "platform_machine != 'armv7l'",
+        # Gerber import (optional, bCNC works without it)
+        "shapely>=2.0 ; "
+        + "platform_machine != 'armv6l' and "
+        + "platform_machine != 'armv7l'",
         "tkinter-gl>=1.0",
         "PyOpenGL>=3.1",
         #"PyOpenGL_accelerate",

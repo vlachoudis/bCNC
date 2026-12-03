@@ -65,6 +65,7 @@ import Utils
 Utils.loadConfiguration()
 
 import bFileDialog
+import gerber
 import CNCCanvas
 
 import rexx
@@ -113,12 +114,13 @@ FILETYPES = [
             "*.orient",
             "*.stl",
             "*.svg",
-        ),
+        ) + tuple("*" + e for e in gerber.EXTENSIONS),
     ),
     (_("G-Code"), ("*.ngc", "*.cnc", "*.nc", "*.tap", "*.gcode")),
     (_("G-Code clean"), ("*.txt")),
     ("DXF", "*.dxf"),
     ("SVG", "*.svg"),
+    ("Gerber", tuple("*" + e for e in gerber.EXTENSIONS)),
     (_("Probe"), ("*.probe", "*.xyz")),
     (_("Orient"), "*.orient"),
     ("STL", "*.stl"),
@@ -2113,6 +2115,7 @@ class Application(Tk, Sender):
                 filetypes=[
                     (_("G-Code"), ("*.ngc", "*.nc", "*.gcode")),
                     ("DXF", "*.dxf"),
+                    ("Gerber", tuple("*" + e for e in gerber.EXTENSIONS)),
                     ("All", "*"),
                 ],
             )
@@ -2124,6 +2127,13 @@ class Application(Tk, Sender):
                 gcode.importDXF(filename)
             elif ext == ".svg":
                 gcode.importSVG(filename)
+            elif ext in gerber.EXTENSIONS:
+                try:
+                    gcode.importGerber(filename)
+                except (ImportError, ValueError) as e:
+                    messagebox.showerror(
+                        _("Gerber import"), str(e), parent=self)
+                    return
             else:
                 gcode.load(filename)
             sel = self.editor.getSelectedBlocks()
