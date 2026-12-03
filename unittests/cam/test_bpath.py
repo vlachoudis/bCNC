@@ -475,5 +475,44 @@ class TestSplit2Contours(unittest.TestCase):
         self.assertSingleClosedContour(path.split2contours(0.0001), 200)
 
 
+def polygonPath(points):
+    path = Path("poly")
+    for A, B in zip(points, points[1:]):
+        path.append(Segment(Segment.LINE, Vector(*A), Vector(*B)))
+    return path
+
+
+class TestArcFit(unittest.TestCase):
+    def circle(self, r=1.0, n=64, cx=3.0, cy=2.0):
+        return [(cx + r * math.cos(2 * math.pi * i / n),
+                 cy + r * math.sin(2 * math.pi * i / n)) for i in range(n + 1)]
+
+    def test_full_circle(self):
+        # a closed round ring: arcs grew until they closed on their start
+        # and divided by zero
+        path = polygonPath(self.circle()).arcFit(0.005, 3)
+        self.assertTrue(path.isClosed())
+        self.assertTrue(all(s.type != Segment.LINE for s in path))
+        self.assertLessEqual(len(path), 3)
+        for segment in path:  # no arc over a half circle
+            self.assertLessEqual(segment.length(), math.pi * 1.0 + 1e-6)
+            self.assertAlmostEqual(segment.radius, 1.0, places=3)
+        self.assertAlmostEqual(path.length(), 2 * math.pi, places=2)
+
+    def test_closed_run_is_no_arc(self):
+        # a triangle is as long as the smallest arc, all of it is no arc
+        triangle = [(0, 0), (1, 0), (0.5, 1), (0, 0)]
+        path = polygonPath(triangle).arcFit(0.5, 3)
+        self.assertEqual([s.type for s in path], [Segment.LINE] * 3)
+
+    def test_half_circle_and_lines(self):
+        points = [(0, 0), (2, 0)] + [
+            (1 + math.cos(math.pi * i / 32), math.sin(math.pi * i / 32))
+            for i in range(1, 33)]
+        path = polygonPath(points).arcFit(0.005, 3)
+        self.assertEqual(path[0].type, Segment.LINE)
+        self.assertEqual(sum(1 for s in path if s.type != Segment.LINE), 1)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -218,6 +218,33 @@ class TestImportGerber(unittest.TestCase):
         self.assertEqual(blocks, [("board-F_Cu copper", False, 4),
                                   ("board-F_Cu isolation D0.2", True, 4)])
 
+    def test_copper_arcs_fitted(self):
+        # shapely merges the copper as polygons, the pads come back as arcs
+        # within ARC_FIT of that polygon
+        from shapely.geometry import Point
+        CNC.inch = False
+        CNC.vars["diameter"] = 0.0
+        filename = self.write("board-F_Cu.gtl", COPPER)
+        gcode = GCode()
+        self.load(gcode, filename)
+        block = [i for i, b in enumerate(gcode.blocks)
+                 if b.name() == "board-F_Cu copper"][0]
+        paths = gcode.toPath(block)
+        arcs = [s for p in paths for s in p if s.type != Segment.LINE]
+        self.assertTrue(arcs)
+        shapes = gerber.polygons(gerber.Gerber(filename).image())
+        polygons = sorted(shapes, key=lambda p: p.bounds)
+        fitted = sorted(paths, key=lambda p: p.bbox())
+        self.assertEqual(len(fitted), sum(1 + len(p.interiors)
+                                          for p in polygons))
+        for path in fitted:
+            ring = min((r for p in polygons for r in [p.exterior, *p.interiors]),
+                       key=lambda r: abs(r.length - path.length()))
+            for segment in path:
+                for t in range(11):
+                    P = segment.distPoint(segment.length() * t / 10)
+                    self.assertLess(ring.distance(Point(P[0], P[1])), 0.006)
+
     def test_no_diameter_no_isolation(self):
         CNC.inch = False
         CNC.vars["diameter"] = 0.0

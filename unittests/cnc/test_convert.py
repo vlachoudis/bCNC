@@ -61,13 +61,23 @@ class TestConvert(unittest.TestCase):
         with open(expected) as f:
             want = f.read()
         if geometry:
-            self.assertEqual(self.shapes(got), self.shapes(want), output)
+            self.assertSameShapes(self.shapes(got), self.shapes(want), output)
         else:
             self.assertSame(got, want, output)
 
+    def assertSameShapes(self, got, want, name):
+        """Bounding boxes to 0.01 mm and lengths to 0.1%: far above the
+        GEOS differences (and the arcs fitted to them), far below a real
+        change."""
+        self.assertEqual([g[:3] for g in got], [w[:3] for w in want], name)
+        for g, w in zip(got, want):
+            for a, b in zip(g[3], w[3]):
+                self.assertAlmostEqual(a, b, delta=0.01, msg=f"{name} {g[0]}")
+            self.assertAlmostEqual(g[4], w[4], delta=max(w[4] * 1e-3, 1e-3),
+                                   msg=f"{name} {g[0]}")
+
     def shapes(self, text):
-        """Name, enable, contours, bounding box and length of each block,
-        rounded far above the GEOS differences, far below a real change."""
+        """Name, enable, contours, bounding box and length of each block"""
         filename = os.path.join(self.dir.name, "shapes.ngc")
         with open(filename, "w") as f:
             f.write(text)
@@ -81,8 +91,8 @@ class TestConvert(unittest.TestCase):
                    max(b[2] for b in boxes), max(b[3] for b in boxes)
                    ) if boxes else ()
             length = sum(p.length() for p in paths)
-            shapes.append((block.name(), block.enable, len(paths),
-                           tuple(round(v, 4) for v in box), round(length, 3)))
+            shapes.append((block.name(), block.enable, len(paths), box,
+                           length))
         return shapes
 
     def assertSame(self, got, want, name):

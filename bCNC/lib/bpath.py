@@ -1006,6 +1006,9 @@ class Path(list):
             for seg in tmpath:
                 if seg.type != Segment.LINE:
                     return None, None, None
+            # A closed run has no arc: start and end would be one point
+            if pdist(tmpath[0].A, tmpath[-1].B) < EPS:
+                return None, None, None
 
             # Find center
             cnt = 0
@@ -1056,6 +1059,11 @@ class Path(list):
                 if testFit(tmpath, prec, C, r, arcd):
                     j = i + numseg
                     while j < len(self):
+                        # At most a half circle: past it the chord from
+                        # the start shrinks, a full circle would close
+                        if (pdist(tmpath[0].A, self[j].B)
+                                <= pdist(tmpath[0].A, tmpath[-1].B)):
+                            break
                         if not testFit([self[j]], prec, C, r, arcd):
                             break
                         tmpath.append(self[j])

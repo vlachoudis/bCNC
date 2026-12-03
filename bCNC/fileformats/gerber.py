@@ -2,6 +2,8 @@
 
 Copper: merged copper outlines as a disabled reference block and,
         with a tool diameter set, the isolation paths around them.
+        Merging needs shapely, which has no arcs: arcs are fitted back
+        to the merged outlines, within ARC_FIT.
 Outline: the board outline drawn in the layer, its arcs kept as arcs.
 """
 
@@ -13,13 +15,17 @@ from bpath import Path, Segment
 from CNC import CNC
 from fileformats import FileFormat, FormatError, framed
 
+ARC_FIT = 0.005  # mm, how far a fitted arc may be from the merged outline
+LINE_FIT = 0.001  # mm, lines merged before fitting arcs
+
+
 def point(xy, scale):
     return Vector(xy[0] * scale, xy[1] * scale)
 
 
 def polygonPaths(polygons, label, scale):
-    """Paths of the rings of shapely polygons, outside CW, holes CCW
-    (conventional milling as in DXF import)"""
+    """Paths of the rings of shapely polygons with arcs fitted, outside CW,
+    holes CCW (conventional milling as in DXF import)"""
     for polygon in polygons:
         for ring, direction in [(polygon.exterior, 1),
                                 *((hole, -1) for hole in polygon.interiors)]:
@@ -27,6 +33,7 @@ def polygonPaths(polygons, label, scale):
             points = [point(xy, scale) for xy in ring.coords]
             path.extend(Segment(Segment.LINE, A, B)
                         for A, B in zip(points, points[1:]) if A != B)
+            path = path.mergeLines(LINE_FIT * scale).arcFit(ARC_FIT * scale, 3)
             if path:
                 path.directionSet(direction)
                 yield path

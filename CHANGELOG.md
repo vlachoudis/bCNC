@@ -21,6 +21,7 @@ There are too much commits, so i've created this brief overview of new features 
   - Laser mode: path plugins (drag knife, ...) and DXF import switched the laser off after each path but never on again #1887
   - Driller pecked deeper than the target depth (twice as deep for Excellon files)
   - Drill froze bCNC with a hole distance of 0
+  - ArcFit crashed on full circles (e.g. round pads)
   - Autoleveling no longer changes G53 (machine coordinate) moves
   - A g-code line could be skipped after a garbled reply from the controller
   - Crash at startup with some X11 font settings #1315
