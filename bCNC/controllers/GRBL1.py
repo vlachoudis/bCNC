@@ -230,7 +230,8 @@ class Controller(_GenericGRBL):
     def parseBracketSquare(self, line):
         try:
             word = SPLITPAT.split(line[1:-1])
-            if word[0] == "PRB":
+            # [PRB:x,y,z:0] is the stale position of a failed probe
+            if word[0] == "PRB" and word[-1] != "0":
                 CNC.vars["prbx"] = float(word[1])
                 CNC.vars["prby"] = float(word[2])
                 CNC.vars["prbz"] = float(word[3])

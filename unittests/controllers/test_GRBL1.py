@@ -65,7 +65,7 @@ class TestGRBL1(unittest.TestCase):
             "[G28:0.000,0.000,0.000]",
             "[G30:4.000,5.000,6.000]",
             "[TLO:1.234]",
-            "[PRB:3.000,4.000,-0.500:0]",
+            "[PRB:3.000,4.000,-0.500:1]",
             "[GC:G0 G54 G17 G21 G90 G94 M5 M9 T0 F0 S0]",
         ]
         for line in params_lines:
@@ -86,7 +86,7 @@ class TestGRBL1(unittest.TestCase):
         self.assertEqual(CNC.vars["prby"], 4.0)
         self.assertEqual(CNC.vars["prbz"], -0.5)
         self.assertEqual(
-            CNC.vars["PRB"], ["3.000", "4.000", "-0.500", "0"]
+            CNC.vars["PRB"], ["3.000", "4.000", "-0.500", "1"]
         )
         self.assertIn("G0", CNC.vars["G"])
         self.assertIn("G54", CNC.vars["G"])
@@ -148,3 +148,15 @@ class TestGRBL1(unittest.TestCase):
         finally:
             Utils.config.remove_option("Control", "jograte")
         self.assertEqual(self.sender.written, ["$J=G91 Y-1 F1500.5"])
+
+    def test_failed_probe_ignored(self):
+        # Stale position of a failed probe, e.g. from $# after an alarm,
+        # must not count as a probe result (#1216)
+        CNC.vars["prbx"] = CNC.vars["prby"] = CNC.vars["prbz"] = 7.0
+        self.sender._probeUpdate = False
+        self.assertTrue(
+            self.controller.parseBracketSquare("[PRB:0.000,0.000,0.000:0]"))
+        self.assertFalse(self.sender._probeUpdate)
+        self.assertEqual(self.sender.gcode.probe.points, [])
+        self.assertEqual(CNC.vars["prbx"], 7.0)
+        self.assertEqual(CNC.vars["prbz"], 7.0)

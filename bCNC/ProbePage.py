@@ -915,8 +915,7 @@ class ProbeFrame(CNCRibbon.PageFrame):
     # Probe one Point
     # -----------------------------------------------------------------------
     def probe(self, event=None):
-        if self.probeautogoto.get() == 1:
-            self.probeautogotonext = True
+        self.probeautogotonext = self.probeautogoto.get() == 1
 
         if ProbeCommonFrame.probeUpdate():
             messagebox.showerror(

@@ -40,7 +40,7 @@ class TestSMOOTHIE(unittest.TestCase):
         for line in (
             "[G54:10.000,-7.000,-9.000]",
             "[TLO:0.500]",
-            "[PRB:3.000,4.000,-0.500:0]",
+            "[PRB:3.000,4.000,-0.500:1]",
             "[G0 G54 G17 G21 G90 G94 M5 M9 T0 F0.0 S0]",
         ):
             self.assertTrue(self.controller.parseBracketSquare(line), line)
@@ -52,3 +52,15 @@ class TestSMOOTHIE(unittest.TestCase):
         self.assertEqual(CNC.vars["prbz"], -0.5)
         self.assertIn("G0", CNC.vars["G"])
         self.assertIn("G54", CNC.vars["G"])
+
+    def test_failed_probe_ignored(self):
+        # Stale position of a failed probe, e.g. from $# after an alarm,
+        # must not count as a probe result (#1216)
+        CNC.vars["prbx"] = CNC.vars["prby"] = CNC.vars["prbz"] = 7.0
+        self.sender._probeUpdate = False
+        self.assertTrue(
+            self.controller.parseBracketSquare("[PRB:0.000,0.000,0.000:0]"))
+        self.assertFalse(self.sender._probeUpdate)
+        self.assertEqual(self.sender.gcode.probe.points, [])
+        self.assertEqual(CNC.vars["prbx"], 7.0)
+        self.assertEqual(CNC.vars["prbz"], 7.0)

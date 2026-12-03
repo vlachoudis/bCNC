@@ -44,7 +44,8 @@ class Controller(_GenericGRBL):
         try:
             pat = POSPAT.match(line)
             if pat:
-                if pat.group(1) == "PRB":
+                # [PRB:x,y,z:0] is the stale position of a failed probe
+                if pat.group(1) == "PRB" and pat.group(6) != "0":
                     CNC.vars["prbx"] = float(pat.group(2))
                     CNC.vars["prby"] = float(pat.group(3))
                     CNC.vars["prbz"] = float(pat.group(4))
