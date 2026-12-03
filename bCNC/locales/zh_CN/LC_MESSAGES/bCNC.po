@@ -62,14 +62,14 @@ msgstr ""
 
 #: bCNC/bmain.py:282
 msgid "bCNC configuration"
-msgstr ""
+msgstr "bCNC 配置"
 
 #: bCNC/bmain.py:283
 #, python-brace-format
 msgid ""
 "The following pages \"{}\" are found in your bCNC config file, which are "
 "either spelled wrongly or no longer exist in bCNC"
-msgstr ""
+msgstr "您的 bCNC 配置文件中的页面\"{}\"拼写错误或在 bCNC 中已不存在"
 
 #: bCNC/bmain.py:621
 msgid "Running"
@@ -116,7 +116,7 @@ msgstr ""
 
 #: bCNC/bmain.py:1043
 msgid "last change:"
-msgstr ""
+msgstr "最后修改:"
 
 #: bCNC/bmain.py:1064 bCNC/bmain.py:1288 bCNC/bmain.py:2191
 #: bCNC/FilePage.py:257 bCNC/Updates.py:135 bCNC/Utils.py:556
@@ -161,15 +161,15 @@ msgstr "评价错误"
 
 #: bCNC/bmain.py:1557
 msgid "Feed appending turned on"
-msgstr ""
+msgstr "已开启追加进给"
 
 #: bCNC/bmain.py:1558
 msgid "Feed appending turned off"
-msgstr ""
+msgstr "已关闭追加进给"
 
 #: bCNC/bmain.py:1563
 msgid "Message"
-msgstr ""
+msgstr "消息"
 
 #: bCNC/bmain.py:1665 bCNC/EditorPage.py:474
 msgid "Optimize"
@@ -264,7 +264,7 @@ msgstr "导入Gcode / DXF文件"
 
 #: bCNC/bmain.py:2135 bCNC/Sender.py:358
 msgid "Gerber import"
-msgstr ""
+msgstr "导入 Gerber"
 
 #: bCNC/bmain.py:2161 bCNC/CNCCanvas.py:4591 bCNC/CNCCanvas.py:4622
 #: bCNC/CNCCanvas.py:4627 bCNC/CNCCanvas.py:4632
@@ -541,19 +541,19 @@ msgstr "运行仿真"
 
 #: bCNC/CNCCanvas.py:4591
 msgid "Please fill in all the stock dimensions"
-msgstr ""
+msgstr "请填写全部毛坯尺寸"
 
 #: bCNC/CNCCanvas.py:4622
 msgid "Xmax must be greater than Xmin"
-msgstr ""
+msgstr "Xmax 必须大于 Xmin"
 
 #: bCNC/CNCCanvas.py:4627
 msgid "Ymax must be greater than Ymin"
-msgstr ""
+msgstr "Ymax 必须大于 Ymin"
 
 #: bCNC/CNCCanvas.py:4632
 msgid "Zmax must be greater than Zmin"
-msgstr ""
+msgstr "Zmax 必须大于 Zmin"
 
 #: bCNC/CNCCanvas.py:4737
 msgid "Change viewing angle"
@@ -1844,7 +1844,7 @@ msgstr "文件I / O和配置"
 
 #: bCNC/GCode.py:2534
 msgid "ERROR: Orientation information is not valid"
-msgstr ""
+msgstr "错误:方向信息无效"
 
 #: bCNC/ProbePage.py:58
 msgid "G38.2 stop on contact else error"
@@ -2538,7 +2538,7 @@ msgstr "{} 命令无效"
 
 #: bCNC/Sender.py:339
 msgid "Open 3D Mesh"
-msgstr ""
+msgstr "打开 3D 网格"
 
 #: bCNC/Sender.py:340
 msgid ""
@@ -2546,6 +2546,8 @@ msgid ""
 "plugin.\n"
 "You can find it in CAM->SliceMesh."
 msgstr ""
+"网格切片插件支持导入 .STL 和 .PLY 格式的 3D 网格。\n"
+"可在 CAM->网格切片 中找到。"
 
 #: bCNC/Sender.py:623
 msgid "Run ended"
@@ -3197,7 +3199,7 @@ msgstr "G代码操作刀具和用户插件"
 
 #: bCNC/Updates.py:66
 msgid "Version"
-msgstr ""
+msgstr "版本"
 
 #: bCNC/Updates.py:69
 msgid "Installed Version:"
@@ -3256,11 +3258,11 @@ msgstr "在网上检查新版bCNC"
 #: bCNC/Updates.py:191 bCNC/Updates.py:236 bCNC/Updates.py:260
 #: bCNC/Updates.py:265
 msgid "Upgrade"
-msgstr ""
+msgstr "升级"
 
 #: bCNC/Updates.py:196
 msgid "Upgrade bCNC with pip, restart is required"
-msgstr ""
+msgstr "使用 pip 升级 bCNC,需要重启"
 
 #: bCNC/Updates.py:200
 msgid "Download"
@@ -3277,23 +3279,23 @@ msgstr "{}连接错误"
 
 #: bCNC/Updates.py:236
 msgid "Stop the running job first"
-msgstr ""
+msgstr "请先停止正在运行的作业"
 
 #: bCNC/Updates.py:238
 msgid "Upgrading..."
-msgstr ""
+msgstr "正在升级..."
 
 #: bCNC/Updates.py:258
 msgid "Upgraded"
-msgstr ""
+msgstr "已升级"
 
 #: bCNC/Updates.py:261
 msgid "bCNC was upgraded. Restart bCNC to use the new version."
-msgstr ""
+msgstr "bCNC 已升级。请重启 bCNC 以使用新版本。"
 
 #: bCNC/Updates.py:267
 msgid "Upgrade failed"
-msgstr ""
+msgstr "升级失败"
 
 #: bCNC/Utils.py:524
 msgid "Error Reporting"
@@ -4003,7 +4005,7 @@ msgstr "生成: 图示箱体"
 #: bCNC/plugins/pocket.py:30 bCNC/plugins/trochoidPath.py:76
 #, python-brace-format
 msgid "Path: '{}' is OPEN"
-msgstr ""
+msgstr "路径 '{}' 未闭合"
 
 #: bCNC/plugins/camProfile.py:103
 msgid "Perform a profile operation on selected code"
@@ -4094,6 +4096,8 @@ msgid ""
 "ERROR: Starting cut height is higher than stock surface. Please change stock "
 "surface in Tools->Stock or cut depth."
 msgstr ""
+"错误:起始切削高度高于毛坯表面。请在 工具->工件 中修改毛坯表面,或修改切削深"
+"度。"
 
 #: bCNC/plugins/cut.py:219
 #, python-brace-format
@@ -4101,10 +4105,12 @@ msgid ""
 "ERROR: Cut depth {:g} outside stock surface: {:g} .. {:g}\n"
 "Please change stock surface in Tools->Stock or cut depth."
 msgstr ""
+"错误:切削深度 {:g} 超出毛坯范围:{:g} .. {:g}\n"
+"请在 工具->工件 中修改毛坯表面,或修改切削深度。"
 
 #: bCNC/plugins/cut.py:277
 msgid "You must select toolpaths along with islands!"
-msgstr ""
+msgstr "必须同时选择刀具路径和岛屿!"
 
 #: bCNC/plugins/cut.py:326
 msgid "Cut for the full stock thickness selected code"
@@ -4436,7 +4442,7 @@ msgstr ""
 
 #: bCNC/plugins/drillmark.py:29
 msgid "Marker for manual drilling"
-msgstr ""
+msgstr "手动钻孔标记"
 
 # machine translation, needs review
 #: bCNC/plugins/drillmark.py:45
@@ -4494,25 +4500,27 @@ msgid ""
 "ERROR: Drill depth {:g} outside stock surface: {:g} .. {:g}\n"
 "Please change stock surface in Tools->Stock or drill depth."
 msgstr ""
+"错误:钻孔深度 {:g} 超出毛坯范围:{:g} .. {:g}\n"
+"请在 工具->工件 中修改毛坯表面,或修改钻孔深度。"
 
 #: bCNC/plugins/drill.py:54
 #, python-brace-format
 msgid ""
 "Invalid peck depth value of {:g}. In this configuration, peck value should "
 "be greater than zero."
-msgstr ""
+msgstr "无效的啄钻深度 {:g}。在此配置下,啄钻深度必须大于零。"
 
 #: bCNC/plugins/drill.py:58
 #, python-brace-format
 msgid ""
 "Invalid peck depth value of {:g}. In this configuration, peck value should "
 "be less than zero."
-msgstr ""
+msgstr "无效的啄钻深度 {:g}。在此配置下,啄钻深度必须小于零。"
 
 #: bCNC/plugins/drill.py:70
 #, python-brace-format
 msgid "Invalid number of holes {}, it should be positive."
-msgstr ""
+msgstr "无效的孔数 {},必须为正数。"
 
 #: bCNC/plugins/drill.py:159
 msgid "Insert a drill cycle on current objects/location"
@@ -4582,7 +4590,7 @@ msgstr "自定义偏移次数"
 msgid ""
 "Number of contours (Custom offset count) : indicates the number of contours "
 "if custom selected."
-msgstr ""
+msgstr "轮廓数(自定义偏移次数):选择自定义时的轮廓数量。"
 
 #: bCNC/plugins/endmilloffset.py:479
 #, fuzzy
@@ -4623,7 +4631,7 @@ msgstr "切割完毕"
 
 #: bCNC/plugins/endmilloffset.py:503
 msgid "Move into sharp inside corners until the tool reaches them"
-msgstr ""
+msgstr "切入尖锐的内角,直到刀具到达"
 
 # machine translation, needs review
 #: bCNC/plugins/endmilloffset.py:509
@@ -4644,7 +4652,7 @@ msgstr "连接线段"
 
 #: bCNC/plugins/endmilloffset.py:520
 msgid "Connect the passes with cutting moves where safe instead of retracting"
-msgstr ""
+msgstr "在安全处用切削进给连接各刀路,而不是抬刀"
 
 # machine translation, needs review
 #: bCNC/plugins/flatpath.py:11
@@ -4956,7 +4964,7 @@ msgstr "螺旋下刀"
 
 #: bCNC/plugins/Helical_Descent.py:59
 msgid "Helical"
-msgstr ""
+msgstr "螺旋下刀"
 
 #: bCNC/plugins/Helical_Descent.py:77
 #, fuzzy
@@ -5191,7 +5199,7 @@ msgstr "切换岛屿"
 
 #: bCNC/plugins/island.py:42
 msgid "Island"
-msgstr ""
+msgstr "岛屿"
 
 #: bCNC/plugins/jigsaw.py:370
 msgid "Jigsaw puzzle generator"
@@ -5199,7 +5207,7 @@ msgstr "拼图产生器"
 
 #: bCNC/plugins/jigsaw.py:373
 msgid "Jigsaw"
-msgstr ""
+msgstr "拼图"
 
 #: bCNC/plugins/jigsaw.py:378
 msgid "Board width"
@@ -5357,7 +5365,7 @@ msgstr "MIDI文件发声"
 
 #: bCNC/plugins/midi2cnc.py:36
 msgid "Midi2CNC"
-msgstr ""
+msgstr "Midi2CNC"
 
 #: bCNC/plugins/midi2cnc.py:62
 msgid "Pulse per unit for X"
@@ -5532,7 +5540,7 @@ msgstr "生成正齿轮"
 
 #: bCNC/plugins/simpleArc.py:62
 msgid "SimpleArc"
-msgstr ""
+msgstr "简单圆弧"
 
 #: bCNC/plugins/simpleArc.py:66
 #, fuzzy
@@ -5576,7 +5584,7 @@ msgstr "生成正齿轮"
 
 #: bCNC/plugins/simpleDrill.py:64
 msgid "SimpleDrill"
-msgstr ""
+msgstr "简单钻孔"
 
 # machine translation, needs review
 #: bCNC/plugins/simpleDrill.py:70
@@ -5620,7 +5628,7 @@ msgstr "生成正齿轮"
 
 #: bCNC/plugins/simpleLine.py:48
 msgid "SimpleLine"
-msgstr ""
+msgstr "简单直线"
 
 #: bCNC/plugins/simpleLine.py:52 bCNC/plugins/simpleRectangle.py:93
 #, fuzzy
@@ -5659,7 +5667,7 @@ msgstr "生成正齿轮"
 
 #: bCNC/plugins/simpleRectangle.py:89
 msgid "SimpleRectangle"
-msgstr ""
+msgstr "简单矩形"
 
 #: bCNC/plugins/simpleRectangle.py:97
 #, fuzzy
@@ -5688,7 +5696,7 @@ msgstr "将块旋转到新位置"
 
 #: bCNC/plugins/simpleRotate.py:22
 msgid "SimpleRotate"
-msgstr ""
+msgstr "简单旋转"
 
 #: bCNC/plugins/simpleRotate.py:26
 #, fuzzy
@@ -5727,7 +5735,7 @@ msgstr "将块平移到新位置"
 
 #: bCNC/plugins/simpleTranslate.py:22
 msgid "SimpleTranslate"
-msgstr ""
+msgstr "简单平移"
 
 #: bCNC/plugins/simpleTranslate.py:26
 #, fuzzy
@@ -5833,7 +5841,7 @@ msgstr "STL/PLY 切片"
 
 #: bCNC/plugins/slicemesh.py:31
 msgid "Slice Mesh"
-msgstr ""
+msgstr "网格切片"
 
 # machine translation, needs review
 #: bCNC/plugins/slicemesh.py:45
@@ -5936,13 +5944,13 @@ msgstr "螺旋中止: 步距超出刀具限制"
 
 #: bCNC/plugins/spiral.py:86 bCNC/plugins/spiral.py:431
 msgid "Crash Risk"
-msgstr ""
+msgstr "碰撞风险"
 
 #: bCNC/plugins/spiral.py:87
 msgid ""
 "WARNING: Using a larger stepover value than tool's maximum with lines "
 "operation may result in a tool crash. Do you want to continue?"
-msgstr ""
+msgstr "警告:在直线加工中使用大于刀具最大值的步距可能导致刀具碰撞。是否继续?"
 
 #: bCNC/plugins/spiral.py:94
 #, fuzzy
@@ -5972,7 +5980,7 @@ msgstr "螺旋中止: 未指定旋转轴。"
 msgid ""
 "WARNING: Check CAM file Header for Z move. If it exists, remove it to "
 "prevent tool crash."
-msgstr ""
+msgstr "警告:请检查 CAM 文件头中是否有 Z 轴移动。如有,请删除以防止刀具碰撞。"
 
 # machine translation, needs review
 #: bCNC/plugins/spiral.py:460
@@ -6252,7 +6260,7 @@ msgstr "用TTF字体创建文本"
 
 #: bCNC/plugins/text.py:35
 msgid "Text"
-msgstr ""
+msgstr "文本"
 
 #: bCNC/plugins/text.py:41
 msgid "Text to generate"
@@ -6299,7 +6307,7 @@ msgstr "文本中止: 不能读这个字体文件！"
 
 #: bCNC/plugins/text.py:156 bCNC/plugins/text.py:216
 msgid "Generated Text"
-msgstr ""
+msgstr "已生成文本"
 
 #: bCNC/plugins/tile.py:12
 msgid "Tile"
@@ -6367,7 +6375,7 @@ msgstr "依选定块创建孔"
 
 #: bCNC/plugins/trochoidal_3D.py:41
 msgid "Trochoidal 3D"
-msgstr ""
+msgstr "3D 摆线"
 
 # machine translation, needs review
 #: bCNC/plugins/trochoidal_3D.py:47
@@ -6439,7 +6447,7 @@ msgstr "摆线路径"
 msgid ""
 "WARNING: Adaptive route generated, but Trocoidal still does not implement "
 "it. Use will give wrong results in the corners!"
-msgstr ""
+msgstr "警告:已生成自适应路径,但摆线铣削尚不支持。拐角处的结果将不正确!"
 
 #: bCNC/plugins/trochoidPath.py:220
 #, fuzzy
@@ -6448,7 +6456,7 @@ msgstr "依选定块创建孔"
 
 #: bCNC/plugins/trochoidPath.py:223
 msgid "Trochoid_Path"
-msgstr ""
+msgstr "摆线路径"
 
 #: bCNC/plugins/trochoidPath.py:229
 #, fuzzy

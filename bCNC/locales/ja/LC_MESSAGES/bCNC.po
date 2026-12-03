@@ -70,7 +70,7 @@ msgstr ""
 
 #: bCNC/bmain.py:282
 msgid "bCNC configuration"
-msgstr ""
+msgstr "bCNCの設定"
 
 #: bCNC/bmain.py:283
 #, python-brace-format
@@ -78,6 +78,8 @@ msgid ""
 "The following pages \"{}\" are found in your bCNC config file, which are "
 "either spelled wrongly or no longer exist in bCNC"
 msgstr ""
+"bCNCの設定ファイルにあるページ\"{}\"は、綴りが間違っているか、bCNCに存在しな"
+"くなっています"
 
 # machine translation, needs review
 #: bCNC/bmain.py:621
@@ -130,7 +132,7 @@ msgstr ""
 
 #: bCNC/bmain.py:1043
 msgid "last change:"
-msgstr ""
+msgstr "最終変更:"
 
 #: bCNC/bmain.py:1064 bCNC/bmain.py:1288 bCNC/bmain.py:2191
 #: bCNC/FilePage.py:257 bCNC/Updates.py:135 bCNC/Utils.py:556
@@ -184,15 +186,15 @@ msgstr "評価エラー"
 
 #: bCNC/bmain.py:1557
 msgid "Feed appending turned on"
-msgstr ""
+msgstr "送り速度の付加: オン"
 
 #: bCNC/bmain.py:1558
 msgid "Feed appending turned off"
-msgstr ""
+msgstr "送り速度の付加: オフ"
 
 #: bCNC/bmain.py:1563
 msgid "Message"
-msgstr ""
+msgstr "メッセージ"
 
 # machine translation, needs review
 #: bCNC/bmain.py:1665 bCNC/EditorPage.py:474
@@ -306,7 +308,7 @@ msgstr "Gコード/DXFをインポート"
 
 #: bCNC/bmain.py:2135 bCNC/Sender.py:358
 msgid "Gerber import"
-msgstr ""
+msgstr "Gerberインポート"
 
 # machine translation, needs review
 #: bCNC/bmain.py:2161 bCNC/CNCCanvas.py:4591 bCNC/CNCCanvas.py:4622
@@ -623,19 +625,19 @@ msgstr "シミュレーション実行"
 
 #: bCNC/CNCCanvas.py:4591
 msgid "Please fill in all the stock dimensions"
-msgstr ""
+msgstr "ストックの寸法をすべて入力してください"
 
 #: bCNC/CNCCanvas.py:4622
 msgid "Xmax must be greater than Xmin"
-msgstr ""
+msgstr "XmaxはXminより大きくなければなりません"
 
 #: bCNC/CNCCanvas.py:4627
 msgid "Ymax must be greater than Ymin"
-msgstr ""
+msgstr "YmaxはYminより大きくなければなりません"
 
 #: bCNC/CNCCanvas.py:4632
 msgid "Zmax must be greater than Zmin"
-msgstr ""
+msgstr "ZmaxはZminより大きくなければなりません"
 
 # machine translation, needs review
 #: bCNC/CNCCanvas.py:4737
@@ -2090,7 +2092,7 @@ msgstr "ファイル入出力と設定"
 
 #: bCNC/GCode.py:2534
 msgid "ERROR: Orientation information is not valid"
-msgstr ""
+msgstr "エラー: 方向合わせの情報が無効です"
 
 # machine translation, needs review
 #: bCNC/ProbePage.py:58
@@ -2924,7 +2926,7 @@ msgstr "無効なコマンド {}"
 
 #: bCNC/Sender.py:339
 msgid "Open 3D Mesh"
-msgstr ""
+msgstr "3Dメッシュを開く"
 
 #: bCNC/Sender.py:340
 msgid ""
@@ -2932,6 +2934,9 @@ msgid ""
 "plugin.\n"
 "You can find it in CAM->SliceMesh."
 msgstr ""
+".STLおよび.PLY形式の3Dメッシュのインポートは、メッシュスライスプラグインで行"
+"えます。\n"
+"CAM->メッシュスライスにあります。"
 
 #: bCNC/Sender.py:623
 msgid "Run ended"
@@ -3687,7 +3692,7 @@ msgstr "Gコードの操作ツール ユーザープラグイン"
 
 #: bCNC/Updates.py:66
 msgid "Version"
-msgstr ""
+msgstr "バージョン"
 
 #: bCNC/Updates.py:69
 msgid "Installed Version:"
@@ -3747,11 +3752,11 @@ msgstr "WebでbCNCの新バージョンの確認"
 #: bCNC/Updates.py:191 bCNC/Updates.py:236 bCNC/Updates.py:260
 #: bCNC/Updates.py:265
 msgid "Upgrade"
-msgstr ""
+msgstr "アップグレード"
 
 #: bCNC/Updates.py:196
 msgid "Upgrade bCNC with pip, restart is required"
-msgstr ""
+msgstr "pipでbCNCをアップグレード(再起動が必要)"
 
 #: bCNC/Updates.py:200
 msgid "Download"
@@ -3768,23 +3773,25 @@ msgstr "接続中に {} エラーが発生しました"
 
 #: bCNC/Updates.py:236
 msgid "Stop the running job first"
-msgstr ""
+msgstr "先に実行中のジョブを停止してください"
 
 #: bCNC/Updates.py:238
 msgid "Upgrading..."
-msgstr ""
+msgstr "アップグレード中..."
 
 #: bCNC/Updates.py:258
 msgid "Upgraded"
-msgstr ""
+msgstr "アップグレード完了"
 
 #: bCNC/Updates.py:261
 msgid "bCNC was upgraded. Restart bCNC to use the new version."
 msgstr ""
+"bCNCをアップグレードしました。新しいバージョンを使うにはbCNCを再起動してくだ"
+"さい。"
 
 #: bCNC/Updates.py:267
 msgid "Upgrade failed"
-msgstr ""
+msgstr "アップグレードに失敗しました"
 
 #: bCNC/Utils.py:524
 msgid "Error Reporting"
@@ -4596,7 +4603,7 @@ msgstr "生成済み: 組みつぎ"
 #: bCNC/plugins/pocket.py:30 bCNC/plugins/trochoidPath.py:76
 #, python-brace-format
 msgid "Path: '{}' is OPEN"
-msgstr ""
+msgstr "パス'{}'が閉じていません"
 
 #: bCNC/plugins/camProfile.py:103
 msgid "Perform a profile operation on selected code"
@@ -4693,6 +4700,8 @@ msgid ""
 "ERROR: Starting cut height is higher than stock surface. Please change stock "
 "surface in Tools->Stock or cut depth."
 msgstr ""
+"エラー: 切削開始高さがストック表面より上です。ツール->ストックでストック表面"
+"または切削深さを変更してください。"
 
 #: bCNC/plugins/cut.py:219
 #, python-brace-format
@@ -4700,10 +4709,12 @@ msgid ""
 "ERROR: Cut depth {:g} outside stock surface: {:g} .. {:g}\n"
 "Please change stock surface in Tools->Stock or cut depth."
 msgstr ""
+"エラー: 切削深さ{:g}がストックの範囲外です: {:g} .. {:g}\n"
+"ツール->ストックでストック表面または切削深さを変更してください。"
 
 #: bCNC/plugins/cut.py:277
 msgid "You must select toolpaths along with islands!"
-msgstr ""
+msgstr "アイランドと一緒にツールパスを選択してください!"
 
 #: bCNC/plugins/cut.py:326
 msgid "Cut for the full stock thickness selected code"
@@ -5055,7 +5066,7 @@ msgstr ""
 
 #: bCNC/plugins/drillmark.py:29
 msgid "Marker for manual drilling"
-msgstr ""
+msgstr "手動穴あけ用マーカー"
 
 # machine translation, needs review
 #: bCNC/plugins/drillmark.py:45
@@ -5113,6 +5124,8 @@ msgid ""
 "ERROR: Drill depth {:g} outside stock surface: {:g} .. {:g}\n"
 "Please change stock surface in Tools->Stock or drill depth."
 msgstr ""
+"エラー: 穴あけ深さ{:g}がストックの範囲外です: {:g} .. {:g}\n"
+"ツール->ストックでストック表面または穴あけ深さを変更してください。"
 
 #: bCNC/plugins/drill.py:54
 #, python-brace-format
@@ -5120,6 +5133,8 @@ msgid ""
 "Invalid peck depth value of {:g}. In this configuration, peck value should "
 "be greater than zero."
 msgstr ""
+"ペック深さ{:g}が無効です。この設定ではペック深さはゼロより大きくなければなり"
+"ません。"
 
 #: bCNC/plugins/drill.py:58
 #, python-brace-format
@@ -5127,11 +5142,13 @@ msgid ""
 "Invalid peck depth value of {:g}. In this configuration, peck value should "
 "be less than zero."
 msgstr ""
+"ペック深さ{:g}が無効です。この設定ではペック深さはゼロより小さくなければなり"
+"ません。"
 
 #: bCNC/plugins/drill.py:70
 #, python-brace-format
 msgid "Invalid number of holes {}, it should be positive."
-msgstr ""
+msgstr "穴の数{}が無効です。正の値でなければなりません。"
 
 # machine translation, needs review
 #: bCNC/plugins/drill.py:159
@@ -5208,7 +5225,7 @@ msgstr "任意オフセット数"
 msgid ""
 "Number of contours (Custom offset count) : indicates the number of contours "
 "if custom selected."
-msgstr ""
+msgstr "輪郭の数(カスタムオフセット数): カスタムを選択した場合の輪郭の数です。"
 
 #: bCNC/plugins/endmilloffset.py:479
 #, fuzzy
@@ -5251,7 +5268,7 @@ msgstr "コーナーをオーバカット"
 
 #: bCNC/plugins/endmilloffset.py:503
 msgid "Move into sharp inside corners until the tool reaches them"
-msgstr ""
+msgstr "工具が届くまで鋭い内側コーナーに切り込む"
 
 # machine translation, needs review
 #: bCNC/plugins/endmilloffset.py:509
@@ -5272,7 +5289,7 @@ msgstr "セグメントを連結"
 
 #: bCNC/plugins/endmilloffset.py:520
 msgid "Connect the passes with cutting moves where safe instead of retracting"
-msgstr ""
+msgstr "安全な箇所ではリトラクトせずに切削送りでパスをつなぐ"
 
 # machine translation, needs review
 #: bCNC/plugins/flatpath.py:11
@@ -5629,7 +5646,7 @@ msgstr "ヘリカル下降"
 
 #: bCNC/plugins/Helical_Descent.py:59
 msgid "Helical"
-msgstr ""
+msgstr "ヘリカル下降"
 
 #: bCNC/plugins/Helical_Descent.py:77
 #, fuzzy
@@ -5873,7 +5890,7 @@ msgstr "島の切替"
 
 #: bCNC/plugins/island.py:42
 msgid "Island"
-msgstr ""
+msgstr "アイランド"
 
 # machine translation, needs review
 #: bCNC/plugins/jigsaw.py:370
@@ -5882,7 +5899,7 @@ msgstr "ジグソーパズル生成"
 
 #: bCNC/plugins/jigsaw.py:373
 msgid "Jigsaw"
-msgstr ""
+msgstr "ジグソーパズル"
 
 # machine translation, needs review
 #: bCNC/plugins/jigsaw.py:378
@@ -6050,7 +6067,7 @@ msgstr "MIDIファイルで機械を鳴らす"
 
 #: bCNC/plugins/midi2cnc.py:36
 msgid "Midi2CNC"
-msgstr ""
+msgstr "Midi2CNC"
 
 # machine translation, needs review
 #: bCNC/plugins/midi2cnc.py:62
@@ -6248,7 +6265,7 @@ msgstr "組みつぎ箱の作成"
 
 #: bCNC/plugins/simpleArc.py:62
 msgid "SimpleArc"
-msgstr ""
+msgstr "単純な円弧"
 
 # machine translation, needs review
 #: bCNC/plugins/simpleArc.py:66
@@ -6292,7 +6309,7 @@ msgstr "組みつぎ箱の作成"
 
 #: bCNC/plugins/simpleDrill.py:64
 msgid "SimpleDrill"
-msgstr ""
+msgstr "単純な穴あけ"
 
 # machine translation, needs review
 #: bCNC/plugins/simpleDrill.py:70
@@ -6336,7 +6353,7 @@ msgstr "組みつぎ箱の作成"
 
 #: bCNC/plugins/simpleLine.py:48
 msgid "SimpleLine"
-msgstr ""
+msgstr "単純な直線"
 
 #: bCNC/plugins/simpleLine.py:52 bCNC/plugins/simpleRectangle.py:93
 #, fuzzy
@@ -6375,7 +6392,7 @@ msgstr "組みつぎ箱の作成"
 
 #: bCNC/plugins/simpleRectangle.py:89
 msgid "SimpleRectangle"
-msgstr ""
+msgstr "単純な長方形"
 
 #: bCNC/plugins/simpleRectangle.py:97
 #, fuzzy
@@ -6404,7 +6421,7 @@ msgstr "ブロックを新しい位置へ回転"
 
 #: bCNC/plugins/simpleRotate.py:22
 msgid "SimpleRotate"
-msgstr ""
+msgstr "単純な回転"
 
 # machine translation, needs review
 #: bCNC/plugins/simpleRotate.py:26
@@ -6443,7 +6460,7 @@ msgstr "ブロックを新しい位置へ平行移動"
 
 #: bCNC/plugins/simpleTranslate.py:22
 msgid "SimpleTranslate"
-msgstr ""
+msgstr "単純な平行移動"
 
 # machine translation, needs review
 #: bCNC/plugins/simpleTranslate.py:26
@@ -6560,7 +6577,7 @@ msgstr "STL/PLYスライサー"
 
 #: bCNC/plugins/slicemesh.py:31
 msgid "Slice Mesh"
-msgstr ""
+msgstr "メッシュスライス"
 
 # machine translation, needs review
 #: bCNC/plugins/slicemesh.py:45
@@ -6664,13 +6681,15 @@ msgstr "スパイラル中止: ステップオーバーが工具の限界を超�
 
 #: bCNC/plugins/spiral.py:86 bCNC/plugins/spiral.py:431
 msgid "Crash Risk"
-msgstr ""
+msgstr "衝突の危険"
 
 #: bCNC/plugins/spiral.py:87
 msgid ""
 "WARNING: Using a larger stepover value than tool's maximum with lines "
 "operation may result in a tool crash. Do you want to continue?"
 msgstr ""
+"警告: ライン加工で工具の最大値より大きいステップオーバーを使用すると、工具が"
+"衝突する恐れがあります。続行しますか?"
 
 # machine translation, needs review
 #: bCNC/plugins/spiral.py:94
@@ -6701,6 +6720,8 @@ msgid ""
 "WARNING: Check CAM file Header for Z move. If it exists, remove it to "
 "prevent tool crash."
 msgstr ""
+"警告: CAMファイルのヘッダーにZ移動がないか確認してください。ある場合は、工具"
+"の衝突を防ぐため削除してください。"
 
 # machine translation, needs review
 #: bCNC/plugins/spiral.py:460
@@ -6987,7 +7008,7 @@ msgstr "ttfフォントを使って, テキストを生成する"
 
 #: bCNC/plugins/text.py:35
 msgid "Text"
-msgstr ""
+msgstr "テキスト"
 
 #: bCNC/plugins/text.py:41
 msgid "Text to generate"
@@ -7034,7 +7055,7 @@ msgstr "テキストは無視: 困りましたねえ... このフォントファ
 
 #: bCNC/plugins/text.py:156 bCNC/plugins/text.py:216
 msgid "Generated Text"
-msgstr ""
+msgstr "テキストを生成しました"
 
 # machine translation, needs review
 #: bCNC/plugins/tile.py:12
@@ -7103,7 +7124,7 @@ msgstr "選択範囲にタイルを貼る"
 
 #: bCNC/plugins/trochoidal_3D.py:41
 msgid "Trochoidal 3D"
-msgstr ""
+msgstr "トロコイド3D"
 
 # machine translation, needs review
 #: bCNC/plugins/trochoidal_3D.py:47
@@ -7176,6 +7197,8 @@ msgid ""
 "WARNING: Adaptive route generated, but Trocoidal still does not implement "
 "it. Use will give wrong results in the corners!"
 msgstr ""
+"警告: アダプティブパスを生成しましたが、トロコイド加工はまだ対応していませ"
+"ん。コーナーの結果は正しくありません!"
 
 #: bCNC/plugins/trochoidPath.py:220
 #, fuzzy
@@ -7184,7 +7207,7 @@ msgstr "選択範囲にタイルを貼る"
 
 #: bCNC/plugins/trochoidPath.py:223
 msgid "Trochoid_Path"
-msgstr ""
+msgstr "トロコイドパス"
 
 # machine translation, needs review
 #: bCNC/plugins/trochoidPath.py:229

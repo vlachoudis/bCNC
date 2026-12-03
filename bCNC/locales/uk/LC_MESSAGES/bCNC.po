@@ -58,7 +58,7 @@ msgstr ""
 
 #: bCNC/bmain.py:282
 msgid "bCNC configuration"
-msgstr ""
+msgstr "Налаштування bCNC"
 
 #: bCNC/bmain.py:283
 #, python-brace-format
@@ -66,6 +66,8 @@ msgid ""
 "The following pages \"{}\" are found in your bCNC config file, which are "
 "either spelled wrongly or no longer exist in bCNC"
 msgstr ""
+"Сторінки «{}» у вашому файлі налаштувань bCNC написані з помилкою або більше "
+"не існують у bCNC"
 
 #: bCNC/bmain.py:621
 msgid "Running"
@@ -112,7 +114,7 @@ msgstr ""
 
 #: bCNC/bmain.py:1043
 msgid "last change:"
-msgstr ""
+msgstr "остання зміна:"
 
 #: bCNC/bmain.py:1064 bCNC/bmain.py:1288 bCNC/bmain.py:2191
 #: bCNC/FilePage.py:257 bCNC/Updates.py:135 bCNC/Utils.py:556
@@ -157,15 +159,15 @@ msgstr "Помилка обчислення"
 
 #: bCNC/bmain.py:1557
 msgid "Feed appending turned on"
-msgstr ""
+msgstr "Додавання подачі увімкнено"
 
 #: bCNC/bmain.py:1558
 msgid "Feed appending turned off"
-msgstr ""
+msgstr "Додавання подачі вимкнено"
 
 #: bCNC/bmain.py:1563
 msgid "Message"
-msgstr ""
+msgstr "Повідомлення"
 
 #: bCNC/bmain.py:1665 bCNC/EditorPage.py:474
 msgid "Optimize"
@@ -259,7 +261,7 @@ msgstr "Імпорт файлу G-коду/DXF"
 
 #: bCNC/bmain.py:2135 bCNC/Sender.py:358
 msgid "Gerber import"
-msgstr ""
+msgstr "Імпорт Gerber"
 
 #: bCNC/bmain.py:2161 bCNC/CNCCanvas.py:4591 bCNC/CNCCanvas.py:4622
 #: bCNC/CNCCanvas.py:4627 bCNC/CNCCanvas.py:4632
@@ -527,19 +529,19 @@ msgstr "Запустити симуляцію"
 
 #: bCNC/CNCCanvas.py:4591
 msgid "Please fill in all the stock dimensions"
-msgstr ""
+msgstr "Заповніть усі розміри заготовки"
 
 #: bCNC/CNCCanvas.py:4622
 msgid "Xmax must be greater than Xmin"
-msgstr ""
+msgstr "Xmax має бути більшим за Xmin"
 
 #: bCNC/CNCCanvas.py:4627
 msgid "Ymax must be greater than Ymin"
-msgstr ""
+msgstr "Ymax має бути більшим за Ymin"
 
 #: bCNC/CNCCanvas.py:4632
 msgid "Zmax must be greater than Zmin"
-msgstr ""
+msgstr "Zmax має бути більшим за Zmin"
 
 #: bCNC/CNCCanvas.py:4737
 msgid "Change viewing angle"
@@ -1752,7 +1754,7 @@ msgstr "Файли та конфігурація"
 
 #: bCNC/GCode.py:2534
 msgid "ERROR: Orientation information is not valid"
-msgstr ""
+msgstr "ПОМИЛКА: Дані орієнтації недійсні"
 
 #: bCNC/ProbePage.py:58
 msgid "G38.2 stop on contact else error"
@@ -2433,7 +2435,7 @@ msgstr "Недійсна команда {}"
 
 #: bCNC/Sender.py:339
 msgid "Open 3D Mesh"
-msgstr ""
+msgstr "Відкрити 3D-сітку"
 
 #: bCNC/Sender.py:340
 msgid ""
@@ -2441,6 +2443,8 @@ msgid ""
 "plugin.\n"
 "You can find it in CAM->SliceMesh."
 msgstr ""
+"Імпорт 3D-сіток у форматах .STL і .PLY підтримує модуль Розрізання сітки.\n"
+"Ви знайдете його в CAM->Розрізання сітки."
 
 #: bCNC/Sender.py:623
 msgid "Run ended"
@@ -3085,7 +3089,7 @@ msgstr "Інструменти роботи з G-кодом і користув�
 
 #: bCNC/Updates.py:66
 msgid "Version"
-msgstr ""
+msgstr "Версія"
 
 #: bCNC/Updates.py:69
 msgid "Installed Version:"
@@ -3142,11 +3146,11 @@ msgstr "Перевірити сайт на наявність нових вер�
 #: bCNC/Updates.py:191 bCNC/Updates.py:236 bCNC/Updates.py:260
 #: bCNC/Updates.py:265
 msgid "Upgrade"
-msgstr ""
+msgstr "Оновити"
 
 #: bCNC/Updates.py:196
 msgid "Upgrade bCNC with pip, restart is required"
-msgstr ""
+msgstr "Оновити bCNC за допомогою pip, потрібен перезапуск"
 
 #: bCNC/Updates.py:200
 msgid "Download"
@@ -3163,23 +3167,23 @@ msgstr "Помилка {} під час з’єднання"
 
 #: bCNC/Updates.py:236
 msgid "Stop the running job first"
-msgstr ""
+msgstr "Спочатку зупиніть поточне завдання"
 
 #: bCNC/Updates.py:238
 msgid "Upgrading..."
-msgstr ""
+msgstr "Оновлення..."
 
 #: bCNC/Updates.py:258
 msgid "Upgraded"
-msgstr ""
+msgstr "Оновлено"
 
 #: bCNC/Updates.py:261
 msgid "bCNC was upgraded. Restart bCNC to use the new version."
-msgstr ""
+msgstr "bCNC оновлено. Перезапустіть bCNC, щоб використовувати нову версію."
 
 #: bCNC/Updates.py:267
 msgid "Upgrade failed"
-msgstr ""
+msgstr "Не вдалося оновити"
 
 #: bCNC/Utils.py:524
 msgid "Error Reporting"
@@ -3915,7 +3919,7 @@ msgstr "Згенеровано: СКРИНЬКА з пальцями"
 #: bCNC/plugins/pocket.py:30 bCNC/plugins/trochoidPath.py:76
 #, python-brace-format
 msgid "Path: '{}' is OPEN"
-msgstr ""
+msgstr "Траєкторія '{}' ВІДКРИТА"
 
 #: bCNC/plugins/camProfile.py:103
 msgid "Perform a profile operation on selected code"
@@ -3997,6 +4001,8 @@ msgid ""
 "ERROR: Starting cut height is higher than stock surface. Please change stock "
 "surface in Tools->Stock or cut depth."
 msgstr ""
+"ПОМИЛКА: Початкова висота різання вища за поверхню заготовки. Змініть "
+"поверхню заготовки в Інструменти->Заготовка або глибину різання."
 
 #: bCNC/plugins/cut.py:219
 #, python-brace-format
@@ -4004,10 +4010,12 @@ msgid ""
 "ERROR: Cut depth {:g} outside stock surface: {:g} .. {:g}\n"
 "Please change stock surface in Tools->Stock or cut depth."
 msgstr ""
+"ПОМИЛКА: Глибина різання {:g} поза заготовкою: {:g} .. {:g}\n"
+"Змініть поверхню заготовки в Інструменти->Заготовка або глибину різання."
 
 #: bCNC/plugins/cut.py:277
 msgid "You must select toolpaths along with islands!"
-msgstr ""
+msgstr "Разом з островами потрібно вибрати траєкторії інструмента!"
 
 #: bCNC/plugins/cut.py:326
 msgid "Cut for the full stock thickness selected code"
@@ -4307,7 +4315,7 @@ msgstr ""
 
 #: bCNC/plugins/drillmark.py:29
 msgid "Marker for manual drilling"
-msgstr ""
+msgstr "Мітки для ручного свердління"
 
 #: bCNC/plugins/drillmark.py:45
 msgid "Drill mark size"
@@ -4355,6 +4363,8 @@ msgid ""
 "ERROR: Drill depth {:g} outside stock surface: {:g} .. {:g}\n"
 "Please change stock surface in Tools->Stock or drill depth."
 msgstr ""
+"ПОМИЛКА: Глибина свердління {:g} поза заготовкою: {:g} .. {:g}\n"
+"Змініть поверхню заготовки в Інструменти->Заготовка або глибину свердління."
 
 #: bCNC/plugins/drill.py:54
 #, python-brace-format
@@ -4362,6 +4372,8 @@ msgid ""
 "Invalid peck depth value of {:g}. In this configuration, peck value should "
 "be greater than zero."
 msgstr ""
+"Недійсний крок переривчастого свердління {:g}. У цій конфігурації він має "
+"бути більшим за нуль."
 
 #: bCNC/plugins/drill.py:58
 #, python-brace-format
@@ -4369,11 +4381,13 @@ msgid ""
 "Invalid peck depth value of {:g}. In this configuration, peck value should "
 "be less than zero."
 msgstr ""
+"Недійсний крок переривчастого свердління {:g}. У цій конфігурації він має "
+"бути меншим за нуль."
 
 #: bCNC/plugins/drill.py:70
 #, python-brace-format
 msgid "Invalid number of holes {}, it should be positive."
-msgstr ""
+msgstr "Недійсна кількість отворів {}, вона має бути додатною."
 
 #: bCNC/plugins/drill.py:159
 msgid "Insert a drill cycle on current objects/location"
@@ -4381,7 +4395,7 @@ msgstr "Вставити цикл свердління на поточні об�
 
 #: bCNC/plugins/drill.py:162
 msgid "Drill"
-msgstr ""
+msgstr "Цикл свердління"
 
 #: bCNC/plugins/drill.py:168
 msgid "Drill in center only"
@@ -4440,6 +4454,8 @@ msgid ""
 "Number of contours (Custom offset count) : indicates the number of contours "
 "if custom selected."
 msgstr ""
+"Кількість контурів (власна кількість зміщень): кількість контурів, якщо "
+"вибрано власне значення."
 
 #: bCNC/plugins/endmilloffset.py:479
 msgid "Offset side"
@@ -4475,7 +4491,7 @@ msgstr "Перерізання кутів"
 
 #: bCNC/plugins/endmilloffset.py:503
 msgid "Move into sharp inside corners until the tool reaches them"
-msgstr ""
+msgstr "Заходити в гострі внутрішні кути, доки інструмент їх не досягне"
 
 #: bCNC/plugins/endmilloffset.py:509
 msgid "Island behaviour"
@@ -4496,6 +4512,8 @@ msgstr "З’єднати сегменти"
 #: bCNC/plugins/endmilloffset.py:520
 msgid "Connect the passes with cutting moves where safe instead of retracting"
 msgstr ""
+"З'єднувати проходи робочими рухами там, де це безпечно, замість відведення "
+"інструмента"
 
 #: bCNC/plugins/flatpath.py:11
 msgid "FlatPath"
@@ -4787,7 +4805,7 @@ msgstr "Спіральне заглиблення"
 
 #: bCNC/plugins/Helical_Descent.py:59
 msgid "Helical"
-msgstr ""
+msgstr "Гвинтове врізання"
 
 #: bCNC/plugins/Helical_Descent.py:77
 msgid "Selected Block"
@@ -4983,7 +5001,7 @@ msgstr "Перемкнути острів"
 
 #: bCNC/plugins/island.py:42
 msgid "Island"
-msgstr ""
+msgstr "Острів"
 
 #: bCNC/plugins/jigsaw.py:370
 msgid "Jigsaw puzzle generator"
@@ -4991,7 +5009,7 @@ msgstr "Генератор пазлів"
 
 #: bCNC/plugins/jigsaw.py:373
 msgid "Jigsaw"
-msgstr ""
+msgstr "Пазл"
 
 #: bCNC/plugins/jigsaw.py:378
 msgid "Board width"
@@ -5129,7 +5147,7 @@ msgstr "Озвучити верстат із файлу MIDI"
 
 #: bCNC/plugins/midi2cnc.py:36
 msgid "Midi2CNC"
-msgstr ""
+msgstr "Midi2CNC"
 
 #: bCNC/plugins/midi2cnc.py:62
 msgid "Pulse per unit for X"
@@ -5292,7 +5310,7 @@ msgstr "Згенерувати просту дугу"
 
 #: bCNC/plugins/simpleArc.py:62
 msgid "SimpleArc"
-msgstr ""
+msgstr "Проста дуга"
 
 #: bCNC/plugins/simpleArc.py:66
 msgid "Center X"
@@ -5328,7 +5346,7 @@ msgstr "Згенерувати просте свердління"
 
 #: bCNC/plugins/simpleDrill.py:64
 msgid "SimpleDrill"
-msgstr ""
+msgstr "Просте свердління"
 
 #: bCNC/plugins/simpleDrill.py:70
 msgid "Target z (negative under surface)"
@@ -5364,7 +5382,7 @@ msgstr "Згенерувати простий відрізок"
 
 #: bCNC/plugins/simpleLine.py:48
 msgid "SimpleLine"
-msgstr ""
+msgstr "Проста лінія"
 
 #: bCNC/plugins/simpleLine.py:52 bCNC/plugins/simpleRectangle.py:93
 msgid "xStart"
@@ -5396,7 +5414,7 @@ msgstr "Згенерувати простий прямокутник"
 
 #: bCNC/plugins/simpleRectangle.py:89
 msgid "SimpleRectangle"
-msgstr ""
+msgstr "Простий прямокутник"
 
 #: bCNC/plugins/simpleRectangle.py:97
 msgid "Corner Radius"
@@ -5420,7 +5438,7 @@ msgstr "Обертає блок у нову позицію"
 
 #: bCNC/plugins/simpleRotate.py:22
 msgid "SimpleRotate"
-msgstr ""
+msgstr "Простий поворот"
 
 #: bCNC/plugins/simpleRotate.py:26
 msgid "x center"
@@ -5452,7 +5470,7 @@ msgstr "Переносить блок у нову позицію"
 
 #: bCNC/plugins/simpleTranslate.py:22
 msgid "SimpleTranslate"
-msgstr ""
+msgstr "Просте зміщення"
 
 #: bCNC/plugins/simpleTranslate.py:26
 msgid "x increment"
@@ -5549,7 +5567,7 @@ msgstr "Нарізка STL/PLY"
 
 #: bCNC/plugins/slicemesh.py:31
 msgid "Slice Mesh"
-msgstr ""
+msgstr "Розрізання сітки"
 
 #: bCNC/plugins/slicemesh.py:45
 msgid ".STL/.PLY file to slice"
@@ -5636,13 +5654,15 @@ msgstr "Спіраль перервано: крок перевищує межі 
 
 #: bCNC/plugins/spiral.py:86 bCNC/plugins/spiral.py:431
 msgid "Crash Risk"
-msgstr ""
+msgstr "Ризик зіткнення"
 
 #: bCNC/plugins/spiral.py:87
 msgid ""
 "WARNING: Using a larger stepover value than tool's maximum with lines "
 "operation may result in a tool crash. Do you want to continue?"
 msgstr ""
+"ПОПЕРЕДЖЕННЯ: Боковий крок, більший за максимум інструмента, в операції "
+"лініями може спричинити зіткнення інструмента. Продовжити?"
 
 #: bCNC/plugins/spiral.py:94
 msgid "Risk Accepted"
@@ -5669,6 +5689,8 @@ msgid ""
 "WARNING: Check CAM file Header for Z move. If it exists, remove it to "
 "prevent tool crash."
 msgstr ""
+"ПОПЕРЕДЖЕННЯ: Перевірте, чи заголовок CAM-файлу не містить переміщення по Z. "
+"Якщо так, видаліть його, щоб запобігти зіткненню інструмента."
 
 #: bCNC/plugins/spiral.py:460
 msgid "Reduce Diameter of 4th Axis Stock"
@@ -5874,7 +5896,7 @@ msgstr "Вставити утримуючі перемички"
 
 #: bCNC/plugins/tabs.py:73
 msgid "Tabs"
-msgstr ""
+msgstr "Перемички"
 
 #: bCNC/plugins/tabs.py:79
 msgid "Number of tabs"
@@ -5906,7 +5928,7 @@ msgstr "Створити текст шрифтом TTF"
 
 #: bCNC/plugins/text.py:35
 msgid "Text"
-msgstr ""
+msgstr "Текст"
 
 #: bCNC/plugins/text.py:41
 msgid "Text to generate"
@@ -5950,7 +5972,7 @@ msgstr "Текст перервано: прикро, цей файл шрифт�
 
 #: bCNC/plugins/text.py:156 bCNC/plugins/text.py:216
 msgid "Generated Text"
-msgstr ""
+msgstr "Текст згенеровано"
 
 #: bCNC/plugins/tile.py:12
 msgid "Tile"
@@ -6006,7 +6028,7 @@ msgstr "Створити трохоїди вздовж вибраних блок
 
 #: bCNC/plugins/trochoidal_3D.py:41
 msgid "Trochoidal 3D"
-msgstr ""
+msgstr "Трохоїдне 3D"
 
 #: bCNC/plugins/trochoidal_3D.py:47
 msgid "Trochoid Cut Diameter"
@@ -6066,6 +6088,8 @@ msgid ""
 "WARNING: Adaptive route generated, but Trocoidal still does not implement "
 "it. Use will give wrong results in the corners!"
 msgstr ""
+"ПОПЕРЕДЖЕННЯ: Згенеровано адаптивну траєкторію, але трохоїдне фрезерування "
+"її ще не підтримує. У кутах результати будуть неправильними!"
 
 #: bCNC/plugins/trochoidPath.py:220
 msgid "Create a trochoid route along selected blocks"
@@ -6073,7 +6097,7 @@ msgstr "Створити трохоїдну траєкторію вздовж в
 
 #: bCNC/plugins/trochoidPath.py:223
 msgid "Trochoid_Path"
-msgstr ""
+msgstr "Трохоїдна траєкторія"
 
 #: bCNC/plugins/trochoidPath.py:229
 msgid "Cut Diameter"

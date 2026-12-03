@@ -64,7 +64,7 @@ msgstr ""
 
 #: bCNC/bmain.py:282
 msgid "bCNC configuration"
-msgstr ""
+msgstr "bCNC-Konfiguration"
 
 #: bCNC/bmain.py:283
 #, python-brace-format
@@ -72,6 +72,8 @@ msgid ""
 "The following pages \"{}\" are found in your bCNC config file, which are "
 "either spelled wrongly or no longer exist in bCNC"
 msgstr ""
+"Die Seiten „{}“ in Ihrer bCNC-Konfigurationsdatei sind entweder falsch "
+"geschrieben oder existieren in bCNC nicht mehr"
 
 #: bCNC/bmain.py:621
 msgid "Running"
@@ -118,7 +120,7 @@ msgstr ""
 
 #: bCNC/bmain.py:1043
 msgid "last change:"
-msgstr ""
+msgstr "letzte Änderung:"
 
 #: bCNC/bmain.py:1064 bCNC/bmain.py:1288 bCNC/bmain.py:2191
 #: bCNC/FilePage.py:257 bCNC/Updates.py:135 bCNC/Utils.py:556
@@ -163,15 +165,15 @@ msgstr "Auswertungsfehler"
 
 #: bCNC/bmain.py:1557
 msgid "Feed appending turned on"
-msgstr ""
+msgstr "Vorschubergänzung eingeschaltet"
 
 #: bCNC/bmain.py:1558
 msgid "Feed appending turned off"
-msgstr ""
+msgstr "Vorschubergänzung ausgeschaltet"
 
 #: bCNC/bmain.py:1563
 msgid "Message"
-msgstr ""
+msgstr "Meldung"
 
 #: bCNC/bmain.py:1665 bCNC/EditorPage.py:474
 msgid "Optimize"
@@ -268,7 +270,7 @@ msgstr "G-Code/ DXF-Datei importieren"
 
 #: bCNC/bmain.py:2135 bCNC/Sender.py:358
 msgid "Gerber import"
-msgstr ""
+msgstr "Gerber-Import"
 
 #: bCNC/bmain.py:2161 bCNC/CNCCanvas.py:4591 bCNC/CNCCanvas.py:4622
 #: bCNC/CNCCanvas.py:4627 bCNC/CNCCanvas.py:4632
@@ -559,19 +561,19 @@ msgstr "simulieren"
 
 #: bCNC/CNCCanvas.py:4591
 msgid "Please fill in all the stock dimensions"
-msgstr ""
+msgstr "Bitte alle Abmessungen des Werkstücks ausfüllen"
 
 #: bCNC/CNCCanvas.py:4622
 msgid "Xmax must be greater than Xmin"
-msgstr ""
+msgstr "Xmax muss größer als Xmin sein"
 
 #: bCNC/CNCCanvas.py:4627
 msgid "Ymax must be greater than Ymin"
-msgstr ""
+msgstr "Ymax muss größer als Ymin sein"
 
 #: bCNC/CNCCanvas.py:4632
 msgid "Zmax must be greater than Zmin"
-msgstr ""
+msgstr "Zmax muss größer als Zmin sein"
 
 #: bCNC/CNCCanvas.py:4737
 msgid "Change viewing angle"
@@ -1879,7 +1881,7 @@ msgstr "Dateien laden / speichern und Konfiguration"
 
 #: bCNC/GCode.py:2534
 msgid "ERROR: Orientation information is not valid"
-msgstr ""
+msgstr "FEHLER: Die Ausrichtungsinformationen sind ungültig"
 
 #: bCNC/ProbePage.py:58
 msgid "G38.2 stop on contact else error"
@@ -2570,7 +2572,7 @@ msgstr "Ungültiges Kommando {}"
 
 #: bCNC/Sender.py:339
 msgid "Open 3D Mesh"
-msgstr ""
+msgstr "3D-Netz öffnen"
 
 #: bCNC/Sender.py:340
 msgid ""
@@ -2578,6 +2580,9 @@ msgid ""
 "plugin.\n"
 "You can find it in CAM->SliceMesh."
 msgstr ""
+"Der Import von 3D-Netzen im Format .STL und .PLY wird vom Plugin Netz "
+"schneiden unterstützt.\n"
+"Sie finden es unter CAM->Netz schneiden."
 
 #: bCNC/Sender.py:623
 msgid "Run ended"
@@ -3231,7 +3236,7 @@ msgstr "G-Code Bearbeitungstools und Benutzer-Plugins"
 
 #: bCNC/Updates.py:66
 msgid "Version"
-msgstr ""
+msgstr "Version"
 
 #: bCNC/Updates.py:69
 msgid "Installed Version:"
@@ -3289,11 +3294,11 @@ msgstr "Auf der Webseite nach neuen Versionen für bCNC suchen"
 #: bCNC/Updates.py:191 bCNC/Updates.py:236 bCNC/Updates.py:260
 #: bCNC/Updates.py:265
 msgid "Upgrade"
-msgstr ""
+msgstr "Aktualisieren"
 
 #: bCNC/Updates.py:196
 msgid "Upgrade bCNC with pip, restart is required"
-msgstr ""
+msgstr "bCNC mit pip aktualisieren, Neustart erforderlich"
 
 #: bCNC/Updates.py:200
 msgid "Download"
@@ -3310,23 +3315,25 @@ msgstr "Fehler {} beim Verbinden"
 
 #: bCNC/Updates.py:236
 msgid "Stop the running job first"
-msgstr ""
+msgstr "Bitte zuerst den laufenden Auftrag stoppen"
 
 #: bCNC/Updates.py:238
 msgid "Upgrading..."
-msgstr ""
+msgstr "Aktualisiere..."
 
 #: bCNC/Updates.py:258
 msgid "Upgraded"
-msgstr ""
+msgstr "Aktualisiert"
 
 #: bCNC/Updates.py:261
 msgid "bCNC was upgraded. Restart bCNC to use the new version."
 msgstr ""
+"bCNC wurde aktualisiert. Starten Sie bCNC neu, um die neue Version zu "
+"verwenden."
 
 #: bCNC/Updates.py:267
 msgid "Upgrade failed"
-msgstr ""
+msgstr "Aktualisierung fehlgeschlagen"
 
 #: bCNC/Utils.py:524
 msgid "Error Reporting"
@@ -4131,7 +4138,7 @@ msgstr "Generiert: Box mit Zinken"
 #: bCNC/plugins/pocket.py:30 bCNC/plugins/trochoidPath.py:76
 #, python-brace-format
 msgid "Path: '{}' is OPEN"
-msgstr ""
+msgstr "Pfad '{}' ist OFFEN"
 
 #: bCNC/plugins/camProfile.py:103
 msgid "Perform a profile operation on selected code"
@@ -4216,6 +4223,9 @@ msgid ""
 "ERROR: Starting cut height is higher than stock surface. Please change stock "
 "surface in Tools->Stock or cut depth."
 msgstr ""
+"FEHLER: Die Starthöhe des Schnitts liegt über der Werkstückoberfläche. Bitte "
+"die Werkstückoberfläche unter Werkzeuge->Werkstück oder die Schnitttiefe "
+"ändern."
 
 #: bCNC/plugins/cut.py:219
 #, python-brace-format
@@ -4223,10 +4233,13 @@ msgid ""
 "ERROR: Cut depth {:g} outside stock surface: {:g} .. {:g}\n"
 "Please change stock surface in Tools->Stock or cut depth."
 msgstr ""
+"FEHLER: Schnitttiefe {:g} außerhalb des Werkstücks: {:g} .. {:g}\n"
+"Bitte die Werkstückoberfläche unter Werkzeuge->Werkstück oder die "
+"Schnitttiefe ändern."
 
 #: bCNC/plugins/cut.py:277
 msgid "You must select toolpaths along with islands!"
-msgstr ""
+msgstr "Zusammen mit den Inseln müssen auch Werkzeugbahnen ausgewählt werden!"
 
 #: bCNC/plugins/cut.py:326
 msgid "Cut for the full stock thickness selected code"
@@ -4552,7 +4565,7 @@ msgstr ""
 
 #: bCNC/plugins/drillmark.py:29
 msgid "Marker for manual drilling"
-msgstr ""
+msgstr "Markierung für manuelles Bohren"
 
 # machine translation, needs review
 #: bCNC/plugins/drillmark.py:45
@@ -4610,6 +4623,9 @@ msgid ""
 "ERROR: Drill depth {:g} outside stock surface: {:g} .. {:g}\n"
 "Please change stock surface in Tools->Stock or drill depth."
 msgstr ""
+"FEHLER: Bohrtiefe {:g} außerhalb des Werkstücks: {:g} .. {:g}\n"
+"Bitte die Werkstückoberfläche unter Werkzeuge->Werkstück oder die Bohrtiefe "
+"ändern."
 
 #: bCNC/plugins/drill.py:54
 #, python-brace-format
@@ -4617,6 +4633,8 @@ msgid ""
 "Invalid peck depth value of {:g}. In this configuration, peck value should "
 "be greater than zero."
 msgstr ""
+"Ungültige Zustelltiefe {:g}. In dieser Konfiguration muss die Zustelltiefe "
+"größer als null sein."
 
 #: bCNC/plugins/drill.py:58
 #, python-brace-format
@@ -4624,11 +4642,13 @@ msgid ""
 "Invalid peck depth value of {:g}. In this configuration, peck value should "
 "be less than zero."
 msgstr ""
+"Ungültige Zustelltiefe {:g}. In dieser Konfiguration muss die Zustelltiefe "
+"kleiner als null sein."
 
 #: bCNC/plugins/drill.py:70
 #, python-brace-format
 msgid "Invalid number of holes {}, it should be positive."
-msgstr ""
+msgstr "Ungültige Anzahl der Bohrungen {}, sie muss positiv sein."
 
 #: bCNC/plugins/drill.py:159
 msgid "Insert a drill cycle on current objects/location"
@@ -4698,6 +4718,8 @@ msgid ""
 "Number of contours (Custom offset count) : indicates the number of contours "
 "if custom selected."
 msgstr ""
+"Anzahl der Konturen (benutzerdefinierte Anzahl der Offsets): Anzahl der "
+"Konturen, wenn benutzerdefiniert gewählt ist."
 
 #: bCNC/plugins/endmilloffset.py:479
 #, fuzzy
@@ -4739,7 +4761,7 @@ msgstr "Überschnitt"
 
 #: bCNC/plugins/endmilloffset.py:503
 msgid "Move into sharp inside corners until the tool reaches them"
-msgstr ""
+msgstr "In scharfe Innenecken fahren, bis das Werkzeug sie erreicht"
 
 # machine translation, needs review
 #: bCNC/plugins/endmilloffset.py:509
@@ -4763,6 +4785,8 @@ msgstr "Segmentgröße"
 #: bCNC/plugins/endmilloffset.py:520
 msgid "Connect the passes with cutting moves where safe instead of retracting"
 msgstr ""
+"Durchgänge, wo es sicher ist, mit Schnittbewegungen verbinden, statt das "
+"Werkzeug zurückzuziehen"
 
 #: bCNC/plugins/flatpath.py:11
 msgid "FlatPath"
@@ -5082,7 +5106,7 @@ msgstr "Spiralen mit Helixinterpolation erzeugen"
 
 #: bCNC/plugins/Helical_Descent.py:59
 msgid "Helical"
-msgstr ""
+msgstr "Helixeintauchen"
 
 #: bCNC/plugins/Helical_Descent.py:77
 msgid "Selected Block"
@@ -5305,7 +5329,7 @@ msgstr "Puzzle-Generator"
 
 #: bCNC/plugins/jigsaw.py:373
 msgid "Jigsaw"
-msgstr ""
+msgstr "Puzzle"
 
 #: bCNC/plugins/jigsaw.py:378
 msgid "Board width"
@@ -5463,7 +5487,7 @@ msgstr "Maschine erzeugt Musik aus einer MIDI-Datei"
 
 #: bCNC/plugins/midi2cnc.py:36
 msgid "Midi2CNC"
-msgstr ""
+msgstr "Midi2CNC"
 
 #: bCNC/plugins/midi2cnc.py:62
 msgid "Pulse per unit for X"
@@ -5638,7 +5662,7 @@ msgstr "Ein Stirnrad erzeugen"
 
 #: bCNC/plugins/simpleArc.py:62
 msgid "SimpleArc"
-msgstr ""
+msgstr "Einfacher Bogen"
 
 # bCNC Wiki: Note 2: As of today (january 2016) some of the sentences are
 # shared among different parts of the GUI ... (for instance, "Cut" is used in
@@ -5688,7 +5712,7 @@ msgstr "Ein Stirnrad erzeugen"
 
 #: bCNC/plugins/simpleDrill.py:64
 msgid "SimpleDrill"
-msgstr ""
+msgstr "Einfache Bohrung"
 
 # machine translation, needs review
 #: bCNC/plugins/simpleDrill.py:70
@@ -5731,7 +5755,7 @@ msgstr "Ein Stirnrad erzeugen"
 
 #: bCNC/plugins/simpleLine.py:48
 msgid "SimpleLine"
-msgstr ""
+msgstr "Einfache Linie"
 
 #: bCNC/plugins/simpleLine.py:52 bCNC/plugins/simpleRectangle.py:93
 #, fuzzy
@@ -5769,7 +5793,7 @@ msgstr "Ein Stirnrad erzeugen"
 
 #: bCNC/plugins/simpleRectangle.py:89
 msgid "SimpleRectangle"
-msgstr ""
+msgstr "Einfaches Rechteck"
 
 #: bCNC/plugins/simpleRectangle.py:97
 #, fuzzy
@@ -5797,7 +5821,7 @@ msgstr "Dreht einen Block in eine neue Position"
 
 #: bCNC/plugins/simpleRotate.py:22
 msgid "SimpleRotate"
-msgstr ""
+msgstr "Einfache Drehung"
 
 # bCNC Wiki: Note 2: As of today (january 2016) some of the sentences are
 # shared among different parts of the GUI ... (for instance, "Cut" is used in
@@ -5842,7 +5866,7 @@ msgstr "Verschiebt einen Block an eine neue Position"
 
 #: bCNC/plugins/simpleTranslate.py:22
 msgid "SimpleTranslate"
-msgstr ""
+msgstr "Einfache Verschiebung"
 
 #: bCNC/plugins/simpleTranslate.py:26
 #, fuzzy
@@ -5945,7 +5969,7 @@ msgstr "STL/PLY-Slicer"
 
 #: bCNC/plugins/slicemesh.py:31
 msgid "Slice Mesh"
-msgstr ""
+msgstr "Netz schneiden"
 
 #: bCNC/plugins/slicemesh.py:45
 msgid ".STL/.PLY file to slice"
@@ -6038,13 +6062,16 @@ msgstr "Spirale abgebrochen: Bahnabstand überschreitet Werkzeuggrenzen"
 
 #: bCNC/plugins/spiral.py:86 bCNC/plugins/spiral.py:431
 msgid "Crash Risk"
-msgstr ""
+msgstr "Kollisionsgefahr"
 
 #: bCNC/plugins/spiral.py:87
 msgid ""
 "WARNING: Using a larger stepover value than tool's maximum with lines "
 "operation may result in a tool crash. Do you want to continue?"
 msgstr ""
+"WARNUNG: Eine seitliche Zustellung größer als das Maximum des Werkzeugs kann "
+"bei der Linienbearbeitung zu einer Werkzeugkollision führen. Möchten Sie "
+"fortfahren?"
 
 #: bCNC/plugins/spiral.py:94
 #, fuzzy
@@ -6077,6 +6104,8 @@ msgid ""
 "WARNING: Check CAM file Header for Z move. If it exists, remove it to "
 "prevent tool crash."
 msgstr ""
+"WARNUNG: Prüfen Sie den Kopf der CAM-Datei auf eine Z-Bewegung. Falls "
+"vorhanden, entfernen Sie sie, um eine Werkzeugkollision zu vermeiden."
 
 # machine translation, needs review
 #: bCNC/plugins/spiral.py:460
@@ -6358,7 +6387,7 @@ msgstr "Erzeuge Text mit einer TTF-Schriftart"
 
 #: bCNC/plugins/text.py:35
 msgid "Text"
-msgstr ""
+msgstr "Text"
 
 #: bCNC/plugins/text.py:41
 msgid "Text to generate"
@@ -6404,7 +6433,7 @@ msgstr "Text abgebrochen: Schriftartendatei kann nicht gelesen werden!"
 
 #: bCNC/plugins/text.py:156 bCNC/plugins/text.py:216
 msgid "Generated Text"
-msgstr ""
+msgstr "Text erzeugt"
 
 #: bCNC/plugins/tile.py:12
 msgid "Tile"
@@ -6462,7 +6491,7 @@ msgstr "Erstelle eine Trochoid-Rute entlang ausgewählter Blöcke"
 
 #: bCNC/plugins/trochoidal_3D.py:41
 msgid "Trochoidal 3D"
-msgstr ""
+msgstr "Trochoidal 3D"
 
 #: bCNC/plugins/trochoidal_3D.py:47
 #, fuzzy
@@ -6537,6 +6566,8 @@ msgid ""
 "WARNING: Adaptive route generated, but Trocoidal still does not implement "
 "it. Use will give wrong results in the corners!"
 msgstr ""
+"WARNUNG: Adaptive Bahn erzeugt, aber das Trochoidalfräsen unterstützt sie "
+"noch nicht. In den Ecken werden die Ergebnisse falsch sein!"
 
 #: bCNC/plugins/trochoidPath.py:220
 #, fuzzy
@@ -6545,7 +6576,7 @@ msgstr "Erstelle eine Trochoid-Rute entlang ausgewählter Blöcke"
 
 #: bCNC/plugins/trochoidPath.py:223
 msgid "Trochoid_Path"
-msgstr ""
+msgstr "Trochoidale Bahn"
 
 #: bCNC/plugins/trochoidPath.py:229
 #, fuzzy
