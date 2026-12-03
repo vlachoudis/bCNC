@@ -4,9 +4,12 @@ The conversions run as a user would run them, in a bCNC process without a
 display, with an empty user ini: only the defaults of bCNC/bCNC.ini apply.
 No GUI part is loaded: no Tk window, no CAM page, so the selected tool,
 stock and material play no part.
-Numbers are compared to 1e-3, so a newer svgelements or shapely printing
-the last digit differently does not fail. After a deliberate change of the
-output, review the diff and regenerate the expected files with
+Numbers are compared to 1e-3, so a newer svgelements printing the last
+digit differently does not fail. Gerber goes through shapely, and GEOS
+versions start polygon rings at other vertices and split edges in other
+places: those are compared as geometry, the contours, bounding box and
+length of each block. After a deliberate change of the output, review
+the diff and regenerate the expected files with
     BCNC_UPDATE_EXPECTED=1 python -m unittest discover -s unittests/cnc
 """
 
@@ -20,6 +23,7 @@ import unittest
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 import pathfix  # noqa: F401,E402
 import gerber  # noqa: E402
+from GCode import GCode  # noqa: E402
 
 HERE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "convert")
 EXPECTED = os.path.join(HERE, "expected")
@@ -44,7 +48,7 @@ class TestConvert(unittest.TestCase):
             [sys.executable, "-m", "bCNC", "-i", self.ini, "--convert", *args],
             cwd=ROOT, env=env, capture_output=True, text=True, timeout=120)
 
-    def convert(self, output, *inputs):
+    def convert(self, output, *inputs, geometry=False):
         out = os.path.join(self.dir.name, output)
         run = self.bcnc(*(os.path.join(HERE, f) for f in inputs), out)
         self.assertEqual(run.returncode, 0, run.stderr)
@@ -55,7 +59,31 @@ class TestConvert(unittest.TestCase):
             with open(expected, "w") as f:
                 f.write(got)
         with open(expected) as f:
-            self.assertSame(got, f.read(), output)
+            want = f.read()
+        if geometry:
+            self.assertEqual(self.shapes(got), self.shapes(want), output)
+        else:
+            self.assertSame(got, want, output)
+
+    def shapes(self, text):
+        """Name, enable, contours, bounding box and length of each block,
+        rounded far above the GEOS differences, far below a real change."""
+        filename = os.path.join(self.dir.name, "shapes.ngc")
+        with open(filename, "w") as f:
+            f.write(text)
+        gcode = GCode()
+        gcode.load(filename)
+        shapes = []
+        for i, block in enumerate(gcode.blocks):
+            paths = gcode.toPath(i)
+            boxes = [p.bbox() for p in paths]
+            box = (min(b[0] for b in boxes), min(b[1] for b in boxes),
+                   max(b[2] for b in boxes), max(b[3] for b in boxes)
+                   ) if boxes else ()
+            length = sum(p.length() for p in paths)
+            shapes.append((block.name(), block.enable, len(paths),
+                           tuple(round(v, 4) for v in box), round(length, 3)))
+        return shapes
 
     def assertSame(self, got, want, name):
         gotText, wantText = NUMBER.split(got), NUMBER.split(want)
@@ -74,11 +102,12 @@ class TestConvert(unittest.TestCase):
 
     @unittest.skipUnless(gerber.available(), "shapely is not installed")
     def test_gerber_copper(self):
-        self.convert("board-F_Cu.gtl.ngc", "board-F_Cu.gtl")
+        self.convert("board-F_Cu.gtl.ngc", "board-F_Cu.gtl", geometry=True)
 
     @unittest.skipUnless(gerber.available(), "shapely is not installed")
     def test_gerber_outline(self):
-        self.convert("board-Edge_Cuts.gm1.ngc", "board-Edge_Cuts.gm1")
+        self.convert("board-Edge_Cuts.gm1.ngc", "board-Edge_Cuts.gm1",
+                     geometry=True)
 
     def test_excellon_import(self):
         self.convert("board.drl.ngc", "board.drl")
