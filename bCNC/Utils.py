@@ -10,10 +10,17 @@ import os
 import sys
 import traceback
 
+prgpath = os.path.abspath(os.path.dirname(__file__))
+if getattr(sys, "frozen", False):
+    # When being bundled by pyinstaller, paths are different
+    print("Running as pyinstaller bundle!", sys.argv[0])
+    prgpath = os.path.abspath(os.path.dirname(sys.argv[0]))
+localedir = os.path.join(prgpath, "locales")
+
 # Bootstrap: make _() available in builtins before other bCNC modules are imported
-# (they use _ at class/definition time). loadConfiguration() may replace this
-# with a selected language later.
-gettext.install("bCNC", localedir=None)
+# (they use _ at class/definition time), in the system language.
+# loadConfiguration() may replace this with a selected language later.
+gettext.install("bCNC", localedir)
 
 from tkinter import (
     TclError,
@@ -70,19 +77,9 @@ __platform_fingerprint__ = "({} py{}.{}.{})".format(
 )
 __title__ = f"{__prg__} {__full_version__} {__platform_fingerprint__}"
 
-prgpath = os.path.abspath(os.path.dirname(__file__))
-if getattr(sys, "frozen", False):
-    # When being bundled by pyinstaller, paths are different
-    print("Running as pyinstaller bundle!", sys.argv[0])
-    prgpath = os.path.abspath(os.path.dirname(sys.argv[0]))
 iniSystem = os.path.join(prgpath, f"{__prg__}.ini")
 iniUser = os.path.expanduser(f"~/.{__prg__}")
 hisFile = os.path.expanduser(f"~/.{__prg__}.history")
-
-
-_ = gettext.translation(
-    "bCNC", os.path.join(prgpath, "locale"), fallback=True
-).gettext
 
 
 def N_(message):
@@ -184,14 +181,12 @@ def loadConfiguration(systemOnly=False):
         _errorReport = getInt("Connection", "errorreport", 1)
 
         language = getStr(__prg__, "language")
-        if language and language != "en":
-            # replace language
-            lang = gettext.translation(
-                __prg__,
-                os.path.join(prgpath, "locales"),
-                languages=[language]
-            )
-            lang.install()
+        if language:
+            # replace the system language, "en" has no catalog and
+            # falls back to the untranslated strings
+            gettext.translation(
+                __prg__, localedir, languages=[language], fallback=True
+            ).install()
 
 
 # -----------------------------------------------------------------------------
