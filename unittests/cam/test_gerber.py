@@ -7,6 +7,7 @@ import unittest
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 import pathfix  # noqa: F401,E402
 
+import fileformats  # noqa: E402
 import gerber  # noqa: E402
 from CNC import CNC  # noqa: E402
 from GCode import GCode  # noqa: E402
@@ -158,11 +159,14 @@ class TestImportGerber(unittest.TestCase):
             f.write(text)
         return filename
 
+    def load(self, gcode, filename):
+        fileformats.find(filename).load(gcode, filename)
+
     def test_copper_and_isolation(self):
         CNC.inch = False
         CNC.vars["diameter"] = 0.2
         gcode = GCode()
-        gcode.importGerber(self.write("board-F_Cu.gtl", COPPER))
+        self.load(gcode, self.write("board-F_Cu.gtl", COPPER))
         blocks = [(b.name(), b.enable, len(gcode.toPath(i)))
                   for i, b in enumerate(gcode.blocks)
                   if b.name() not in ("Header", "Footer")]
@@ -173,7 +177,7 @@ class TestImportGerber(unittest.TestCase):
         CNC.inch = False
         CNC.vars["diameter"] = 0.0
         gcode = GCode()
-        gcode.importGerber(self.write("board-F_Cu.gtl", COPPER))
+        self.load(gcode, self.write("board-F_Cu.gtl", COPPER))
         names = [b.name() for b in gcode.blocks]
         self.assertIn("board-F_Cu copper", names)
         self.assertFalse(any("isolation" in n for n in names))
@@ -181,7 +185,7 @@ class TestImportGerber(unittest.TestCase):
     def test_outline_inch(self):
         CNC.inch = True
         gcode = GCode()
-        gcode.importGerber(self.write("board-Edge_Cuts.gm1", OUTLINE))
+        self.load(gcode, self.write("board-Edge_Cuts.gm1", OUTLINE))
         block = [i for i, b in enumerate(gcode.blocks)
                  if b.name() == "board-Edge_Cuts outline"][0]
         paths = gcode.toPath(block)

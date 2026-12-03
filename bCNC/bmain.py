@@ -65,7 +65,7 @@ import Utils
 Utils.loadConfiguration()
 
 import bFileDialog
-import gerber
+import fileformats
 import CNCCanvas
 
 import rexx
@@ -100,32 +100,6 @@ RX_BUFFER_SIZE = 128
 
 MAX_HISTORY = 500
 
-FILETYPES = [
-    (
-        _("All accepted"),
-        (
-            "*.ngc",
-            "*.cnc",
-            "*.nc",
-            "*.tap",
-            "*.gcode",
-            "*.dxf",
-            "*.probe",
-            "*.orient",
-            "*.stl",
-            "*.svg",
-        ) + tuple("*" + e for e in gerber.EXTENSIONS),
-    ),
-    (_("G-Code"), ("*.ngc", "*.cnc", "*.nc", "*.tap", "*.gcode")),
-    (_("G-Code clean"), ("*.txt")),
-    ("DXF", "*.dxf"),
-    ("SVG", "*.svg"),
-    ("Gerber", tuple("*" + e for e in gerber.EXTENSIONS)),
-    (_("Probe"), ("*.probe", "*.xyz")),
-    (_("Orient"), "*.orient"),
-    ("STL", "*.stl"),
-    (_("All"), "*"),
-]
 
 geometry = None
 
@@ -1975,7 +1949,7 @@ class Application(Tk, Sender):
             initialfile=os.path.join(
                 Utils.getUtf("File", "dir"), Utils.getUtf("File", "file")
             ),
-            filetypes=FILETYPES,
+            filetypes=fileformats.filetypes("load"),
         )
         if filename:
             self.load(filename)
@@ -1988,13 +1962,13 @@ class Application(Tk, Sender):
         if self.running:
             return
         fn, ext = os.path.splitext(Utils.getUtf("File", "file"))
-        if ext in (".dxf", ".DXF"):
-            ext = ".ngc"
+        if not fileformats.find(fn + ext).native:
+            ext = ".ngc"  # do not overwrite a drawing with converted G-code
         filename = bFileDialog.asksaveasfilename(
             master=self,
             title=_("Save file"),
             initialfile=os.path.join(Utils.getUtf("File", "dir"), fn + ext),
-            filetypes=FILETYPES,
+            filetypes=fileformats.filetypes("save"),
         )
         if filename:
             self.save(filename)
@@ -2034,10 +2008,8 @@ class Application(Tk, Sender):
     # Load a file into editor
     # -----------------------------------------------------------------------
     def load(self, filename, autoloaded=False):
-        fn, ext = os.path.splitext(filename)
-        if ext == ".probe":
-            pass
-        else:
+        fmt = fileformats.find(filename)
+        if fmt.target == "gcode":
             if self.fileModified():
                 return
 
@@ -2051,13 +2023,17 @@ class Application(Tk, Sender):
                     self.gcode.probe.init()
 
         self.setStatus(_("Loading: {} ...").format(filename), True)
-        Sender.load(self, filename)
+        try:
+            Sender.load(self, filename)
+            error = None
+        except (fileformats.FormatError, OSError) as e:
+            error = e  # what was cleared before the error is shown below
 
-        if ext == ".probe":
+        if fmt.target == "probe":
             self.autolevel.setValues()
             self.event_generate("<<DrawProbe>>")
 
-        elif ext == ".orient":
+        elif fmt.target == "orient":
             self.event_generate("<<DrawOrient>>")
             self.event_generate("<<OrientSelect>>", data=0)
             self.event_generate("<<OrientUpdate>>")
@@ -2070,6 +2046,10 @@ class Application(Tk, Sender):
             self.canvas.fit2Screen()
             Page.frames["CAM"].populate()
 
+        if error is not None:
+            self.setStatus(_("'{}' not loaded").format(filename))
+            messagebox.showerror(fmt.name, str(error), parent=self)
+            return
         if autoloaded:
             self.setStatus(
                 _("'{}' reloaded at '{}'").format(
@@ -2084,7 +2064,14 @@ class Application(Tk, Sender):
 
     # -----------------------------------------------------------------------
     def save(self, filename):
-        Sender.save(self, filename)
+        try:
+            saved = Sender.save(self, filename) is not False
+        except (fileformats.FormatError, OSError) as e:
+            messagebox.showerror(_("Save file"), str(e), parent=self)
+            saved = False
+        if not saved:
+            self.setStatus(_("'{}' not saved").format(filename))
+            return
         self.setStatus(_("'{}' saved").format(filename))
         self.title(
             f"{Utils.__prg__} {Utils.__full_version__}: "
@@ -2112,30 +2099,16 @@ class Application(Tk, Sender):
                 initialfile=os.path.join(
                     Utils.getUtf("File", "dir"), Utils.getUtf("File", "file")
                 ),
-                filetypes=[
-                    (_("G-Code"), ("*.ngc", "*.nc", "*.gcode")),
-                    ("DXF", "*.dxf"),
-                    ("Gerber", tuple("*" + e for e in gerber.EXTENSIONS)),
-                    ("All", "*"),
-                ],
+                filetypes=fileformats.filetypes("import"),
             )
         if filename:
-            fn, ext = os.path.splitext(filename)
-            ext = ext.lower()
+            fmt = fileformats.find(filename, "import")
             gcode = GCode()
-            if ext == ".dxf":
-                gcode.importDXF(filename)
-            elif ext == ".svg":
-                gcode.importSVG(filename)
-            elif ext in gerber.EXTENSIONS:
-                try:
-                    gcode.importGerber(filename)
-                except (ImportError, ValueError) as e:
-                    messagebox.showerror(
-                        _("Gerber import"), str(e), parent=self)
-                    return
-            else:
-                gcode.load(filename)
+            try:
+                fmt.load(gcode, filename)
+            except (fileformats.FormatError, OSError) as e:
+                messagebox.showerror(fmt.name, str(e), parent=self)
+                return
             sel = self.editor.getSelectedBlocks()
             if not sel:
                 pos = None

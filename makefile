@@ -2,6 +2,7 @@ NAME = bCNC
 POT = bCNC/locales/${NAME}.pot
 SOURCES =	bCNC/*.py \
 		bCNC/controllers/*.py \
+		bCNC/fileformats/*.py \
 		bCNC/lib/*.py \
 		bCNC/plugins/*.py
 
@@ -16,7 +17,7 @@ ${POT}: ${SOURCES}
 	xgettext --from-code=UTF-8 --keyword=_ --keyword=N_ -d ${NAME} -o $@ $^
 
 tags:
-	ctags bCNC/*.py bCNC/controllers/*.py bCNC/lib/*.py bCNC/plugins/*.py
+	ctags bCNC/*.py bCNC/controllers/*.py bCNC/fileformats/*.py bCNC/lib/*.py bCNC/plugins/*.py
 
 clean:
 	git clean -Xf

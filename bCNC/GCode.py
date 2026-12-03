@@ -3,7 +3,8 @@
 """Document layer: Block, Probe, Orient, and GCode file operations.
 
 CAM strategies live in ``bcam`` / plugins (``apply_*``); this module handles
-``toPath``/``fromPath``/``importPath``, undo, load/save, and editor transforms.
+``toPath``/``fromPath``/``importPath``, undo, load/save of bCNC G-code, and
+editor transforms. Other file formats live in the ``fileformats`` package.
 """
 
 import math
@@ -24,10 +25,6 @@ from bmath import (
 )
 from bpath import Path, Segment
 import bcam
-from bstl import Binary_STL_Writer
-from dxf import DXF
-import gerber
-from svgcode import SVGcode
 
 from CNC import CNC, ERROR_HANDLING, SKIP, XY, XZ, YZ
 
@@ -163,28 +160,6 @@ class Probe:
             f.write("\n")
         f.close()
         self.saved = True
-
-    # ----------------------------------------------------------------------
-    # Save level information as STL file
-    # ----------------------------------------------------------------------
-    def saveAsSTL(self, filename=None):
-        if filename is not None:
-            self.filename = filename
-
-        with open(self.filename, "wb") as fp:
-            writer = Binary_STL_Writer(fp)
-            for j in range(self.yn - 1):
-                y1 = self.ymin + self._ystep * j
-                y2 = self.ymin + self._ystep * (j + 1)
-                for i in range(self.xn - 1):
-                    x1 = self.xmin + self._xstep * i
-                    x2 = self.xmin + self._xstep * (i + 1)
-                    v1 = [x1, y1, self.matrix[j][i]]
-                    v2 = [x2, y1, self.matrix[j][i + 1]]
-                    v3 = [x2, y2, self.matrix[j + 1][i + 1]]
-                    v4 = [x1, y2, self.matrix[j + 1][i]]
-                    writer.add_face([v1, v2, v3, v4])
-            writer.close()
 
     # ----------------------------------------------------------------------
     # Return step
@@ -884,7 +859,6 @@ class Block(list):
 # Gcode file
 # =============================================================================
 class GCode:
-    LOOP_MERGE = False
 
     # ----------------------------------------------------------------------
     def __init__(self):
@@ -1068,24 +1042,6 @@ class GCode:
         return True
 
     # ----------------------------------------------------------------------
-    # Save in TXT format
-    # -Enabled Blocks only
-    # -Cleaned from bCNC metadata and comments
-    # -Uppercase
-    # ----------------------------------------------------------------------
-    def saveTXT(self, filename):
-        txt = open(filename, "w")
-        for block in self.blocks:
-            if block.enable:
-                for line in block:
-                    cmds = CNC.parseLine(line)
-                    if cmds is None:
-                        continue
-                    txt.write(f"{line.upper()}\n")
-        txt.close()
-        return True
-
-    # ----------------------------------------------------------------------
     def addBlockFromString(self, name, text):
         if not text:
             return
@@ -1104,234 +1060,6 @@ class GCode:
         return False
 
     # ----------------------------------------------------------------------
-    # Load DXF file into gcode
-    # ----------------------------------------------------------------------
-    def importDXF(self, filename):
-        try:
-            dxf = DXF(filename, "r")
-        except Exception:
-            return False
-        self.filename = ""
-
-        dxf.readFile()
-        dxf.close()
-
-        # prepare dxf file
-        dxf.sort()
-        dxf.convert2Polylines()
-        dxf.expandBlocks()
-
-        empty = len(self.blocks) == 0
-        if empty:
-            self.addBlockFromString("Header", self.header)
-
-        if CNC.inch:
-            units = DXF.INCHES
-        else:
-            units = DXF.MILLIMETERS
-
-        undoinfo = []
-        for name, layer in dxf.layers.items():
-            enable = not bool(layer.isFrozen())
-            entities = dxf.entities(name)
-            if not entities:
-                continue
-            self.importEntityPoints(None, entities, name, enable, layer.color())
-            path = Path(name)
-            path.fromDxf(dxf, entities, units)
-            path.removeZeroLength()
-            if path.color is None:
-                path.color = layer.color()
-            if path.color == "#FFFFFF":
-                path.color = None
-            opath = path.split2contours(
-                0.0001
-            )  # Lowered accuracy due to problems interfacing arcs and lines in DXF
-            if not opath:
-                continue
-            while opath:
-                li = 0
-                llen = 0.0
-                for i, p in enumerate(opath):
-                    if p.length() > llen:
-                        li = i
-                        llen = p.length()
-                longest = opath.pop(li)
-                longest.directionSet(
-                    1
-                )  # turn path to CW (conventional when milling outside)
-
-                # Can be time consuming
-                if GCode.LOOP_MERGE:
-                    longest.mergeLoops(opath)
-
-                undoinfo.extend(self.importPath(None, longest, None, enable))
-
-            undoinfo.extend(self.importPath(None, opath, None, enable))
-
-        if empty:
-            self.addBlockFromString("Footer", self.footer)
-        return True
-
-    # ----------------------------------------------------------------------
-    # Load Gerber file (e.g. KiCad copper or Edge.Cuts layer) into gcode
-    # Copper: merged copper outlines as a disabled reference block and,
-    #         with a tool diameter set, the isolation paths around them.
-    # Outline: the board outline drawn in the layer.
-    # ----------------------------------------------------------------------
-    def importGerber(self, filename):
-        if not gerber.available():
-            raise ImportError(
-                "Gerber import needs the shapely python module "
-                "(pip install shapely)")
-        layer = gerber.Gerber(filename)
-        name = os.path.splitext(os.path.basename(filename))[0]
-        self.filename = ""
-        scale = 1.0 / 25.4 if CNC.inch else 1.0
-
-        def ringPath(ring, cw, label):
-            path = Path(label)
-            pts = [Vector(px * scale, py * scale) for px, py in ring.coords]
-            for A, B in zip(pts, pts[1:]):
-                if A != B:
-                    path.append(Segment(Segment.LINE, A, B))
-            if ring.is_closed and path:
-                path.directionSet(1 if cw else -1)
-            return path
-
-        def polygonPaths(polygons, label):
-            # outside CW, holes CCW (conventional milling as in importDXF)
-            paths = []
-            for polygon in polygons:
-                paths.append(ringPath(polygon.exterior, True, label))
-                paths.extend(ringPath(h, False, label)
-                             for h in polygon.interiors)
-            return [p for p in paths if p]
-
-        empty = len(self.blocks) == 0
-        if empty:
-            self.addBlockFromString("Header", self.header)
-
-        undoinfo = []
-        if layer.isOutline():
-            label = f"{name} outline"
-            polygons, lines = layer.outline()
-            paths = polygonPaths(polygons, label)
-            paths.extend(p for p in (ringPath(ln, True, label)
-                                     for ln in lines) if p)
-            if paths:
-                undoinfo.extend(self.importPath(None, paths, multiblock=False))
-        else:
-            copper = layer.image()
-            paths = polygonPaths(gerber.polygons(copper), f"{name} copper")
-            if paths:
-                undoinfo.extend(self.importPath(
-                    None, paths, enable=False, multiblock=False))
-            diameter = CNC.vars["diameter"] / scale  # in mm
-            if diameter > 0.0:
-                paths = polygonPaths(
-                    gerber.polygons(copper.buffer(diameter / 2.0)),
-                    f"{name} isolation D{CNC.vars['diameter']:.4g}")
-                if paths:
-                    undoinfo.extend(self.importPath(
-                        None, paths, multiblock=False))
-
-        if empty:
-            self.addBlockFromString("Footer", self.footer)
-        return True
-
-    # ----------------------------------------------------------------------
-    # Save in DXF format
-    # ----------------------------------------------------------------------
-    def saveDXF(self, filename):
-        try:
-            dxf = DXF(filename, "w")
-        except Exception:
-            return False
-        if CNC.inch:
-            dxf.units = DXF.INCHES
-        else:
-            dxf.units = DXF.MILLIMETERS
-        dxf.writeHeader()
-        for block in self.blocks:
-            name = block.name()
-            if ":" in name:
-                name = name.split(":")[0]
-            for line in block:
-                cmds = CNC.parseLine(line)
-                if cmds is None:
-                    continue
-                self.cnc.motionStart(cmds)
-                if self.cnc.gcmd == 1:  # line
-                    dxf.line(
-                        self.cnc.x,
-                        self.cnc.y,
-                        self.cnc.xval,
-                        self.cnc.yval,
-                        name
-                    )
-                elif self.cnc.gcmd in (2, 3):  # arc
-                    xc, yc = self.cnc.motionCenter()
-                    sphi = math.atan2(self.cnc.y - yc, self.cnc.x - xc)
-                    ephi = math.atan2(self.cnc.yval - yc, self.cnc.xval - xc)
-                    if ephi <= sphi + 1e-10:
-                        ephi += 2.0 * math.pi
-                    if self.cnc.gcmd == 2:
-                        dxf.arc(
-                            xc,
-                            yc,
-                            self.cnc.rval,
-                            math.degrees(ephi),
-                            math.degrees(sphi),
-                            name,
-                        )
-                    else:
-                        dxf.arc(
-                            xc,
-                            yc,
-                            self.cnc.rval,
-                            math.degrees(sphi),
-                            math.degrees(ephi),
-                            name,
-                        )
-                self.cnc.motionEnd()
-        dxf.writeEOF()
-        dxf.close()
-        return True
-
-    # ----------------------------------------------------------------------
-    # Get scaling factor for SVG files
-    # ----------------------------------------------------------------------
-    def SVGscale(self, dpi=96.0):  # same as inkscape 0.9x (according to jscut)
-        if CNC.inch:
-            return 1.0 / dpi
-        return 25.4 / dpi
-
-    # ----------------------------------------------------------------------
-    # Load SVG file into gcode
-    # ----------------------------------------------------------------------
-    def importSVG(self, filename):
-        svgcode = SVGcode(filename)
-
-        empty = len(self.blocks) == 0
-        if empty:
-            self.addBlockFromString("Header", self.header)
-
-        # FIXME: UI to set SVG samples_per_unit
-        ppi = 96.0  # 96 pixels per inch.
-        scale = self.SVGscale(ppi)
-        samples_per_unit = 200.0
-        for path in svgcode.get_gcode(scale,
-                                      samples_per_unit,
-                                      CNC.digits,
-                                      ppi=ppi):
-            self.addBlockFromString(path["id"], path["path"])
-
-        if empty:
-            self.addBlockFromString("Footer", self.footer)
-        return True
-
-    # ----------------------------------------------------------------------
     # get document margins
     # ----------------------------------------------------------------------
     def getMargins(self):
@@ -1348,179 +1076,6 @@ class GCode:
                     max(maxy, maxy2),
                 )
         return minx, miny, maxx, maxy
-
-    # ----------------------------------------------------------------------
-    # Save in SVG format
-    # ----------------------------------------------------------------------
-    def saveSVG(self, filename):
-        try:
-            svg = open(filename, "w")
-        except Exception:
-            return False
-
-        padding = 10
-        scale = self.SVGscale()
-
-        # Get bounding box of document
-        minx, miny, maxx, maxy = self.getMargins()
-
-        svg.write(
-            "<!-- SVG generated by bCNC: "
-            "https://github.com/vlachoudis/bCNC -->\n"
-        )
-        svg.write(
-            f"<svg viewBox=\"{(minx * scale) - padding} "
-            f"{(-maxy * scale) - padding} "
-            f"{((maxx - minx) * scale) + padding * 2} "
-            f"{((maxy - miny) * scale) + padding * 2}\">\n"
-        )
-
-        def svgLine(scale, px, py, type_="L"):
-            return f"\t{type_} {px * scale} {py * scale}\n"
-
-        def svgArc(scale, gcode, r, ax, ay, bx, by, cx, cy):
-            sphi = math.atan2(ay - yc, ax - xc)
-            ephi = math.atan2(by - yc, bx - xc)
-            arcSweep = ephi - sphi
-            arcSweep = 0 if arcSweep <= math.radians(180) else 1
-            # Arc
-            if gcode == 2:
-                if ephi <= sphi + 1e-10:
-                    ephi += 2.0 * math.pi
-                return "\tA {} {} {} {} {} {} {}\n".format(
-                    r * scale,
-                    r * scale,
-                    0,
-                    arcSweep,
-                    1,
-                    bx * scale,
-                    by * scale,
-                )
-            else:
-                if ephi <= sphi + 1e-10:
-                    ephi += 2.0 * math.pi
-                return "\tA {} {} {} {} {} {} {}\n".format(
-                    r * scale,
-                    r * scale,
-                    0,
-                    arcSweep,
-                    0,
-                    bx * scale,
-                    by * scale,
-                )
-
-        for block in self.blocks:
-
-            name = block.name()
-            color = block.color
-            if color is None:
-                color = "black"
-            width = 2
-            if ":" in name:
-                name = name.split(":")[0]
-            svgpath = ""
-            lastx, lasty = 0, 0
-            firstx, firsty = None, None
-
-            # Write paths
-            for line in block:
-                cmds = CNC.parseLine(line)
-                if cmds is None:
-                    continue
-                self.cnc.motionStart(cmds)
-
-                if self.cnc.gcmd == 0:  # rapid line (move)
-                    svgpath += svgLine(
-                        scale, self.cnc.xval, -self.cnc.yval, "M")
-                else:
-                    lastx, lasty = self.cnc.xval, self.cnc.yval
-                    if firstx is None:
-                        firstx, firsty = self.cnc.x, self.cnc.y
-
-                if self.cnc.gcmd == 1:  # line
-                    svgpath += svgLine(scale, self.cnc.xval, -self.cnc.yval)
-
-                elif self.cnc.gcmd in (2, 3):  # arc
-                    xc, yc = self.cnc.motionCenter()
-
-                    # In case of full circle, we need to split circle
-                    # in two arcs:
-                    midx = self.cnc.x
-                    midy = self.cnc.y
-                    if (
-                        self.cnc.y == self.cnc.yval
-                        and self.cnc.x == self.cnc.xval
-                    ):  # is full circle?
-                        midx = self.cnc.x + (xc - self.cnc.x) * 2
-                        midy = self.cnc.y + (yc - self.cnc.y) * 2
-                        svgpath += svgArc(
-                            scale,
-                            self.cnc.gcmd,
-                            self.cnc.rval,
-                            self.cnc.x,
-                            -self.cnc.y,
-                            midx,
-                            -midy,
-                            xc,
-                            -yc,
-                        )
-                    # Finish arc
-                    svgpath += svgArc(
-                        scale,
-                        self.cnc.gcmd,
-                        self.cnc.rval,
-                        midx,
-                        -midy,
-                        self.cnc.xval,
-                        -self.cnc.yval,
-                        xc,
-                        -yc,
-                    )
-                self.cnc.motionEnd()
-
-            if firstx == lastx and firsty == lasty:
-                svgpath += "\tZ\n"
-
-            if len(svgpath) > 0:
-                for line in block.write_header().splitlines():
-                    svg.write(f"\t<!-- {line} -->\n")
-                svg.write(
-                    f"\t<path d=\"\n{svgpath}\t\" stroke=\"{color}\" "
-                    f"stroke-width=\"{width}\" fill=\"none\" />\n"
-                )
-
-        svg.write("</svg>\n")
-        svg.close()
-        return True
-
-    # ----------------------------------------------------------------------
-    # Import POINTS from entities
-    # ----------------------------------------------------------------------
-    def importEntityPoints(self, pos, entities, name, enable=True, color=None):
-        undoinfo = []
-        i = 0
-        while i < len(entities):
-            if entities[i].type != "POINT":
-                i += 1
-                continue
-
-            block = Block(f"{name} [P]")
-            block.enable = enable
-
-            block.color = entities[i].color()
-            if block.color is None:
-                block.color = color
-
-            x, y = entities[i].start()
-            block.append(f"g0 {self.fmt('x', x, 7)} {self.fmt('y', y, 7)}")
-            block.append(CNC.zenter(self.cnc["surface"]))
-            block.append(CNC.zsafe())
-            undoinfo.append(self.addBlockUndo(pos, block))
-            if pos is not None:
-                pos += 1
-            del entities[i]
-
-        return undoinfo
 
     # ----------------------------------------------------------------------
     # convert a block to path

@@ -13,7 +13,6 @@ import time
 import traceback
 import webbrowser
 from datetime import datetime
-from tkinter import messagebox
 from queue import (
     Empty,
     Queue,
@@ -24,7 +23,7 @@ import Utils
 import rexx
 from CNC import CNC, MODAL_MODES, MSG, PARENPAT, UPDATE, WAIT
 from GCode import GCode
-import gerber
+import fileformats
 
 __author__ = "Vasilis Vlachoudis"
 __email__ = "vvlachoudis@gmail.com"
@@ -163,7 +162,6 @@ class Sender:
     def loadConfig(self):
         self.controllerSet(Utils.getStr("Connection", "controller"))
         Pendant.port = Utils.getInt("Connection", "pendantport", Pendant.port)
-        GCode.LOOP_MERGE = Utils.getBool("File", "dxfloopmerge")
         self.loadHistory()
 
     # ----------------------------------------------------------------------
@@ -324,73 +322,30 @@ class Sender:
     # Load a file into editor
     # ----------------------------------------------------------------------
     def load(self, filename):
-        fn, ext = os.path.splitext(filename)
-        ext = ext.lower()
-        if ext == ".probe":
-            if filename is not None:
-                self.gcode.probe.filename = filename
-                self._saveConfigFile()
-            self.gcode.probe.load(filename)
-        elif ext == ".orient":
-            # save orientation file
-            self.gcode.orient.load(filename)
-        elif ext == ".stl" or ext == ".ply":
-            messagebox.showinfo(
-                _("Open 3D Mesh"),
-                _("Importing of 3D mesh files in .STL and .PLY format is "
-                  "supported by SliceMesh plugin.\n"
-                  "You can find it in CAM->SliceMesh."),
-            )
-
-        elif ext == ".dxf":
+        """Raises FormatError or OSError when filename cannot be loaded"""
+        fmt = fileformats.find(filename)
+        if fmt.target == "gcode" and not fmt.native:
             self.gcode.init()
-            self.gcode.importDXF(filename)
-            self._saveConfigFile(filename)
-        elif ext == ".svg":
-            self.gcode.init()
-            self.gcode.importSVG(filename)
-            self._saveConfigFile(filename)
-        elif ext in gerber.EXTENSIONS:
-            self.gcode.init()
-            try:
-                self.gcode.importGerber(filename)
-            except (ImportError, ValueError) as e:
-                messagebox.showerror(_("Gerber import"), str(e))
-            self._saveConfigFile(filename)
-        else:
-            self.gcode.load(filename)
+        fmt.load(self.gcode, filename)
+        if fmt.target == "gcode":
+            self._saveConfigFile(None if fmt.native else filename)
+        elif fmt.target == "probe":
             self._saveConfigFile()
         Utils.addRecent(filename)
 
     # ----------------------------------------------------------------------
     def save(self, filename):
-        fn, ext = os.path.splitext(filename)
-        ext = ext.lower()
-        if ext == ".probe" or ext == ".xyz":
-            # save probe
-            if not self.gcode.probe.isEmpty():
-                self.gcode.probe.save(filename)
-            if filename is not None:
-                self._saveConfigFile()
-        elif ext == ".orient":
-            # save orientation file
-            self.gcode.orient.save(filename)
-        elif ext == ".stl":
-            # save probe as STL
-            self.gcode.probe.saveAsSTL(filename)
-        elif ext == ".dxf":
-            return self.gcode.saveDXF(filename)
-        elif ext == ".svg":
-            return self.gcode.saveSVG(filename)
-        elif ext == ".txt":
-            # save gcode as txt (only enabled blocks and no bCNC metadata)
-            return self.gcode.saveTXT(filename)
-        else:
+        fmt = fileformats.find(filename, "save")
+        if fmt.native:
             if filename is not None:
                 self.gcode.filename = filename
                 self._saveConfigFile()
             Utils.addRecent(self.gcode.filename)
-            return self.gcode.save()
+            return fmt.save(self.gcode, self.gcode.filename)
+        result = fmt.save(self.gcode, filename)
+        if fmt.target == "probe":
+            self._saveConfigFile()
+        return result
 
     # ----------------------------------------------------------------------
     def saveAll(self, event=None):

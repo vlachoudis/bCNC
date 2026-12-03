@@ -90,7 +90,11 @@ This is basic example of how to compile bCNC to .exe file.
 Go to the directory where is your bCNC installed and do the following:
 
     pip install pyinstaller
-    pyinstaller --onefile --distpath . --hidden-import tkinter --paths lib;plugins;controllers --icon bCNC.ico --name bCNC __main__.py
+    set PYTHONPATH=.
+    pyinstaller --onefile --distpath . --hidden-import tkinter --collect-submodules fileformats --paths .;lib;plugins;controllers --icon bCNC.ico --name bCNC __main__.py
+
+`fileformats` is found when bCNC runs, so PyInstaller has to be told to
+collect it; `PYTHONPATH=.` lets it import the package to list its modules.
 
 This will take a minute or two. But in the end it should create `bCNC.exe`.
 Also note that there is `make-exe.bat` file which will do just that for you.

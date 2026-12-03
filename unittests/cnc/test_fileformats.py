@@ -1,0 +1,262 @@
+import os
+import shutil
+import sys
+import tempfile
+import unittest
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+import pathfix  # noqa: F401,E402
+
+import fileformats  # noqa: E402
+from bmath import Vector  # noqa: E402
+from bpath import Path, Segment  # noqa: E402
+from CNC import CNC  # noqa: E402
+from GCode import GCode  # noqa: E402
+
+
+def formatOf(fmt):
+    return type(fmt).__name__[:-len("Format")]
+
+
+# The open/save dispatch bCNC had before the fileformats package
+class TestDispatch(unittest.TestCase):
+    def test_load(self):
+        expected = {
+            "a.ngc": "GCode", "a.NC": "GCode", "a.tap": "GCode",
+            "a.gcode": "GCode", "a.cnc": "GCode", "a.unknown": "GCode",
+            "noext": "GCode", "a.txt": "Clean",
+            "a.dxf": "Dxf", "a.DXF": "Dxf", "a.svg": "Svg",
+            "a.gtl": "Gerber", "a.gbr": "Gerber", "a.gm1": "Gerber",
+            "a.probe": "Probe", "a.orient": "Orient",
+            "a.stl": "Stl", "a.ply": "Stl",
+        }
+        for name, module in expected.items():
+            with self.subTest(name=name):
+                self.assertEqual(formatOf(fileformats.find(name)), module)
+
+    def test_save(self):
+        expected = {
+            "a.ngc": "GCode", "a.unknown": "GCode", "a.txt": "Clean",
+            "a.dxf": "Dxf", "a.svg": "Svg", "a.probe": "Probe",
+            "a.xyz": "Probe", "a.orient": "Orient", "a.stl": "Stl",
+            # cannot be saved, written as G-code as before
+            "a.gtl": "GCode", "a.ply": "GCode",
+        }
+        for name, module in expected.items():
+            with self.subTest(name=name):
+                self.assertEqual(formatOf(fileformats.find(name, "save")), module)
+
+    def test_native(self):
+        self.assertTrue(fileformats.find("a.ngc").native)
+        self.assertFalse(fileformats.find("a.dxf").native)
+
+    def test_filetypes(self):
+        def patterns(mode):
+            rows = fileformats.filetypes(mode)
+            self.assertEqual(rows[-1][1], "*")
+            return set(rows[0][1])
+
+        load, save, imp = (patterns(m) for m in ("load", "save", "import"))
+        self.assertTrue({"*.ngc", "*.dxf", "*.svg", "*.gtl", "*.probe",
+                         "*.orient", "*.stl"} <= load)
+        self.assertNotIn("*.xyz", load)
+        self.assertTrue({"*.ngc", "*.txt", "*.dxf", "*.svg", "*.probe",
+                         "*.xyz", "*.orient", "*.stl"} <= save)
+        self.assertNotIn("*.gtl", save)
+        self.assertTrue({"*.ngc", "*.dxf", "*.svg", "*.gtl"} <= imp)
+        self.assertFalse({"*.probe", "*.orient", "*.stl"} & imp)
+
+    def test_every_module_registers(self):
+        pkg = os.path.dirname(fileformats.__file__)
+        modules = {f[:-3] for f in os.listdir(pkg)
+                   if f.endswith(".py") and not f.startswith("_")}
+        self.assertEqual({type(f).__module__.split(".")[-1]
+                          for f in fileformats.formats()}, modules)
+
+
+class TestDiscovery(unittest.TestCase):
+    def setUp(self):
+        self.dir = tempfile.mkdtemp()
+        self.path = list(fileformats.__path__)
+        self.formats = list(fileformats.formats())
+
+    def tearDown(self):
+        fileformats.__path__[:] = self.path
+        fileformats._formats[:] = self.formats
+        sys.modules.pop("fileformats.zzdropin", None)
+        shutil.rmtree(self.dir)
+
+    def test_dropped_in_module(self):
+        with open(os.path.join(self.dir, "zzdropin.py"), "w") as f:
+            f.write(
+                "from fileformats import FileFormat\n"
+                "class Zz(FileFormat):\n"
+                "    name = 'ZZ'\n"
+                "    extensions = ('.zz',)\n"
+                "    def load(self, gcode, filename):\n"
+                "        gcode.addBlockFromString('zz', 'g0 x1')\n"
+            )
+        with open(os.path.join(self.dir, "_private.py"), "w") as f:
+            f.write("raise AssertionError('must not be imported')\n")
+        with open(os.path.join(self.dir, "broken.py"), "w") as f:
+            f.write("import no_such_module_anywhere\n")
+        fileformats.__path__.append(self.dir)
+        fileformats._formats.clear()
+        with open(os.devnull, "w") as null:
+            stderr, sys.stderr = sys.stderr, null
+            try:
+                fmt = fileformats.find("a.zz")
+            finally:
+                sys.stderr = stderr
+        self.assertEqual(fmt.name, "ZZ")
+        self.assertIn(("ZZ", ("*.zz",)), fileformats.filetypes("import"))
+        self.assertNotIn("ZZ", [n for n, p in fileformats.filetypes("save")])
+
+
+class TestFormats(unittest.TestCase):
+    def setUp(self):
+        self.saved = CNC.inch
+        CNC.inch = False
+        self.dir = tempfile.TemporaryDirectory()
+
+    def tearDown(self):
+        CNC.inch = self.saved
+        self.dir.cleanup()
+
+    def file(self, name):
+        return os.path.join(self.dir.name, name)
+
+    def square(self):
+        path = Path("square")
+        pts = [(0, 0), (40, 0), (40, 20), (0, 20), (0, 0)]
+        for a, b in zip(pts, pts[1:]):
+            path.append(Segment(Segment.LINE, Vector(*a), Vector(*b)))
+        gcode = GCode()
+        gcode.importPath(None, path)
+        return gcode
+
+    def roundtrip(self, ext):
+        gcode = self.square()
+        filename = self.file("square" + ext)
+        fmt = fileformats.find(filename, "save")
+        self.assertTrue(fmt.save(gcode, filename))
+        back = GCode()
+        back.header, back.footer = "G21", "M2"
+        fileformats.find(filename).load(back, filename)
+        names = [b.name() for b in back.blocks]
+        self.assertEqual(names[0], "Header")
+        self.assertEqual(names[-1], "Footer")
+        return back
+
+    def bbox(self, gcode):
+        boxes = [p.bbox() for i in range(len(gcode.blocks))
+                 for p in gcode.toPath(i)]
+        return (min(b[0] for b in boxes), min(b[1] for b in boxes),
+                max(b[2] for b in boxes), max(b[3] for b in boxes))
+
+    def assertBox(self, box, expected):
+        for got, want in zip(box, expected):
+            self.assertAlmostEqual(got, want, places=3)
+
+    def test_dxf_roundtrip(self):
+        back = self.roundtrip(".dxf")
+        self.assertBox(self.bbox(back), (0, 0, 40, 20))
+        self.assertEqual(back.filename, "")
+
+    def test_svg_roundtrip(self):
+        back = self.roundtrip(".svg")
+        self.assertTrue(self.bbox(back))
+
+    @unittest.expectedFailure
+    def test_svg_roundtrip_size(self):
+        # The SVG export multiplies by the px to mm factor instead of
+        # dividing, a 40 mm square is saved 10.58 px wide
+        back = self.roundtrip(".svg")
+        xmin, ymin, xmax, ymax = self.bbox(back)
+        self.assertAlmostEqual(xmax - xmin, 40, places=2)
+        self.assertAlmostEqual(ymax - ymin, 20, places=2)
+
+    def test_import_keeps_existing_blocks(self):
+        filename = self.file("square.dxf")
+        fileformats.find(filename, "save").save(self.square(), filename)
+        gcode = self.square()
+        gcode.header, gcode.footer = "G21", "M2"
+        count = len(gcode.blocks)
+        fileformats.find(filename).load(gcode, filename)
+        names = [b.name() for b in gcode.blocks]
+        self.assertGreater(len(names), count)
+        self.assertNotIn("Header", names)
+
+    def test_dxf_missing_file(self):
+        with self.assertRaises(OSError):
+            fileformats.find("missing.dxf").load(
+                GCode(), self.file("missing.dxf"))
+
+    def test_txt(self):
+        gcode = self.square()
+        gcode.blocks[0].enable = False
+        gcode.addBlockFromString("on", "(comment)\ng1 x1 y2")
+        filename = self.file("clean.txt")
+        self.assertTrue(fileformats.find(filename, "save").save(gcode, filename))
+        with open(filename) as f:
+            self.assertEqual(f.read(), "G1 X1 Y2\n")
+
+    def test_ngc(self):
+        gcode = self.square()
+        filename = self.file("square.ngc")
+        self.assertTrue(fileformats.find(filename, "save").save(gcode, filename))
+        back = GCode()
+        fileformats.find(filename).load(back, filename)
+        self.assertEqual(back.filename, filename)
+        self.assertEqual([list(b) for b in back.blocks],
+                         [list(b) for b in gcode.blocks])
+
+    def test_probe_stl_xyz(self):
+        gcode = GCode()
+        empty = self.file("empty.probe")
+        self.assertFalse(fileformats.find(empty, "save").save(gcode, empty))
+        self.assertFalse(os.path.exists(empty))
+        empty = self.file("empty.stl")
+        self.assertFalse(fileformats.find(empty, "save").save(gcode, empty))
+        self.assertFalse(os.path.exists(empty))
+
+        probe = gcode.probe
+        probe.xn = probe.yn = 3
+        probe.makeMatrix()
+        probe.xstep()
+        probe.ystep()
+        probe.matrix[1][1] = -0.5
+        name = self.file("map.probe")
+        self.assertTrue(fileformats.find(name, "save").save(gcode, name))
+        back = GCode()
+        fileformats.find(name).load(back, name)
+        self.assertEqual(back.probe.matrix, probe.matrix)
+
+        stl = self.file("map.stl")
+        self.assertTrue(fileformats.find(stl, "save").save(gcode, stl))
+        # binary STL: 80 byte header, count, 2 triangles a face, 4 faces
+        self.assertEqual(os.path.getsize(stl), 84 + 50 * 2 * 4)
+        self.assertEqual(probe.filename, name)
+
+        xyz = self.file("map.xyz")
+        self.assertTrue(fileformats.find(xyz, "save").save(gcode, xyz))
+        with open(xyz) as f:
+            self.assertEqual(len(f.read().split()), 3 * 9)
+
+    def test_stl_load_refused(self):
+        with self.assertRaises(fileformats.FormatError):
+            fileformats.find("mesh.ply").load(GCode(), "mesh.ply")
+
+    def test_orient(self):
+        gcode = GCode()
+        gcode.orient.add(0, 0, 1, 1)
+        gcode.orient.add(10, 0, 11, 1)
+        name = self.file("m.orient")
+        self.assertTrue(fileformats.find(name, "save").save(gcode, name))
+        back = GCode()
+        fileformats.find(name).load(back, name)
+        self.assertEqual(back.orient.markers, gcode.orient.markers)
+
+
+if __name__ == "__main__":
+    unittest.main()
