@@ -66,7 +66,11 @@ class CNCListbox(Listbox):
         self._items = []  # each listbox lien which item (bid,lid) shows
         self.app = app
         self.gcode = app.gcode
-        self.font = tkfont.nametofont(self.cget("font"))
+        try:
+            self.font = tkfont.nametofont(self.cget("font"))
+        except TclError:
+            # Not a named font, e.g. an XLFD font from the X resources
+            self.font = tkfont.Font(font=self.cget("font"))
         self._ystart = 0
         self._double = False  # double clicked handled
         self._hadfocus = False
