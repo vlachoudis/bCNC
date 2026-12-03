@@ -183,7 +183,7 @@ MOUSE_CURSOR = {
 # Each flag is represented by a bit in that value. It can store up to 24 tags (24 representative bits in an integer float32)
 FLAG_SELECTED = 0b1
 FLAG_ENABLED = 0b10
-#FLAG_XXX = 0b100
+FLAG_RAPID = 0b100  # G0 motion: shown or hidden apart from cutting paths
 #FLAG_XXX = 0b1000
 
 openglFolder = f"{Utils.prgpath}{os.sep}opengl{os.sep}v120{os.sep}"
@@ -1886,8 +1886,17 @@ class CNCCanvas(GLCanvas):
         outside = numpy.any((p == 0) & (q < 0), axis=1)
         return (numpy.max(u1, axis=1) <= numpy.min(u2, axis=1)) & ~outside
 
-    @staticmethod
-    def _ids_where(lines, mask):
+    def _shownLines(self, lines):
+        """Mask of the lines drawn on screen. Hidden paths and rapids stay
+        in the buffer (the simulator mills them), but can't be picked."""
+        flags = lines.reshape((-1, 16))[:, 7].astype(int)
+        if lines is not self.pathVertices:
+            return numpy.ones(len(flags), dtype=bool)
+        rapid = (flags & FLAG_RAPID) != 0
+        return numpy.where(rapid, bool(self.draw_rapid), bool(self.draw_paths))
+
+    def _ids_where(self, lines, mask):
+        mask = mask & self._shownLines(lines)
         return numpy.unique(lines.reshape((-1, 16))[:, 0][mask]).tolist()
 
     def _items_from_ids(self, ids):
@@ -1928,7 +1937,7 @@ class CNCCanvas(GLCanvas):
 
         # First hit in the rect (not necessarily geometrically closest)
         if returnIndex:
-            return numpy.flatnonzero(hit).tolist()[:1]
+            return numpy.flatnonzero(hit & self._shownLines(lines)).tolist()[:1]
         return self._ids_where(lines, hit)[:1]
 
     # ----------------------------------------------------------------------
@@ -3233,6 +3242,8 @@ class CNCCanvas(GLCanvas):
         glBindBuffer(GL_ARRAY_BUFFER, 0)
     
     def drawPaths(self, vbo, lineWidth):
+        if not (self.draw_paths or self.draw_rapid):
+            return
 
         glEnable(GL_DEPTH_TEST)
         glUseProgram(self.toolPathProgram)
@@ -3277,6 +3288,9 @@ class CNCCanvas(GLCanvas):
         
         lastProcessedPath_loc = glGetUniformLocation(program=self.toolPathProgram, name="lastProcessedPath")
         glUniform1f(lastProcessedPath_loc, self.app.lastProcessedPath)
+
+        glUniform1f(glGetUniformLocation(self.toolPathProgram, "showPaths"), 1.0 if self.draw_paths else 0.0)
+        glUniform1f(glGetUniformLocation(self.toolPathProgram, "showRapids"), 1.0 if self.draw_rapid else 0.0)
 
         glLineWidth(lineWidth)
         size = glGetBufferParameteriv(GL_ARRAY_BUFFER, GL_BUFFER_SIZE) // 4
@@ -3980,16 +3994,12 @@ class CNCCanvas(GLCanvas):
     def createPaths(self):
         self.pathDict = {}
 
-        if not self.draw_paths:
-            for block in self.gcode.blocks:
-                block.resetPath()
-            return
-
+        # Paths and rapids are always built, the simulator mills them even
+        # when hidden: draw_paths and draw_rapid only hide them in drawPaths()
         try:
             n = 1
             startTime = before = time.time()
             self.cnc.resetAllMargins()
-            drawG = self.draw_rapid or self.draw_paths or self.draw_margin
             for i, block in enumerate(self.gcode.blocks):
                 start = True  # start location found
                 block.resetPath()
@@ -4020,7 +4030,7 @@ class CNCCanvas(GLCanvas):
                         )
                         sys.stderr.write(_("     line: {}\n").format(line))
                         cmd = None
-                    if cmd is None or not drawG:
+                    if cmd is None:
                         block.addPath(None)
                     else:
                         path = self.drawPath(block, cmd)
@@ -4052,7 +4062,7 @@ class CNCCanvas(GLCanvas):
             if block.enable:
                 flags |= FLAG_ENABLED
 
-                if self.cnc.gcmd == 0 and self.draw_rapid:
+                if self.cnc.gcmd == 0:
                     xyz[0] = self._last
                 self._last = xyz[-1]
 
@@ -4067,18 +4077,17 @@ class CNCCanvas(GLCanvas):
                 fill = ENABLE_COLOR
 
             if self.cnc.gcmd == 0:
-                if self.draw_rapid:
-                    if RAPID_COLOR != "":
-                        fill = RAPID_COLOR
+                if RAPID_COLOR != "":
+                    fill = RAPID_COLOR
 
-                    return self.create_line(
-                        self.pathDict,
-                        xyz,
-                        self.rgb8(fill),
-                        0.6,
-                        flags)
-                
-            elif self.draw_paths:
+                return self.create_line(
+                    self.pathDict,
+                    xyz,
+                    self.rgb8(fill),
+                    0.6,
+                    flags | FLAG_RAPID)
+
+            else:
                 return self.create_line(
                     self.pathDict,
                     xyz,
@@ -4852,7 +4861,7 @@ class CanvasFrame(Frame):
             image=Utils.icons["endmill"],
             indicatoron=False,
             variable=self.draw_paths,
-            command=self.toggleDrawFlag,
+            command=self.togglePathFlag,
         )
         tkExtra.Balloon.set(b, _("Toggle display of paths (G1,G2,G3)"))
         b.pack(side=LEFT)
@@ -4862,7 +4871,7 @@ class CanvasFrame(Frame):
             image=Utils.icons["rapid"],
             indicatoron=False,
             variable=self.draw_rapid,
-            command=self.toggleDrawFlag,
+            command=self.togglePathFlag,
         )
         tkExtra.Balloon.set(b, _("Toggle display of rapid motion (G0)"))
         b.pack(side=LEFT)
@@ -5024,6 +5033,14 @@ class CanvasFrame(Frame):
         self.canvas.draw_rapid = self.draw_rapid.get()
         self.canvas.draw_workarea = self.draw_workarea.get()
         self.event_generate("<<ViewChange>>")
+
+    # ----------------------------------------------------------------------
+    def togglePathFlag(self):
+        """Paths and rapids are always loaded (the simulator mills them):
+        showing or hiding them is only a redraw, no rebuild."""
+        self.canvas.draw_paths = self.draw_paths.get()
+        self.canvas.draw_rapid = self.draw_rapid.get()
+        self.canvas.queueDraw()
 
     # ----------------------------------------------------------------------
     def drawAxes(self, value=None):
