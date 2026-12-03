@@ -1029,13 +1029,9 @@ class Tools:
             btn.config(state=DISABLED)
         for name in tool.buttons:
             self.buttons[name].config(state=NORMAL)
-        self.buttons["exe"].config(text=self.active.get())
-
-        # Update execute button with plugin icon if available
-        icon = self.tools[self.active.get().upper()].icon
-        if icon is None:
-            icon = "gear"
-        self.buttons["exe"].config(image=Utils.icons[icon])
+        # Execute button shows the (translated) name and icon of the tool
+        self.buttons["exe"].config(text=_(tool.name),
+                                   image=Utils.icons[tool.icon or "gear"])
 
 
 # =============================================================================
