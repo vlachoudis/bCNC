@@ -7,6 +7,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 import pathfix
 
 import GRBL1
+import Utils
 from CNC import CNC
 from mocks import MockSender
 
@@ -137,3 +138,13 @@ class TestGRBL1(unittest.TestCase):
     def test_jog(self):
         self.controller.jog("X10")
         self.assertEqual(self.sender.written, ["$J=G91 X10 F100000"])
+
+    def test_jog_rate(self):
+        # Jog feed rate from the configuration (#1491)
+        Utils.addSection("Control")
+        Utils.config.set("Control", "jograte", "1500.5")
+        try:
+            self.controller.jog("Y-1")
+        finally:
+            Utils.config.remove_option("Control", "jograte")
+        self.assertEqual(self.sender.written, ["$J=G91 Y-1 F1500.5"])

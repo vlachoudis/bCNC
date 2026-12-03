@@ -3,6 +3,7 @@
 from _GenericController import SPLITPAT
 from _GenericGRBL import _GenericGRBL
 from CNC import CNC
+import Utils
 
 OV_FEED_100 = chr(0x90)  # Extended override commands
 OV_FEED_i10 = chr(0x91)
@@ -33,8 +34,9 @@ class Controller(_GenericGRBL):
         self.master = master
 
     def jog(self, direction):
-        self.master.sendGCode(f"$J=G91 {direction} F100000")
-        # XXX is F100000 correct?
+        # GRBL limits the feed to the max rate of each axis
+        feed = Utils.getFloat("Control", "jograte", 100000)
+        self.master.sendGCode(f"$J=G91 {direction} {CNC.fmt('F', feed)}")
 
     def overrideSet(self):
         CNC.vars["_OvChanged"] = False  # Temporary
