@@ -283,5 +283,86 @@ class TestFormats(unittest.TestCase):
         self.assertEqual(back.orient.markers, gcode.orient.markers)
 
 
+class TestConvert(unittest.TestCase):
+    def setUp(self):
+        self.dir = tempfile.TemporaryDirectory()
+
+    def tearDown(self):
+        self.dir.cleanup()
+
+    def file(self, name, text=None):
+        filename = os.path.join(self.dir.name, name)
+        if text is not None:
+            with open(filename, "w") as f:
+                f.write(text)
+        return filename
+
+    def doc(self):
+        gcode = GCode()
+        gcode.header, gcode.footer = "G21", "M2"
+        return gcode
+
+    def names(self, filename):
+        back = GCode()
+        back.load(filename)
+        return [b.name() for b in back.blocks]
+
+    def test_imports_before_footer(self):
+        first = self.file("first.ngc",
+                          "(Block-name: Header)\nG21\n"
+                          "(Block-name: cut)\ng1 x1\n"
+                          "(Block-name: Footer)\nM2\n")
+        second = self.file("second.ngc", "(Block-name: more)\ng1 x2\n")
+        dxf = self.file("third.dxf")
+        square = GCode()
+        square.addBlockFromString("drawn", "g0 x0 y0\ng1 x5\ng1 y5")
+        fileformats.find(dxf, "save").save(square, dxf)
+        out = self.file("out.ngc")
+        fileformats.convert(self.doc(), [first, second, dxf], out)
+        names = self.names(out)
+        self.assertEqual(names[:3], ["Header", "cut", "more"])
+        self.assertEqual(names[-1], "Footer")
+        self.assertIn("drawn", names)
+
+    def test_drawing_gets_header_and_footer(self):
+        dxf = self.file("in.dxf")
+        square = GCode()
+        square.addBlockFromString("drawn", "g0 x0 y0\ng1 x5\ng1 y5")
+        fileformats.find(dxf, "save").save(square, dxf)
+        out = self.file("out.ngc")
+        fileformats.convert(self.doc(), [dxf, dxf], out)
+        names = self.names(out)
+        self.assertEqual((names[0], names[-1]), ("Header", "Footer"))
+        self.assertEqual(names.count("drawn"), 2)
+
+    def test_refused_before_anything_is_written(self):
+        dxf = self.file("in.dxf", "")
+        probe = self.file("map.probe", "0 1 2\n0 1 2\n-1 1 100\n" +
+                          "".join(f"{x} {y} 0\n" for y in (0, 1)
+                                  for x in (0, 1)))
+        for inputs, output in (([dxf], "out.probe"),  # G-code to probe
+                               ([probe, dxf], "out.stl")):  # no imports
+            with self.subTest(output=output):
+                with self.assertRaises(fileformats.FormatError):
+                    fileformats.convert(self.doc(), inputs, self.file(output))
+                self.assertFalse(os.path.exists(self.file(output)))
+
+    def test_probe_to_stl(self):
+        probe = self.file("map.probe", "0 1 2\n0 1 2\n-1 1 100\n" +
+                          "".join(f"{x} {y} 0\n" for y in (0, 1)
+                                  for x in (0, 1)))
+        out = self.file("map.stl")
+        fileformats.convert(self.doc(), [probe], out)
+        self.assertEqual(os.path.getsize(out), 84 + 50 * 2)
+
+    def test_broken_probe(self):
+        for text in ("0 1 2\n0 1 2\n-1 1 100\n", "not a probe\n"):
+            with self.subTest(text=text):
+                with self.assertRaises(fileformats.FormatError):
+                    fileformats.convert(self.doc(),
+                                        [self.file("bad.probe", text)],
+                                        self.file("out.stl"))
+
+
 if __name__ == "__main__":
     unittest.main()

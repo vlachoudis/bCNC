@@ -22,6 +22,9 @@ def usage(rc):
     wrt("Usage: [options] [filename...]\n\n")
     wrt("Options:\n")
     wrt("\t-b # | --baud #\t\tSet the baud rate\n")
+    wrt("\t-c | --convert IN... OUT\tConvert files without the GUI: open IN,\n"
+        "\t\t\t\timport the other INs, save OUT, all in the\n"
+        "\t\t\t\tformats their extensions name\n")
     wrt("\t-d\t\t\tEnable developer features\n")
     wrt("\t-D\t\t\tDisable developer features\n")
     wrt("\t-f | --fullscreen\tEnable fullscreen mode\n")
@@ -38,6 +41,33 @@ def usage(rc):
     wrt("\t--run\t\t\tDirectly run the file once loaded\n")
     wrt("\n")
     sys.exit(rc)
+
+
+# -----------------------------------------------------------------------------
+def convert(paths):
+    """bCNC --convert IN... OUT, no GUI. Units, digits, header and footer
+    come from the ini; Z heights and feeds of imported drawings are the
+    defaults, to be redone by the CAM tools; no Gerber isolation.
+    Return the exit status."""
+    import Utils
+    import fileformats
+    from CNC import CNC
+    from GCode import GCode
+
+    if len(paths) < 2:
+        usage(1)
+    Utils.loadConfiguration()
+    CNC.loadConfig(Utils.config)
+    CNC.vars["diameter"] = 0.0  # isolation is CAM, needs a chosen end mill
+    gcode = GCode()
+    gcode.header = getattr(CNC, "header", "")
+    gcode.footer = getattr(CNC, "footer", "")
+    try:
+        fileformats.convert(gcode, paths[:-1], paths[-1])
+    except (fileformats.FormatError, OSError) as e:
+        sys.stderr.write(f"bCNC: {e}\n")
+        return 1
+    return 0
 
 
 # -----------------------------------------------------------------------------
@@ -59,23 +89,16 @@ def main():
 
 # -----------------------------------------------------------------------------
 def _main():
-    import bmain
-    import tkExtra
     import Utils
-    import Updates
     from CNC import CNC
-    try:
-        import serial
-    except ImportError:
-        serial = None
-        print("testing mode, could not import serial")
 
     # Parse arguments
     try:
         optlist, args = getopt.getopt(
             sys.argv[1:],
-            "?b:dDfhi:g:rlpPSs:",
+            "?b:cdDfhi:g:rlpPSs:",
             [
+                "convert",
                 "help",
                 "ini=",
                 "fullscreen",
@@ -92,6 +115,7 @@ def _main():
 
     recent = None
     run = False
+    conv = False
     fullscreen = False
     for opt, val in optlist:
         if opt in ("-h", "-?", "--help"):
@@ -165,6 +189,21 @@ def _main():
 
         elif opt == "--run":
             run = True
+
+        elif opt in ("-c", "--convert"):
+            conv = True
+
+    if conv:
+        sys.exit(convert(args))
+
+    import bmain
+    import tkExtra
+    import Updates
+    try:
+        import serial
+    except ImportError:
+        serial = None
+        print("testing mode, could not import serial")
 
     application = bmain.Application(className=Utils.__prg__)
 

@@ -71,6 +71,26 @@ def filetypes(mode="load"):
     return [(_("All accepted"), accepted)] + rows + [(_("All"), "*")]
 
 
+def convert(gcode, inputs, output):
+    """Open inputs[0] in gcode, import the other inputs before its Footer,
+    save output. gcode holds the settings (header, footer...).
+    Raises FormatError or OSError."""
+    fmt, save = find(inputs[0]), find(output, "save")
+    if save.target != fmt.target:
+        raise FormatError(f"{fmt.name} cannot be saved as {save.name}")
+    if fmt.target != "gcode" and len(inputs) > 1:
+        raise FormatError(f"{fmt.name} files cannot import others")
+    fmt.load(gcode, inputs[0])
+    for filename in inputs[1:]:
+        part = type(gcode)()  # as File > Import: no Header/Footer of its own
+        find(filename, "import").load(part, filename)
+        footer = bool(gcode.blocks) and gcode.blocks[-1].name() == "Footer"
+        pos = len(gcode.blocks) - footer
+        gcode.blocks[pos:pos] = part.blocks
+    if save.save(gcode, output) is False:
+        raise FormatError(f"{output}: nothing saved")
+
+
 @contextlib.contextmanager
 def framed(gcode):
     """Add a Header and a Footer around the blocks added in an empty gcode."""

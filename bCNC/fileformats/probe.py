@@ -12,7 +12,10 @@ class ProbeFormat(FileFormat):
     priority = 50
 
     def load(self, gcode, filename):
-        gcode.probe.load(filename)
+        try:
+            gcode.probe.load(filename)
+        except (AssertionError, ValueError, TypeError) as e:
+            raise FormatError(f"{filename}: not a probe map ({e})") from e
 
     def save(self, gcode, filename):
         if gcode.probe.isEmpty():

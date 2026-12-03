@@ -11,7 +11,8 @@ class GCodeFormat(FileFormat):
     priority = 0
 
     def load(self, gcode, filename):
-        gcode.load(filename)
+        if not gcode.load(filename):
+            raise OSError(f"{filename}: cannot be read")
 
     def save(self, gcode, filename):
         return gcode.save(filename)

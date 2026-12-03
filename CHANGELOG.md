@@ -7,6 +7,7 @@ There are too much commits, so i've created this brief overview of new features 
   - Gerber file import directly from KiCAD (also pre-generates isolation outline, so select correct endmill before importing!) #1264
   - Upgrade bCNC with one click in the Updates dialog when it was installed with pip #1130
   - Czech, Polish and Ukrainian translations, big update of the other translations
+  - Convert files without the GUI: `bCNC --convert in.dxf out.ngc` (DXF, SVG, Gerber, G-code...)
 - Improvements:
   - Offset plugin pockets much better: passes are linked by direct cuts instead of retracts, no uncut material left between passes, arcs are kept
 - Bug fixes:

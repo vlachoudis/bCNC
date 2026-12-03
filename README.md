@@ -125,10 +125,23 @@ installation directory.
 
 *PLEASE DO NOT CHANGE THIS FILE, IT'S GOING TO BE OVERWRITTEN ON EACH UPGRADE OF BCNC*
 
+# Command line conversion
+`bCNC --convert IN... OUT` converts files without starting the GUI:
+the first input is opened, the others are imported before its footer, and the
+result is saved, each in the format its extension names. Units, header
+and footer come from your configuration. Z heights and feeds of imported
+drawings are defaults for the CAM tools to redo, and Gerber copper gets no
+isolation path, as that needs a chosen end mill.
+
+    bCNC --convert drawing.dxf drawing.ngc
+    bCNC --convert board-Edge_Cuts.gm1 board-F_Cu.gtl board.ngc
+    bCNC -i other.ini --convert part.svg part.ngc
+
 # Features:
 - simple and intuitive interface for small screens
 - 3-axis and 6-axis GUI modes
 - import/export **g-code**, **dxf**, **svg** and **gerber** files
+- converting files from the command line, without the GUI
 - 3D mesh slicing **stl** and **ply** files
 - fast g-code sender (works nicely on RPi and old hardware)
 - workspace configuration (G54..G59 commands)

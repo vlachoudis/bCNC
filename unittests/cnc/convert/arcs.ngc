@@ -1,0 +1,34 @@
+(Block-name: Header)
+(Block-expand: 0)
+(Block-enable: 1)
+G21
+(Block-name: square)
+(Block-expand: 0)
+(Block-enable: 1)
+g0 x0 y0
+g1 z-1
+g1 x40 y0
+g1 x40 y20
+g1 x0 y20
+g1 x0 y0
+g0 z3
+(Block-name: arcs)
+(Block-expand: 0)
+(Block-enable: 1)
+g0 x60 y10
+g1 z-1
+g2 x50 y20 i-10 j0
+g3 x60 y10 i0 j-10
+g0 x90 y10
+g3 x90 y10 i-5 j0
+g0 z3
+(Block-name: disabled)
+(Block-expand: 0)
+(Block-enable: 0)
+g0 x0 y40
+g1 z-1
+g1 x10 y40
+(Block-name: Footer)
+(Block-expand: 0)
+(Block-enable: 1)
+M2

@@ -1,0 +1,106 @@
+(Block-name: Header)
+(Block-expand: 0)
+(Block-enable: 1)
+M3 S12000
+G4 P3
+G0 Z10
+(Block-name: outline)
+(Block-expand: 0)
+(Block-enable: 1)
+(Block-color: #000000)
+g0 z3
+g0 x0 y0
+g0 z0
+(entered)
+g1 x0 y30 z0 f1000
+g1 x40 y30 z0
+g2 x50 y20 i0 j-10 z0 
+g1 x50 y0 z0
+g1 x0 y0 z0
+(exiting)
+g0 z3
+(Block-name: holes [P])
+(Block-expand: 0)
+(Block-enable: 1)
+(Block-color: #000000)
+g0 x45 y5
+g1 z0 f500
+g0 z3
+(Block-name: holes [P])
+(Block-expand: 0)
+(Block-enable: 1)
+(Block-color: #000000)
+g0 x5 y25
+g1 z0 f500
+g0 z3
+(Block-name: holes)
+(Block-expand: 0)
+(Block-enable: 1)
+(Block-color: #000000)
+g0 z3
+g0 x25 y5
+g0 z0
+(entered)
+g1 x25 y15 z0 f1000
+g1 x35 y15 z0
+g2 x35 y5 i-3.75 j-5 z0 
+g1 x25 y5 z0
+(exiting)
+g0 z3
+(Block-name: holes)
+(Block-expand: 0)
+(Block-enable: 1)
+(Block-color: #000000)
+g0 z3
+g0 x14 y10
+g0 z0
+(entered)
+g2 x14 y10 i-4 j0 z0  f1000
+(exiting)
+g0 z3
+(Block-name: frozen)
+(Block-expand: 0)
+(Block-enable: 0)
+(Block-color: #000000)
+(Block-X: g0 z3)
+(Block-X: g0 x0 y40)
+(Block-X: g0 z0)
+(Block-X: [entered])
+(Block-X: g1 x1.466886 y41.314155 z0 f1000)
+(Block-X: g1 x2.962975 y42.365479 z0)
+(Block-X: g1 x4.486254 y43.172099 z0)
+(Block-X: g1 x6.034708 y43.75214 z0)
+(Block-X: g1 x7.606324 y44.123729 z0)
+(Block-X: g1 x9.199087 y44.304991 z0)
+(Block-X: g1 x10.810983 y44.314055 z0)
+(Block-X: g1 x12.439999 y44.169044 z0)
+(Block-X: g1 x14.084119 y43.888087 z0)
+(Block-X: g1 x15.741331 y43.489309 z0)
+(Block-X: g1 x17.40962 y42.990836 z0)
+(Block-X: g1 x19.086973 y42.410795 z0)
+(Block-X: g1 x20.771374 y41.767312 z0)
+(Block-X: g1 x22.46081 y41.078514 z0)
+(Block-X: g1 x24.153268 y40.362526 z0)
+(Block-X: g1 x25.846732 y39.637474 z0)
+(Block-X: g1 x27.53919 y38.921486 z0)
+(Block-X: g1 x29.228626 y38.232688 z0)
+(Block-X: g1 x30.913027 y37.589205 z0)
+(Block-X: g1 x32.59038 y37.009164 z0)
+(Block-X: g1 x34.258669 y36.510691 z0)
+(Block-X: g1 x35.915881 y36.111913 z0)
+(Block-X: g1 x37.560001 y35.830956 z0)
+(Block-X: g1 x39.189017 y35.685945 z0)
+(Block-X: g1 x40.800913 y35.695009 z0)
+(Block-X: g1 x42.393676 y35.876271 z0)
+(Block-X: g1 x43.965291 y36.24786 z0)
+(Block-X: g1 x45.513746 y36.827901 z0)
+(Block-X: g1 x47.037025 y37.634521 z0)
+(Block-X: g1 x48.533114 y38.685845 z0)
+(Block-X: g1 x50 y40 z0)
+(Block-X: [exiting])
+(Block-X: g0 z3)
+(Block-name: Footer)
+(Block-expand: 0)
+(Block-enable: 1)
+G0 Z10
+M5
