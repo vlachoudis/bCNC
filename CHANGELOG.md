@@ -8,6 +8,7 @@ There are too much commits, so i've created this brief overview of new features 
   - Imported Excellon drill holes can be drilled by Drill plugin too (also its laser mode), one block per drill size; Driller no longer loads Excellon files itself, open or import them instead
   - Driller plugin was merged to Drill plugin
 - Bug fixes:
+  - Canvas ruler now snaps better to arcs
   - Drill in center only (the default) emptied blocks of holes (Excellon, DXF points) instead of drilling them
   - Drill in laser mode never fired a GRBL laser (laser mode $32=1): M3 is ignored while G0 is active and M4 has no power at standstill; holes are now G1 M3 pulses
   - Drill at path start drilled a ramped or helical entry many times
