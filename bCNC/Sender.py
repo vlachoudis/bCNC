@@ -135,8 +135,8 @@ class Sender:
         for name, module in submodules(controllers, Utils.addException):
             try:
                 self.controllers[name] = module.Controller(self)
-            except AttributeError:
-                traceback.print_exc()
+            except Exception:  # no Controller, or a bug in it
+                Utils.addException()
 
     # ----------------------------------------------------------------------
     def controllerList(self):

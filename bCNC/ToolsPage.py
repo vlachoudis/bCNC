@@ -5,7 +5,6 @@
 
 import itertools
 import time
-import traceback
 from tkinter import (
     TclError,
     YES,
@@ -1064,8 +1063,8 @@ class Tools:
         for name, module in submodules(plugins, Utils.addException):
             try:
                 self.addTool(module.Tool(self))
-            except (ImportError, AttributeError):
-                traceback.print_exc()
+            except Exception:  # no Tool, or a bug in it: report, run without
+                Utils.addException()
 
     # ----------------------------------------------------------------------
     def addTool(self, tool):
