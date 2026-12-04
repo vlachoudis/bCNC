@@ -2405,7 +2405,8 @@ class Application(Tk, Sender):
                     CNC.vars["color"] = STATECOLOR["Alarm"]
                 else:
                     CNC.vars["color"] = STATECOLORDEF
-            self._pause = "Hold" in state
+            # Hold, or a tool change waiting for the cycle start
+            self._pause = "Hold" in state or self._toolChange
             self.dro.updateState()
             self.dro.updateCoords()
             self.canvas.gantry(

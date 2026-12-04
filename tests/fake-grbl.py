@@ -15,6 +15,12 @@ state. Not a real simulator (see GRBL_SIM in the tests for that):
 - soft limits at +-TRAVEL mm: a move beyond gives ALARM:2, a critical
   alarm (nothing but a reset is accepted, then $X), a jog error:15
 - everything is in mm internally, positions are reported in mm
+- M6 is unsupported (error:20) like in GRBL 1.1, unless the manual tool
+  change of grblHAL is enabled ($341=1): then M6 with a new tool waits for
+  the moves, the state is Tool and the input is suspended; 0xA3
+  acknowledges it: the received lines are put aside and new ones are
+  accepted (motion, except jogging, answers error:40); ~ restores the
+  lines put aside and continues
 """
 import math
 import os
@@ -29,6 +35,7 @@ RAPID = 3000.0  # mm/min of G0 and G53 moves
 PLANNER = 15  # planner blocks, including the one executing
 TRAVEL = 1000.0  # mm, soft limits of every axis in machine coordinates
 WORDPAT = re.compile(r"([A-Z])([-+]?[\d.]+)")
+M6PAT = re.compile(r"M0*6(?![\d.])")
 
 pos = [0.0, 0.0, 0.0]  # machine position
 offsets = {p: [0.0, 0.0, 0.0] for p in range(54, 60)}
@@ -40,6 +47,12 @@ state = "Idle"
 alarm = False
 critical = False  # critical alarm: wait for a reset, ignore all lines
 modes = {}
+tool_change_mode = 0  # $341 of grblHAL, 0: M6 unsupported like in GRBL 1.1
+tool = 0  # tool in the spindle
+next_tool = 0  # tool selected by T
+tool_change = False  # manual tool change pending (Tool state)
+tool_ack = False  # tool change acknowledged by the sender (0xA3)
+put_aside = deque()  # lines received before the acknowledge
 
 
 def reset_modes():
@@ -108,7 +121,7 @@ def plan(move, rate):
 
 def execute_line(line):
     """Plan one line, return the response"""
-    global alarm, state
+    global alarm, state, next_tool, tool_change, tool_change_mode
     if not line:
         return "ok"
     if line == "$X":
@@ -131,7 +144,7 @@ def execute_line(line):
         say("[PRB:0.000,0.000,0.000:0]")
         return "ok"
     if line.startswith("$J="):
-        if alarm or state not in ("Idle", "Jog"):
+        if alarm or state not in ("Idle", "Jog", "Tool"):
             return "error:8"
         words = dict((a, float(v)) for a, v in WORDPAT.findall(line[3:]))
         relative = "G91" in line or (
@@ -147,6 +160,9 @@ def execute_line(line):
         alarm = False
         state = "Idle"
         return "ok"
+    if line.startswith("$341="):
+        tool_change_mode = int(float(line[5:]))
+        return "ok"
     if line.startswith("$"):
         return "ok"
     if alarm:
@@ -156,12 +172,17 @@ def execute_line(line):
 
     words = {}
     gcodes = []
+    m6 = False
     for letter, value in WORDPAT.findall(line):
         if letter == "G":
             gcodes.append(value)
         elif letter == "M":
             code = int(float(value))
-            if code in (3, 4, 5):
+            if code == 6:
+                if not tool_change_mode:
+                    return "error:20"  # GRBL 1.1: unsupported M command
+                m6 = True
+            elif code in (3, 4, 5):
                 modes["spindle"] = code
             elif code in (7, 8, 9):
                 modes["coolant"] = code
@@ -203,6 +224,13 @@ def execute_line(line):
         modes["f"] = words["F"]
     if "S" in words:
         modes["s"] = words["S"]
+    if "T" in words:
+        next_tool = int(words["T"])
+    if m6:  # the main loop waits for the moves before
+        if next_tool != tool:
+            tool_change = True
+            state = "Tool"
+        return "ok"
     if l10:  # G10 L2/L20 Pn: set the offset of WCS n
         wcs = 53 + int(words.get("P", 1))
         for i, axis in enumerate("XYZ"):
@@ -216,6 +244,8 @@ def execute_line(line):
     if dwell:
         planner.append([None, words.get("P", 0.0) / SPEEDUP])
     elif any(a in words for a in "XYZ"):
+        if tool_change:
+            return "error:40"  # motion not allowed during a tool change
         rapid = modes["motion"] == 0 or machine
         if not rapid and modes["f"] == 0:
             return "error:22"  # feed rate undefined
@@ -233,14 +263,28 @@ def execute_line(line):
 
 
 def realtime(c):
-    global state, alarm, current, critical
+    global state, alarm, current, critical, tool, tool_change, tool_ack
     if c == b"?":
         status()
     elif c == b"!":
         if state in ("Run", "Jog"):
             state = "Hold:0"
+    elif c == b"\xa3":  # tool change acknowledge
+        if tool_change and not tool_ack:
+            tool_ack = True
+            put_aside.extend(rx)
+            rx.clear()
     elif c == b"~":
-        if state.startswith("Hold"):
+        if tool_change and state == "Tool":
+            # tool change done, the lines put aside are processed again
+            # (the ones received since the acknowledge are lost)
+            tool = next_tool
+            tool_change = tool_ack = False
+            rx.clear()
+            rx.extend(put_aside)
+            put_aside.clear()
+            state = "Run" if planner or current else "Idle"
+        elif state.startswith("Hold"):
             state = "Run" if planner or current else "Idle"
     elif c == b"\x85":  # jog cancel
         if state == "Jog":
@@ -255,6 +299,8 @@ def realtime(c):
         current = None
         critical = False
         rx.clear()
+        tool_change = tool_ack = False
+        put_aside.clear()
         reset_modes()
         state = "Alarm" if alarm else "Idle"
         say("")
@@ -272,7 +318,7 @@ def execute(dt):
     while state in ("Run", "Jog") and dt > 0:
         if current is None:
             if not planner:
-                state = "Idle"
+                state = "Tool" if tool_change else "Idle"
                 return
             current = planner.popleft()
         used = min(dt, current[1])
@@ -308,6 +354,11 @@ def main():
         # plan received lines while there is room (GRBL waits otherwise)
         while (rx and not critical
                and len(planner) + (current is not None) < PLANNER):
+            if tool_change and not tool_ack:
+                break  # input suspended until the acknowledge
+            if (tool_change_mode and M6PAT.search(rx[0])
+                    and (planner or current)):
+                break  # M6 waits for the moves to finish
             response = execute_line(rx.popleft())
             if response is not None:
                 say(response)

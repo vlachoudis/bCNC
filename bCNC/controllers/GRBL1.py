@@ -26,6 +26,8 @@ OV_SPINDLE_STOP = chr(0x9E)
 OV_FLOOD_TOGGLE = chr(0xA0)
 OV_MIST_TOGGLE = chr(0xA1)
 
+TOOL_ACK = b"\xa3"  # grblHAL: tool change acknowledged (realtime command)
+
 
 class Controller(_GenericGRBL):
     def __init__(self, master):
@@ -37,6 +39,11 @@ class Controller(_GenericGRBL):
         # GRBL limits the feed to the max rate of each axis
         feed = Utils.getFloat("Control", "jograte", 100000)
         self.master.sendGCode(f"$J=G91 {direction} {CNC.fmt('F', feed)}")
+
+    def toolChangeAck(self):
+        # grblHAL puts aside the lines after M6 and accepts commands of the
+        # user (jog, $TPW...) until the cycle start of the tool change
+        self.master.serial_write(TOOL_ACK)
 
     def overrideSet(self):
         CNC.vars["_OvChanged"] = False  # Temporary
@@ -217,12 +224,20 @@ class Controller(_GenericGRBL):
                 except (ValueError, IndexError):
                     break
 
-        # Machine is Idle buffer is empty stop waiting and go on
+        # grblHAL waits in the Tool state for a manual tool change (#1602).
+        # Jogging (or its feed hold) of the user during it reports Jog (Hold),
+        # the change ends with any other state (cycle start, reset, alarm)
         main_state = fields[0].split(":")[0]
+        if main_state == "Tool":
+            self.master._toolChange = True
+        elif main_state not in ("Jog", "Hold"):
+            self.master._toolChange = False
+
+        # Machine is Idle buffer is empty stop waiting and go on
         if (
             self.master.sio_wait
             and not cline
-            and main_state not in ("Run", "Jog", "Hold")
+            and main_state not in ("Run", "Jog", "Hold", "Tool")
         ):
             self.master.sio_wait = False
             self.master._gcount += 1
@@ -275,6 +290,12 @@ class Controller(_GenericGRBL):
                 CNC.vars[word[0]] = word[-1]
                 self.master._probeUpdate = True
                 self.master._gUpdate = True
+            elif word[0] == "MSG" and self.master._toolChange:
+                # Show what grblHAL says during the tool change, e.g. on a
+                # cycle start before the touch off: "Perform a probe with
+                # $TPW first!"
+                self.master._msg = line[5:-1].strip()
+                CNC.vars[word[0]] = word[1:]
             else:
                 CNC.vars[word[0]] = word[1:]
         except (ValueError, IndexError):

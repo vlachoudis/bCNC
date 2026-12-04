@@ -61,6 +61,7 @@ STATECOLOR = {
     "Hold:0": "Orange",
     "Hold:1": "OrangeRed",
     "Queue": "OrangeRed",
+    "Tool": "Orange",
     "Door": "Red",
     "Door:0": "OrangeRed",
     "Door:1": "Red",
@@ -69,6 +70,67 @@ STATECOLOR = {
     CONNECTED: "Yellow",
     NOT_CONNECTED: "OrangeRed",
 }
+
+
+# =============================================================================
+# Sender side of the grblHAL manual tool change protocol (#1602). On M6
+# grblHAL reports the Tool state and suspends its input. The acknowledge
+# (0xA3) puts the lines received after M6 aside and lets the commands of the
+# user in (jog, touch off, $TPW), other moves are refused with error:40. The
+# cycle start ends it and the lines put aside are executed.
+# Used by the serialIO thread only.
+# =============================================================================
+class ToolChange:
+    def __init__(self, sender):
+        self.sender = sender
+        self.reset()
+
+    def reset(self):
+        self.active = False  # acknowledged: only commands of the user are sent
+        self.held = None  # line of the program fetched, not sent yet
+        self.heldBytes = 0  # bytes of sent lines the controller keeps aside
+        self.msgBefore = None  # message shown before, e.g. %msg of a program
+
+    # Acknowledge the tool change and hold the program
+    # Return what to send now: nothing
+    def start(self, tosend, cline):
+        sender = self.sender
+        self.active = True
+        self.held = tosend
+        self.heldBytes = sum(cline)
+        sender.mcontrol.toolChangeAck()
+        msg = _("Tool change: touch off, then Start")
+        self.msgBefore = sender._msg
+        if sender._msg is None:
+            sender._msg = msg
+        sender.log.put((sender.MSG_RECEIVE, msg))
+        return None
+
+    # Tool change done, drop a command of the user not sent yet
+    # Return what to send now: the line of the program held
+    def end(self, tosend, cline, sline):
+        sender = self.sender
+        if tosend is not None:
+            sender.log.put((sender.MSG_ERROR,
+                            _("Not sent after the tool change: {}")
+                            .format(tosend.strip())))
+            if cline:  # counted when it was fetched
+                cline.pop()
+            if sline:
+                sline.pop()
+        sender.emptyQueue(sender.toolQueue)
+        if sender._msg != self.msgBefore:  # shown during the tool change
+            sender._msg = None
+        held = self.held
+        self.reset()
+        return held
+
+    # A stop resets the controller: it forgets the tool change and the lines
+    # it kept aside, continue with nothing
+    def stop(self):
+        self.sender._toolChange = False
+        self.sender.emptyQueue(self.sender.toolQueue)
+        self.reset()
 
 
 # =============================================================================
@@ -103,6 +165,8 @@ class Sender:
         self.log = Queue()  # Log queue returned from GRBL
         self.queue = Queue()  # Command queue to be send to GRBL
         self.pendant = Queue()  # Command queue to be executed from Pendant
+        # Commands of the user during a manual tool change (#1602)
+        self.toolQueue = Queue()
         self.serial = None
         self.thread = None
 
@@ -120,6 +184,8 @@ class Sender:
         self._quit = 0  # Quit counter to exit program
         self._stop = False  # Raise to stop current run
         self._pause = False  # machine is on Hold
+        # Controller is in the grblHAL Tool state of a manual tool change
+        self._toolChange = False
         self._alarm = True  # Display alarm message if true
         self._msg = None
         self._sumcline = 0
@@ -395,6 +461,7 @@ class Sender:
         self.mcontrol.initController()
         self._gcount = 0
         self._alarm = True
+        self._toolChange = False
         self.thread = threading.Thread(target=self.serialIO)
         self.thread.start()
         return True
@@ -425,7 +492,12 @@ class Sender:
     # WARNING: it has to be a single line!
     # ----------------------------------------------------------------------
     def sendGCode(self, cmd):
-        if self.serial and not self.running:
+        if self.serial and self._toolChange:
+            # Manual tool change: the program waits, the commands of the
+            # user (jog, touch off, $TPW) go to the controller before it
+            if isinstance(cmd, str):
+                self.toolQueue.put(cmd + "\n")
+        elif self.serial and not self.running:
             if isinstance(cmd, tuple):
                 self.queue.put(cmd)
             else:
@@ -514,10 +586,11 @@ class Sender:
         self.sendGCode("G30.1")  # FIXME: ???
 
     # ----------------------------------------------------------------------
-    def emptyQueue(self):
-        while self.queue.qsize() > 0:
+    def emptyQueue(self, queue=None):
+        queue = self.queue if queue is None else queue
+        while queue.qsize() > 0:
             try:
-                self.queue.get_nowait()
+                queue.get_nowait()
             except Empty:
                 break
 
@@ -649,6 +722,7 @@ class Sender:
         sline = []  # pipeline commands
         tosend = None  # next string to send
         tr = tg = time.time()  # last time a ? or $G was send to grbl
+        tool = ToolChange(self)
 
         while self.thread:
             t = time.time()
@@ -662,15 +736,22 @@ class Sender:
                     if CNC.vars["_OvChanged"]:
                         self.mcontrol.overrideSet()
 
+                # Manual tool change of grblHAL (Tool state, #1602)
+                if self._toolChange and not tool.active:
+                    tosend = tool.start(tosend, cline)
+                elif tool.active and not self._toolChange:
+                    tosend = tool.end(tosend, cline, sline)
+
                 # Fetch new command to send if...
-                if (
-                    tosend is None
-                    and not self.sio_wait
-                    and not self._pause
-                    and self.queue.qsize() > 0
-                ):
+                if tool.active:  # only the commands of the user
+                    source = self.toolQueue if tosend is None else None
+                elif tosend is None and not self.sio_wait and not self._pause:
+                    source = self.queue
+                else:
+                    source = None
+                if source is not None and source.qsize() > 0:
                     try:
-                        tosend = self.queue.get_nowait()
+                        tosend = source.get_nowait()
                         if isinstance(tosend, tuple):
                             # wait to empty the grbl buffer and status is Idle
                             if tosend[0] == WAIT:
@@ -761,6 +842,7 @@ class Sender:
                 if self._stop:
                     self.emptyQueue()
                     tosend = None
+                    tool.stop()
                     self.log.put((Sender.MSG_CLEAR, ""))
                     # WARNING if runLines==maxint then it means we are
                     # still preparing/sending lines from from bCNC.run(),
@@ -771,7 +853,8 @@ class Sender:
                         # more to execute, so the main loop ends it (#642)
                         self._runLines = 0
 
-                if tosend is not None and sum(cline) < RX_BUFFER_SIZE:
+                if (tosend is not None
+                        and sum(cline) - tool.heldBytes < RX_BUFFER_SIZE):
                     self._sumcline = sum(cline)
                     if self.mcontrol.gcode_case > 0:
                         tosend = tosend.upper()
@@ -783,6 +866,10 @@ class Sender:
 
                     self.log.put((Sender.MSG_BUFFER, tosend))
 
+                    if tool.active:
+                        # A command of the user: its ok/error is not a line
+                        # of the program, don't count it for the end of run
+                        self._gcount -= 1
                     tosend = None
                     if not self.running and t - tg > G_POLL:
                         self.mcontrol.viewState()

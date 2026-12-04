@@ -180,6 +180,12 @@ class _GenericController:
         self.master.event_generate("<<CanvasFocus>>")
 
     # ----------------------------------------------------------------------
+    # Acknowledge a manual tool change of the controller (grblHAL)
+    # ----------------------------------------------------------------------
+    def toolChangeAck(self):
+        pass
+
+    # ----------------------------------------------------------------------
     def _serialRealtime(self, data):
         if self.master.serial is None:
             return False
@@ -212,8 +218,8 @@ class _GenericController:
     def pause(self, event=None):
         if self.master.serial is None:
             return
-        if self.master._pause:
-            self.master.resume()
+        if self.master._pause or self.master._toolChange:
+            self.master.resume()  # cycle start, also ends a tool change
         else:
             self.master.feedHold()
 
@@ -296,7 +302,10 @@ class _GenericController:
                 self.master._posUpdate = True
             self.master._alarm = True
             self.displayState(line)
-            if self.master.running:
+            # An error of a command of the user during a tool change (a jog
+            # beyond the limits...) does not stop the program, it waits
+            if self.master.running and not (
+                    self.master._toolChange and "error:" in line):
                 self.master._stop = True
 
         elif line.find("ok") >= 0:

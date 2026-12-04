@@ -33,6 +33,8 @@ class MockSender:
         self._update = False
         self._gcount = 0
         self._cycleStartRun = False
+        self._toolChange = False
+        self._stop = False
         self.written = []
 
 

@@ -26,7 +26,7 @@ from bmath import (
 from bpath import Path, Segment
 import bcam
 
-from CNC import CNC, ERROR_HANDLING, SKIP, XY, XZ, YZ
+from CNC import CNC, ERROR_HANDLING, SKIP, WAIT, XY, XZ, YZ
 
 IDPAT = re.compile(r".*\bid:\s*(.*?)\)")
 OPPAT = re.compile(r"(.*)\[(.*)\]")
@@ -2292,6 +2292,7 @@ class GCode:
 
                 skip = False
                 expand = None
+                wait = False
                 self.cnc.motionStart(cmds)
 
                 # FIXME append feed on cut commands. It will be obsolete
@@ -2320,7 +2321,10 @@ class GCode:
                 # Tool change
                 elif self.cnc.mval == 6:
                     if CNC.toolPolicy == 0:
-                        pass  # send to grbl
+                        # send to grbl, then wait till the tool change is
+                        # done (grblHAL Tool state, #1602): the next lines
+                        # can depend on it, like %python reading wz
+                        wait = True
                     elif CNC.toolPolicy == 1:
                         skip = True  # skip whole line
                     elif CNC.toolPolicy >= 2:
@@ -2353,5 +2357,7 @@ class GCode:
                         newcmd.append(cmd)
 
                 add("".join(newcmd), (i, j))
+                if wait:
+                    add((WAIT,), None)
 
         return paths

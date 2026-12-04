@@ -183,3 +183,103 @@ class TestGRBL1(unittest.TestCase):
         self.assertIn("G43.1Z1.5", self.sender.written)
         for line in self.sender.written:
             self.assertNotIn("G38", str(line))
+
+    # grblHAL manual tool change protocol (#1602)
+    TOOL = "<Tool|MPos:10.000,0.000,0.000|Bf:100,1023|FS:0,0|A:|T:4>"
+    IDLE = "<Idle|MPos:10.000,0.000,0.000|Bf:100,1023|FS:0,0|T:5>"
+
+    def test_tool_state(self):
+        self.controller.parseBracketAngle(self.TOOL, [])
+        self.assertEqual(CNC.vars["state"], "Tool")
+        self.assertTrue(self.sender._toolChange)
+        self.assertEqual(CNC.vars["mx"], 10.0)
+        self.controller.parseBracketAngle(self.IDLE, [])
+        self.assertFalse(self.sender._toolChange)
+
+    def test_jog_during_tool_change(self):
+        # Jogging of the user (or its feed hold) during the tool change is
+        # still the tool change, it ends with the cycle start or a reset
+        self.controller.parseBracketAngle(self.TOOL, [])
+        for state in ("Jog", "Hold:0", "Hold:1", "Jog"):
+            self.controller.parseBracketAngle(
+                f"<{state}|MPos:12.000,0.000,0.000|FS:0,0>", [])
+            self.assertTrue(self.sender._toolChange, state)
+        self.controller.parseBracketAngle(self.TOOL, [])
+        self.assertTrue(self.sender._toolChange)
+        self.controller.parseBracketAngle(
+            "<Run|MPos:10.000,0.000,0.000|FS:500,0>", [])
+        self.assertFalse(self.sender._toolChange)
+        # a Jog or Hold outside of a tool change is no tool change
+        for state in ("Jog", "Hold:0"):
+            self.controller.parseBracketAngle(
+                f"<{state}|MPos:12.000,0.000,0.000|FS:0,0>", [])
+            self.assertFalse(self.sender._toolChange, state)
+
+    def test_alarm_ends_tool_change(self):
+        self.controller.parseBracketAngle(self.TOOL, [])
+        self.controller.parseBracketAngle(
+            "<Alarm|MPos:10.000,0.000,0.000|FS:0,0>", [])
+        self.assertFalse(self.sender._toolChange)
+
+    def test_message_during_tool_change(self):
+        # Shown to the user: grblHAL refuses the cycle start before the
+        # touch off
+        self.sender._toolChange = True
+        self.assertTrue(self.controller.parseBracketSquare(
+            "[MSG:Warning: Perform a probe with $TPW first!]"))
+        self.assertEqual(self.sender._msg,
+                         "Warning: Perform a probe with $TPW first!")
+        # other messages are not shown there
+        self.sender._toolChange = False
+        self.sender._msg = None
+        self.controller.parseBracketSquare("[MSG:Caution: Unlocked]")
+        self.assertIsNone(self.sender._msg)
+
+    def test_wait_lasts_until_tool_changed(self):
+        # %wait (and the WAIT after M6) ends when the tool change is done,
+        # not already in the Tool state with an empty buffer
+        self.sender.sio_wait = True
+        self.controller.parseBracketAngle(self.TOOL, [])
+        self.assertTrue(self.sender.sio_wait)
+        self.assertEqual(self.sender._gcount, 0)
+        self.controller.parseBracketAngle(self.IDLE, [])
+        self.assertFalse(self.sender.sio_wait)
+        self.assertEqual(self.sender._gcount, 1)
+
+    def test_tool_change_ack(self):
+        self.controller.toolChangeAck()
+        self.assertEqual(self.sender.written, [b"\xa3"])
+
+    def test_error_during_tool_change_keeps_program(self):
+        # error of a command of the user (jog beyond the limits...) while
+        # the program waits for the tool change: it must not be stopped
+        self.sender.running = True
+        self.sender._toolChange = True
+        self.controller.parseLine("error:15", [10], ["$J=G91 X9999 F100\n"])
+        self.assertFalse(self.sender._stop)
+        # but an alarm stops it
+        self.controller.parseLine("ALARM:4", [], [])
+        self.assertTrue(self.sender._stop)
+
+    def test_error_outside_tool_change_stops_program(self):
+        self.sender.running = True
+        self.controller.parseLine("error:20", [5], ["M100\n"])
+        self.assertTrue(self.sender._stop)
+
+    def test_pause_button_resumes_tool_change(self):
+        # Pause/resume button: cycle start (~) in the Tool state, the
+        # feed hold (!) of a running program otherwise
+        class Serial:
+            def flush(self):
+                pass
+
+        self.sender.serial = Serial()
+        self.sender._pause = False
+        resumed = []
+        self.sender.resume = lambda: resumed.append(True)
+        self.sender.feedHold = lambda: resumed.append(False)
+        self.sender._toolChange = True
+        self.controller.pause()
+        self.sender._toolChange = False
+        self.controller.pause()
+        self.assertEqual(resumed, [True, False])

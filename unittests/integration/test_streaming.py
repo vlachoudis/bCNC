@@ -9,6 +9,7 @@ feed hold, reset, jogging and parser state). A real simulator can be used:
         discover -s unittests/integration -v
 """
 import os
+import re
 import shlex
 import signal
 import subprocess
@@ -43,6 +44,12 @@ class HeadlessSender(Sender):
         self.errors = []
         self.sent = []
         self.oks = 0
+        self.toolAcks = 0  # 0xA3 written
+
+    def serial_write(self, data):
+        if data == b"\xa3":
+            self.toolAcks += 1
+        return super().serial_write(data)
 
     # GUI hooks used by Sender
     def disable(self):
@@ -128,7 +135,26 @@ class SimulatorTestCase(unittest.TestCase):
             f"never Idle, state={CNC.vars['state']} rx={self.s.received[-5:]}")
         self.s._alarm = False
 
+    def load_program(self, lines):
+        """Open a program, like File > Open"""
+        filename = os.path.join(self.dir.name, "job.nc")
+        with open(filename, "w") as f:
+            f.write("\n".join(lines) + "\n")
+        self.s.load(filename)
+        self.assertTrue(self.s.gcode.blocks)
+
+    def machine_position(self):
+        self.s.mcontrol.viewStatusReport()
+        self.s.waitFor(lambda: False, 0.3)
+        return CNC.vars["mx"], CNC.vars["my"], CNC.vars["mz"]
+
+    def motions(self):
+        """G0/G1 lines sent (not G10...), without spaces"""
+        lines = [ln.upper().replace(" ", "") for ln in self.s.sent]
+        return [ln for ln in lines if re.match(r"G[01](?!\d)", ln)]
+
     def setUp(self):
+        self.dir = tempfile.TemporaryDirectory()
         cmd = self.simulator()
         # Simulator talks on the pty master, bCNC opens the slave like a
         # real serial port. Raw mode: no echo, no CR/LF translation.
@@ -157,6 +183,7 @@ class SimulatorTestCase(unittest.TestCase):
             # e.g. the grblHAL simulator ignores SIGTERM (^F quits it)
             os.killpg(self.sim.pid, signal.SIGKILL)
             self.sim.wait(timeout=5)
+        self.dir.cleanup()
 
 
 @unittest.skipUnless(hasattr(os, "openpty"), "pty not available")
@@ -220,6 +247,23 @@ class RunErrorTest(SimulatorTestCase):
         self.assertTrue(self.start(["G21", "M100"]), "run did not end")
         self.assertEqual(self.s.errors[0], "error:20")
 
+    def test_m6_unsupported(self):
+        # GRBL 1.1 has no tool change: with the tool policy "Send M6
+        # commands" it refuses M6 with error:20. The run ends there and
+        # nothing after M6 is sent (the WAIT after it, #1602)
+        self.addCleanup(setattr, CNC, "toolPolicy", CNC.toolPolicy)
+        CNC.toolPolicy = 0
+        self.connect()
+        self.load_program(["G21 G90", "G0 X1", "M6 T2"]
+                          + [f"G0 X{i}" for i in range(2, 200)])
+        self.s.runProgram()
+        self.assertTrue(self.s.waitFor(lambda: not self.s.running, 10),
+                        "run did not end")
+        self.assertEqual(self.s.errors[0], "error:20")
+        self.assertEqual(self.motions(), ["G0X1"])
+        self.assertFalse(self.s._toolChange)
+        self.assertEqual(self.s.toolAcks, 0)
+
     def test_scan_margins_beyond_travel(self):
         # #1260: Scan margins (with no G-code loaded) of an autolevel area
         # beyond the machine travel: soft limit, a critical alarm GRBL only
@@ -258,14 +302,9 @@ class EverydaySessionTest(SimulatorTestCase):
 
     def setUp(self):
         super().setUp()
-        self.dir = tempfile.TemporaryDirectory()
         self.connect()
         self.s.sendGCode("G10 L2 P2 X{} Y{} Z{}".format(*self.G55))
         self.s.waitFor(lambda: False, 0.5)
-
-    def tearDown(self):
-        super().tearDown()
-        self.dir.cleanup()
 
     def open_program(self, squares=10):
         """Open a program in G55: squares of 10 mm, ending at X0 Y0 Z5"""
@@ -274,17 +313,8 @@ class EverydaySessionTest(SimulatorTestCase):
         for _ in range(squares):
             lines += ["G1 X10 Y0", "G1 X10 Y10", "G1 X0 Y10", "G1 X0 Y0"]
         lines += ["G0 Z5", "M5"]
-        filename = os.path.join(self.dir.name, "job.nc")
-        with open(filename, "w") as f:
-            f.write("\n".join(lines) + "\n")
-        self.s.load(filename)
-        self.assertTrue(self.s.gcode.blocks)
+        self.load_program(lines)
         return 4 + 4 * squares + 1  # motion lines
-
-    def machine_position(self):
-        self.s.mcontrol.viewStatusReport()
-        self.s.waitFor(lambda: False, 0.3)
-        return CNC.vars["mx"], CNC.vars["my"], CNC.vars["mz"]
 
     def wait_idle_after_run(self):
         self.assertTrue(self.s.waitFor(lambda: not self.s.running,
@@ -351,6 +381,134 @@ class EverydaySessionTest(SimulatorTestCase):
         self.s.runProgram()  # and the next run works
         self.wait_idle_after_run()
         self.assertEqual(self.s.errors, [])
+
+
+# grblHAL manual tool change (#1602): on M6 the controller waits in the
+# Tool state, bCNC acknowledges it (0xA3), holds the program and lets the
+# user jog and touch off until the cycle start. Against the fake controller
+# or the grblHAL simulator (GRBL_SIM), configured here for $341=1.
+@unittest.skipUnless(hasattr(os, "openpty"), "pty not available")
+class ToolChangeTest(SimulatorTestCase):
+    def setUp(self):
+        super().setUp()
+        self.addCleanup(setattr, CNC, "toolPolicy", CNC.toolPolicy)
+        CNC.toolPolicy = 0  # Send M6 commands
+        self.connect()
+        # grblHAL: manual tool change, homing without switches, so $H
+        # only sets the position (the change needs a homed Z)
+        for line in ("$341=1", "$22=33", "$44=0", "$45=0", "$46=0", "$H",
+                     "G10 L20 P1 X0 Y0 Z0", "G21 G90 G54"):
+            self.s.sendGCode(line)
+        self.assertTrue(self.s.waitFor(
+            lambda: self.s.queue.empty() and CNC.vars["state"] == "Idle", 10))
+        self.s.waitFor(lambda: False, 0.5)
+        self.s.pump()
+        self.s.errors.clear()
+        self.s.sent.clear()
+
+    def wait_tool_change(self):
+        self.assertTrue(self.s.waitFor(
+            lambda: self.s._toolChange and CNC.vars["state"] == "Tool", 10),
+            f"no tool change, state={CNC.vars['state']} sent={self.s.sent}")
+        self.assertTrue(self.s.running)
+        self.s.waitFor(lambda: False, 1)  # time to send more, if it would
+
+    def touch_off_and_resume(self):
+        # touch off: set Z of the work offset (DRO), grblHAL refuses the
+        # cycle start before
+        self.s.sendGCode("G10 L20 P1 Z0")
+        self.assertTrue(self.s.waitFor(
+            lambda: "G10 L20 P1 Z0" in self.s.sent, 5), self.s.sent)
+        self.s.waitFor(lambda: False, 0.5)
+        self.s.pause()  # the Pause/Resume button: cycle start
+        self.assertTrue(self.s.waitFor(lambda: not self.s.running,
+                                       RUN_TIMEOUT), "run did not end")
+        self.assertTrue(self.s.waitFor(
+            lambda: CNC.vars["state"] == "Idle", 10), CNC.vars["state"])
+        self.assertFalse(self.s._toolChange)
+
+    def test_program_waits_for_tool_change(self):
+        self.load_program(["G21 G90 G54", "G0 X10", "M6 T2",
+                           "G0 X20", "G0 X30"])
+        self.s.runProgram()
+        self.wait_tool_change()
+        self.assertEqual(self.motions(), ["G0X10"])  # nothing after M6
+        self.assertEqual(self.s.errors, [])
+        self.assertEqual(self.s.toolAcks, 1)
+        # the answers to the commands of the user are not lines of the
+        # program: they must not end the run before its last lines
+        gcount = self.s._gcount
+
+        # the user can jog
+        start = self.machine_position()
+        self.s.mcontrol.jog("X5")
+        self.assertTrue(self.s.waitFor(
+            lambda: self.machine_position()[0] == start[0] + 5, 10),
+            self.machine_position())
+
+        # a move of G-code is refused, it does not stop the program
+        self.s.sendGCode("G0 X0")
+        self.assertTrue(self.s.waitFor(
+            lambda: "error:40" in self.s.errors, 5), self.s.errors)
+        self.assertTrue(self.s.running)
+        self.assertTrue(self.s.waitFor(  # error shown till the next status
+            lambda: CNC.vars["state"] == "Tool", 5), CNC.vars["state"])
+        self.assertTrue(self.s._toolChange)
+        # still the same tool change, after the Jog state too
+        self.assertEqual(self.s.toolAcks, 1)
+        self.assertEqual(self.s._gcount, gcount)
+
+        self.touch_off_and_resume()
+        self.assertEqual(self.motions(), ["G0X10", "G0X0", "G0X20", "G0X30"])
+        self.assertEqual(self.s.errors, ["error:40"])
+        self.assertAlmostEqual(self.machine_position()[0], 30.0, places=3)
+
+    def test_lines_sent_before_the_tool_state(self):
+        # Without the WAIT of a compiled program (e.g. a macro), lines after
+        # M6 are sent before the Tool state: the controller keeps them aside
+        # and executes them after the tool change
+        self.s.runLines(["G21 G90 G54", "G0 X10", "M6 T3", "G0 X20",
+                         "G0 X30"])
+        self.wait_tool_change()
+        self.assertEqual(self.machine_position()[0], 10.0)
+        self.touch_off_and_resume()
+        self.assertEqual(self.s.errors, [])
+        self.assertAlmostEqual(self.machine_position()[0], 30.0, places=3)
+
+    def test_stop_during_tool_change(self):
+        self.load_program(["G21 G90 G54", "G0 X10", "M6 T4",
+                           "G0 X20", "G0 X30"])
+        self.s.runProgram()
+        self.wait_tool_change()
+        self.s.stopRun()
+        self.assertFalse(self.s.running)
+        self.assertTrue(self.s.waitFor(
+            lambda: not self.s._toolChange
+            and CNC.vars["state"] in ("Idle", "Alarm"), 10),
+            CNC.vars["state"])
+        self.s.waitFor(lambda: False, 1)
+        self.assertEqual(self.motions(), ["G0X10"])
+        self.assertEqual(self.machine_position()[0], 10.0)
+
+    def test_m6_from_mdi(self):
+        # Not running: M6 typed by the user, jog, cycle start
+        self.s.sendGCode("M6 T5")
+        self.assertTrue(self.s.waitFor(
+            lambda: self.s._toolChange and CNC.vars["state"] == "Tool", 10),
+            CNC.vars["state"])
+        start = self.machine_position()
+        self.s.mcontrol.jog("Y5")
+        self.assertTrue(self.s.waitFor(
+            lambda: self.machine_position()[1] == start[1] + 5, 10),
+            self.machine_position())
+        self.s.sendGCode("G10 L20 P1 Z0")
+        self.s.waitFor(lambda: False, 0.5)
+        self.s.pause()
+        self.assertTrue(self.s.waitFor(
+            lambda: not self.s._toolChange
+            and CNC.vars["state"] == "Idle", 10), CNC.vars["state"])
+        self.assertEqual(self.s.errors, [])
+
 
 if __name__ == "__main__":
     unittest.main()
