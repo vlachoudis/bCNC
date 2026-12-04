@@ -2127,10 +2127,7 @@ class Application(Tk, Sender):
                 messagebox.showerror(fmt.name, str(e), parent=self)
                 return
             sel = self.editor.getSelectedBlocks()
-            if not sel:
-                pos = None
-            else:
-                pos = sel[-1]
+            pos = sel[-1] if sel else self.gcode.endBlockPos()
             self.addUndo(self.gcode.insBlocksUndo(pos, gcode.blocks))
             del gcode
             self.editor.fill()

@@ -39,6 +39,5 @@ class Tool(Plugin):
             blocks.append(eblock)
             sources.append(app.gcode.blocks[bid])
 
-        active = -1  # add to end
-        self.replaceBlocks(app, active, sources, blocks, "Shape flattened")
+        self.replaceBlocks(app, sources, blocks, "Shape flattened")
         app.setStatus(_("Generated: Flat"))  # <<< feed back result

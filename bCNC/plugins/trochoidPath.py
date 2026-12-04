@@ -49,11 +49,9 @@ def apply_trochprofile(
     tabsWidth=0.0,
     tabsHeight=0.0,
 ):
-    undoinfo = []
     msg = ""
-    newblocks = []
-    sources = []
-    for bid in reversed(blocks):
+    results = []  # (bid, paths)
+    for bid in blocks:
         if gcode.blocks[bid].name() in ("Header", "Footer"):
             continue
         newpath = []
@@ -98,24 +96,14 @@ def apply_trochprofile(
                             D * offset, overcut, adaptative, adaptedRadius
                         )
                 newpath.extend(opath)
-        if newpath:
-            before = len(newblocks)
-            undoinfo.extend(
-                gcode.importPath(bid + 1, newpath, newblocks, True, False)
-            )
-            new = len(newblocks) - before
-            for i in range(before):
-                newblocks[i] += new
-            sources.append(gcode.blocks[bid])
-    undoinfo.extend(gcode.retireBlocksUndo(sources, newblocks))
-    gcode.addUndo(undoinfo)
+        results.append((bid, newpath))
 
-    del blocks[:]
-    blocks.extend(newblocks)
+    undoinfo, blocks[:] = gcode.addPathsUndo(results)
+    gcode.addUndo(undoinfo)
 
     apply_cut(
         gcode,
-        list(reversed(blocks)),
+        blocks,
         depth=targetDepth,
         stepz=depthIncrement,
         surface=0,

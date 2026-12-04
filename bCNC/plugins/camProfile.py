@@ -28,10 +28,8 @@ def apply_profile(
     diameter=None,
     stepover=None,
 ):
-    undoinfo = []
     msg = ""
-    newblocks = []
-    sources = []
+    results = []  # (bid, paths)
 
     remove = [
         "cut",
@@ -44,7 +42,7 @@ def apply_profile(
         "out",
     ]
 
-    for bid in reversed(blocks):
+    for bid in blocks:
         if gcode.blocks[bid].name() in ("Header", "Footer"):
             continue
         newpath = []
@@ -71,33 +69,22 @@ def apply_profile(
 
             newpath.extend(bcam.profile_paths(path, offset, overcut, newname))
 
-        if newpath:
-            before = len(newblocks)
-            undoinfo.extend(
-                gcode.importPath(bid + 1, newpath, newblocks, True, False)
-            )
-            new = len(newblocks) - before
-            for i in range(before):
-                newblocks[i] += new
-            sources.append(gcode.blocks[bid])
-    undoinfo.extend(gcode.retireBlocksUndo(sources, newblocks))
-    gcode.addUndo(undoinfo)
+        results.append((bid, newpath))
 
-    del blocks[:]
+    undoinfo, newblocks = gcode.addPathsUndo(results)
+    gcode.addUndo(undoinfo)
 
     if pocket:
         if diameter is None or stepover is None:
             raise ValueError("pocket=True requires diameter and stepover")
+        profiles = [gcode.blocks[bid] for bid in newblocks]
+        pockets = list(newblocks)  # pocketed, replaced by the pockets
         msg = msg + apply_pocket(
-            gcode, sorted(newblocks), diameter, stepover, name, True, True
+            gcode, pockets, diameter, stepover, name, nested=True
         )
-        withpocketblocks = sorted(newblocks).copy()
-        for i in range(0, len(withpocketblocks)):
-            withpocketblocks[i] += i
-            withpocketblocks.append(withpocketblocks[i] + 1)
-        newblocks = sorted(withpocketblocks, reverse=True)
+        newblocks = sorted(gcode.blockIndices(profiles) + pockets)
 
-    blocks.extend(newblocks)
+    blocks[:] = newblocks
     return msg
 
 

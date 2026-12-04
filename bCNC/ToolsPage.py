@@ -552,8 +552,8 @@ class Plugin(DataBase):
     # Insert the blocks generated from the source blocks, retire the sources
     # (delete or disable, see GCode.replaceBlocks) and select the result
     # ----------------------------------------------------------------------
-    def replaceBlocks(self, app, pos, sources, blocks, msg):
-        newblocks = app.gcode.replaceBlocks(pos, sources, blocks, msg)
+    def replaceBlocks(self, app, sources, blocks, msg, pos=None):
+        newblocks = app.gcode.replaceBlocks(sources, blocks, msg, pos)
         app.editor.fill()
         if newblocks:
             app.editor.selectBlocks(newblocks)

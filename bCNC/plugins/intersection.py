@@ -68,7 +68,7 @@ class Tool(Plugin):
         blocks.append(block)
 
         active = app.activeBlock()
-        self.replaceBlocks(app, active, sources, blocks, "Intersect")
+        self.replaceBlocks(app, sources, blocks, "Intersect", active)
         app.setStatus(_("Generated: Intersect"))  # <<< feed back result
 
     ##############################################

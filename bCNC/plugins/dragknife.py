@@ -256,6 +256,5 @@ This fact introduces the need for preprocessing the g-code to account with that 
             blocks.append(eblock)
             sources.append(app.gcode.blocks[bid])
 
-        active = -1  # add to end
-        self.replaceBlocks(app, active, sources, blocks, "Dragknife")
+        self.replaceBlocks(app, sources, blocks, "Dragknife")
         app.setStatus(_("Generated: Dragknife"))  # <<< feed back result

@@ -13,6 +13,7 @@ There are too much commits, so i've created this brief overview of new features 
   - Profile with pocket and Trochoidal profile are a single undo step #1259
 - Bug fixes:
   - Canvas ruler now snaps better to arcs
+  - Import without a selection added the file after the footer, which stops the spindle; ArcFit, Linearize, FlatPath, DragKnife, Difference, Center and Scaling put their result before the last block also when there was no footer
   - Undoing Profile, Pocket, Offset, Trochoidal profile, Cut or Drill left the original blocks disabled (or enabled) #1259
   - ArcFit, Linearize, FlatPath, DragKnife, Difference and Intersection left the source blocks enabled, so both the source and the result got machined #1259
   - Undo of ArcFit, Linearize, FlatPath, DragKnife, Difference and Scaling did not remove the generated blocks; undo of Scaling left the source blocks disabled #1259

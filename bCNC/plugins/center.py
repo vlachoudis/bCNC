@@ -59,9 +59,6 @@ class Tool(Plugin):
             eblock.append("G0 Z10")
             blocks.append(eblock)
 
-        active = -1  # add to end
-        app.gcode.insBlocks(
-            active, blocks, "Center created"
-        )  # <<< insert blocks over active block in the editor
+        app.gcode.insBlocks(app.gcode.endBlockPos(), blocks, "Center created")
         app.refresh()  # <<< refresh editor
         app.setStatus(_("Generated: Center"))  # <<< feed back result

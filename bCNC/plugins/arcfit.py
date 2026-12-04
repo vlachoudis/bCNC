@@ -87,6 +87,5 @@ Before this plugin tries to fit arcs it also tries to fit and merge longest poss
             blocks.append(eblock)
             sources.append(app.gcode.blocks[bid])
 
-        active = -1  # add to end
-        self.replaceBlocks(app, active, sources, blocks, "Arc fit")
+        self.replaceBlocks(app, sources, blocks, "Arc fit")
         app.setStatus(_("Generated: Arc fit"))  # <<< feed back result

@@ -81,6 +81,5 @@ If you set the segment size large enough, you can even use this to create inscri
             blocks.append(eblock)
             sources.append(app.gcode.blocks[bid])
 
-        active = -1  # add to end
-        self.replaceBlocks(app, active, sources, blocks, "Linearized")
+        self.replaceBlocks(app, sources, blocks, "Linearized")
         app.setStatus(_("Generated: Linearize"))  # <<< feed back result

@@ -975,7 +975,7 @@ class GCode:
                         None, None, False, False, False, None, None, False,
                     )
                 )
-                self.insBlocks(-1, [tablock], "Legacy tab")
+                self.insBlocks(self.endBlockPos(), [tablock], "Legacy tab")
                 print(
                     "WARNING: Converted legacy tabs loaded from file to new "
                     f"g-code island tabs: {tablock._name}"
@@ -1062,6 +1062,15 @@ class GCode:
             self.addBlockFromString("Footer", self.footer)
             return True
         return False
+
+    # ----------------------------------------------------------------------
+    # Position to add blocks at the end of the program: before the footer,
+    # which ends it (e.g. stops the spindle)
+    # ----------------------------------------------------------------------
+    def endBlockPos(self):
+        if self.blocks and self.blocks[-1].name() == "Footer":
+            return len(self.blocks) - 1
+        return len(self.blocks)
 
     # ----------------------------------------------------------------------
     # get document margins
@@ -1607,11 +1616,9 @@ class GCode:
     # replaceOriginal is set, otherwise just disable them. Islands and tabs
     # are only disabled, as the tools find them by their tags.
     # Blocks are given as objects, since the operation shifted the indices.
-    # newblocks, the indices of the generated blocks, is updated in place.
     # @return undoinfo
     # ----------------------------------------------------------------------
-    def retireBlocksUndo(self, blocks, newblocks=None):
-        generated = [self.blocks[i] for i in newblocks or ()]
+    def retireBlocksUndo(self, blocks):
         undoinfo = []
         for bid in sorted(self.blockIndices(blocks), reverse=True):
             if (self.replaceOriginal
@@ -1619,9 +1626,28 @@ class GCode:
                 undoinfo.append(self.delBlockUndo(bid))
             else:
                 undoinfo.append(self.setBlockEnableUndo(bid, False))
-        if newblocks is not None:
-            newblocks[:] = self.blockIndices(generated)
         return undoinfo
+
+    # ----------------------------------------------------------------------
+    # Add the paths an operation generated from each source block as one
+    # block next to it (after, or before with before=True) and retire the
+    # sources (see retireBlocksUndo), unless retire=False
+    # results: [(source block index, paths), ...]
+    # @return undoinfo, indices of the generated blocks
+    # ----------------------------------------------------------------------
+    def addPathsUndo(self, results, before=False, retire=True):
+        undoinfo, sources, generated = [], [], []
+        # from the end, so the indices of the sources before stay valid
+        for bid, paths in sorted(results, key=lambda r: r[0], reverse=True):
+            if not paths:
+                continue
+            sources.append(self.blocks[bid])
+            pos = bid if before else bid + 1
+            undoinfo.extend(self.importPath(pos, paths, None, True, False))
+            generated.append(self.blocks[pos])
+        if retire:
+            undoinfo.extend(self.retireBlocksUndo(sources))
+        return undoinfo, sorted(self.blockIndices(generated))
 
     # ----------------------------------------------------------------------
     # Store the toolpaths an operation generated from blocks: in place the
@@ -1660,14 +1686,16 @@ class GCode:
                           for bid in sorted(self.blockIndices(generated))]
 
     # ----------------------------------------------------------------------
-    # Insert the blocks generated from the source blocks at pos and retire
-    # the sources (see retireBlocksUndo) as a single undo step.
-    # Nothing generated leaves the sources untouched.
+    # Insert the blocks generated from the source blocks at pos (default at
+    # the end of the program) and retire the sources (see retireBlocksUndo)
+    # as a single undo step. Nothing generated leaves the sources untouched.
     # @return indices of the inserted blocks
     # ----------------------------------------------------------------------
-    def replaceBlocks(self, pos, sources, blocks, msg=""):
+    def replaceBlocks(self, sources, blocks, msg="", pos=None):
         if not blocks:
             return []
+        if pos is None:
+            pos = self.endBlockPos()
         with self.undoGroup(msg):
             self.insBlocks(pos, blocks, msg)
             self.addUndo(self.retireBlocksUndo(sources))

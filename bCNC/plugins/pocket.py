@@ -15,14 +15,10 @@ __email__ = "Vasilis.Vlachoudis@cern.ch"
 # Apply pocket CAM to selected block indices on a GCode document.
 # Mutates blocks list in place to the new block indices (same as old API).
 # -----------------------------------------------------------------------------
-def apply_pocket(
-    gcode, blocks, diameter, stepover, name=None, nested=False, updown=False
-):
-    undoinfo = []
+def apply_pocket(gcode, blocks, diameter, stepover, name=None, nested=False):
     msg = ""
-    newblocks = []
-    sources = []
-    for bid in reversed(blocks):
+    results = []  # (bid, paths)
+    for bid in blocks:
         if gcode.blocks[bid].name() in ("Header", "Footer"):
             continue
         newpath = []
@@ -52,26 +48,12 @@ def apply_pocket(
 
             newpath.extend(bcam.pocket_paths(path, diameter, stepover))
 
-        if newpath:
-            before = len(newblocks)
-            if updown:
-                undoinfo.extend(
-                    gcode.importPath(bid, newpath, newblocks, True, False)
-                )
-            else:
-                undoinfo.extend(
-                    gcode.importPath(bid + 1, newpath, newblocks, True, False)
-                )
-            new = len(newblocks) - before
-            for i in range(before):
-                newblocks[i] += new
-            if not nested:
-                sources.append(gcode.blocks[bid + new if updown else bid])
-    undoinfo.extend(gcode.retireBlocksUndo(sources, newblocks))
-    gcode.addUndo(undoinfo)
+        results.append((bid, newpath))
 
-    del blocks[:]
-    blocks.extend(newblocks)
+    # nested pockets the result of another operation: before it, it stays
+    undoinfo, blocks[:] = gcode.addPathsUndo(
+        results, before=nested, retire=not nested)
+    gcode.addUndo(undoinfo)
     return msg
 
 

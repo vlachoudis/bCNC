@@ -105,12 +105,12 @@ class TestReplaceOriginal(unittest.TestCase):
                 gcode.redo()
                 self.assertEqual(state(gcode), after)
 
-    def test_pocket_inserted_before_source(self):
+    def test_pocket(self):
         for replace in (False, True):
             with self.subTest(replace=replace):
                 gcode = document(replace, "A", "B")
                 blocks = [0, 1]
-                apply_pocket(gcode, blocks, 3.0, 0.4, updown=True)
+                apply_pocket(gcode, blocks, 3.0, 0.4)
                 for bid in blocks:
                     self.assertIn("pocket", gcode.blocks[bid].name())
                 for name, enable in state(gcode):
@@ -119,13 +119,26 @@ class TestReplaceOriginal(unittest.TestCase):
                 gcode.undo()
                 self.assertEqual(state(gcode), [("A", True), ("B", True)])
 
+    def test_pocket_nested(self):
+        # pocket of a profile: before it, the profile stays as it is
+        for replace in (False, True):
+            with self.subTest(replace=replace):
+                gcode = document(replace, "A", "B")
+                blocks = [0, 1]
+                apply_pocket(gcode, blocks, 3.0, 0.4, nested=True)
+                self.assertEqual(blocks, [0, 2])
+                self.assertEqual(
+                    [name for name, enable in state(gcode)],
+                    ["A [pocket,conventional,cw]", "A",
+                     "B [pocket,conventional,cw]", "B"])
+                self.assertTrue(all(e for name, e in state(gcode)))
+
     def test_replace_blocks(self):
         for replace in (False, True):
             with self.subTest(replace=replace):
                 gcode = document(replace, "A", "B", "C")
                 new = [Block("lin A"), Block("lin C")]
                 newblocks = gcode.replaceBlocks(
-                    len(gcode.blocks),
                     [gcode.blocks[0], gcode.blocks[2]], new, "Linearized")
                 self.assertEqual([gcode.blocks[i] for i in newblocks], new)
                 self.assertEqual(len(gcode.blocks), 3 if replace else 5)
@@ -190,9 +203,16 @@ class TestReplaceOriginal(unittest.TestCase):
         gcode.undo()
         self.assertEqual(state(gcode), [("A", True), ("Footer", True)])
 
+    def test_end_block_pos(self):
+        # at the end of the program, but before the footer ending it
+        self.assertEqual(document(False).endBlockPos(), 0)
+        self.assertEqual(document(False, "A", "B").endBlockPos(), 2)
+        self.assertEqual(
+            document(False, "Header", "A", "Footer").endBlockPos(), 2)
+
     def test_replace_nothing_generated(self):
         gcode = document(True, "A")
-        self.assertEqual(gcode.replaceBlocks(1, gcode.blocks[:], []), [])
+        self.assertEqual(gcode.replaceBlocks(gcode.blocks[:], []), [])
         self.assertEqual(state(gcode), [("A", True)])
         self.assertFalse(gcode.canUndo())
 

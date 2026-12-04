@@ -33,10 +33,8 @@ def pocket(
     gcode,
     app,
 ):
-    undoinfo = []
     msg = ""
-    newblocks = []
-    sources = []
+    results = []  # (bid, paths)
     allblocks = gcode.blocks
     islandslist = []
     outpathslist = []
@@ -122,22 +120,11 @@ def pocket(
             newpathList = joinPaths(schedule(pieces))
         else:
             newpathList = [path for order, path in pieces]
-        if newpathList:
-            # remember length to shift all new blocks
-            # the are inserted before
-            before = len(newblocks)
-            undoinfo.extend(
-                gcode.importPath(bid + 1, newpathList, newblocks, True, False)
-            )
-            new = len(newblocks) - before
-            for i in range(before):
-                newblocks[i] += new
-            sources.append(allblocks[bid])
-    undoinfo.extend(gcode.retireBlocksUndo(sources, newblocks))
-    gcode.addUndo(undoinfo)
+        results.append((bid, newpathList))
+
     # return new blocks inside the blocks list
-    del selectedblocks[:]
-    selectedblocks.extend(newblocks)
+    undoinfo, selectedblocks[:] = gcode.addPathsUndo(results)
+    gcode.addUndo(undoinfo)
     return msg
 
 

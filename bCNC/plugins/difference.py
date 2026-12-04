@@ -92,7 +92,7 @@ class Tool(Plugin):
             block.extend(app.gcode.fromPath(base))
             blocks.append(block)
 
-        self.replaceBlocks(app, -1, sources, blocks, "Diff")
+        self.replaceBlocks(app, sources, blocks, "Diff")
         app.setStatus(_("Generated: Diff"))  # <<< feed back result
 
     ##############################################

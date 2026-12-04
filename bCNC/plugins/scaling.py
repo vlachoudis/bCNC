@@ -174,8 +174,6 @@ class Tool(Plugin):
 
     # Insert created blocks
     def finish_blocks(self, app, blocks, elements, sources):
-        active = app.activeBlock()
-        if elements > 1:
-            active = -2
-        self.replaceBlocks(app, active + 1, sources, blocks, "scale ")
+        pos = app.activeBlock() + 1 if elements == 1 else None
+        self.replaceBlocks(app, sources, blocks, "scale ", pos)
         app.setStatus(_("Scaling Generated"))
