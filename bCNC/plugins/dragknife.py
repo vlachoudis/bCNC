@@ -147,6 +147,7 @@ This fact introduces the need for preprocessing the g-code to account with that 
             return P
 
         blocks = []
+        sources = []
         for bid in app.editor.getSelectedBlocks():
             if len(app.gcode.toPath(bid)) < 1:
                 continue
@@ -253,10 +254,8 @@ This fact introduces the need for preprocessing the g-code to account with that 
 
             eblock = app.gcode.fromPath(path=npath, dwell=dwell)
             blocks.append(eblock)
+            sources.append(app.gcode.blocks[bid])
 
         active = -1  # add to end
-        app.gcode.insBlocks(
-            active, blocks, "Dragknife"
-        )  # <<< insert blocks over active block in the editor
-        app.refresh()  # <<< refresh editor
+        self.replaceBlocks(app, active, sources, blocks, "Dragknife")
         app.setStatus(_("Generated: Dragknife"))  # <<< feed back result

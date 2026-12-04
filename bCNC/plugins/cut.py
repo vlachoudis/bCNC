@@ -191,6 +191,7 @@ def apply_cut(
     exitpoint=None,
     springPass=False,
     islandsCompensate=False,
+    inplace=None,  # see GCode.operationLinesUndo
 ):
     if surface is None:
         surface = gcode.cnc["surface"]
@@ -232,7 +233,6 @@ def apply_cut(
             opname = f"helicut:{depth:g}"
 
     stepz = abs(stepz)
-    undoinfo = []
 
     # Get list of islands and remove them from items
     islands = []
@@ -276,11 +276,11 @@ def apply_cut(
     if not items:
         return _("You must select toolpaths along with islands!")
 
+    results = []
     for bid in items:
         block = gcode.blocks[bid]
         if block.name() in ("Header", "Footer"):
             continue
-        block.enable = True
         newblock = Block(block.name())
 
         # Do not apply islands on islands:
@@ -304,9 +304,9 @@ def apply_cut(
                 exitpoint,
                 springPass,
             )
-        if newblock:
-            undoinfo.append(gcode.addBlockOperationUndo(bid, opname))
-            undoinfo.append(gcode.setBlockLinesUndo(bid, newblock))
+        results.append((bid, newblock))
+
+    undoinfo, selection = gcode.operationLinesUndo(results, opname, inplace)
     gcode.addUndo(undoinfo)
 
     # restore feed
@@ -314,6 +314,8 @@ def apply_cut(
         gcode.cnc["cutfeed"] = feed
     if feedz is not None:
         gcode.cnc["cutfeedz"] = feedz
+
+    return selection
 
 
 

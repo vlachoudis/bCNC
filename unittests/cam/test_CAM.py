@@ -216,7 +216,7 @@ class TestDrillModes(unittest.TestCase):
         block = Block("path")
         block.extend(lines)
         gcode.blocks = [block]
-        err = apply_drill(gcode, [0], depth=-3.0, **kwargs)
+        err = apply_drill(gcode, [0], depth=-3.0, inplace=True, **kwargs)
         self.assertIsNone(err)
         lines = list(gcode.blocks[0])
         self.lines = lines
@@ -300,9 +300,10 @@ class TestDrillModes(unittest.TestCase):
         # was even the only one accepted
         self.assertIn("peck", apply_drill(gcode, [0], depth=-2.0, peck=-1.0))
         # deeper than the stock: drilled, the plugin only warns
-        self.assertIsNone(apply_drill(gcode, [0], depth=-6.0))
+        self.assertIsNone(apply_drill(gcode, [0], depth=-6.0, inplace=True))
         CNC.vars["surface"] = 10.0
-        self.assertIsNone(apply_drill(gcode, [0], depth=7.0, peck=1.0))
+        self.assertIsNone(
+            apply_drill(gcode, [0], depth=7.0, peck=1.0, inplace=True))
         self.assertEqual(sum(line.startswith("g1 z") for line in
                              gcode.blocks[0]), 3)
 
@@ -342,7 +343,7 @@ class TestGCodeCAM(unittest.TestCase):
         self.assertGreater(len(pocket), len(self.gcode.blocks[0]))
 
     def test_drill_center(self):
-        err = apply_drill(self.gcode, [0], depth=-2.0)
+        err = apply_drill(self.gcode, [0], depth=-2.0, inplace=True)
         self.assertIsNone(err)
 
         block = self.gcode.blocks[0]
@@ -353,7 +354,7 @@ class TestGCodeCAM(unittest.TestCase):
         self.assertTrue(any(line.startswith("g0 z") for line in lines))
 
     def test_cut_multiple_depth_passes(self):
-        err = apply_cut(self.gcode, [0], depth=-2.0, stepz=1.0)
+        err = apply_cut(self.gcode, [0], depth=-2.0, stepz=1.0, inplace=True)
         self.assertIsNone(err)
 
         block = self.gcode.blocks[0]
@@ -375,7 +376,7 @@ class TestGCodeCAM(unittest.TestCase):
         self.gcode.blocks.append(island)
         err = apply_cut(self.gcode, [0, 1], depth=-2.0, stepz=2.0,
                         islandsLeave=True, islandsCut=True,
-                        islandsCompensate=True)
+                        islandsCompensate=True, inplace=True)
         self.assertIsNone(err)
         paths = self.gcode.toPath(1)
         self.assertEqual(len(paths), 1)

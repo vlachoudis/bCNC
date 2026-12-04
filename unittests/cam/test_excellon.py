@@ -143,8 +143,8 @@ class TestImportedHoles(unittest.TestCase):
                        {"mode": "spacing", "distance": 5.0},
                        {"mode": "count", "number": 3}):
             self.load()
-            self.assertIsNone(apply_drill(self.gcode, self.bids,
-                                          depth=-1.6, **kwargs))
+            self.assertIsNone(apply_drill(self.gcode, self.bids, depth=-1.6,
+                                          inplace=True, **kwargs))
             self.assertEqual(
                 self.drilled(self.gcode.blocks[self.bids[0]]),
                 ["g0 x61.341 y-32.004", "g0 x61.341 y-34.544"], kwargs)
@@ -158,7 +158,7 @@ class TestImportedHoles(unittest.TestCase):
         CNC.lasercutter = True
         self.load()
         self.assertIsNone(apply_drill(self.gcode, self.bids[:1], depth=-1.6,
-                                      dwell=0.2, power=800))
+                                      dwell=0.2, power=800, inplace=True))
         self.assertEqual(list(self.gcode.blocks[self.bids[0]]), [
             "g0 x61.341 y-32.004", "g1 m3 s800", "g4 p0.2", "m5",
             "g0 x61.341 y-34.544", "g1 m3 s800", "g4 p0.2", "m5"])

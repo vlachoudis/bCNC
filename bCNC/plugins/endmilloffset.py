@@ -36,6 +36,7 @@ def pocket(
     undoinfo = []
     msg = ""
     newblocks = []
+    sources = []
     allblocks = gcode.blocks
     islandslist = []
     outpathslist = []
@@ -131,7 +132,8 @@ def pocket(
             new = len(newblocks) - before
             for i in range(before):
                 newblocks[i] += new
-            allblocks[bid].enable = False
+            sources.append(allblocks[bid])
+    undoinfo.extend(gcode.retireBlocksUndo(sources, newblocks))
     gcode.addUndo(undoinfo)
     # return new blocks inside the blocks list
     del selectedblocks[:]

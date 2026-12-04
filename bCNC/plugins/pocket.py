@@ -21,6 +21,7 @@ def apply_pocket(
     undoinfo = []
     msg = ""
     newblocks = []
+    sources = []
     for bid in reversed(blocks):
         if gcode.blocks[bid].name() in ("Header", "Footer"):
             continue
@@ -65,7 +66,8 @@ def apply_pocket(
             for i in range(before):
                 newblocks[i] += new
             if not nested:
-                gcode.blocks[bid].enable = False
+                sources.append(gcode.blocks[bid + new if updown else bid])
+    undoinfo.extend(gcode.retireBlocksUndo(sources, newblocks))
     gcode.addUndo(undoinfo)
 
     del blocks[:]

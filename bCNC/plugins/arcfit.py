@@ -70,6 +70,7 @@ Before this plugin tries to fit arcs it also tries to fit and merge longest poss
         numseg = self["numseg"]
 
         blocks = []
+        sources = []
         for bid in app.editor.getSelectedBlocks():
             if len(app.gcode.toPath(bid)) < 1:
                 continue
@@ -84,10 +85,8 @@ Before this plugin tries to fit arcs it also tries to fit and merge longest poss
                 continue
             eblock = app.gcode.fromPath(npath, eblock)
             blocks.append(eblock)
+            sources.append(app.gcode.blocks[bid])
 
         active = -1  # add to end
-        app.gcode.insBlocks(
-            active, blocks, "Arc fit"
-        )  # <<< insert blocks over active block in the editor
-        app.refresh()  # <<< refresh editor
+        self.replaceBlocks(app, active, sources, blocks, "Arc fit")
         app.setStatus(_("Generated: Arc fit"))  # <<< feed back result

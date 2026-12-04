@@ -52,9 +52,11 @@ class Tool(Plugin):
 
         bid = app.editor.getSelectedBlocks()[0]
         xbasepath = app.gcode.toPath(bid)[0]
+        sources = [app.gcode.blocks[bid]]
 
         bid = app.editor.getSelectedBlocks()[1]
         xislandpath = app.gcode.toPath(bid)[0]
+        sources.append(app.gcode.blocks[bid])
 
         xbasepath.intersectPath(xislandpath)
         xislandpath.intersectPath(xbasepath)
@@ -66,10 +68,7 @@ class Tool(Plugin):
         blocks.append(block)
 
         active = app.activeBlock()
-        app.gcode.insBlocks(
-            active, blocks, "Intersect"
-        )  # <<< insert blocks over active block in the editor
-        app.refresh()  # <<< refresh editor
+        self.replaceBlocks(app, active, sources, blocks, "Intersect")
         app.setStatus(_("Generated: Intersect"))  # <<< feed back result
 
     ##############################################

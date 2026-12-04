@@ -38,11 +38,22 @@ class UndoRedo:
     def __init__(self):
         self.undoList = []
         self.redoList = []
+        # Optional editor state (e.g. selection) kept along each entry:
+        # the state before the change for undo, after it for redo
+        self.undoState = []
+        self.redoState = []
+        self.getState = None  # callable returning the current state
 
     # -----------------------------------------------------------------------
     def reset(self):
         del self.undoList[:]
         del self.redoList[:]
+        del self.undoState[:]
+        del self.redoState[:]
+
+    # -----------------------------------------------------------------------
+    def _state(self):
+        return self.getState() if self.getState is not None else None
 
     # -----------------------------------------------------------------------
     # Add undoinfo as (msg, func/list, args)
@@ -67,7 +78,9 @@ class UndoRedo:
             or isinstance(undoinfo[f], list)
         )
         self.undoList.append(undoinfo)
+        self.undoState.append(self._state())
         del self.redoList[:]
+        del self.redoState[:]
 
     # -----------------------------------------------------------------------
     # Split the undoinfo into [msg, ]func/list [, args]
@@ -112,16 +125,30 @@ class UndoRedo:
                 return redoinfo
 
     # -----------------------------------------------------------------------
+    # Undo the last change
+    # @return the state saved before that change (None if not tracked)
+    # -----------------------------------------------------------------------
     def undo(self):
         if not self.undoList:
-            return
+            return None
+        current = self._state()
+        state = self.undoState.pop()
         self.redoList.append(self._execute(self.undoList.pop()))
+        self.redoState.append(current)
+        return state
 
+    # -----------------------------------------------------------------------
+    # Redo the last undone change
+    # @return the state saved when it was undone (None if not tracked)
     # -----------------------------------------------------------------------
     def redo(self):
         if not self.redoList:
-            return
+            return None
+        current = self._state()
+        state = self.redoState.pop()
         self.undoList.append(self._execute(self.redoList.pop()))
+        self.undoState.append(current)
+        return state
 
     # -----------------------------------------------------------------------
     def canUndo(self):

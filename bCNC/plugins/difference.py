@@ -52,7 +52,9 @@ class Tool(Plugin):
         paths_base = []
         paths_isl = []
 
+        sources = []
         for bid in app.editor.getSelectedBlocks():
+            sources.append(app.gcode.blocks[bid])
             if app.gcode[bid].operationTest("island"):
                 paths_isl.extend(app.gcode.toPath(bid))
             else:
@@ -90,10 +92,7 @@ class Tool(Plugin):
             block.extend(app.gcode.fromPath(base))
             blocks.append(block)
 
-        app.gcode.insBlocks(
-            -1, blocks, "Diff"
-        )  # <<< insert blocks over active block in the editor
-        app.refresh()  # <<< refresh editor
+        self.replaceBlocks(app, -1, sources, blocks, "Diff")
         app.setStatus(_("Generated: Diff"))  # <<< feed back result
 
     ##############################################

@@ -21,6 +21,7 @@ from tkinter import (
     NORMAL,
     DISABLED,
     ACTIVE,
+    BooleanVar,
     StringVar,
     Button,
     Frame,
@@ -546,6 +547,17 @@ class Plugin(DataBase):
         self.oneshot = False
         self.order = 99  # ribbon position within group (lower = earlier)
         self.help = None
+
+    # ----------------------------------------------------------------------
+    # Insert the blocks generated from the source blocks, retire the sources
+    # (delete or disable, see GCode.replaceBlocks) and select the result
+    # ----------------------------------------------------------------------
+    def replaceBlocks(self, app, pos, sources, blocks, msg):
+        newblocks = app.gcode.replaceBlocks(pos, sources, blocks, msg)
+        app.editor.fill()
+        if newblocks:
+            app.editor.selectBlocks(newblocks)
+        app.draw()
 
 
 # -----------------------------------------------------------------------------
@@ -1309,6 +1321,37 @@ class CAMGroup(CNCRibbon.ButtonMenuGroup):
             if row == 3:
                 col += 1
                 row = 0
+
+        # What happens to the source blocks of the CAM operations
+        if row:
+            col += 1
+        self.replaceOriginal = BooleanVar(
+            value=Utils.getBool(Utils.__prg__, "replaceoriginal", False))
+        b = Ribbon.LabelCheckbutton(
+            self.frame,
+            image=Utils.icons["replacement"],
+            text=_("REPLACE"),
+            compound=LEFT,
+            anchor=W,
+            variable=self.replaceOriginal,
+            command=self._replaceOriginal,
+            background=Ribbon._BACKGROUND,
+        )
+        b.config(selectcolor="#FF6060")  # red while originals get deleted
+        b.grid(row=0, column=col, padx=2, pady=0, sticky=NSEW)
+        tkExtra.Balloon.set(
+            b,
+            _("Delete the original blocks after a CAM operation instead of "
+              "disabling them. Islands and tabs are always kept."),
+        )
+        self.addWidget(b)
+        app.gcode.replaceOriginal = self.replaceOriginal.get()
+
+    # ----------------------------------------------------------------------
+    def _replaceOriginal(self):
+        value = self.replaceOriginal.get()
+        self.app.gcode.replaceOriginal = value
+        Utils.setBool(Utils.__prg__, "replaceoriginal", value)
 
     # ----------------------------------------------------------------------
     def _pluginsIn(self, *groups):

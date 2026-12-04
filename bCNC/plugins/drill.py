@@ -71,6 +71,7 @@ def apply_drill(
     distance=None,
     number=0,
     power=None,
+    inplace=None,  # see GCode.operationLinesUndo
 ):
     surface = gcode.cnc["surface"]
     bottom = surface - gcode.cnc["thickness"]
@@ -125,14 +126,11 @@ def apply_drill(
             if z <= depth:
                 break
 
-    undoinfo = []
+    results = []
     for bid in items:
         block = gcode.blocks[bid]
         if block.name() in ("Header", "Footer"):
             continue
-        block.enable = True
-        undoinfo.append(gcode.addBlockOperationUndo(bid, opname))
-
         paths = gcode.toPath(bid)
         if mode == "start" or not paths:
             # where the block enters the material; for holes only
@@ -146,8 +144,11 @@ def apply_drill(
         for x, y in holes:
             lines.append(f"g0 {gcode.fmt('x', x)} {gcode.fmt('y', y)}")
             drillHole(lines)
-        undoinfo.append(gcode.setBlockLinesUndo(bid, lines))
+        results.append((bid, lines))
+
+    undoinfo, selection = gcode.operationLinesUndo(results, opname, inplace)
     gcode.addUndo(undoinfo)
+    return selection
 
 
 def run_drill(app, *args, **kwargs):

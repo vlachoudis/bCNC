@@ -52,6 +52,7 @@ def apply_trochprofile(
     undoinfo = []
     msg = ""
     newblocks = []
+    sources = []
     for bid in reversed(blocks):
         if gcode.blocks[bid].name() in ("Header", "Footer"):
             continue
@@ -105,7 +106,8 @@ def apply_trochprofile(
             new = len(newblocks) - before
             for i in range(before):
                 newblocks[i] += new
-            gcode.blocks[bid].enable = False
+            sources.append(gcode.blocks[bid])
+    undoinfo.extend(gcode.retireBlocksUndo(sources, newblocks))
     gcode.addUndo(undoinfo)
 
     del blocks[:]
@@ -129,6 +131,7 @@ def apply_trochprofile(
         exitpoint=None,
         springPass=False,
         islandsCompensate=False,
+        inplace=True,  # cut the blocks generated just above
     )
     return msg
 
@@ -177,21 +180,23 @@ def run_trochprofile(
 
     app.busy()
     blocks = app.editor.getSelectedBlocks()
-    msg = apply_trochprofile(
-        app.gcode,
-        blocks,
-        ofs * sign,
-        overcut,
-        adaptative,
-        adaptedRadius,
-        cutDiam,
-        tooldiameter,
-        targetDepth,
-        depthIncrement,
-        tabsnumber,
-        tabsWidth,
-        tabsHeight,
-    )
+    # profile and cut in a single undo step
+    with app.gcode.undoGroup(_("Trochoidal profile")):
+        msg = apply_trochprofile(
+            app.gcode,
+            blocks,
+            ofs * sign,
+            overcut,
+            adaptative,
+            adaptedRadius,
+            cutDiam,
+            tooldiameter,
+            targetDepth,
+            depthIncrement,
+            tabsnumber,
+            tabsWidth,
+            tabsHeight,
+        )
     if msg:
         messagebox.showwarning(
             _("Open paths"), _("WARNING: {}").format(msg), parent=app

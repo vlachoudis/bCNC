@@ -29,6 +29,7 @@ class Tool(Plugin):
     # ----------------------------------------------------------------------
     def execute(self, app):
         blocks = []
+        sources = []
         for bid in app.editor.getSelectedBlocks():
             if len(app.gcode.toPath(bid)) < 1:
                 continue
@@ -36,10 +37,8 @@ class Tool(Plugin):
             eblock = Block("flat " + app.gcode[bid].name())
             eblock = app.gcode.fromPath(app.gcode.toPath(bid), eblock)
             blocks.append(eblock)
+            sources.append(app.gcode.blocks[bid])
 
         active = -1  # add to end
-        app.gcode.insBlocks(
-            active, blocks, "Shape flattened"
-        )  # <<< insert blocks over active block in the editor
-        app.refresh()  # <<< refresh editor
+        self.replaceBlocks(app, active, sources, blocks, "Shape flattened")
         app.setStatus(_("Generated: Flat"))  # <<< feed back result

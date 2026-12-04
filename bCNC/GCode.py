@@ -11,6 +11,7 @@ import math
 import os
 import re
 import types
+from contextlib import contextmanager
 
 import undo
 import Unicode
@@ -866,6 +867,9 @@ class GCode:
         self.header = ""
         self.footer = ""
         self.undoredo = undo.UndoRedo()
+        self._undoGroup = None  # collects addUndo() inside undoGroup()
+        # CAM operations delete their source blocks instead of disabling them
+        self.replaceOriginal = False
         self.probe = Probe()
         self.orient = Orient()
         self.vars = {}  # local variables
@@ -1477,19 +1481,41 @@ class GCode:
     # ----------------------------------------------------------------------
     # Undo/Redo operations
     # ----------------------------------------------------------------------
+    # @return the editor state saved with the entry, see UndoRedo.undo()
     def undo(self):
-        self.undoredo.undo()
+        return self.undoredo.undo()
 
     # ----------------------------------------------------------------------
     def redo(self):
-        self.undoredo.redo()
+        return self.undoredo.redo()
 
     # ----------------------------------------------------------------------
     def addUndo(self, undoinfo, msg=None):
         if not undoinfo:
             return
+        if self._undoGroup is not None:
+            self._undoGroup.append(undoinfo)
+            return
         self.undoredo.add(undoinfo, msg)
         self._modified = True
+
+    # ----------------------------------------------------------------------
+    # Merge all addUndo() calls made inside the block into a single undo
+    # entry, so an operation composed of several steps is undone at once:
+    #   with gcode.undoGroup(_("Profile")):
+    #       ...
+    # ----------------------------------------------------------------------
+    @contextmanager
+    def undoGroup(self, msg=None):
+        if self._undoGroup is not None:  # nested: the outer one adds it
+            yield
+            return
+        self._undoGroup = []
+        try:
+            yield
+        finally:
+            group, self._undoGroup = self._undoGroup, None
+            self.addUndo(group, msg)
 
     # ----------------------------------------------------------------------
     def canUndo(self):
@@ -1569,6 +1595,85 @@ class GCode:
         return undoinfo
 
     # ----------------------------------------------------------------------
+    # Current indices of block objects (by identity, as Blocks compare like
+    # lists), skipping the ones not in the document
+    # ----------------------------------------------------------------------
+    def blockIndices(self, blocks):
+        index = {id(b): i for i, b in enumerate(self.blocks)}
+        return [index[id(b)] for b in blocks if id(b) in index]
+
+    # ----------------------------------------------------------------------
+    # Retire the source blocks of a CAM operation: delete them when
+    # replaceOriginal is set, otherwise just disable them. Islands and tabs
+    # are only disabled, as the tools find them by their tags.
+    # Blocks are given as objects, since the operation shifted the indices.
+    # newblocks, the indices of the generated blocks, is updated in place.
+    # @return undoinfo
+    # ----------------------------------------------------------------------
+    def retireBlocksUndo(self, blocks, newblocks=None):
+        generated = [self.blocks[i] for i in newblocks or ()]
+        undoinfo = []
+        for bid in sorted(self.blockIndices(blocks), reverse=True):
+            if (self.replaceOriginal
+                    and not self.blocks[bid].operationTest("island")):
+                undoinfo.append(self.delBlockUndo(bid))
+            else:
+                undoinfo.append(self.setBlockEnableUndo(bid, False))
+        if newblocks is not None:
+            newblocks[:] = self.blockIndices(generated)
+        return undoinfo
+
+    # ----------------------------------------------------------------------
+    # Store the toolpaths an operation generated from blocks: in place the
+    # block gets the lines and the operation tag, otherwise they go to a new
+    # block right after it and the source is retired (see retireBlocksUndo).
+    # Empty toolpaths leave their block untouched.
+    # results: [(block index, lines), ...]
+    # inplace: None follows replaceOriginal
+    # @return undoinfo, selection of the new blocks (None in place)
+    # ----------------------------------------------------------------------
+    def operationLinesUndo(self, results, operation, inplace=None):
+        if inplace is None:
+            inplace = self.replaceOriginal
+        results = [(bid, lines) for bid, lines in results if lines]
+        undoinfo = []
+        if inplace:
+            for bid, lines in results:
+                undoinfo.append(self.setBlockEnableUndo(bid, True))
+                undoinfo.append(self.addBlockOperationUndo(bid, operation))
+                undoinfo.append(self.setBlockLinesUndo(bid, lines))
+            return undoinfo, None
+
+        sources, generated = [], []
+        # from the end, so the indices of the sources before stay valid
+        for bid, lines in sorted(results, key=lambda r: r[0], reverse=True):
+            source = self.blocks[bid]
+            block = Block(source.name())
+            block.color = source.color
+            block.addOperation(operation)
+            block.extend(lines)
+            undoinfo.append(self.addBlockUndo(bid + 1, block))
+            sources.append(source)
+            generated.append(block)
+        undoinfo.extend(self.retireBlocksUndo(sources))
+        return undoinfo, [(bid, None)
+                          for bid in sorted(self.blockIndices(generated))]
+
+    # ----------------------------------------------------------------------
+    # Insert the blocks generated from the source blocks at pos and retire
+    # the sources (see retireBlocksUndo) as a single undo step.
+    # Nothing generated leaves the sources untouched.
+    # @return indices of the inserted blocks
+    # ----------------------------------------------------------------------
+    def replaceBlocks(self, pos, sources, blocks, msg=""):
+        if not blocks:
+            return []
+        with self.undoGroup(msg):
+            self.insBlocks(pos, blocks, msg)
+            self.addUndo(self.retireBlocksUndo(sources))
+        return self.blockIndices(blocks)
+
+    # ----------------------------------------------------------------------
     # Clone a block
     # ----------------------------------------------------------------------
     def cloneBlockUndo(self, bid, pos=None):
@@ -1590,6 +1695,8 @@ class GCode:
     def insBlocksUndo(self, bid, blocks):
         if bid is None or bid >= len(self.blocks):
             bid = len(self.blocks)
+        elif bid < 0:  # from the end like a list, the undo needs the index
+            bid = max(0, len(self.blocks) + bid)
         undoinfo = (
             "Insert blocks", self.delBlocksUndo, bid, bid + len(blocks))
         self.blocks[bid:bid] = blocks

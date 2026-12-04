@@ -101,16 +101,19 @@ class Tool(Plugin):
                 center = 0, 0
         print("center", center[0], center[1])
 
+        sources = [app.gcode.blocks[bid] for bid in selBlocks]
+        sources = [b for b in sources if b.name() not in ("Header", "Footer")]
         allSegments = app.gcode.extractSegments(
-            selBlocks, exclude_rapid=False, disable=True
-        )
+            app.gcode.blockIndices(sources), exclude_rapid=False)
         name_block = app.gcode[selBlocks[-1]].name()
 
         # Create holes locations
         all_blocks = []
-        for bidSegment in allSegments:
+        scaled = []  # sources of all_blocks
+        for source, bidSegment in zip(sources, allSegments):
             if len(bidSegment) == 0:
                 continue
+            scaled.append(source)
             n = self["name"]
             if elements > 1:
                 n = "scale "
@@ -165,15 +168,14 @@ class Tool(Plugin):
                 CNC.zsafe()
             )  # <<< Move rapid Z axis to the safe height in Stock Material
             all_blocks.append(bid_block)
-        self.finish_blocks(app, all_blocks, elements)
+        self.finish_blocks(app, all_blocks, elements, scaled)
 
     # --------------------------------------------------------------
 
     # Insert created blocks
-    def finish_blocks(self, app, blocks, elements):
+    def finish_blocks(self, app, blocks, elements, sources):
         active = app.activeBlock()
         if elements > 1:
             active = -2
-        app.gcode.insBlocks(active + 1, blocks, "scale ")
-        app.refresh()
+        self.replaceBlocks(app, active + 1, sources, blocks, "scale ")
         app.setStatus(_("Scaling Generated"))

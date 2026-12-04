@@ -69,6 +69,7 @@ If you set the segment size large enough, you can even use this to create inscri
         splitlines = self["splitlines"]
 
         blocks = []
+        sources = []
         for bid in app.editor.getSelectedBlocks():
             if len(app.gcode.toPath(bid)) < 1:
                 continue
@@ -78,10 +79,8 @@ If you set the segment size large enough, you can even use this to create inscri
             npath = opath.linearize(maxseg, splitlines)
             eblock = app.gcode.fromPath(npath, eblock)
             blocks.append(eblock)
+            sources.append(app.gcode.blocks[bid])
 
         active = -1  # add to end
-        app.gcode.insBlocks(
-            active, blocks, "Linearized"
-        )  # <<< insert blocks over active block in the editor
-        app.refresh()  # <<< refresh editor
+        self.replaceBlocks(app, active, sources, blocks, "Linearized")
         app.setStatus(_("Generated: Linearize"))  # <<< feed back result

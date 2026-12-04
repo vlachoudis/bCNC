@@ -31,6 +31,7 @@ def apply_profile(
     undoinfo = []
     msg = ""
     newblocks = []
+    sources = []
 
     remove = [
         "cut",
@@ -78,7 +79,8 @@ def apply_profile(
             new = len(newblocks) - before
             for i in range(before):
                 newblocks[i] += new
-            gcode.blocks[bid].enable = False
+            sources.append(gcode.blocks[bid])
+    undoinfo.extend(gcode.retireBlocksUndo(sources, newblocks))
     gcode.addUndo(undoinfo)
 
     del blocks[:]
@@ -220,16 +222,18 @@ class Tool(Plugin):
 
         app.busy()
         blocks = app.editor.getSelectedBlocks()
-        msg = apply_profile(
-            app.gcode,
-            blocks,
-            ofs * sign,
-            overcut,
-            name,
-            pocket,
-            diameter,
-            stepover,
-        )
+        # profile and the optional pocket in a single undo step
+        with app.gcode.undoGroup(_("Profile")):
+            msg = apply_profile(
+                app.gcode,
+                blocks,
+                ofs * sign,
+                overcut,
+                name,
+                pocket,
+                diameter,
+                stepover,
+            )
         if msg:
             messagebox.showwarning(
                 _("Open paths"), _("WARNING: {}").format(msg), parent=app

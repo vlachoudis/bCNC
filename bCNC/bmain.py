@@ -271,6 +271,8 @@ class Application(Tk, Sender):
         self.control = Page.frames["Control"]
         self.abccontrol = Page.frames["abcControl"]
         self.editor = Page.frames["Editor"].editor
+        # remember the selection with each undo step
+        self.gcode.undoredo.getState = self.editor.getSelection
         self.terminal = Page.frames["Terminal"].terminal
         self.buffer = Page.frames["Terminal"].buffer
 
@@ -806,18 +808,24 @@ class Application(Tk, Sender):
     # -----------------------------------------------------------------------
     def undo(self, event=None):
         if not self.running and self.gcode.canUndo():
-            self.gcode.undo()
-            self.editor.fill()
-            self.drawAfter()
+            self._refreshUndo(self.gcode.undo())
         return "break"
 
     # -----------------------------------------------------------------------
     def redo(self, event=None):
         if not self.running and self.gcode.canRedo():
-            self.gcode.redo()
-            self.editor.fill()
-            self.drawAfter()
+            self._refreshUndo(self.gcode.redo())
         return "break"
+
+    # -----------------------------------------------------------------------
+    # Refill the editor after undo/redo and select again what was selected
+    # at that point, so an undone operation can be re-run right away
+    # -----------------------------------------------------------------------
+    def _refreshUndo(self, selection):
+        self.editor.fill()
+        if selection is not None:
+            self.editor.select(selection, clear=True)
+        self.drawAfter()
 
     # -----------------------------------------------------------------------
     def addUndo(self, undoinfo):
