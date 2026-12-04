@@ -6,49 +6,158 @@ G4 P3
 G0 Z10
 (Block-name: board-F_Cu copper)
 (Block-expand: 0)
+(Block-enable: 1)
+g0 z3
+g0 x0 y-0.5
+g0 z0
+(entered)
+g2 x0 y0.5 i0 j0.5 z0  f1000
+g1 x10 y0.5 z0
+g2 x10 y-0.5 i-0.001935 j-0.5 z0 
+g1 x0 y-0.5 z0
+(exiting)
+g0 z3
+g0 z3
+g0 x19 y0.5
+g0 z0
+(entered)
+g2 x19.25 y0.75 i0.25 j0 z0  f1000
+g1 x20.75 y0.75 z0
+g2 x21 y0.5 i0 j-0.25 z0 
+g1 x21 y-0.5 z0
+g2 x20.75 y-0.75 i-0.25 j0 z0 
+g1 x19.25 y-0.75 z0
+g2 x19 y-0.5 i0 j0.25 z0 
+g1 x19 y0.5 z0
+(exiting)
+g0 z3
+g0 z3
+g0 x30.045022 y0.500232
+g0 z0
+(entered)
+g3 x29.948503 y9.502659 i-0.047778 j4.501219 z0  f1000
+g2 x30.002501 y10.499994 i0.051497 j0.497341 z0 
+g2 x30.002501 y-0.499994 i-0.002501 j-5.499994 z0 
+g2 x30.045022 y0.500232 i-0.002507 j0.501123 z0 
+(exiting)
+g0 z3
+g0 z3
+g0 x0 y5
+g0 z0
+(entered)
+g1 x0 y10 z0 f1000
+g1 x5 y10 z0
+g1 x5 y5 z0
+g1 x0 y5 z0
+(exiting)
+g0 z3
+(Block-name: board-F_Cu voronoi max D2mm)
+(Block-expand: 0)
 (Block-enable: 0)
 (Block-X: g0 z3)
-(Block-X: g0 x0 y-0.5)
+(Block-X: g0 x11.041932 y6.458068)
 (Block-X: g0 z0)
 (Block-X: [entered])
-(Block-X: g2 x0 y0.5 i0 j0.5 z0  f1000)
-(Block-X: g1 x10 y0.5 z0)
-(Block-X: g2 x10 y-0.5 i-0.001935 j-0.5 z0 )
-(Block-X: g1 x0 y-0.5 z0)
+(Block-X: g1 x7.425 y10.074 z0 f1000)
+(Block-X: g3 x6.075 y11.019 i-3.306805 j-3.287221 z0 )
+(Block-X: g3 x5.025 y11.25 i-1.099605 j-2.496341 z0 )
+(Block-X: g1 x-0.075 y11.249 z0)
+(Block-X: g3 x-1.035563 y11.035563 i0.104778 j-2.739758 z0 )
+(Block-X: g3 x-1.25 y10.025 i2.503353 j-1.059232 z0 )
+(Block-X: g1 x-1.249 y4.925 z0)
+(Block-X: g3 x-0.754 y3.425 i3.02017 j0.164981 z0 )
+(Block-X: g3 x-0.238516 y2.751129 i4.260462 j2.724982 z0 )
 (Block-X: [exiting])
 (Block-X: g0 z3)
 (Block-X: g0 z3)
-(Block-X: g0 x19 y0.5)
+(Block-X: g0 x-0.238516 y2.751129)
 (Block-X: g0 z0)
 (Block-X: [entered])
-(Block-X: g2 x19.25 y0.75 i0.25 j0 z0  f1000)
-(Block-X: g1 x20.75 y0.75 z0)
-(Block-X: g2 x21 y0.5 i0 j-0.25 z0 )
-(Block-X: g1 x21 y-0.5 z0)
-(Block-X: g2 x20.75 y-0.75 i-0.25 j0 z0 )
-(Block-X: g1 x19.25 y-0.75 z0)
-(Block-X: g2 x19 y-0.5 i0 j0.25 z0 )
-(Block-X: g1 x19 y0.5 z0)
+(Block-X: g3 x-1.229178 y1.275 i3.955263 j-3.724952 z0  f1000)
+(Block-X: g3 x-1.357518 y-0.925 i2.936519 j-1.27505 z0 )
+(Block-X: g3 x-1.165919 y-1.415919 i3.650129 j1.141752 z0 )
+(Block-X: g3 x0.025 y-1.625 i1.179156 j3.220172 z0 )
+(Block-X: g1 x10.025 y-1.625 z0)
+(Block-X: g3 x11.925 y-1.055028 i-0.100728 j3.787585 z0 )
+(Block-X: g3 x13.375 y0.127727 i-3.711918 j6.030822 z0 )
+(Block-X: g3 x14.675817 y1.73913 i-10.553412 j9.850069 z0 )
 (Block-X: [exiting])
 (Block-X: g0 z3)
 (Block-X: g0 z3)
-(Block-X: g0 x30.045022 y0.500232)
+(Block-X: g0 x-0.238516 y2.751129)
 (Block-X: g0 z0)
 (Block-X: [entered])
-(Block-X: g3 x29.948503 y9.502659 i-0.047778 j4.501219 z0  f1000)
-(Block-X: g2 x30.002501 y10.499994 i0.051497 j0.497341 z0 )
-(Block-X: g2 x30.002501 y-0.499994 i-0.002501 j-5.499994 z0 )
-(Block-X: g2 x30.045022 y0.500232 i-0.002507 j0.501123 z0 )
+(Block-X: g3 x5.225 y2.755556 i1.9524 j961.965502 z0  f1000)
+(Block-X: g3 x7.575 y3.486667 i-0.346506 j5.256109 z0 )
+(Block-X: g3 x9.375 y4.876667 i-4.678758 j7.919291 z0 )
+(Block-X: g1 x10.1265 y5.625 z0)
+(Block-X: g2 x11.041932 y6.458068 i12.934542 j-13.293863 z0 )
 (Block-X: [exiting])
 (Block-X: g0 z3)
 (Block-X: g0 z3)
-(Block-X: g0 x0 y5)
+(Block-X: g0 x14.523415 y5.713003)
 (Block-X: g0 z0)
 (Block-X: [entered])
-(Block-X: g1 x0 y10 z0 f1000)
-(Block-X: g1 x5 y10 z0)
-(Block-X: g1 x5 y5 z0)
-(Block-X: g1 x0 y5 z0)
+(Block-X: g3 x11.041932 y6.458068 i-4.621951 j-13.090565 z0  f1000)
+(Block-X: [exiting])
+(Block-X: g0 z3)
+(Block-X: g0 z3)
+(Block-X: g0 x24.311777 y6.107179)
+(Block-X: g0 z0)
+(Block-X: [entered])
+(Block-X: g3 x20.725 y6.625 i-3.60236 j-12.271238 z0  f1000)
+(Block-X: g1 x19.125 y6.624362 z0)
+(Block-X: g3 x14.523415 y5.713003 i0.225999 j-13.213821 z0 )
+(Block-X: [exiting])
+(Block-X: g0 z3)
+(Block-X: g0 z3)
+(Block-X: g0 x14.675817 y1.73913)
+(Block-X: g0 z0)
+(Block-X: [entered])
+(Block-X: g2 x14.523415 y5.713003 i301.960342 j13.570297 z0  f1000)
+(Block-X: [exiting])
+(Block-X: g0 z3)
+(Block-X: g0 z3)
+(Block-X: g0 x14.675817 y1.73913)
+(Block-X: g0 z0)
+(Block-X: [entered])
+(Block-X: g3 x15.875 y0.375 i10.062067 j7.636235 z0  f1000)
+(Block-X: g1 x16.825 y-0.573889 z0)
+(Block-X: g3 x18.175 y-1.518981 i3.301244 j3.278865 z0 )
+(Block-X: g3 x19.275 y-1.75 i1.092631 j2.468235 z0 )
+(Block-X: g1 x20.811215 y-1.749095 z0)
+(Block-X: g3 x22.275 y-1.284994 i-0.121779 j2.924552 z0 )
+(Block-X: g3 x23.175 y-0.573889 i-2.755445 j4.412478 z0 )
+(Block-X: g1 x24.325 y0.575769 z0)
+(Block-X: g3 x25.324102 y1.739025 i-9.571688 j9.23166 z0 )
+(Block-X: [exiting])
+(Block-X: g0 z3)
+(Block-X: g0 z3)
+(Block-X: g0 x25.324102 y1.739025)
+(Block-X: g0 z0)
+(Block-X: [entered])
+(Block-X: g3 x27.175 y-0.39694 i9.924191 j6.729781 z0  f1000)
+(Block-X: g3 x28.925 y-1.447004 i3.60137 j4.018639 z0 )
+(Block-X: g3 x29.975 y-1.624971 i1.087658 j3.230692 z0 )
+(Block-X: g3 x35.310712 y-0.560712 i-0.074295 j14.280025 z0 )
+(Block-X: g3 x36.49317 y4.575 i-13.142688 j5.729984 z0 )
+(Block-X: g3 x35.538829 y9.998868 i-13.767669 j0.373445 z0 )
+(Block-X: g1 x35.419855 y10.299305 z0)
+(Block-X: g1 x35.384748 y10.384748 z0)
+(Block-X: g3 x29.975 y11.499967 i-5.49547 j-12.97912 z0 )
+(Block-X: g3 x28.175 y10.944974 i0.092938 j-3.497872 z0 )
+(Block-X: g3 x26.925 y9.923923 i3.476016 j-5.531107 z0 )
+(Block-X: g3 x25.225 y7.699301 i9.890789 j-9.320153 z0 )
+(Block-X: g3 x24.311777 y6.107179 i20.618008 j-12.884216 z0 )
+(Block-X: [exiting])
+(Block-X: g0 z3)
+(Block-X: g0 z3)
+(Block-X: g0 x24.311777 y6.107179)
+(Block-X: g0 z0)
+(Block-X: [entered])
+(Block-X: g1 x25.439636 y5.012963 z0 f1000)
+(Block-X: g1 x25.452871 y5 z0)
+(Block-X: g2 x25.324102 y1.739025 i-270.33992 j9.042089 z0 )
 (Block-X: [exiting])
 (Block-X: g0 z3)
 (Block-name: Footer)
