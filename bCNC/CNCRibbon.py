@@ -26,9 +26,13 @@ class _LinkApp:
 
     # ----------------------------------------------------------------------
     # Add a widget in the widgets list to enable disable during the run
+    # toolChange: enable it during a manual tool change of the run (jog,
+    # touch off), it must not change the modal state of the program
     # ----------------------------------------------------------------------
-    def addWidget(self, widget):
+    def addWidget(self, widget, toolChange=False):
         self.app.widgets.append(widget)
+        if toolChange:
+            self.app.toolChangeWidgets.append(widget)
 
     # ----------------------------------------------------------------------
     # Send a command to Grbl

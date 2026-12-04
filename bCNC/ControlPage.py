@@ -356,7 +356,7 @@ class RunGroup(CNCRibbon.ButtonGroup):
         b.pack(side=LEFT, fill=BOTH)
         tkExtra.Balloon.set(
             b, _("Run g-code commands from editor to controller"))
-        self.addWidget(b)
+        self.addWidget(b, toolChange=True)  # continues after a tool change
 
         b = Ribbon.LabelButton(
             self.frame,
@@ -530,7 +530,7 @@ class DROFrame(CNCRibbon.PageFrame):
             self.xzero, _("Set X coordinate to zero "
                           + "(or to typed coordinate in WPos)")
         )
-        self.addWidget(self.xzero)
+        self.addWidget(self.xzero, toolChange=True)
 
         col += 1
         self.yzero = Button(
@@ -546,7 +546,7 @@ class DROFrame(CNCRibbon.PageFrame):
             self.yzero, _("Set Y coordinate to zero "
                           + "(or to typed coordinate in WPos)")
         )
-        self.addWidget(self.yzero)
+        self.addWidget(self.yzero, toolChange=True)
 
         col += 1
         self.zzero = Button(
@@ -562,7 +562,7 @@ class DROFrame(CNCRibbon.PageFrame):
             self.zzero, _("Set Z coordinate to zero "
                           + "(or to typed coordinate in WPos)")
         )
-        self.addWidget(self.zzero)
+        self.addWidget(self.zzero, toolChange=True)
 
         # Set buttons
         row += 1
@@ -580,7 +580,7 @@ class DROFrame(CNCRibbon.PageFrame):
             self.xyzero, _("Set XY coordinate to zero "
                            + "(or to typed coordinate in WPos)")
         )
-        self.addWidget(self.xyzero)
+        self.addWidget(self.xyzero, toolChange=True)
 
         col += 1
         self.xyzzero = Button(
@@ -596,7 +596,7 @@ class DROFrame(CNCRibbon.PageFrame):
             self.xyzzero,
             _("Set XYZ coordinate to zero (or to typed coordinate in WPos)"),
         )
-        self.addWidget(self.xyzzero)
+        self.addWidget(self.xyzzero, toolChange=True)
 
         # Set buttons
         row += 1
@@ -733,7 +733,7 @@ class DROFrame(CNCRibbon.PageFrame):
 
     # ----------------------------------------------------------------------
     def setX(self, event=None):
-        if self.app.running:
+        if self.app.running and not self.app._toolChange:
             return
         try:
             value = round(eval(self.xwork.get(), None, CNC.vars), 3)
@@ -743,7 +743,7 @@ class DROFrame(CNCRibbon.PageFrame):
 
     # ----------------------------------------------------------------------
     def setY(self, event=None):
-        if self.app.running:
+        if self.app.running and not self.app._toolChange:
             return
         try:
             value = round(eval(self.ywork.get(), None, CNC.vars), 3)
@@ -753,7 +753,7 @@ class DROFrame(CNCRibbon.PageFrame):
 
     # ----------------------------------------------------------------------
     def setZ(self, event=None):
-        if self.app.running:
+        if self.app.running and not self.app._toolChange:
             return
         try:
             value = round(eval(self.zwork.get(), None, CNC.vars), 3)
@@ -900,7 +900,7 @@ class abcDROFrame(CNCRibbon.PageExLabelFrame):
             azero, _("Set A coordinate to zero "
                      + "(or to typed coordinate in WPos)")
         )
-        self.addWidget(azero)
+        self.addWidget(azero, toolChange=True)
 
         col += 1
         bzero = Button(
@@ -916,7 +916,7 @@ class abcDROFrame(CNCRibbon.PageExLabelFrame):
             bzero, _("Set B coordinate to zero "
                      + "(or to typed coordinate in WPos)")
         )
-        self.addWidget(bzero)
+        self.addWidget(bzero, toolChange=True)
 
         col += 1
         czero = Button(
@@ -932,7 +932,7 @@ class abcDROFrame(CNCRibbon.PageExLabelFrame):
             czero, _("Set C coordinate to zero "
                      + "(or to typed coordinate in WPos)")
         )
-        self.addWidget(czero)
+        self.addWidget(czero, toolChange=True)
 
         # Set buttons
         row += 1
@@ -950,7 +950,7 @@ class abcDROFrame(CNCRibbon.PageExLabelFrame):
             bczero, _("Set BC coordinate to zero "
                       + "(or to typed coordinate in WPos)")
         )
-        self.addWidget(bczero)
+        self.addWidget(bczero, toolChange=True)
 
         col += 1
         abczero = Button(
@@ -966,7 +966,7 @@ class abcDROFrame(CNCRibbon.PageExLabelFrame):
             abczero, _("Set ABC coordinate to zero "
                        + "(or to typed coordinate in WPos)")
         )
-        self.addWidget(abczero)
+        self.addWidget(abczero, toolChange=True)
 
     # ----------------------------------------------------------------------
 
@@ -1035,7 +1035,7 @@ class abcDROFrame(CNCRibbon.PageExLabelFrame):
 
     # ----------------------------------------------------------------------
     def setA(self, event=None):
-        if self.app.running:
+        if self.app.running and not self.app._toolChange:
             return
         try:
             value = round(eval(self.awork.get(), None, CNC.vars), 3)
@@ -1045,7 +1045,7 @@ class abcDROFrame(CNCRibbon.PageExLabelFrame):
 
     # ----------------------------------------------------------------------
     def setB(self, event=None):
-        if self.app.running:
+        if self.app.running and not self.app._toolChange:
             return
         try:
             value = round(eval(self.bwork.get(), None, CNC.vars), 3)
@@ -1055,7 +1055,7 @@ class abcDROFrame(CNCRibbon.PageExLabelFrame):
 
     # ----------------------------------------------------------------------
     def setC(self, event=None):
-        if self.app.running:
+        if self.app.running and not self.app._toolChange:
             return
         try:
             value = round(eval(self.cwork.get(), None, CNC.vars), 3)
@@ -1112,7 +1112,7 @@ class ControlFrame(CNCRibbon.PageExLabelFrame):
         )
         b.grid(row=row, column=col, sticky=EW)
         tkExtra.Balloon.set(b, _("Move +Z"))
-        self.addWidget(b)
+        self.addWidget(b, toolChange=True)
 
         col += 2
         b = Button(
@@ -1125,7 +1125,7 @@ class ControlFrame(CNCRibbon.PageExLabelFrame):
         )
         b.grid(row=row, column=col, sticky=EW)
         tkExtra.Balloon.set(b, _("Move -X +Y"))
-        self.addWidget(b)
+        self.addWidget(b, toolChange=True)
 
         col += 1
         b = Button(
@@ -1138,7 +1138,7 @@ class ControlFrame(CNCRibbon.PageExLabelFrame):
         )
         b.grid(row=row, column=col, sticky=EW)
         tkExtra.Balloon.set(b, _("Move +Y"))
-        self.addWidget(b)
+        self.addWidget(b, toolChange=True)
         col += 1
         b = Button(
             frame,
@@ -1150,7 +1150,7 @@ class ControlFrame(CNCRibbon.PageExLabelFrame):
         )
         b.grid(row=row, column=col, sticky=EW)
         tkExtra.Balloon.set(b, _("Move +X +Y"))
-        self.addWidget(b)
+        self.addWidget(b, toolChange=True)
 
         col += 2
         b = Button(
@@ -1159,14 +1159,14 @@ class ControlFrame(CNCRibbon.PageExLabelFrame):
         )
         b.grid(row=row, column=col, sticky=EW + S)
         tkExtra.Balloon.set(b, _("Multiply step by 10"))
-        self.addWidget(b)
+        self.addWidget(b, toolChange=True)
 
         col += 1
         b = Button(frame, text=_("+"), command=self.incStep,
                    width=3, padx=1, pady=1)
         b.grid(row=row, column=col, sticky=EW + S)
         tkExtra.Balloon.set(b, _("Increase step by 1 unit"))
-        self.addWidget(b)
+        self.addWidget(b, toolChange=True)
 
         # ---
         row += 1
@@ -1186,7 +1186,7 @@ class ControlFrame(CNCRibbon.PageExLabelFrame):
         )
         b.grid(row=row, column=col, sticky=EW)
         tkExtra.Balloon.set(b, _("Move -X"))
-        self.addWidget(b)
+        self.addWidget(b, toolChange=True)
 
         col += 1
         b = UserButton(
@@ -1218,7 +1218,7 @@ class ControlFrame(CNCRibbon.PageExLabelFrame):
         )
         b.grid(row=row, column=col, sticky=EW)
         tkExtra.Balloon.set(b, _("Move +X"))
-        self.addWidget(b)
+        self.addWidget(b, toolChange=True)
 
         # --
         col += 1
@@ -1233,7 +1233,7 @@ class ControlFrame(CNCRibbon.PageExLabelFrame):
         self.step.fill(
             map(float, Utils.config.get("Control", "steplist").split()))
         tkExtra.Balloon.set(self.step, _("Step for every move operation"))
-        self.addWidget(self.step)
+        self.addWidget(self.step, toolChange=True)
 
         # -- Separate zstep --
         try:
@@ -1248,7 +1248,7 @@ class ControlFrame(CNCRibbon.PageExLabelFrame):
                 map(float, Utils.config.get("Control", "zsteplist").split()))
             self.zstep.fill(zsl)
             tkExtra.Balloon.set(self.zstep, _("Step for Z move operation"))
-            self.addWidget(self.zstep)
+            self.addWidget(self.zstep, toolChange=True)
         except Exception:
             self.zstep = self.step
 
@@ -1282,7 +1282,7 @@ class ControlFrame(CNCRibbon.PageExLabelFrame):
         )
         b.grid(row=row, column=col, sticky=EW)
         tkExtra.Balloon.set(b, _("Move -Z"))
-        self.addWidget(b)
+        self.addWidget(b, toolChange=True)
 
         col += 2
         b = Button(
@@ -1295,7 +1295,7 @@ class ControlFrame(CNCRibbon.PageExLabelFrame):
         )
         b.grid(row=row, column=col, sticky=EW)
         tkExtra.Balloon.set(b, _("Move -X -Y"))
-        self.addWidget(b)
+        self.addWidget(b, toolChange=True)
 
         col += 1
         b = Button(
@@ -1308,7 +1308,7 @@ class ControlFrame(CNCRibbon.PageExLabelFrame):
         )
         b.grid(row=row, column=col, sticky=EW)
         tkExtra.Balloon.set(b, _("Move -Y"))
-        self.addWidget(b)
+        self.addWidget(b, toolChange=True)
 
         col += 1
         b = Button(
@@ -1321,20 +1321,20 @@ class ControlFrame(CNCRibbon.PageExLabelFrame):
         )
         b.grid(row=row, column=col, sticky=EW)
         tkExtra.Balloon.set(b, _("Move +X -Y"))
-        self.addWidget(b)
+        self.addWidget(b, toolChange=True)
 
         col += 2
         b = Button(
             frame, text="\u00F710", command=self.divStep, padx=1, pady=1)
         b.grid(row=row, column=col, sticky=EW + N)
         tkExtra.Balloon.set(b, _("Divide step by 10"))
-        self.addWidget(b)
+        self.addWidget(b, toolChange=True)
 
         col += 1
         b = Button(frame, text=_("-"), command=self.decStep, padx=1, pady=1)
         b.grid(row=row, column=col, sticky=EW + N)
         tkExtra.Balloon.set(b, _("Decrease step by 1 unit"))
-        self.addWidget(b)
+        self.addWidget(b, toolChange=True)
 
         try:
             self.tk.call("grid", "anchor", self, CENTER)
@@ -1582,7 +1582,7 @@ class abcControlFrame(CNCRibbon.PageExLabelFrame):
         )
         b.grid(row=row, column=col, sticky=EW)
         tkExtra.Balloon.set(b, _("Move +A"))
-        self.addWidget(b)
+        self.addWidget(b, toolChange=True)
 
         col += 2
         b = Button(
@@ -1596,7 +1596,7 @@ class abcControlFrame(CNCRibbon.PageExLabelFrame):
 
         b.grid(row=row, column=col, sticky=EW)
         tkExtra.Balloon.set(b, _("Move -B +C"))
-        self.addWidget(b)
+        self.addWidget(b, toolChange=True)
 
         col += 1
         b = Button(
@@ -1609,7 +1609,7 @@ class abcControlFrame(CNCRibbon.PageExLabelFrame):
         )
         b.grid(row=row, column=col, sticky=EW)
         tkExtra.Balloon.set(b, _("Move +C"))
-        self.addWidget(b)
+        self.addWidget(b, toolChange=True)
 
         col += 1
         b = Button(
@@ -1622,7 +1622,7 @@ class abcControlFrame(CNCRibbon.PageExLabelFrame):
         )
         b.grid(row=row, column=col, sticky=EW)
         tkExtra.Balloon.set(b, _("Move +B +C"))
-        self.addWidget(b)
+        self.addWidget(b, toolChange=True)
 
         col += 2
         b = Button(
@@ -1631,14 +1631,14 @@ class abcControlFrame(CNCRibbon.PageExLabelFrame):
         )
         b.grid(row=row, column=col, sticky=EW + S)
         tkExtra.Balloon.set(b, _("Multiply step by 10"))
-        self.addWidget(b)
+        self.addWidget(b, toolChange=True)
 
         col += 1
         b = Button(
             frame, text=_("+"), command=self.incStep, width=3, padx=1, pady=1)
         b.grid(row=row, column=col, sticky=EW + S)
         tkExtra.Balloon.set(b, _("Increase step by 1 unit"))
-        self.addWidget(b)
+        self.addWidget(b, toolChange=True)
 
         # ---
         row += 1
@@ -1658,7 +1658,7 @@ class abcControlFrame(CNCRibbon.PageExLabelFrame):
         )
         b.grid(row=row, column=col, sticky=EW)
         tkExtra.Balloon.set(b, _("Move -B"))
-        self.addWidget(b)
+        self.addWidget(b, toolChange=True)
 
         col += 1
         b = Button(
@@ -1684,7 +1684,7 @@ class abcControlFrame(CNCRibbon.PageExLabelFrame):
         )
         b.grid(row=row, column=col, sticky=EW)
         tkExtra.Balloon.set(b, _("Move +B"))
-        self.addWidget(b)
+        self.addWidget(b, toolChange=True)
 
         # --
         col += 1
@@ -1700,7 +1700,7 @@ class abcControlFrame(CNCRibbon.PageExLabelFrame):
             map(float, Utils.config.get("abcControl", "abcsteplist").split())
         )
         tkExtra.Balloon.set(self.step, _("Step for every move operation"))
-        self.addWidget(self.step)
+        self.addWidget(self.step, toolChange=True)
 
         # -- Separate astep --
         try:
@@ -1716,7 +1716,7 @@ class abcControlFrame(CNCRibbon.PageExLabelFrame):
                     Utils.config.get("abcControl", "asteplist").split()))
             self.astep.fill(asl)
             tkExtra.Balloon.set(self.astep, _("Step for A move operation"))
-            self.addWidget(self.astep)
+            self.addWidget(self.astep, toolChange=True)
         except Exception:
             self.astep = self.step
 
@@ -1750,7 +1750,7 @@ class abcControlFrame(CNCRibbon.PageExLabelFrame):
         )
         b.grid(row=row, column=col, sticky=EW)
         tkExtra.Balloon.set(b, _("Move -A"))
-        self.addWidget(b)
+        self.addWidget(b, toolChange=True)
 
         col += 2
         b = Button(
@@ -1763,7 +1763,7 @@ class abcControlFrame(CNCRibbon.PageExLabelFrame):
         )
         b.grid(row=row, column=col, sticky=EW)
         tkExtra.Balloon.set(b, _("Move -B -C"))
-        self.addWidget(b)
+        self.addWidget(b, toolChange=True)
 
         col += 1
         b = Button(
@@ -1776,7 +1776,7 @@ class abcControlFrame(CNCRibbon.PageExLabelFrame):
         )
         b.grid(row=row, column=col, sticky=EW)
         tkExtra.Balloon.set(b, _("Move -C"))
-        self.addWidget(b)
+        self.addWidget(b, toolChange=True)
 
         col += 1
         b = Button(
@@ -1789,20 +1789,20 @@ class abcControlFrame(CNCRibbon.PageExLabelFrame):
         )
         b.grid(row=row, column=col, sticky=EW)
         tkExtra.Balloon.set(b, _("Move +B -C"))
-        self.addWidget(b)
+        self.addWidget(b, toolChange=True)
 
         col += 2
         b = Button(
             frame, text="\u00F710", command=self.divStep, padx=1, pady=1)
         b.grid(row=row, column=col, sticky=EW + N)
         tkExtra.Balloon.set(b, _("Divide step by 10"))
-        self.addWidget(b)
+        self.addWidget(b, toolChange=True)
 
         col += 1
         b = Button(frame, text=_("-"), command=self.decStep, padx=1, pady=1)
         b.grid(row=row, column=col, sticky=EW + N)
         tkExtra.Balloon.set(b, _("Decrease step by 1 unit"))
-        self.addWidget(b)
+        self.addWidget(b, toolChange=True)
 
         try:
             self.tk.call("grid", "anchor", self, CENTER)

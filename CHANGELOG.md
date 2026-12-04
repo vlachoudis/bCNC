@@ -7,6 +7,7 @@ There are too much commits, so i've created this brief overview of new features 
   - Voronoi isolation toolpath for imported Gerber copper
   - Imported Excellon drill holes can be drilled by Drill plugin too (also its laser mode), one block per drill size; Driller no longer loads Excellon files itself, open or import them instead
   - Driller plugin was merged to Drill plugin
+  - grblHAL manual tool change (`$341`, tool policy "Send M6 commands"): on M6 the program waits in the Tool state, jogging and touch off (DRO or `$TPW`) work, Start or Resume continues the program #1602
 - Bug fixes:
   - Canvas ruler now snaps better to arcs
   - Drill in center only (the default) emptied blocks of holes (Excellon, DXF points) instead of drilling them

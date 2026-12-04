@@ -120,6 +120,9 @@ class Application(Tk, Sender):
         self.iconphoto(True, photo)
         self.title(Utils.__title__)
         self.widgets = []
+        # Widgets of a running program enabled for a manual tool change
+        self.toolChangeWidgets = []
+        self._toolChangeEnabled = False
 
         # Global variables
         self.tools = Tools(self.gcode)
@@ -199,6 +202,7 @@ class Application(Tk, Sender):
             ),
         )
         self.widgets.append(self.command)
+        self.toolChangeWidgets.append(self.command)  # e.g. $TPW
 
         # --- Right side ---
         frame = Frame(self.paned)
@@ -576,7 +580,8 @@ class Application(Tk, Sender):
     # Accept the user key if not editing any text
     # ----------------------------------------------------------------------
     def acceptKey(self, skipRun=False):
-        if not skipRun and self.running:
+        # jogging keys work during a manual tool change of the run too
+        if not skipRun and self.running and not self._toolChange:
             return False
         focus = self.focus_get()
         if (
@@ -609,8 +614,8 @@ class Application(Tk, Sender):
         self.destroy()
 
     # ---------------------------------------------------------------------
-    def configWidgets(self, var, value):
-        for w in self.widgets:
+    def configWidgets(self, var, value, widgets=None):
+        for w in self.widgets if widgets is None else widgets:
             if isinstance(w, tuple):
                 try:
                     w[0].entryconfig(w[1], state=value)
@@ -639,6 +644,7 @@ class Application(Tk, Sender):
     # ---------------------------------------------------------------------
     def enable(self):
         self.configWidgets("state", NORMAL)
+        self._toolChangeEnabled = False
         self.statusbar.clear()
         self.statusbar.config(background="LightGray")
         self.bufferbar.clear()
@@ -648,6 +654,18 @@ class Application(Tk, Sender):
     # ---------------------------------------------------------------------
     def disable(self):
         self.configWidgets("state", DISABLED)
+        self._toolChangeEnabled = False
+
+    # ---------------------------------------------------------------------
+    # Manual tool change of a running program (grblHAL Tool state #1602):
+    # enable the widgets to jog and touch off, disable them after it
+    # ---------------------------------------------------------------------
+    def toolChangeWidgetsUpdate(self):
+        enable = self.running and self._toolChange
+        if enable != self._toolChangeEnabled:
+            self._toolChangeEnabled = enable
+            self.configWidgets("state", NORMAL if enable else DISABLED,
+                               self.toolChangeWidgets)
 
     # ----------------------------------------------------------------------
     # Check for updates
@@ -2407,6 +2425,7 @@ class Application(Tk, Sender):
                     CNC.vars["color"] = STATECOLORDEF
             # Hold, or a tool change waiting for the cycle start
             self._pause = "Hold" in state or self._toolChange
+            self.toolChangeWidgetsUpdate()
             self.dro.updateState()
             self.dro.updateCoords()
             self.canvas.gantry(
