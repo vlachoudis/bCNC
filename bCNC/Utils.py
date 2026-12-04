@@ -325,11 +325,13 @@ def fontDirectory():
         dirs = [os.path.join(os.environ.get("WINDIR", r"C:\Windows"), "Fonts")]
     elif sys.platform == "darwin":
         dirs = ["/Library/Fonts", "/System/Library/Fonts", "~/Library/Fonts"]
-    else:  # Linux, *BSD, other unices
-        dirs = ["/usr/share/fonts", "/usr/local/share/fonts",
-                "~/.local/share/fonts", "~/.fonts"]
+    else:  # Linux, *BSD, other unices: XDG system data dirs, then per-user
+        xdg = os.environ.get("XDG_DATA_DIRS") or "/usr/local/share:/usr/share"
+        dirs = [os.path.join(d, "fonts") for d in xdg.split(os.pathsep) if d]
+        dirs += ["~/.local/share/fonts", "~/.fonts"]
     dirs = [os.path.expanduser(d) for d in dirs]
-    return next((d for d in dirs if os.path.isdir(d)), None)
+    # skip empty dirs (e.g. /usr/local/share/fonts is often empty)
+    return next((d for d in dirs if os.path.isdir(d) and os.listdir(d)), None)
 
 
 # -----------------------------------------------------------------------------
