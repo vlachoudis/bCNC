@@ -232,9 +232,9 @@ class TestImportGerber(unittest.TestCase):
         blocks = [(b.name(), b.enable, len(gcode.toPath(i)))
                   for i, b in enumerate(gcode.blocks)
                   if b.name() not in ("Header", "Footer")]
-        self.assertEqual(blocks, [("board-F_Cu copper", False, 4),
+        self.assertEqual(blocks, [("board-F_Cu copper", True, 4),
                                   ("board-F_Cu voronoi max D2mm", False, 9),
-                                  ("board-F_Cu isolation D0.2mm", True, 4)])
+                                  ("board-F_Cu isolation D0.2mm", False, 4)])
 
     def test_copper_arcs_fitted(self):
         # shapely merges the copper as polygons, the pads come back as arcs

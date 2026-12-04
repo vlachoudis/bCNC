@@ -1,10 +1,12 @@
 """Gerber layers (e.g. KiCad copper or Edge.Cuts), needs shapely.
 
-Copper: merged copper outlines as a disabled reference block, the
-        Voronoi isolation, disabled (one cut halfway between each two
+Copper: merged copper outlines, enabled, for the CAM tools (e.g.
+        Profile), and isolation blocks, disabled, to enable the one to
+        mill: the Voronoi isolation (one cut halfway between each two
         neighbouring pieces of copper, the rest left as copper, whatever
-        the tool, named with the widest tool that misses the copper) and,
-        with a tool diameter set, the isolation paths around the copper.
+        the tool, named with the widest tool that misses the copper)
+        and, with a tool diameter set, the isolation paths around the
+        copper.
         Merging needs shapely, which has no arcs: arcs are fitted back
         to the merged outlines, within ARC_FIT.
 Outline: the board outline drawn in the layer, its arcs kept as arcs.
@@ -106,7 +108,7 @@ class GerberFormat(FileFormat):
             else:
                 copper = layer.image()
                 add(polygonPaths(gerber.polygons(copper), f"{name} copper",
-                                 scale), enable=False)
+                                 scale))
                 lines = gerber.voronoi(copper, VORONOI_MARGIN)
                 widest = 2.0 * gerber.clearance(lines, copper) * scale
                 add(linePaths(lines, f"{name} voronoi max D{widest:.3g}{unit}",
@@ -116,4 +118,5 @@ class GerberFormat(FileFormat):
                     add(polygonPaths(
                         gerber.polygons(copper.buffer(diameter / 2.0)),
                         f"{name} isolation "
-                        f"D{CNC.vars['diameter']:.4g}{unit}", scale))
+                        f"D{CNC.vars['diameter']:.4g}{unit}", scale),
+                        enable=False)
