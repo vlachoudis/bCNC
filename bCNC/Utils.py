@@ -318,6 +318,21 @@ def makeFont(name, value=None):
 
 
 # -----------------------------------------------------------------------------
+# Return first existing font directory (system-wide preferred), or None
+# -----------------------------------------------------------------------------
+def fontDirectory():
+    if sys.platform.startswith("win"):
+        dirs = [os.path.join(os.environ.get("WINDIR", r"C:\Windows"), "Fonts")]
+    elif sys.platform == "darwin":
+        dirs = ["/Library/Fonts", "/System/Library/Fonts", "~/Library/Fonts"]
+    else:  # Linux, *BSD, other unices
+        dirs = ["/usr/share/fonts", "/usr/local/share/fonts",
+                "~/.local/share/fonts", "~/.fonts"]
+    dirs = [os.path.expanduser(d) for d in dirs]
+    return next((d for d in dirs if os.path.isdir(d)), None)
+
+
+# -----------------------------------------------------------------------------
 # Create a font string
 # -----------------------------------------------------------------------------
 def fontString(font):

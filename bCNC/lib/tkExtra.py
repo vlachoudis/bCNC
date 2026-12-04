@@ -2907,10 +2907,12 @@ class InPlaceFile(InPlaceEdit):
         title=None,
         filetypes=None,
         save=True,
+        initialdir=None,
         **kw,
     ):
         self.title = title
         self.filetypes = filetypes
+        self.initialdir = initialdir
         self._save = save
         self._icon = PhotoImage(data=_SAVEICON)
         InPlaceEdit.__init__(self, listbox, item, value, **kw)
@@ -2940,6 +2942,7 @@ class InPlaceFile(InPlaceEdit):
             fn = bFileDialog.asksaveasfilename(
                 master=self.listbox,
                 title=self.title,
+                initialdir=self.initialdir,
                 initialfile=filename,
                 filetypes=self.filetypes,
             )
@@ -2947,6 +2950,7 @@ class InPlaceFile(InPlaceEdit):
             fn = bFileDialog.askopenfilename(
                 master=self.listbox,
                 title=self.title,
+                initialdir=self.initialdir,
                 initialfile=filename,
                 filetypes=self.filetypes,
             )

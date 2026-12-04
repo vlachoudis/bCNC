@@ -67,6 +67,9 @@ class _Base:
         self.variables = []  # name, type, default, label
         self.values = {}  # database of values
         self.listdb = {}  # lists database
+        # per-variable extra options for "file"/"output" dialogs
+        # e.g. {"FontFile": {"initialdir": ..., "filetypes": [...]}}
+        self.fileoptions = {}
         self.current = None  # currently editing index
         self.n = 0
         self.buttons = []
@@ -308,10 +311,9 @@ class _Base:
             choices = [""]
             choices.extend(t.split(","))
             edit = tkExtra.InPlaceList(lb, values=choices)
-        elif t == "file":
-            edit = tkExtra.InPlaceFile(lb, save=False)
-        elif t == "output":
-            edit = tkExtra.InPlaceFile(lb, save=True)
+        elif t in ("file", "output"):
+            edit = tkExtra.InPlaceFile(
+                lb, save=(t == "output"), **self.fileoptions.get(n, {}))
         elif t == "color":
             edit = tkExtra.InPlaceColor(lb)
             if edit.value is not None:

@@ -6,7 +6,7 @@
 from CNC import CNC
 from GCode import Block
 from ToolsPage import Plugin
-from Utils import N_
+from Utils import N_, fontDirectory
 from PIL.FontFile import FontFile
 from shxparser.shxparser import ShxFont,ShxPath
 from svgelements import Arc
@@ -47,6 +47,15 @@ class Tool(Plugin):
             ("ImageToAscii", "file", "", _("Image to Ascii")),
             ("CharsWidth", "int", 80, _("Image chars width"),"for ttf fonts only"),
         ]
+        # Open font file dialog in a system font directory by default
+        # (an already selected font keeps its own directory)
+        self.fileoptions["FontFile"] = {
+            "initialdir": fontDirectory(),
+            "filetypes": [
+                (_("Font files"), ("*.ttf", "*.TTF", "*.shx", "*.SHX")),
+                (_("All"), "*"),
+            ],
+        }
         self.buttons.append("exe")
 
     # ----------------------------------------------------------------------
