@@ -151,7 +151,12 @@ class SimulatorTestCase(unittest.TestCase):
             os.killpg(self.sim.pid, signal.SIGTERM)
         except ProcessLookupError:
             pass
-        self.sim.wait(timeout=5)
+        try:
+            self.sim.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            # e.g. the grblHAL simulator ignores SIGTERM (^F quits it)
+            os.killpg(self.sim.pid, signal.SIGKILL)
+            self.sim.wait(timeout=5)
 
 
 @unittest.skipUnless(hasattr(os, "openpty"), "pty not available")
