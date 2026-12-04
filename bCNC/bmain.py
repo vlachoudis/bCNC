@@ -1727,12 +1727,9 @@ class Application(Tk, Sender):
         self.gstate.spindleControl()
 
     def cmdTool(self, args, oline=None):
-        tool = self.tools["EndMill"]
-        try:
-            diam = float(args[1])
-        except Exception:
-            diam = self.tools.fromMm(tool["diameter"])
-        self.setStatus(_("EndMill: {} {}").format(tool["name"], diam))
+        # the label shows the diameter, add one only if given
+        self.setStatus(_("EndMill: {}").format(
+            " ".join([self.tools["EndMill"].label()] + args[1:2])))
 
     def cmdUser(self, args, oline=None):
         n = Utils.getInt("Buttons", "n", 6)

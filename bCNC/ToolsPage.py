@@ -3,6 +3,7 @@
 # Author:       vvlachoudis@gmail.com
 # Date: 24-Aug-2014
 
+import itertools
 import time
 import traceback
 from tkinter import (
@@ -100,6 +101,21 @@ class _Base:
         return lst
 
     # ----------------------------------------------------------------------
+    # Selection list: items are stored by their key, displayed by label
+    # ----------------------------------------------------------------------
+    def items(self):
+        """[(key, label)] of the selection list"""
+        return [(x, x) for x in self.names()]
+
+    def label(self, key=None):
+        """Label of key, or of the current item"""
+        return self["name"] if key is None else key
+
+    def _db(self, n):
+        """Database a "db" variable selects from"""
+        return self if n == "name" else self.master[n]
+
+    # ----------------------------------------------------------------------
     def _get(self, key, t, default):
         if t in ("float", "mm"):
             return Utils.getFloat(self.name, key, default)
@@ -142,7 +158,10 @@ class _Base:
         for var in self.variables:
             n, t, d, lp = var[:4]
             value = self[n]
-            if t == "bool":
+            if t == "db":
+                db = self._db(n)
+                value = db.label(None if db is self else value)
+            elif t == "bool":
                 if value:
                     value = Unicode.BALLOT_BOX_WITH_X
                 else:
@@ -275,18 +294,15 @@ class _Base:
         elif t == "list":
             edit = tkExtra.InPlaceList(lb, values=self.listdb[n])
         elif t == "db":
-            if n == "name":
-                # Current database
-                if rename:
-                    edit = tkExtra.InPlaceEdit(lb)
-                else:
-                    edit = tkExtra.InPlaceList(lb, values=self.names())
+            db = self._db(n)
+            if db is self and rename:
+                edit = tkExtra.InPlaceEdit(lb, value=self["name"])
             else:
-                # Refers to names from another database
-                tool = self.master[n]
-                names = tool.names()
-                names.insert(0, "")
-                edit = tkExtra.InPlaceList(lb, values=names)
+                items = db.items()
+                if db is not self:  # reference to another database
+                    items.insert(0, ("", ""))
+                edit = tkExtra.InPlaceList(
+                    lb, values=[label for key, label in items])
         elif t == "text":
             edit = InPlaceText(lb)
         elif "," in t:
@@ -331,13 +347,15 @@ class _Base:
                     value *= 25.4
             except ValueError:
                 value = ""
+        elif t == "db" and not rename:
+            value = {label: key for key, label in items}.get(value, value)
 
-        if n == "name" and not rename:
+        if t == "db" and self._db(n) is self and not rename:
             if self.makeCurrent(value):
                 self.populate()
         else:
             self[n] = value
-            if self.update():
+            if self.update() or rename:
                 self.populate()
 
         self.master.listbox.selection_set(active)
@@ -422,6 +440,8 @@ class _Base:
 
                 for var in self.variables:
                     n, t, d, lp = var[:4]
+                    if t == "db" and n != "name" and self._db(n) is self:
+                        continue  # selection row, nothing to store
                     key = "%s.%d" % (n, i)
                     Utils.setStr(self.name, key, str(self.values.get(key, d)))
         else:
@@ -451,6 +471,8 @@ class DataBase(_Base):
     # ----------------------------------------------------------------------
     def add(self, rename=True):
         self.current = self.n
+        for var in self.variables:  # start from the defaults
+            self.values.setdefault("%s.%d" % (var[0], self.n), var[2])
         self.values["name.%d" % (self.n)] = "%s %02d" % (self.name, self.n + 1)
         self.n += 1
         self.populate()
@@ -764,14 +786,22 @@ class Material(DataBase):
 class EndMill(DataBase):
     def __init__(self, master):
         DataBase.__init__(self, master, "EndMill")
+        self.buttons.remove("rename")  # the name row is only a selection
+        self.help = _(
+            "Every end mill has a unique T number\nfor tool changes "
+            "(e.g. T2 M6).\nNew end mills get the lowest free one.\n"
+            "Elsewhere it is referred to by its T number."
+        )
         self.variables = [
-            ("name", "db", "", _("Name")),
+            ("endmill", "db", "", _("End Mill")),
+            ("number", "int", 0, _("T number")),
+            ("name", "str", "", _("Name")),
+            ("diameter", "mm", 3.175, _("Diameter")),
             ("comment", "str", "", _("Comment")),
             ("type", "list", "", _("Type")),
             ("shape", "list", "", _("Shape")),
             ("material", "list", "", _("Material")),
             ("coating", "list", "", _("Coating")),
-            ("diameter", "mm", 3.175, _("Diameter")),
             ("axis", "mm", 3.175, _("Mount Axis")),
             ("flutes", "int", 2, _("Flutes")),
             ("length", "mm", 20.0, _("Length")),
@@ -785,7 +815,100 @@ class EndMill(DataBase):
     def update(self):
         self.master.cnc()["diameter"] = self.fromMm("diameter")
         self.master.cnc()["stepover"] = self["stepover"]
-        return False
+        return True  # the label in the selection row may have changed
+
+    # ----------------------------------------------------------------------
+    # Every end mill has a unique positive T number, its key
+    # ----------------------------------------------------------------------
+    def _num(self, i):
+        return self.values.get("number.%d" % (i))
+
+    # ----------------------------------------------------------------------
+    def _renumber(self, *todo):
+        """Give the end mills todo the lowest numbers no other one uses"""
+        used = {self._num(i) for i in range(self.n) if i not in todo}
+        free = (t for t in itertools.count(1) if t not in used)
+        for i in todo:
+            self.values["number.%d" % (i)] = next(free)
+
+    # ----------------------------------------------------------------------
+    def _index(self, key):
+        """End mill with T number key"""
+        for i in range(self.n):
+            if str(self._num(i)) == str(key):
+                return i
+        return None
+
+    # ----------------------------------------------------------------------
+    def _label(self, i):
+        diameter = self.master.fromMm(
+            float(self.values.get("diameter.%d" % (i)) or 0))
+        return "[T%02d] %s (%g%s)" % (
+            self._num(i), self.values.get("name.%d" % (i), ""),
+            round(diameter, self.master.digits),
+            "in" if self.master.inches else "mm")
+
+    # ----------------------------------------------------------------------
+    def items(self):
+        return [(str(self._num(i)), self._label(i))
+                for i in sorted(range(self.n), key=self._num)]
+
+    def label(self, key=None):
+        i = self.current if key is None else self._index(key)
+        return "" if i is None else self._label(i)
+
+    # ----------------------------------------------------------------------
+    def makeCurrent(self, key):
+        i = self._index(key)
+        if i is None:
+            return False
+        self.current = i
+        self.update()
+        return True
+
+    # ----------------------------------------------------------------------
+    def __setitem__(self, name, value):
+        if name == "number" and self.current is not None:
+            if not isinstance(value, int) or value < 1:
+                messagebox.showerror(
+                    _("Tool number"),
+                    _("The tool number must be a positive integer."))
+                return
+            for i in range(self.n):
+                if i != self.current and self._num(i) == value:
+                    if not messagebox.askyesno(
+                            _("Tool number"),
+                            _("T{0} is already used by '{1}'.\n"
+                              "Swap the numbers, so it becomes T{2}?")
+                            .format(value, self._label(i), self["number"])):
+                        return
+                    self.values["number.%d" % (i)] = self["number"]
+        _Base.__setitem__(self, name, value)
+
+    # ----------------------------------------------------------------------
+    def load(self):
+        DataBase.load(self)
+        # renumber end mills with a missing or duplicate number
+        seen, todo = set(), []
+        for i in range(self.n):
+            if self._num(i) < 1 or self._num(i) in seen:
+                todo.append(i)
+            seen.add(self._num(i))
+        self._renumber(*todo)
+
+    # ----------------------------------------------------------------------
+    def add(self, rename=True):
+        self._renumber(self.n)  # the slot the new end mill goes to
+        DataBase.add(self, rename=False)
+        if rename:  # start editing the name
+            self._sendReturn([v[0] for v in self.variables].index("name"))
+
+    # ----------------------------------------------------------------------
+    def clone(self):
+        DataBase.clone(self)
+        if self.n:
+            self._renumber(self.current)
+            self.populate()
 
 
 # =============================================================================
