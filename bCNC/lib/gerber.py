@@ -15,9 +15,11 @@ import re
 from typing import NamedTuple
 
 try:
+    import numpy
+    import shapely
     from shapely import affinity
     from shapely.geometry import (
-        LineString, Point, Polygon, box)
+        LineString, MultiLineString, MultiPoint, Point, Polygon, box)
     from shapely.ops import unary_union
 except ImportError:  # optional dependency, see available()
     affinity = None
@@ -361,3 +363,75 @@ def polygons(geometry):
         return [geometry]
     return [g for g in getattr(geometry, "geoms", []) if
             g.geom_type == "Polygon"]
+
+
+# -----------------------------------------------------------------------------
+def voronoi(geometry, margin, step=0.05, grid=1e-4):
+    """Voronoi isolation of the polygons of a geometry: the lines halfway
+    between each two neighbouring polygons and around them all, halfway
+    to a box margin away from their bounds. Each polygon gets the area
+    closer to it than to any other polygon (pcb2gcode/FlatCAM style).
+
+    The polygon outlines are sampled every step (snapped to grid, which
+    keeps nearly collinear samples from making sliver triangles) and each
+    Delaunay edge joining samples of two different polygons gives the
+    Voronoi edge between the circumcenters of its two triangles.
+    Returns a list of LineStrings."""
+    shapes = polygons(geometry)
+    if not shapes:
+        return []
+    x0, y0, x1, y1 = geometry.bounds
+    frame = box(x0 - margin, y0 - margin, x1 + margin, y1 + margin)
+    owner = {}
+    for i, shape in [*enumerate(shapes), (-1, frame)]:
+        for ring in [shape.exterior, *shape.interiors]:
+            for x, y in shapely.segmentize(ring, step).coords[:-1]:
+                owner.setdefault((round(x / grid) * grid,
+                                  round(y / grid) * grid), i)
+    points = numpy.array(list(owner), dtype=float)
+    owners = numpy.fromiter(owner.values(), dtype=int, count=len(owner))
+
+    triangles = shapely.get_coordinates(shapely.delaunay_triangles(
+        MultiPoint(points)).geoms).reshape(-1, 4, 2)[:, :3]
+    # triangle corners back to sample indices, exact as the samples
+    keys = points[:, 0] + 1j * points[:, 1]
+    order = numpy.argsort(keys)
+    corners = triangles[..., 0] + 1j * triangles[..., 1]
+    corners = order[numpy.searchsorted(keys[order], corners)]
+
+    a, b, c = (triangles[:, k] for k in range(3))
+    d = 2.0 * (a[:, 0] * (b[:, 1] - c[:, 1]) + b[:, 0] * (c[:, 1] - a[:, 1])
+               + c[:, 0] * (a[:, 1] - b[:, 1]))
+    a2, b2, c2 = ((p * p).sum(axis=1) for p in (a, b, c))
+    with numpy.errstate(divide="ignore", invalid="ignore"):
+        centers = numpy.stack([
+            a2 * (b[:, 1] - c[:, 1]) + b2 * (c[:, 1] - a[:, 1])
+            + c2 * (a[:, 1] - b[:, 1]),
+            a2 * (c[:, 0] - b[:, 0]) + b2 * (a[:, 0] - c[:, 0])
+            + c2 * (b[:, 0] - a[:, 0])], axis=1) / d[:, None]
+
+    # the triangle edges joining two polygons, by their sample pair
+    edges = numpy.concatenate([corners[:, [0, 1]], corners[:, [1, 2]],
+                               corners[:, [2, 0]]])
+    triangle = numpy.tile(numpy.arange(len(corners)), 3)
+    mixed = owners[edges[:, 0]] != owners[edges[:, 1]]
+    edges, triangle = numpy.sort(edges[mixed], axis=1), triangle[mixed]
+    order = numpy.lexsort((edges[:, 1], edges[:, 0]))
+    edges, triangle = edges[order], triangle[order]
+    pair = numpy.flatnonzero((edges[1:] == edges[:-1]).all(axis=1))
+    segments = numpy.stack([centers[triangle[pair]],
+                            centers[triangle[pair + 1]]], axis=1)
+    segments = segments[numpy.isfinite(segments).all(axis=(1, 2))
+                        & (segments[:, 0] != segments[:, 1]).any(axis=1)]
+    if not len(segments):
+        return []
+    lines = shapely.line_merge(MultiLineString(list(segments)))
+    return list(getattr(lines, "geoms", [lines]))
+
+
+def clearance(lines, geometry):
+    """Shortest distance from LineStrings to a geometry, half the widest
+    tool that cuts along them without touching it"""
+    if not lines or geometry.is_empty:
+        return math.inf
+    return MultiLineString(lines).distance(geometry)

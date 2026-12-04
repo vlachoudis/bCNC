@@ -121,6 +121,23 @@ class TestGerberReader(unittest.TestCase):
         self.assertEqual(len(gerber.polygons(copper.buffer(2.0))), 4)
         self.assertEqual(len(gerber.polygons(copper.buffer(2.5))), 3)
 
+    def test_voronoi(self):
+        from shapely.geometry import MultiLineString
+        from shapely.ops import polygonize, unary_union
+        copper = self.copper().image()
+        # halfway in the narrowest gap, 4.5 mm between the stadium and
+        # the region, or halfway to the box around (a margin of 4 mm)
+        for margin, clearance in [(5.0, 2.25), (4.0, 2.0)]:
+            lines = gerber.voronoi(copper, margin)
+            self.assertAlmostEqual(MultiLineString(lines).distance(copper),
+                                   clearance, delta=0.01)
+        # the cuts enclose each piece of copper in a cell of its own
+        cells = list(polygonize(unary_union(lines)))
+        self.assertEqual(len(cells), 4)
+        for piece in gerber.polygons(copper):
+            self.assertEqual(sum(c.contains(piece) for c in cells), 1)
+        self.assertEqual(gerber.voronoi(copper.buffer(-5), 1.0), [])
+
     def test_clear_polarity(self):
         layer = gerber.Gerber()
         layer.parse(COPPER.replace("M02*", "%LPC*%\nD10*\nX2500000Y7500000D03*\nM02*"))
@@ -216,7 +233,8 @@ class TestImportGerber(unittest.TestCase):
                   for i, b in enumerate(gcode.blocks)
                   if b.name() not in ("Header", "Footer")]
         self.assertEqual(blocks, [("board-F_Cu copper", False, 4),
-                                  ("board-F_Cu isolation D0.2", True, 4)])
+                                  ("board-F_Cu voronoi max D2mm", False, 9),
+                                  ("board-F_Cu isolation D0.2mm", True, 4)])
 
     def test_copper_arcs_fitted(self):
         # shapely merges the copper as polygons, the pads come back as arcs
@@ -252,6 +270,8 @@ class TestImportGerber(unittest.TestCase):
         self.load(gcode, self.write("board-F_Cu.gtl", COPPER))
         names = [b.name() for b in gcode.blocks]
         self.assertIn("board-F_Cu copper", names)
+        self.assertTrue(any(n.startswith("board-F_Cu voronoi max D")
+                            for n in names))  # needs no tool
         self.assertFalse(any("isolation" in n for n in names))
 
     def test_outline_arcs_and_directions(self):

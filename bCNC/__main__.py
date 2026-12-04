@@ -45,7 +45,8 @@ def usage(rc):
 def convert(paths):
     """bCNC --convert IN... OUT, no GUI. Units, digits, header and footer
     come from the ini; Z heights and feeds of imported drawings are the
-    defaults, to be redone by the CAM tools; no Gerber isolation.
+    defaults, to be redone by the CAM tools; no Gerber isolation but the
+    disabled Voronoi one.
     Return the exit status."""
     import Utils
     import fileformats
