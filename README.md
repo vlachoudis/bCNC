@@ -144,9 +144,10 @@ isolation path, as that needs a chosen end mill.
 # Features:
 - simple and intuitive interface for small screens
 - 3-axis and 6-axis GUI modes
-- import/export **g-code**, **dxf**, **svg**, **gerber** and **excellon** drill files
+- import/export **g-code**, **dxf**, **svg**, **gerber** and **excellon** files
 - converting files from the command line, without the GUI
 - 3D mesh slicing **stl** and **ply** files
+- Voronoi based isolation routing for PCB copper layer
 - fast g-code sender (works nicely on RPi and old hardware)
 - workspace configuration (G54..G59 commands)
 - user configurable buttons
