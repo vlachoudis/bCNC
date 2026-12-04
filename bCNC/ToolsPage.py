@@ -1434,7 +1434,7 @@ class ConfigGroup(CNCRibbon.ButtonMenuGroup):
         col = 0
         b = Ribbon.LabelRadiobutton(
             self.frame,
-            image=Utils.icons["arduino"],
+            image=Utils.icons["mcu"],
             text=_("Controller"),
             compound=LEFT,
             anchor=W,
