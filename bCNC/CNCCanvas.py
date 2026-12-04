@@ -23,7 +23,7 @@ except ImportError as e:
 
 from pyglm.glm import (
     mat4x4, mat3x3, ortho, identity, value_ptr, inverse, translate, rotate,
-    vec2, vec3, vec4, normalize, lookAt, dot, cross, distance, length2,
+    vec2, vec3, vec4, normalize, lookAt, dot, distance, length2,
 )
 from tkinter_gl import GLCanvas
 
@@ -360,6 +360,11 @@ class CNCCanvas(GLCanvas):
         # dashRatio: 0-1. 1 is solid line
         # Selected: 1 or 0
         self.pathDict = {}
+        # Exact geometry of the arc paths, for snapping:
+        # line_id -> (center vec3, radius, helix axis index)
+        self.pathArcs = {}
+        self._arcIds = self._arcRadii = numpy.zeros(0)
+        self._arcCenters = numpy.zeros((0, 3))
         self.orientDict = {}
         self.probeDict = {}
         self.vectorDict = {}
@@ -2050,48 +2055,12 @@ class CNCCanvas(GLCanvas):
 
         self.setMouseStatus(event)
 
-    def get_ends_and_center(self, lines, id):
-        # lines is an array with lines vertex data as self.pathLines
-        
-        # Reshape to have one line per row. Each row has the info of the 2 vertices (location, ...)
-        lines16 = numpy.reshape(lines, (-1, 16))
-
-        # Filter the lines with id. If there is more than one, it is an arc composed by multiple lines
-        line16 = lines16[lines16[:, 0] == id]
-
-        if len(line16) == 0:
-            return None, None, None
-        
-        elif len(line16) == 1: # Just one row. We picked on a line
-            return vec3(line16[0, 1:4]), vec3(line16[0, 9:12]), None
-        
-        else: # Multiple rows. We picked on an arc. We return the first point of the first line and the last point of the last line
-            p_start = vec3(line16[0, 1:4])
-            p_end = vec3(line16[-1, 9:12])
-            
-            # If it's a closed arc (a circle), pick the starting point of the last line, instead of the end point
-            if distance(p_start, p_end) == 0.:
-                p_end = vec3(line16[-1, 1:4])
-            
-            numlines = len(line16)
-            p_mid = vec3(line16[int(numpy.ceil(numlines / 2.)), 1:4])
-            
-            # Compute the arc center
-            SM = p_mid - p_start
-            SE = p_end - p_start
-
-            cross_prod = cross(SM, SE)
-            denom = 2.0 * length2(cross_prod)
-
-            if denom == 0:
-                p_center = None # Points are collinear
-            else:
-                term1 = cross(cross_prod, SM) * length2(SE)
-                term2 = cross(SE, cross_prod) * length2(SM)
-
-                p_center = p_start + (term1 + term2) / denom
-                
-            return p_start, p_end, p_center
+    def _worldToPixels(self, xyz):
+        """World points (N, 3) -> canvas pixels (N, 2)"""
+        homog = numpy.c_[xyz, numpy.ones(len(xyz))]
+        unit = (numpy.array(self.PMatrix * self.MVMatrix, dtype=numpy.float64) @ homog.T).T
+        return numpy.c_[(unit[:, 0] + 1.) * (self.winfo_width() / 2.),
+                        (1. - unit[:, 1]) * (self.winfo_height() / 2.)]
 
     # ----------------------------------------------------------------------
     # Snap to the closest point if any
@@ -2099,46 +2068,74 @@ class CNCCanvas(GLCanvas):
     def snapPoint(self, clickPoint: vec2, excludeSelected = False): # -> tuple[vec3 | None, int | None]
         """
         When clicking on the canvas at point clickPoint, return the world coordinates of a close path point, or none
-        And the snap point type: 0: Point on Line ; 1: Line End ; 2: Arc Center
+        And the snap point type: 0: Point on Line/Arc ; 1: Line/Arc End ; 2: Arc Center
+
+        The closest end or arc center within CLOSE_DISTANCE_TO_ENDS pixels
+        wins, else the closest point of the path under the pointer.
+        An arc center reaches at most half its radius on screen, so the
+        circumference of small circles stays reachable.
         """
-        snapPoint = None
-
-        item = self.find_closest(clickPoint.x, clickPoint.y, self.pathVertices, CLOSE_DISTANCE, excludeSelected=excludeSelected)
-
-        if len(item) == 0:
+        lines16 = self.pathVertices.reshape((-1, 16))
+        if len(lines16) == 0:
             return None, None
-        
-        # Get the ends of the closest line, in canvas coordinates
-        start, end, center = self.get_ends_and_center(self.pathVertices, item)
+        click = numpy.array([clickPoint.x, clickPoint.y])
+        shown = self._shownLines(self.pathVertices)
+        if excludeSelected:
+            shown &= (lines16[:, 7].astype(int) & FLAG_SELECTED) == 0
 
-        if start is None or end is None:
+        candidates = []  # (pixel distance, point, type)
+
+        # Arc centers
+        if len(self._arcIds):
+            dist = numpy.linalg.norm(self._worldToPixels(self._arcCenters) - click, axis=1)
+            reach = numpy.minimum(CLOSE_DISTANCE_TO_ENDS, self._arcRadii * self.zoom / 2.)
+            dist[(dist >= reach) | ~numpy.isin(self._arcIds, lines16[shown, 0])] = numpy.inf
+            i = int(numpy.argmin(dist))
+            if numpy.isfinite(dist[i]):
+                candidates.append((dist[i], vec3(*self._arcCenters[i]), 2))
+
+        # Closest path segment under the pointer
+        a = self._worldToPixels(lines16[:, 1:4])
+        ab = self._worldToPixels(lines16[:, 9:12]) - a
+        len2 = numpy.einsum("ij,ij->i", ab, ab)
+        with numpy.errstate(divide="ignore", invalid="ignore"):
+            t = numpy.clip(numpy.einsum("ij,ij->i", click - a, ab) / len2, 0., 1.)
+        t[len2 == 0] = 0.
+        dist = numpy.linalg.norm(a + t[:, None] * ab - click, axis=1)
+        dist[~shown] = numpy.inf
+        index = int(numpy.argmin(dist))
+        if dist[index] > CLOSE_DISTANCE:
+            index = None
+        else:
+            # Ends of the whole motion (an arc is drawn as many segments)
+            lineId = lines16[index, 0]
+            rows = lines16[lines16[:, 0] == lineId]
+            for end in (vec3(rows[0, 1:4]), vec3(rows[-1, 9:12])):
+                d = distance(clickPoint, self.world2Canvas(end))
+                if d < CLOSE_DISTANCE_TO_ENDS:
+                    candidates.append((d, end, 1))
+
+        if candidates:
+            _, point, pointType = min(candidates, key=lambda c: c[0])
+            return point, pointType
+        if index is None:
             return None, None
 
-        start_c = self.world2Canvas(start)
-        end_c = self.world2Canvas(end)
+        # The projection is orthographic (affine): the closest point on
+        # screen is at the same fraction t of the segment in the world
+        start = vec3(lines16[index, 1:4])
+        point = start + (vec3(lines16[index, 9:12]) - start) * float(t[index])
 
-        dist_start = distance(clickPoint, start_c)
-        dist_end = distance(clickPoint, end_c)
-
-        if dist_start <= dist_end and dist_start < CLOSE_DISTANCE_TO_ENDS:
-            return start, 1
-        elif dist_end < dist_start and dist_end < CLOSE_DISTANCE_TO_ENDS:
-            return end, 1
-        else: # We are on the line/arc, far from the ends
-            if center is not None: # We clicked on an arc, far from the ends. Return the center point
-                return center, 2
-            else: # We are on a line, far from the ends
-                # If pickLine does not exactly intersect line, we get 2 points:
-                # C1: closest point at pickLine
-                # C2: closest point at line
-                MVPinv = inverse(self.PMatrix * self.MVMatrix)
-
-                # We define a line perpendicular to the canvas
-                clickPoint_u = self.canvas2Unit(clickPoint)
-                p1 = (MVPinv * vec4(clickPoint_u.x, clickPoint_u.y, 1, 1)).xyz
-                p2 = (MVPinv * vec4(clickPoint_u.x, clickPoint_u.y, 0, 1)).xyz
-                C1, C2, dist, intersect = self.closest_points_between_lines(p1, p2, start, end)
-                return C2, 0
+        arc = self.pathArcs.get(int(lineId))
+        if arc is not None:
+            # The segment is a chord: move the point onto the true arc,
+            # keeping its height along the helix axis
+            center, radius, axis = arc
+            radial = point - center
+            radial[axis] = 0.
+            if length2(radial) > 0.:
+                point += radial * (radius / math.sqrt(length2(radial)) - 1.)
+        return point, 0
 
     def setCustomColors(self):
         self.app.ribbon.changePage("CAM")
@@ -2163,49 +2160,6 @@ class CNCCanvas(GLCanvas):
         self.updateProjection(width, height)
         self.cameraPosition()
         self.queueDraw()
-
-    def closest_points_between_lines(self, P1, P2, Q1, Q2, eps=1e-9):
-        """
-        Compute closest points between two infinite 3D lines.
-
-        Line 1: P1 + t*(P2-P1)
-        Line 2: Q1 + u*(Q2-Q1)
-
-        Returns:
-            C1 : closest point on line 1
-            C2 : closest point on line 2
-            distance : minimum distance between lines
-            intersect : True if lines intersect (within tolerance)
-        """
-
-        r = P2 - P1
-        s = Q2 - Q1
-        w0 = P1 - Q1
-
-        a = dot(r, r)
-        b = dot(r, s)
-        c = dot(s, s)
-        d = dot(r, w0)
-        e = dot(s, w0)
-
-        denom = a * c - b * b
-
-        # If denom is zero, lines are parallel
-        if abs(denom) < eps:
-            # choose arbitrary t = 0
-            t = 0.0
-            u = e / c if c > eps else 0.0
-        else:
-            t = (b * e - c * d) / denom
-            u = (a * e - b * d) / denom
-
-        C1 = P1 + t * r
-        C2 = Q1 + u * s
-
-        dist = distance(C1, C2)
-        intersect = dist < eps
-
-        return C1, C2, dist, intersect
 
     def blue2red(self, v: float, vmin: float, vmax: float) -> vec3:
         """
@@ -4027,6 +3981,7 @@ class CNCCanvas(GLCanvas):
     # ----------------------------------------------------------------------
     def createPaths(self):
         self.pathDict = {}
+        self.pathArcs = {}
 
         # Paths and rapids are always built, the simulator mills them even
         # when hidden: draw_paths and draw_rapid only hide them in drawPaths()
@@ -4078,6 +4033,12 @@ class CNCCanvas(GLCanvas):
         except AlarmException:
             self.status("Rendering takes TOO Long. Interrupted...")
 
+        # Arc centers as arrays, for snapping
+        arcs = self.pathArcs
+        self._arcIds = numpy.fromiter(arcs.keys(), float, len(arcs))
+        self._arcRadii = numpy.fromiter((arc[1] for arc in arcs.values()), float, len(arcs))
+        self._arcCenters = numpy.array([tuple(arc[0]) for arc in arcs.values()]).reshape((-1, 3))
+
     # ----------------------------------------------------------------------
     # Create path for one g command
     # ----------------------------------------------------------------------
@@ -4122,12 +4083,17 @@ class CNCCanvas(GLCanvas):
                     flags | FLAG_RAPID)
 
             else:
-                return self.create_line(
+                lineId = self.create_line(
                     self.pathDict,
                     xyz,
                     self.rgb8(fill),
                     1,
                     flags)
+                if self.cnc.gcmd in (2, 3):
+                    self.pathArcs[lineId] = (vec3(self.cnc.arcCenter),
+                                             self.cnc.arcRadius,
+                                             self.cnc.arcAxis)
+                return lineId
             
         return None
     

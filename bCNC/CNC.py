@@ -920,6 +920,12 @@ class CNC:
             u0, v0, w0 = (start[i] for i in axes)
             u1, v1, w1 = (end[i] for i in axes)
             ccw = (self.gcmd == 3) != (self.plane == XZ)  # XZ plane is mirrored
+            # Arc geometry for the canvas snapping (motionEnd() resets rval):
+            # center at the start height, radius and helix axis index
+            center = {axes[0]: uc, axes[1]: vc, axes[2]: w0}
+            self.arcCenter = (center[0], center[1], center[2])
+            self.arcRadius = self.rval
+            self.arcAxis = axes[2]
             phi0 = math.atan2(v0 - vc, u0 - uc)
             phi1 = math.atan2(v1 - vc, u1 - uc)
             try:
