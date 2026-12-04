@@ -3,6 +3,7 @@
 
 from collections import namedtuple
 from copy import copy
+from itertools import permutations
 
 import numpy
 from tkinter import messagebox
@@ -14,7 +15,7 @@ from ToolsPage import Plugin
 __author__ = "@DodoLaSaumure  (Pierre Klein)"
 
 __name__ = _("Offset")
-__version__ = "0.0.4"
+__version__ = "0.0.5"
 
 
 # =============================================================================
@@ -33,15 +34,32 @@ def pocket(
     gcode,
     app,
 ):
-    msg = ""
+    warnings = []
     results = []  # (bid, paths)
     allblocks = gcode.blocks
-    islandslist = []
-    outpathslist = []
-    if ignoreIslands == "Regard all islands except tabs":
-        for bid, block in enumerate(allblocks):
-            if block.operationTest("island") and not block.operationTest("tab"):
-                islandslist.extend(gcode.toPath(bid))
+
+    def prepare(bid):
+        paths = gcode.toPath(bid)
+        for path in paths:
+            if not path.isClosed():
+                m = _("Path: '{}' is OPEN").format(path.name)
+                if m not in warnings:
+                    warnings.append(m)
+                path.close()
+            _removeTiny(path, diameter)
+        return paths
+
+    # all islands first, the selected ones hold for every selected block
+    regarded = {
+        "Regard all islands except tabs": range(len(allblocks)),
+        "Regard only selected islands": selectedblocks,
+    }.get(ignoreIslands, [])
+    islandslist = [
+        path for bid in regarded
+        if allblocks[bid].operationTest("island")
+        and not allblocks[bid].operationTest("tab")
+        for path in prepare(bid)]
+
     fullPocket = RecursiveDepth == "Full pocket"
     passes = {
         "Single profile": 1,
@@ -59,28 +77,18 @@ def pocket(
     )
     for bid in reversed(selectedblocks):
         block = allblocks[bid]
-        if block.name() in ("Header", "Footer"):
+        if (block.name() in ("Header", "Footer")
+                or block.operationTest("island")):
             continue
-        if (ignoreIslands == "Regard only selected islands"
-                and block.operationTest("island")
-                and not block.operationTest("tab")):
-            islandslist.extend(gcode.toPath(bid))
-        for path in gcode.toPath(bid):
-            if not path.isClosed():
-                m = _("Path: '{}' is OPEN").format(path.name)
-                if m not in msg:
-                    msg += ("\n" if msg else "") + m
-                path.close()
-            path.removeZeroLength(abs(diameter) / 100.0)  # tiny segments
-            path.convert2Lines(abs(diameter) / 10.0)  # very small arcs
-            if not block.operationTest("island"):
-                outpathslist.append(path)
+        # outlines inside of other ones are holes (e.g. in a copper pour),
+        # islands of the outlines around them
+        outpaths, holes = _nesting(prepare(bid))
 
         # One offset pass after the other, each working on the contours left
         # by the previous one, until nothing is left to cut
         pieces = []  # (order, path): passes 0, 2, 4.. their gaps 1, 3..
         excursions = []  # (order, contour, point on it, gap piece)
-        outpaths, islands = outpathslist, islandslist
+        islands = islandslist + holes
         previous = None  # contours of the previous pass
         depth = 0
         while depth < passes:
@@ -125,7 +133,7 @@ def pocket(
     # return new blocks inside the blocks list
     undoinfo, selectedblocks[:] = gcode.addPathsUndo(results)
     gcode.addUndo(undoinfo)
-    return msg
+    return "\n".join(warnings)
 
 
 # One offset pass: the contours to cut (each with its linking segment from
@@ -155,9 +163,7 @@ def offsetPass(outpaths, islands, depth, stepover, overcut,
         opath = _offset(path, dist * offset)
         if lastPass and not opath:
             opath = _offset(path, dist * last)
-        # keep the arcs: an arc flattened to a line would be offset to two
-        # new arcs by the next pass, doubling the lines every pass
-        opath.removeZeroLength(abs(diameter) / 100.0, abs(diameter) / 2000.0)
+        _removeTiny(opath, diameter)
         if depth == 0 and overcut:
             opath.overcut(dist * offset, path)
         for seg in opath:
@@ -167,46 +173,51 @@ def offsetPass(outpaths, islands, depth, stepover, overcut,
         return opath
 
     previous = outpaths + islands
-    islands = [island for island in islands for path in outpaths
-               if island.isPathInside(path) >= 0]
     links = []
-    outer = [o for o in (offsetContour(p, 1.0, True) for p in outpaths) if o]
-    islands = [offsetContour(island, -1.0, False) for island in islands]
+    # the islands in (or crossing) an outer contour are holes in its area
+    holes = [[k for k, island in enumerate(islands)
+              if island.isPathInside(path) >= 0] for path in outpaths]
+    outer = [offsetContour(path, 1.0, True) for path in outpaths]
+    offsets = {k: offsetContour(islands[k], -1.0, False)
+               for k in sorted({k for own in holes for k in own})}
+    # the area left to cut: the outer contours without their holes
+    areas = [(path, [offsets[k] for k in own if offsets[k]])
+             for path, own in zip(outer, holes) if path]
+    contours = [path for path, own in areas] \
+        + [path for path in offsets.values() if path]
 
     # split the contours where they cross each other
-    for island in islands:
-        for path in outer:
-            path.intersectPath(island)
-            island.intersectPath(path)
-        for island2 in islands:
-            island.intersectPath(island2)
+    boxes = {id(path): path.bbox() for path in contours}
+    for path, other in permutations(contours, 2):
+        if _overlap(boxes[id(path)], boxes[id(other)]):
+            path.intersectPath(other)
 
-    # keep the outer contours and the parts of the islands inside them,
-    # without the parts inside of other islands
-    merged = Path("path")
-    for path in outer:
-        merged.extend(path)
-    for path in outer:
-        for island in islands:
-            merged.extend(seg for seg in island
-                          if path.isSegInside(seg) != -1)
+    def side(path, seg):  # 1 inside, -1 outside, 0 on the path
+        box = boxes[id(path)]
+        if not _overlap(box, (seg.minx, seg.miny, seg.maxx, seg.maxy)):
+            return -1
+        return path.isSegInside(seg)
+
+    # keep the boundary of the area: segments on the edge of an outer
+    # contour without its holes, but not inside of any
+    def boundary(seg):
+        edge = False
+        for path, own in areas:
+            sides = [side(path, seg)] + [-side(hole, seg) for hole in own]
+            if -1 in sides:
+                continue  # outside of this one
+            if all(s == 1 for s in sides):
+                return False  # inside
+            edge = True
+        return edge
+
     clean = Path("Path")
-    for path in merged.split2contours():
-        clean.extend(
-            seg for seg in path
-            if not any(island.isSegInside(seg) == 1 and seg not in island
-                       for island in islands))
-    contours = clean.split2contours()
+    for path in contours:
+        clean.extend(seg for seg in path if boundary(seg))
+    # without loops enclosing nothing (e.g. offset of a vanishing island)
+    contours = [path for path in clean.split2contours()
+                if path.direction() or not path.isClosed()]
 
-    # contours inside other ones are islands for the next pass
-    inner = []
-    if len(contours) > 1:
-        for path in contours:
-            for path2 in contours:
-                if (path2.isPathInside(path) == 1
-                        and not path2.isidentical(path)
-                        and path2 not in inner):
-                    inner.append(path2)
     # a linking segment must stay in the strip between the previous and
     # this pass, it may not cross any of their contours (e.g. an island)
     links = [link for link in links
@@ -217,8 +228,32 @@ def offsetPass(outpaths, islands, depth, stepover, overcut,
                           if eq(link.B, path[0].A, EPSV)), None)
         if path.link:
             links.remove(path.link)
-    return Pass(contours, [path for path in contours if path not in inner],
-                inner)
+    # contours inside of other ones are the islands of the next pass
+    return Pass(contours, *_nesting(contours))
+
+
+# Split the paths to the outer ones and the holes in them: inside of an odd
+# number of the other ones
+def _nesting(paths):
+    boxes = [path.bbox() for path in paths]
+    outer, holes = [], []
+    for path, box in zip(paths, boxes):
+        depth = sum(_overlap(box, obox) and path.isPathInside(other) == 1
+                    for other, obox in zip(paths, boxes) if other is not path)
+        (holes if depth % 2 else outer).append(path)
+    return outer, holes
+
+
+# Remove tiny segments, but keep the arcs: an arc flattened to a line would
+# move the offset into the material, and offset again by the next pass it
+# would turn into two new arcs, doubling the segments every pass
+def _removeTiny(path, diameter):
+    path.removeZeroLength(abs(diameter) / 100.0, abs(diameter) / 2000.0)
+
+
+# Do two bounding boxes (minx, miny, maxx, maxy) overlap
+def _overlap(a, b):
+    return a[0] <= b[2] and b[0] <= a[2] and a[1] <= b[3] and b[1] <= a[3]
 
 
 def _offset(path, distance):
