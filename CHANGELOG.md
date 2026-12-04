@@ -14,6 +14,7 @@ There are too much commits, so i've created this brief overview of new features 
   - G-Code simulator loads geometry from tool table (only supported: Square End, Ball End and V-cutting); a V-bit has a flat tip of its diameter and widens up to its shank
 - Improvements:
   - Offset plugin pockets much better: passes are linked by direct cuts instead of retracts, no uncut material left between passes, arcs are kept
+  - Imported some icons from [FreeCAD](https://github.com/FreeCAD/FreeCAD/tree/main/src/Mod/CAM/Gui/Resources)
 - Bug fixes:
   - Lots of tiny bugfixes
   - The "<system>" language setting follows the system language again #836
