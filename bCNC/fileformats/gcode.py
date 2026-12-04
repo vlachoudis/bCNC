@@ -18,14 +18,13 @@ class GCodeFormat(FileFormat):
         return gcode.save(filename)
 
 
-class CleanFormat(FileFormat):
-    """Enabled blocks only, uppercase, no bCNC metadata or comments."""
+class CleanFormat(GCodeFormat):
+    """Loaded as G-code, saved with enabled blocks only, uppercase,
+    no bCNC metadata or comments."""
     name = _("G-Code clean")
     extensions = (".txt",)
+    native = False
     priority = 10
-
-    def load(self, gcode, filename):
-        gcode.load(filename)
 
     def save(self, gcode, filename):
         with open(filename, "w") as f:
