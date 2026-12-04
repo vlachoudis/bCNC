@@ -29,12 +29,14 @@ def point(xy, scale):
     return Vector(xy[0] * scale, xy[1] * scale)
 
 
-def polygonPaths(polygons, label, scale):
+def polygonPaths(polygons, label, scale, outside=1):
     """Paths of the rings of shapely polygons with arcs fitted, outside CW,
-    holes CCW (conventional milling as in DXF import)"""
+    holes CCW (conventional milling as in DXF import), the other way
+    round with outside=-1 (polygons of holes in the material)"""
     for polygon in polygons:
-        for ring, direction in [(polygon.exterior, 1),
-                                *((hole, -1) for hole in polygon.interiors)]:
+        for ring, direction in [(polygon.exterior, outside),
+                                *((hole, -outside)
+                                  for hole in polygon.interiors)]:
             path = Path(label)
             points = [point(xy, scale) for xy in ring.coords]
             path.extend(Segment(Segment.LINE, A, B)
@@ -55,6 +57,14 @@ def linePaths(lines, label, scale):
         yield path.mergeLines(LINE_FIT * scale).arcFit(ARC_FIT * scale, 3)
 
 
+def arcSegments(kind, A, B, C):
+    """Segments of an arc, a full circle (A == B) in two halves"""
+    if A == B:
+        M = 2 * C - A
+        return [Segment(kind, A, M, C), Segment(kind, M, B, C)]
+    return [Segment(kind, A, B, C)]
+
+
 def contourPath(contour, label, scale):
     """Path of a gerber.Contour, its arcs as arcs, a full circle in two
     halves; closed: outside CW, a cutout CCW"""
@@ -64,13 +74,8 @@ def contourPath(contour, label, scale):
         if draw.center is None:
             path.append(Segment(Segment.LINE, A, B))
             continue
-        C = point(draw.center, scale)
         kind = Segment.CW if draw.cw else Segment.CCW
-        if A == B:
-            M = 2 * C - A
-            path.append(Segment(kind, A, M, C))
-            A = M
-        path.append(Segment(kind, A, B, C))
+        path.extend(arcSegments(kind, A, B, point(draw.center, scale)))
     if contour.closed:
         path.directionSet(-1 if contour.hole else 1)
     return path
