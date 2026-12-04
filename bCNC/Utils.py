@@ -113,6 +113,14 @@ print(
 )  # This is here to debug the fact that config is sometimes instantiated twice
 language = ""
 
+
+def systemLanguage():
+    """The <system> language, from the variables gettext looks at"""
+    for var in ("LANGUAGE", "LC_ALL", "LC_MESSAGES", "LANG"):
+        if os.environ.get(var):
+            return f"<system> {os.environ[var]}"
+    return "<system> not set (English)"
+
 _errorReport = True
 errors = []
 openglInfo = ""
@@ -565,6 +573,7 @@ class ReportDialog(Toplevel):
             f"Python      : {sys.version}",
             f"TkVersion   : {TkVersion}",
             f"TclVersion  : {TclVersion}",
+            f"Language    : {language or systemLanguage()}",
         ]
         if openglInfo:
             txt.extend(openglInfo.splitlines())
