@@ -1747,55 +1747,45 @@ class GCode:
         autolevel = not self.probe.isEmpty()
         for line in block:
             cmds = CNC.compileLine(line)
-            if cmds is None:
+            if not isinstance(cmds, str):  # comment, python, ...
                 new.append(line)
                 continue
-            elif isinstance(cmds, str):
-                cmds = CNC.breakLine(cmds)
-            else:
-                new.append(line)
-                continue
-
+            cmds = CNC.breakLine(cmds)
             self.cnc.motionStart(cmds)
-            # G53 moves are in machine coordinates, never autolevel them
-            if (autolevel and self.cnc.gcmd in (0, 1, 2, 3)
-                    and self.cnc.mval == 0
-                    and "G53" not in [c.upper() for c in cmds]):
-                xyz = self.cnc.motionPath()
-                if not xyz:
-                    # while auto-levelling, do not ignore non-movement
-                    # commands, just append the line as-is
-                    new.append(line)
-                else:
-                    extra = ""
-                    for c in cmds:
-                        if (c[0].upper() not in
-                                ("G", "X", "Y", "Z", "I", "J", "K", "R")):
-                            extra += c
-                    x1, y1, z1 = xyz[0]
-                    if self.cnc.gcmd == 0:
-                        g = 0
-                    else:
-                        g = 1
-                    for x2, y2, z2 in xyz[1:]:
-                        for x, y, z in self.probe.splitLine(x1, y1, z1, x2,
-                                                            y2, z2):
-                            new.append(
-                                "".join([
-                                    f"G{int(g)}",
-                                    f"{self.fmt('X', x / self.cnc.unit)}",
-                                    f"{self.fmt('Y', y / self.cnc.unit)}",
-                                    f"{self.fmt('Z', z / self.cnc.unit)}",
-                                    extra,
-                                ])
-                            )
-                            extra = ""
-                        x1, y1, z1 = x2, y2, z2
-                self.cnc.motionEnd()
-            else:
-                self.cnc.motionEnd()
-                new.append(line)
+            lines = self.autolevelLines(cmds) if autolevel else None
+            self.cnc.motionEnd()
+            new.extend([line] if lines is None else lines)
         return new
+
+    # ----------------------------------------------------------------------
+    # Lines of the motion just started by cnc.motionStart(cmds), following
+    # the probe map. None when the motion is not autoleveled.
+    # ----------------------------------------------------------------------
+    def autolevelLines(self, cmds):
+        # G53 moves are in machine coordinates, never autolevel them
+        if (self.cnc.gcmd not in (0, 1, 2, 3) or self.cnc.mval != 0
+                or "G53" in [c.upper() for c in cmds]):
+            return None
+        xyz = self.cnc.motionPath()
+        if not xyz:
+            # No movement (e.g. a repeated point): keep the other words
+            # like the feed, but not the axes. Their Z is not corrected
+            # and would plunge to the raw depth.
+            words = "".join(c for c in cmds if c[0].upper() not in "XYZIJKR")
+            return [words] if words else []
+        # words other than the motion and the axes go on the first line
+        extra = "".join(c for c in cmds if c[0].upper() not in "GXYZIJKR")
+        g = 0 if self.cnc.gcmd == 0 else 1
+        lines = []
+        x1, y1, z1 = xyz[0]
+        for x2, y2, z2 in xyz[1:]:
+            for x, y, z in self.probe.splitLine(x1, y1, z1, x2, y2, z2):
+                lines.append(f"G{g}{self.fmt('X', x / self.cnc.unit)}"
+                             f"{self.fmt('Y', y / self.cnc.unit)}"
+                             f"{self.fmt('Z', z / self.cnc.unit)}{extra}")
+                extra = ""
+            x1, y1, z1 = x2, y2, z2
+        return lines
 
     # ----------------------------------------------------------------------
     # Execute autolevel on selected blocks
@@ -2288,76 +2278,27 @@ class GCode:
                         cmds.append(
                             self.fmt("F", self.cnc.feed / self.cnc.unit))
 
-                # G53 moves are in machine coordinates, never autolevel them
-                if (autolevel and self.cnc.gcmd in (0, 1, 2, 3)
-                        and self.cnc.mval == 0
-                        and "G53" not in [c.upper() for c in cmds]):
-                    xyz = self.cnc.motionPath()
-                    if not xyz:
-                        # No movement (e.g. a repeated point): keep the other
-                        # words like the feed, but not the axes. Their Z is
-                        # not corrected and would plunge to the raw depth.
-                        words = [c for c in cmds
-                                 if c[0].upper() not in "XYZIJKR"]
-                        if words:
-                            add("".join(words), None)
-                    else:
-                        extra = ""
-                        for c in cmds:
-                            if c[0].upper() not in (
-                                "G",
-                                "X",
-                                "Y",
-                                "Z",
-                                "I",
-                                "J",
-                                "K",
-                                "R",
-                            ):
-                                extra += c
-                        x1, y1, z1 = xyz[0]
-                        if self.cnc.gcmd == 0:
-                            g = 0
-                        else:
-                            g = 1
-                        for x2, y2, z2 in xyz[1:]:
-                            for x, y, z in self.probe.splitLine(x1, y1, z1,
-                                                                x2, y2, z2):
-                                add(
-                                    "".join([
-                                        f"G{int(g)}",
-                                        f"{self.fmt('X', x / self.cnc.unit)}",
-                                        f"{self.fmt('Y', y / self.cnc.unit)}",
-                                        f"{self.fmt('Z', z / self.cnc.unit)}",
-                                        f"{extra}",
-                                    ]),
-                                    (i, j),
-                                )
-                                extra = ""
-                            x1, y1, z1 = x2, y2, z2
+                lines = self.autolevelLines(cmds) if autolevel else None
+                if lines is not None:
+                    for x in lines:
+                        add(x, (i, j))
                     self.cnc.motionEnd()
                     continue
-                else:
-                    # FIXME expansion policy here variable needed
-                    # Canned cycles
-                    if CNC.drillPolicy == 1 and self.cnc.gcmd in (
-                        81,
-                        82,
-                        83,
-                        85,
-                        86,
-                        89,
-                    ):
-                        expand = self.cnc.macroGroupG8X()
-                    # Tool change
-                    elif self.cnc.mval == 6:
-                        if CNC.toolPolicy == 0:
-                            pass  # send to grbl
-                        elif CNC.toolPolicy == 1:
-                            skip = True  # skip whole line
-                        elif CNC.toolPolicy >= 2:
-                            expand = CNC.compile(self.cnc.toolChange())
-                    self.cnc.motionEnd()
+
+                # FIXME expansion policy here variable needed
+                # Canned cycles
+                if (CNC.drillPolicy == 1
+                        and self.cnc.gcmd in (81, 82, 83, 85, 86, 89)):
+                    expand = self.cnc.macroGroupG8X()
+                # Tool change
+                elif self.cnc.mval == 6:
+                    if CNC.toolPolicy == 0:
+                        pass  # send to grbl
+                    elif CNC.toolPolicy == 1:
+                        skip = True  # skip whole line
+                    elif CNC.toolPolicy >= 2:
+                        expand = CNC.compile(self.cnc.toolChange())
+                self.cnc.motionEnd()
 
                 if expand is not None:
                     for line in expand:

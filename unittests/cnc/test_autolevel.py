@@ -63,6 +63,20 @@ class TestAutolevel(unittest.TestCase):
         # tilt 0.5 at X15 and X18: corrected depths 6.5 and 8
         self.assertEqual(self.zvalues(out)[-2:], [6.5, 8.0])
 
+    def test_editor_autolevel_as_compile(self):
+        # Edit > Autolevel rewrites the block like compile() sends it
+        lines = ["G0 X15 Y0 Z1", "G1 Z-1 F100", "G1 X15 Y0 Z-1",
+                 "G1 X18 Y0 Z-1", "G53 G0 Z-2", "(comment)"]
+        gcode = self.gcode()
+        gcode.initPath()
+        block = Block("test")
+        block.extend(lines)
+        block = gcode.autolevelBlock(block)
+        self.assertEqual(self.zvalues(block),
+                         self.zvalues(self.compile(self.gcode(), lines)))
+        self.assertIn("G53 G0 Z-2", block)  # machine coordinates unchanged
+        self.assertIn("(comment)", block)
+
 
 if __name__ == "__main__":
     unittest.main()
