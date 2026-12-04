@@ -870,7 +870,8 @@ class Path(list):
 
     # ---------------------------------------------------------------------
     # Return a point ON the path at distance traveled from
-    # A to B (or B to A when negative)
+    # A to B (or B to A when negative), the end at or past it (also when
+    # rounding puts the length a hair past it)
     # ---------------------------------------------------------------------
     def distPoint(self, dist):
         if dist < 0:
@@ -879,6 +880,7 @@ class Path(list):
             if dist - segment.length() <= 0:
                 return segment.distPoint(dist)
             dist -= segment.length()
+        return self[-1].B
 
     # -----------------------------------------------------------------
     # Return linearized path (arcs are subdivided to lines)

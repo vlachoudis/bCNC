@@ -30,8 +30,6 @@ from bpath import Path, Segment
 from plugins.camProfile import apply_profile
 from plugins.cut import apply_cut
 from plugins.drill import apply_drill
-from plugins import driller
-from plugins.driller import anchor_holes
 from plugins.inkscape import apply_inkscape
 from plugins.pocket import apply_pocket
 import bcam
@@ -200,67 +198,104 @@ class TestProfileIssue1982(unittest.TestCase):
             lambda: self.polyline_path(self.REST_MACHINING), 2.0, True)
 
 
-class TestDrillerAnchorIssue1301(unittest.TestCase):
-    """Driller "Use anchor" put a hole at the origin, drilled the first
-    point twice and could miss the last one (issue #1301)."""
+class TestDrillModes(unittest.TestCase):
+    """Where CAM > Drill puts the holes (it took over the Driller plugin:
+    vertices was its "Use anchor", spacing centered its spacing)."""
 
-    def holes(self, lines):
+    def setUp(self):
+        old = CNC.vars["surface"], CNC.vars["thickness"]
+        self.addCleanup(self.restore, old)
+        CNC.vars["surface"], CNC.vars["thickness"] = 0.0, 5.0
+
+    @staticmethod
+    def restore(old):
+        CNC.vars["surface"], CNC.vars["thickness"] = old
+
+    def holes(self, lines, **kwargs):
         gcode = GCode()
-        block = Block("polyline")
+        block = Block("path")
         block.extend(lines)
         gcode.blocks = [block]
-        segments = gcode.extractSegments([0])[0]
-        return [(round(x, 4), round(y, 4)) for x, y, z in
-                anchor_holes(segments)]
+        err = apply_drill(gcode, [0], depth=-3.0, **kwargs)
+        self.assertIsNone(err)
+        lines = list(gcode.blocks[0])
+        self.lines = lines
+        return [tuple(round(float(w[1:]), 4) for w in lines[i - 1].split()[1:])
+                for i, line in enumerate(lines) if line.startswith("g1 z")]
 
-    def test_open_polyline(self):
-        # block as created by DXF import in the issue
-        holes = self.holes([
+    OPEN = ["g0 x0 y0", "g1 z-1", "g1 x10", "g1 x10 y5"]  # length 15
+    SQUARE = ["g0 x0 y0", "g1 z-1", "g1 x10", "g1 y10", "g1 x0",
+              "g1 y0"]  # closed, length 40
+
+    def test_center_start_vertices(self):
+        self.assertEqual(self.holes(self.SQUARE), [(5, 5)])
+        self.assertEqual(self.holes(self.SQUARE, mode="start"), [(0, 0)])
+        # a spindle start is not a hole, only the laser turned on is
+        self.assertEqual(self.holes(["M3 S12000", "g0 x10 y10", "g1 z-1",
+                                     "g1 x20"], mode="start"), [(10, 10)])
+        self.assertEqual(self.holes(self.OPEN, mode="vertices"),
+                         [(0, 0), (10, 0), (10, 5)])
+        # closed: the start is not drilled again at the end (#1301)
+        self.assertEqual(self.holes(self.SQUARE, mode="vertices"),
+                         [(0, 0), (10, 0), (10, 10), (0, 10)])
+
+    def test_vertices_dxf_polyline(self):
+        # block as created by DXF import in #1301: no hole at the origin
+        self.assertEqual(self.holes([
             "g0 z3", "g0 x25 y-35", "g0 z0",
             "g1 x35 y-25 z0 f1000", "g1 x30 y-40", "g1 x35 y-35",
             "g0 z3",
-        ])
-        self.assertEqual(holes, [(25, -35), (35, -25), (30, -40),
-                                 (35, -35)])
+        ], mode="vertices"), [(25, -35), (35, -25), (30, -40), (35, -35)])
 
-    def test_axis_aligned_and_no_retract(self):
-        # last point must be drilled even without final retract
-        holes = self.holes([
-            "g0 x0 y0", "g1 z-1", "g1 x10", "g1 y10", "g1 x0", "g1 y0",
-        ])
-        self.assertEqual(holes, [(0, 0), (10, 0), (10, 10), (0, 10)])
+    def test_spacing(self):
+        self.assertEqual(self.holes(self.OPEN, mode="spacing", distance=5),
+                         [(0, 0), (5, 0), (10, 0), (10, 5)])
+        self.assertEqual(self.holes(self.OPEN, mode="spacing", distance=4),
+                         [(0, 0), (4, 0), (8, 0), (10, 2)])
+        # the rest of 3 split on both ends
+        self.assertEqual(
+            self.holes(self.OPEN, mode="spacing centered", distance=4),
+            [(1.5, 0), (5.5, 0), (9.5, 0), (10, 3.5)])
+        # closed: the start once
+        self.assertEqual(
+            len(self.holes(self.SQUARE, mode="spacing", distance=10)), 4)
 
-
-class TestDrillerPeck(unittest.TestCase):
-    """Driller pecks went below the target depth by the Z of the hole,
-    twice as deep for Excellon holes."""
-
-    class Driller(driller.Tool):
-        def __init__(self, **values):
-            self.values = values
-            self.useCustom = False
-
-        def __getitem__(self, name):
-            return self.values.get(name, "")
-
-        def fromMm(self, name, default=0.0):
-            return float(self.values.get(name, default))
-
-    def depths(self, peck, hole_z):
-        tool = self.Driller(TargetDepth=-3.0, Peck=peck, Dwell=0.0)
-        block, count = tool.create_block([[(10.0, 5.0, hole_z)]], "holes")
-        self.assertEqual(count, 1)
-        return [float(line.split("z")[1].split()[0]) for line in block
-                if line.startswith("g1 z")]
+    def test_count(self):
+        # open: from the start to the end
+        self.assertEqual(self.holes(self.OPEN, mode="count", number=4),
+                         [(0, 0), (5, 0), (10, 0), (10, 5)])
+        self.assertEqual(self.holes(self.OPEN, mode="count", number=1),
+                         [(0, 0)])
+        # closed: the start once
+        self.assertEqual(self.holes(self.SQUARE, mode="count", number=4),
+                         [(0, 0), (10, 0), (10, 10), (0, 10)])
 
     def test_peck_to_target(self):
-        old = CNC.vars["surface"]
-        self.addCleanup(CNC.vars.__setitem__, "surface", old)
-        CNC.vars["surface"] = 0.0
-        # hole Z 0 (flat path), -2 (cut path), -3 (Excellon: target depth)
-        for hole_z in (0.0, -2.0, -3.0):
-            self.assertEqual(self.depths(1.0, hole_z), [-1.0, -2.0, -3.0])
-        self.assertEqual(self.depths(0.0, -3.0), [-3.0])  # no pecking
+        # pecks from the surface, the last one to the target depth
+        self.holes(self.SQUARE, peck=1.0)
+        self.assertEqual([line for line in self.lines
+                          if line.startswith("g1 z")],
+                         ["g1 z-1 f500", "g1 z-2 f500", "g1 z-3 f500"])
+
+    def test_errors(self):
+        # Spacing 0 or negative looped forever (#1406, #1411)
+        gcode = GCode()
+        gcode.blocks = [rect_block()]
+        for distance in (None, 0.0, -5.0):
+            self.assertIn("Spacing", apply_drill(
+                gcode, [0], depth=-2.0, mode="spacing", distance=distance))
+        self.assertIn("Invalid number", apply_drill(
+            gcode, [0], depth=-2.0, mode="count", number=-3))
+        self.assertIn("above", apply_drill(gcode, [0], depth=1.0))
+        # a negative peck went up forever, with a stock surface above 0 it
+        # was even the only one accepted
+        self.assertIn("peck", apply_drill(gcode, [0], depth=-2.0, peck=-1.0))
+        # deeper than the stock: drilled, the plugin only warns
+        self.assertIsNone(apply_drill(gcode, [0], depth=-6.0))
+        CNC.vars["surface"] = 10.0
+        self.assertIsNone(apply_drill(gcode, [0], depth=7.0, peck=1.0))
+        self.assertEqual(sum(line.startswith("g1 z") for line in
+                             gcode.blocks[0]), 3)
 
 
 class TestGCodeCAM(unittest.TestCase):
@@ -298,7 +333,7 @@ class TestGCodeCAM(unittest.TestCase):
         self.assertGreater(len(pocket), len(self.gcode.blocks[0]))
 
     def test_drill_center(self):
-        err = apply_drill(self.gcode, [0], depth=-2.0, center=True)
+        err = apply_drill(self.gcode, [0], depth=-2.0)
         self.assertIsNone(err)
 
         block = self.gcode.blocks[0]
@@ -307,23 +342,6 @@ class TestGCodeCAM(unittest.TestCase):
         self.assertTrue(any("x10" in line and "y5" in line for line in lines))
         self.assertTrue(any("z-2" in line for line in lines))
         self.assertTrue(any(line.startswith("g0 z") for line in lines))
-
-    def test_drill_bad_spacing(self):
-        # Distance 0 or negative looped forever (#1406, #1411): drill at the
-        # path start instead, like an empty distance
-        for distance in (0.0, -5.0):
-            block = rect_block()
-            block.insert(1, "G1 Z-1")  # plunge = path start to drill
-            self.gcode.blocks = [block]
-            err = apply_drill(self.gcode, [0], depth=-2.0, distance=distance,
-                              center=False)
-            self.assertIsNone(err)
-            lines = [line.lower() for line in self.gcode.blocks[0]]
-            self.assertEqual(sum("z-2" in line for line in lines), 1)
-
-        err = apply_drill(self.gcode, [0], depth=-2.0, number=-3,
-                          center=False)
-        self.assertIn("Invalid number", err)
 
     def test_cut_multiple_depth_passes(self):
         err = apply_cut(self.gcode, [0], depth=-2.0, stepz=1.0)

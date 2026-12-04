@@ -11,13 +11,55 @@ __author__ = "Vasilis Vlachoudis"
 __email__ = "Vasilis.Vlachoudis@cern.ch"
 
 __name__ = _("Drill")
-__version__ = "0.2"
+__version__ = "0.3"
+
+# Where the holes go, the "Holes at" choices
+MODES = ("center", "start", "vertices", "spacing", "spacing centered",
+         "count")
+EPS = 1e-7
+
 
 # ----------------------------------------------------------------------
-# Peck distance
-# Target depth
-# Depth increment
-# Retract height=safe height
+# Distances along a path of length to drill at. A closed path ends where
+# it starts, the end is never drilled again.
+# ----------------------------------------------------------------------
+def distances(mode, length, closed, distance=None, number=0):
+    if mode == "count":
+        # evenly spaced, open path: from the start to the end
+        step = length / (number if closed else max(number - 1, 1))
+        return [i * step for i in range(number)]
+    # spacing: from the start, or centered, the rest split on both ends
+    s = math.fmod(length, distance) / 2.0 if mode == "spacing centered" \
+        else 0.0
+    end = length - EPS if closed else length + EPS
+    result = []
+    while s < end:
+        result.append(s)
+        s += distance
+    return result
+
+
+# ----------------------------------------------------------------------
+# (x, y) of the holes along a path
+# ----------------------------------------------------------------------
+def pathHoles(path, mode, distance=None, number=0):
+    if mode == "center":
+        return [path.center()]
+    if mode == "vertices":
+        points = [segment.A for segment in path]
+        if not path.isClosed():
+            points.append(path[-1].B)
+    else:
+        points = [path.distPoint(s) for s in distances(
+            mode, path.length(), path.isClosed(), distance, number)]
+    return [(P[0], P[1]) for P in points]
+
+
+# ----------------------------------------------------------------------
+# Drill the selected blocks, in place. mode is one of MODES; blocks of
+# holes only (Excellon, DXF points) are drilled at their holes in any
+# mode. In laser cutter mode each hole is a laser pulse of power (S, the
+# current one if None) for dwell seconds.
 # ----------------------------------------------------------------------
 def apply_drill(
     gcode,
@@ -25,137 +67,85 @@ def apply_drill(
     depth=None,
     peck=None,
     dwell=None,
+    mode="center",
     distance=None,
     number=0,
-    center=True,
+    power=None,
 ):
-    # find the penetration points and drill
-    # skip all g1 movements on the horizontal plane
+    surface = gcode.cnc["surface"]
+    bottom = surface - gcode.cnc["thickness"]
     if depth is None:
-        depth = gcode.cnc["surface"] - gcode.cnc["thickness"]
-    if (
-        depth < gcode.cnc["surface"] - gcode.cnc["thickness"]
-        or depth > gcode.cnc["surface"]
-    ):
+        depth = bottom
+    if depth > surface:
         return _(
-            "ERROR: Drill depth {:g} outside stock surface: {:g} .. {:g}\n"
+            "ERROR: Drill depth {:g} above the stock surface {:g}.\n"
             "Please change stock surface in Tools->Stock or drill depth."
-        ).format(depth, gcode.cnc["surface"],
-                 gcode.cnc["surface"] - gcode.cnc["thickness"])
-    if abs(depth - (gcode.cnc["surface"] - gcode.cnc["thickness"])) < 1e-7:
+        ).format(depth, surface)
+    if abs(depth - bottom) < EPS:
         opname = "drill"
     else:
         opname = f"drill:{depth:g}"
-    # Incorrect peck values can block drilling cycle calculation
-    peck = peck or 0.0
-    if peck == 0.0:
-        peck = None
-    if peck is not None:
-        if math.copysign(1.0, depth) * math.copysign(1.0, peck) != -1:
-            if peck < 0:
-                msg = _("Invalid peck depth value of {:g}. In this "
-                        "configuration, peck value should be greater than "
-                        "zero.")
-            else:
-                msg = _("Invalid peck depth value of {:g}. In this "
-                        "configuration, peck value should be less than "
-                        "zero.")
-            return msg.format(peck)
-    # pecking value is well defined.
-
-    # Holes along the path: a spacing of 0 or less never advanced along
-    # the path and froze bCNC (#1406, #1411), take it as not given
-    if distance is not None and distance <= 0.0:
-        distance = None
+    if mode not in MODES:
+        return _("Unknown drill mode {}").format(mode)
+    # pecks go down from the surface, a negative one never got deeper
+    if peck is not None and peck < 0.0:
+        return _("Invalid peck depth value of {:g}, it should be greater "
+                 "than zero.").format(peck)
+    # 0 or less never advanced along the path and froze bCNC (#1406, #1411)
+    if mode.startswith("spacing") and not (distance and distance > 0.0):
+        return _("Spacing of the holes must be greater than zero.")
     number = number or 0
-    if number < 0:
+    if mode == "count" and number < 1:
         return _("Invalid number of holes {}, it should be positive.").format(
             number)
 
-    undoinfo = []
-
     def drillHole(lines):
-        # drill point
-        if peck is None:
-            lines.append(CNC.zenter(depth))
+        if CNC.lasercutter:
+            # A laser pulse in place. GRBL laser mode fires only in G1/2/3
+            # (zero power in G0 and with M4 at standstill), and turns it on
+            # without a move when M3 comes with G1
+            on = "g1 m3"
+            if power:
+                on += f" {gcode.fmt('s', power)}"
+            lines.append(on)
             if dwell:
                 lines.append(f"g4 {gcode.fmt('p', dwell)}")
+            lines.append("m5")
+            return
+        # pecks from the surface, the last one to depth; no peck: one pass
+        z = surface
+        while True:
+            z = max(z - peck, depth) if peck else depth
+            lines.append(CNC.zenter(z))
+            if dwell:  # at the bottom
+                lines.append(f"g4 {gcode.fmt('p', dwell)}")
             lines.append(CNC.zsafe())
-        else:
-            z = gcode.cnc["surface"]
-            while z > depth:
-                z = max(z - peck, depth)
-                lines.append(CNC.zenter(z))
-                if dwell:  # at the bottom
-                    lines.append(f"g4 {gcode.fmt('p', dwell)}")
-                lines.append(CNC.zsafe())
-                if dwell:  # at lifted height
-                    lines.append(f"g4 {gcode.fmt('p', dwell)}")
+            if dwell and peck:  # at lifted height
+                lines.append(f"g4 {gcode.fmt('p', dwell)}")
+            if z <= depth:
+                break
 
+    undoinfo = []
     for bid in items:
         block = gcode.blocks[bid]
         if block.name() in ("Header", "Footer"):
             continue
         block.enable = True
-
-        # construct new name
         undoinfo.append(gcode.addBlockOperationUndo(bid, opname))
 
         paths = gcode.toPath(bid)
-        if paths:
-            points = [path.center() for path in paths] if center else None
+        if mode == "start" or not paths:
+            # where the block enters the material; for holes only
+            # (Excellon, DXF points) in any mode
+            holes = gcode.plungePoints(bid)
         else:
-            # Holes only (Excellon, DXF points): drill each one, whatever
-            # the mode, they have no path to find a center or walk along
-            points = gcode.plungePoints(bid)
+            holes = [P for path in paths
+                     for P in pathHoles(path, mode, distance, number)]
 
-        # 1st detect limits of first pass
-        gcode.initPath(bid)
-        gcode.cnc.z = gcode.cnc.zval = 1000.0
         lines = []
-
-        if points is not None:
-            # Drill in center only, or at the holes
-            for x, y in points:
-                lines.append(f"g0 {gcode.fmt('x', x)} {gcode.fmt('y', y)}")
-                drillHole(lines)
-
-        elif distance is None and number == 0:
-            # Drill on path beginning only
-            for i, line in enumerate(block):
-                cmds = CNC.parseLine(line)
-                if cmds is None:
-                    lines.append(line)
-                    continue
-                gcode.cnc.motionStart(cmds)
-                if gcode.cnc.dz < 0.0:
-                    drillHole(lines)
-                elif gcode.cnc.dz > 0.0:
-                    # retract
-                    pass
-                elif gcode.cnc.gcmd == 0:
-                    # add all rapid movements
-                    lines.append(line)
-                elif gcode.cnc.gcmd == 1:
-                    # ignore normal movements
-                    pass
-                gcode.cnc.motionEnd()
-        else:
-            # Drill multiple holes along path
-            for path in paths:
-
-                length = path.length()
-                if number > 0:
-                    distance = length / float(number)
-                s = 0.0  # running length
-
-                while s < length:
-                    P = path.distPoint(s)
-                    s += distance
-                    lines.append(
-                        f"g0 {gcode.fmt('x', P[0])} {gcode.fmt('y', P[1])}")
-                    drillHole(lines)
-
+        for x, y in holes:
+            lines.append(f"g0 {gcode.fmt('x', x)} {gcode.fmt('y', y)}")
+            drillHole(lines)
         undoinfo.append(gcode.setBlockLinesUndo(bid, lines))
     gcode.addUndo(undoinfo)
 
@@ -174,43 +164,49 @@ class Tool(Plugin):
         self.order = 20
         self.variables = [
             ("name", "db", "", _("Name")),
-            ("center", "bool", True, _("Drill in center only")),
+            ("mode", ",".join(MODES), "center", _("Holes at")),
             ("depth", "mm", "", _("Target Depth")),
             ("peck", "mm", "", _("Peck depth")),
             ("dwell", "float", "", _("Dwell (s)")),
-            ("distance", "mm", "", _("Distance (mm)")),
-            ("number", "int", "", _("Number")),
+            ("distance", "mm", "", _("Spacing")),
+            ("number", "int", "", _("Count")),
+            ("power", "int", "", _("Laser power (S)")),
         ]
         self.help = "\n".join([
-            "Drill a hole in the center of the selected path or drill many "
-            + "holes along the selected path.",
+            "Drill holes in the selected blocks: in the center of each "
+            + "path, where it starts, at its vertices or along it.",
             "",
             "Blocks of holes only, as imported from Excellon drill files or "
             + "DXF points, are drilled at each hole in any mode.",
             "",
-            "In laser cutter mode each hole is a laser pulse (M3/M4, the "
-            + "dwell, M5).",
-            "",
             "MODULE PARAMETERS:",
             "",
-            "* center : if checked, there is only one drill in the center of "
-            + "the selected path. (Otherwise drill along path)",
+            "* Holes at:",
+            "    center: one hole in the center of each path.",
+            "    start: where the block enters the material.",
+            "    vertices: at the start and end of every segment.",
+            "    spacing: every Spacing along the path, from its start.",
+            "    spacing centered: every Spacing, the rest split evenly "
+            + "on both ends.",
+            "    count: Count holes evenly spaced, an open path from its "
+            + "start to its end. A closed path is not drilled twice where "
+            + "it starts and ends.",
             "",
-            "* depth : Depth of the drill. If not provided, stock material "
-            + "thickness is used. (usually negative value)",
+            "* Target Depth: if not provided, the stock thickness. Deeper "
+            + "than the stock (e.g. through a PCB into the spoilboard) only "
+            + "warns.",
             "",
-            "* peck: Peck step depth. If provided, drill with peck depth "
-            + "step, raising the drill to z travel value. If not provided, "
-            + "one pass drill is generated.",
+            "* Peck depth: if provided, drill with peck depth steps, "
+            + "raising the drill to the safe height. If not provided, one "
+            + "pass.",
             "",
-            "* dwell: Dwell time at the bottom. If pecking is defined, dwell "
-            + "also at lifted height.",
+            "* Dwell: dwell time at the bottom. If pecking is defined, "
+            + "dwell also at lifted height. In laser mode the length of the "
+            + "laser pulse.",
             "",
-            "* distance: Distance between drills if drilling along path. "
-            + "(Number of drills will superceed this parameter))",
-            "",
-            "* number: Number of drills if drilling along path. If nonzero, "
-            + "Parameter 'distance' has no effect.",
+            "* Laser power: in laser cutter mode each hole is a laser pulse "
+            + "(G1 M3 S<power>, dwell, M5) with this power, or the current "
+            + "one if blank.",
         ])
         self.buttons.append("exe")
         self.commands = {"DRILL": (self.cmdline, 3)}
@@ -226,17 +222,19 @@ class Tool(Plugin):
         run_drill(app, *p)
 
     def execute(self, app):
-        h = self.fromMm("depth", None)
-        p = self.fromMm("peck", None)
-        e = self.fromMm("distance", None)
-        c = self["center"]
+        depth = self.fromMm("depth", None)
         try:
-            d = self["dwell"]
+            number = int(self["number"])
         except Exception:
-            d = None
-        try:
-            n = int(self["number"])
-        except Exception:
-            n = 0
-        run_drill(app, h, p, d, e, n, c)
-        app.setStatus(_("DRILL selected points"))
+            number = 0
+        if run_drill(app, depth, self.fromMm("peck", None),
+                     self["dwell"] or None, self["mode"] or "center",
+                     self.fromMm("distance", None), number,
+                     self["power"] or None) is not None:
+            return
+        bottom = CNC.vars["surface"] - CNC.vars["thickness"]
+        if depth is not None and depth < bottom - EPS:
+            app.setStatus(_("DRILL: depth {:g} is below the stock bottom "
+                            "{:g}").format(depth, bottom))
+        else:
+            app.setStatus(_("DRILL selected points"))

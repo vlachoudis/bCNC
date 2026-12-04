@@ -1380,12 +1380,14 @@ class GCode:
         return block
 
     # ----------------------------------------------------------------------
-    # The (x, y) of the holes of a block as importHoles() writes them:
-    # where it feeds straight down, or turns the laser on in place
-    # (M3/M4 in laser mode). Rapids down (g0 z3) are travel, not holes.
+    # The (x, y) where a block enters the material, once each: where a
+    # feed starts going down (straight or ramped), or the laser turns on
+    # (M3/M4 in laser mode). The holes of importHoles(). Rapids down
+    # (g0 z3) are travel, deeper passes at the same place the same hole.
     # ----------------------------------------------------------------------
     def plungePoints(self, bid):
-        points = []
+        points = {}
+        descending = False
         self.initPath(bid)
         self.cnc.z = self.cnc.zval = 1000.0
         for line in self.blocks[bid]:
@@ -1393,12 +1395,16 @@ class GCode:
             if cmds is None:
                 continue
             self.cnc.motionStart(cmds)
-            plunge = self.cnc.dz < 0.0 and self.cnc.gcmd != 0
-            if self.cnc.dx == 0.0 and self.cnc.dy == 0.0 and (
-                    plunge or self.cnc.mval in (3, 4)):
-                points.append((self.cnc.xval, self.cnc.yval))
+            entry = (self.cnc.x, self.cnc.y)
+            down = self.cnc.dz < 0.0 and self.cnc.gcmd in (1, 2, 3)
+            laser = CNC.lasercutter and self.cnc.mval in (3, 4)
+            if (down and not descending) or laser:
+                points.setdefault((round(entry[0], 6), round(entry[1], 6)),
+                                  entry)
+            if self.cnc.dx or self.cnc.dy or self.cnc.dz:
+                descending = down
             self.cnc.motionEnd()
-        return points
+        return list(points.values())
 
     # ----------------------------------------------------------------------
     # Import paths as block

@@ -10,7 +10,6 @@ from excellon import Excellon  # noqa: E402
 from CNC import CNC  # noqa: E402
 from GCode import GCode  # noqa: E402
 from fileformats.excellon import ExcellonFormat  # noqa: E402
-from plugins import driller  # noqa: E402
 from plugins.drill import apply_drill  # noqa: E402
 
 KICAD = """M48
@@ -101,7 +100,7 @@ class TestParser(unittest.TestCase):
 
 class TestImportedHoles(unittest.TestCase):
     """An Excellon file opened in bCNC is blocks of holes, one per drill
-    size, that CAM > Drill and the Driller plugin drill to depth."""
+    size, that CAM > Drill drills to depth."""
 
     def setUp(self):
         self.saved = (CNC.inch, CNC.lasercutter, CNC.vars["surface"])
@@ -140,8 +139,9 @@ class TestImportedHoles(unittest.TestCase):
     def test_drill_any_mode(self):
         # "Drill in center only" (the default) emptied the blocks: holes
         # have no path to take the center of
-        for kwargs in ({"center": True}, {"center": False},
-                       {"center": False, "distance": 5.0}):
+        for kwargs in ({"mode": "center"}, {"mode": "start"},
+                       {"mode": "spacing", "distance": 5.0},
+                       {"mode": "count", "number": 3}):
             self.load()
             self.assertIsNone(apply_drill(self.gcode, self.bids,
                                           depth=-1.6, **kwargs))
@@ -153,62 +153,15 @@ class TestImportedHoles(unittest.TestCase):
                 ["g0 x77.8 y-32.2"], kwargs)
 
     def test_drill_laser(self):
-        # laser cutter mode: the holes import as M3/M5 pulses in place,
-        # drilling them adds the dwell
+        # laser cutter mode: the holes import as M3/M5 in place, drilled
+        # as pulses GRBL laser mode fires standing still: M3 with G1
         CNC.lasercutter = True
         self.load()
         self.assertIsNone(apply_drill(self.gcode, self.bids[:1], depth=-1.6,
-                                      dwell=0.2))
+                                      dwell=0.2, power=800))
         self.assertEqual(list(self.gcode.blocks[self.bids[0]]), [
-            "g0 x61.341 y-32.004", "m3", "g4 p0.2", "m5",
-            "g0 x61.341 y-34.544", "m3", "g4 p0.2", "m5"])
-
-    def test_driller(self):
-        # the Driller plugin drills them too, a block per drill size
-        gcode = self.gcode
-        got = []
-
-        class App:
-            class editor:
-                def getSelectedBlocks():
-                    return list(range(len(gcode.blocks)))
-
-            def __init__(self):
-                self.gcode = gcode
-
-            def activeBlock(self):
-                return len(gcode.blocks) - 1
-
-            def refresh(self):
-                pass
-
-            def setStatus(self, text):
-                got.append(text)
-
-        # the plugin's own methods on a stand-in: test_CAM may have
-        # replaced ToolsPage.Plugin with a bare stub
-        class Holes:
-            execute = driller.Tool.execute
-            create_block = driller.Tool.create_block
-            finish_blocks = driller.Tool.finish_blocks
-            values = {"name": "Holes", "HolesDistance": 10.0,
-                      "TargetDepth": -1.6, "Peck": 0.0, "Dwell": 0.0,
-                      "useAnchor": False, "useCustom": False, "rFeed": 1,
-                      "spinMin": 1, "spinMax": 2}
-
-            def __getitem__(self, name):
-                return self.values[name]
-
-            def fromMm(self, name):
-                return self.values[name]
-
-        Holes().execute(App())
-        new = [b for b in gcode.blocks if b.name().startswith("Holes")]
-        self.assertEqual([b.name() for b in new],
-                         ["Holes (board T1 D1)", "Holes (board T2 D3.2)"])
-        self.assertEqual(self.drilled(new[1]), ["g0 x77.8 y-32.2"])
-        self.assertEqual(len(self.drilled(new[0])), 2)
-        self.assertIn("3 holes", got[-1])
+            "g0 x61.341 y-32.004", "g1 m3 s800", "g4 p0.2", "m5",
+            "g0 x61.341 y-34.544", "g1 m3 s800", "g4 p0.2", "m5"])
 
 
 if __name__ == "__main__":
