@@ -327,7 +327,7 @@ class Tool(Plugin):
 
     def __init__(self, master):
         Plugin.__init__(self, master, "Cut")
-        self.icon = "cut"
+        self.icon = "milling"
         self.group = "CAM-core-big"
         self.order = 10
         self.variables = [
