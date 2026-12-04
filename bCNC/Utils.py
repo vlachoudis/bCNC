@@ -329,9 +329,15 @@ def fontDirectory():
         xdg = os.environ.get("XDG_DATA_DIRS") or "/usr/local/share:/usr/share"
         dirs = [os.path.join(d, "fonts") for d in xdg.split(os.pathsep) if d]
         dirs += ["~/.local/share/fonts", "~/.fonts"]
-    dirs = [os.path.expanduser(d) for d in dirs]
-    # skip empty dirs (e.g. /usr/local/share/fonts is often empty)
-    return next((d for d in dirs if os.path.isdir(d) and os.listdir(d)), None)
+    # skip missing, unreadable and empty dirs (e.g. /usr/local/share/fonts)
+    for d in dirs:
+        d = os.path.expanduser(d)
+        try:
+            if os.listdir(d):
+                return d
+        except OSError:
+            pass
+    return None
 
 
 # -----------------------------------------------------------------------------
