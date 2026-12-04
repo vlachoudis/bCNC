@@ -4,6 +4,7 @@ There are too much commits, so i've created this brief overview of new features 
 
 ## 1.0.3
 - Improvements:
+  - Voronoi isolation toolpath for imported Gerber copper
   - Imported Excellon drill holes can be drilled by Drill plugin too (also its laser mode), one block per drill size; Driller no longer loads Excellon files itself, open or import them instead
   - Driller plugin was merged to Drill plugin
 - Bug fixes:
