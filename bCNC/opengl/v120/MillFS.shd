@@ -6,6 +6,7 @@ uniform vec3 pA;
 uniform vec3 pB;
 uniform float toolRadius;
 uniform float toolSlope; // V-bit: 1/tan(halfAngle); unused for Flat/Ball
+uniform float tipRadius; // V-bit: radius of the flat tip; unused for Flat/Ball
 uniform int toolType;
 
 uniform vec3 workMin;
@@ -226,7 +227,8 @@ void main()
 
     else if (toolType == 2) // ============== V-BIT ==============
     {
-        // Cone: cutterZ = tipZ + dist_xy * toolSlope, capped by toolRadius
+        // Flat tip of tipRadius, then a cone up to toolRadius (the shank):
+        // cutterZ = tipZ + (dist_xy - tipRadius) * toolSlope
         vec2 d = pB.xy - pA.xy;
         float L2 = dot(d, d);
         vec3 tip;
@@ -238,7 +240,7 @@ void main()
 
         float dist = length(p - tip.xy);
         if (dist <= toolRadius)
-            newHeight = min(oldHeight, tip.z + dist * toolSlope);
+            newHeight = min(oldHeight, tip.z + max(dist - tipRadius, 0.0) * toolSlope);
     }
 
     float newHeight_unit = (newHeight - workMin.z) / (workMax.z - workMin.z);

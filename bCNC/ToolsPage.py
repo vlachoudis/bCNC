@@ -857,6 +857,11 @@ class EndMill(DataBase):
         i = self.current if key is None else self._index(key)
         return "" if i is None else self._label(i)
 
+    def get(self, key, field):
+        """Field of the end mill with T number key"""
+        i = self._index(key)
+        return "" if i is None else self.values.get("%s.%d" % (field, i), "")
+
     # ----------------------------------------------------------------------
     def makeCurrent(self, key):
         i = self._index(key)

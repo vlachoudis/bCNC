@@ -62,11 +62,12 @@ from tkinter import (
     Label,
     Radiobutton,
     OptionMenu,
+    Menu,
+    Menubutton,
     LabelFrame,
     messagebox,
     Scale
 )
-import tkinter
 
 import bmath
 import Camera
@@ -200,10 +201,9 @@ STOCK_MIN_Y = -10.
 STOCK_MAX_Y = 10.
 STOCK_MIN_Z = 0.
 STOCK_MAX_Z = 0.
-MILL_TYPES = {"Flat": 0, "Ball": 1, "V-bit": 2}
-MILL_TYPE = "Flat"
-MILL_DIAMETER = 6.
-MILL_ANGLE = 60.  # Included tip angle for V-bit
+# End mill shapes the simulator can mill (shader mill types)
+MILL_TYPES = {"Square End": 0, "Ball End": 1, "V-cutting": 2}
+MILL_ANGLE = 60.  # Included tip angle for V-bit without one
 
 # -----------------------------------------------------------------------------
 def mouseCursor(action):
@@ -438,9 +438,7 @@ class CNCCanvas(GLCanvas):
         self.initPosition()
 
         # Milling vars
-        self.millType = StringVar(value=MILL_TYPE)
-        self.millDiameter = DoubleVar(value=MILL_DIAMETER)
-        self.millAngle = DoubleVar(value=MILL_ANGLE)
+        self.millTool = StringVar()  # T number of the end mill
         self.stockOpacity = IntVar(value=100)
         self.millSelectedPathsOnly = BooleanVar(value=False)
 
@@ -842,6 +840,7 @@ class CNCCanvas(GLCanvas):
         self.millProgram_pB = glGetUniformLocation(self.millProgram, "pB")
         self.millProgram_toolRadius = glGetUniformLocation(self.millProgram, "toolRadius")
         self.millProgram_toolSlope = glGetUniformLocation(self.millProgram, "toolSlope")
+        self.millProgram_tipRadius = glGetUniformLocation(self.millProgram, "tipRadius")
         self.millProgram_toolType = glGetUniformLocation(self.millProgram, "toolType")
         self.millProgram_workMin = glGetUniformLocation(self.millProgram, "workMin")
         self.millProgram_workMax = glGetUniformLocation(self.millProgram, "workMax")
@@ -3315,11 +3314,9 @@ class CNCCanvas(GLCanvas):
         but never drawn smaller than GANTRY_MIN_PX on screen, or a few mm
         tool vanishes when zoomed out to a whole job."""
         diameter = CNC.vars["diameter"]
-        if self.mode == CNCCanvas.MODE_SIM:
-            try:
-                diameter = float(self.millDiameter.get())
-            except Exception:
-                pass
+        params = self.millParams() if self.mode == CNCCanvas.MODE_SIM else None
+        if params is not None:
+            diameter = params[1] * 2.
         return max(diameter, GANTRY_MIN_PX / max(self.zoom, 1e-9))
 
     def drawGantry(self):
@@ -4291,7 +4288,7 @@ class CNCCanvas(GLCanvas):
 
         return vec2(uvminx, uvminy), vec2(uvmaxx, uvmaxy)
 
-    def millSegment(self, p1: vec3, p2: vec3, toolType: int, toolRadius: float, toolSlope: float = 0.0, updateParams: bool = True):
+    def millSegment(self, p1: vec3, p2: vec3, toolType: int, toolRadius: float, toolSlope: float = 0.0, tipRadius: float = 0.0, updateParams: bool = True):
         """
         Single-pass, scissored milling update.
 
@@ -4311,6 +4308,7 @@ class CNCCanvas(GLCanvas):
             glUniform1i(self.millProgram_heightMap, 0)
             glUniform1f(self.millProgram_toolRadius, toolRadius)
             glUniform1f(self.millProgram_toolSlope, toolSlope)
+            glUniform1f(self.millProgram_tipRadius, tipRadius)
             glUniform1i(self.millProgram_toolType, toolType) # TODO: tool type as argument
             glUniform3f(self.millProgram_workMin, STOCK_MIN_X, STOCK_MIN_Y, STOCK_MIN_Z)
             glUniform3f(self.millProgram_workMax, STOCK_MAX_X, STOCK_MAX_Y, STOCK_MAX_Z)
@@ -4387,22 +4385,45 @@ class CNCCanvas(GLCanvas):
 
         glBindFramebuffer(GL_FRAMEBUFFER, 0)
 
-    def _millParams(self):
-        """(millType, toolRadius, toolSlope), or None when the tool is unset."""
-        if self.millType.get() == '':
+    def millParams(self):
+        """(millType, toolRadius, toolSlope, tipRadius) of the end mill, or
+        None when there is none or the simulator can't mill its shape.
+        A V-bit has a flat tip of its diameter, the V widens up to its
+        mount axis (shank) diameter."""
+        tools = self.app.tools
+        endmill = tools["EndMill"]
+        key = self.millTool.get()
+        millType = MILL_TYPES.get(endmill.get(key, "shape"))
+        if millType is None:
             return None
 
         try:
-            toolRadius = self.millDiameter.get() / 2.
-        except Exception:
+            toolRadius = tools.fromMm(float(endmill.get(key, "diameter"))) / 2.
+        except ValueError:
             return None
 
-        millType = MILL_TYPES[self.millType.get()]
-        toolSlope = 0.0
-        if millType == MILL_TYPES["V-bit"]:
-            angle = min(max(float(self.millAngle.get() or MILL_ANGLE), 1.0), 179.0)
+        toolSlope = tipRadius = 0.0
+        if millType == MILL_TYPES["V-cutting"]:
+            try:
+                angle = float(endmill.get(key, "angle"))
+            except ValueError:
+                angle = MILL_ANGLE
+            angle = min(max(angle, 1.0), 179.0)
             toolSlope = 1.0 / math.tan(math.radians(angle) * 0.5)
-        return millType, toolRadius, toolSlope
+            tipRadius = toolRadius
+            try:
+                shank = tools.fromMm(float(endmill.get(key, "axis"))) / 2.
+            except ValueError:
+                shank = 0.0
+            toolRadius = max(toolRadius, shank)
+        return millType, toolRadius, toolSlope, tipRadius
+
+    def simParams(self):
+        """millParams(), telling the user when there is no usable end mill."""
+        params = self.millParams()
+        if params is None:
+            self.app.setStatus(_("Simulation: select a Square End, Ball End or V-cutting end mill"))
+        return params
 
     # ----------------------------------------------------------------------
     # Animation: mill the toolpath progressively, by path length
@@ -4435,7 +4456,7 @@ class CNCCanvas(GLCanvas):
         Going forward mills only the stretch since the last position.
         Going back has to start over from fresh stock, as cuts can't be undone.
         """
-        params = self._millParams()
+        params = self.simParams()
         if params is None:
             return
 
@@ -4451,7 +4472,7 @@ class CNCCanvas(GLCanvas):
     def runSimulation(self):
         """Mill the whole toolpath, on top of what is already milled (so a
         finishing tool can follow a roughing one)."""
-        params = self._millParams()
+        params = self.simParams()
         if params is None:
             return
         self.simPrepare()
@@ -4463,7 +4484,6 @@ class CNCCanvas(GLCanvas):
         if d1 <= d0 or self.simTotal <= 0.0:
             return
 
-        millType, toolRadius, toolSlope = params
         cum, length = self._simCum, self._simLen
         p1, p2 = self._simP1, self._simP2
 
@@ -4494,7 +4514,7 @@ class CNCCanvas(GLCanvas):
                 ta, tb = 0.0, 1.0
             a = p1[i] + (p2[i] - p1[i]) * ta
             b = p1[i] + (p2[i] - p1[i]) * tb
-            self.millSegment(vec3(a), vec3(b), millType, toolRadius, toolSlope, i == i0)
+            self.millSegment(vec3(a), vec3(b), *params, updateParams=(i == i0))
 
         if progress:
             sb.clear()
@@ -4640,30 +4660,15 @@ class CanvasFrame(Frame):
 
         lframe = LabelFrame(self.simPanel, text=_("End Mill"), foreground="DarkBlue", padx=5)
         lframe.pack(side='top', fill='x', pady=10)
-        self.millType = tkinter.OptionMenu(lframe, self.canvas.millType, *MILL_TYPES)
-        self.millType.pack(side='top', fill='x')
-        tkExtra.Balloon.set(self.millType, _("Type of End Mill"))
-
-        lineFrame = Frame(lframe)
-        lineFrame.pack(side='top', fill='x', pady=10)
-
-        Label(lineFrame, text=_("Diameter:")).pack(side='left')
-        self.millDiameter = tkExtra.FloatEntry(lineFrame, background=tkExtra.GLOBAL_CONTROL_BACKGROUND, width=10, textvariable=self.canvas.millDiameter)
-        self.millDiameter.pack(side='left', fill='x', expand=True, padx=5)
-        tkExtra.Balloon.set(self.millDiameter, _("Mill Diameter"))
-        self.addWidget(self.millDiameter)
-
-        lineFrame = Frame(lframe)
-        lineFrame.pack(side='top', fill='x', pady=5)
-
-        self.millAngleLabel = Label(lineFrame, text=_("Angle:"))
-        self.millAngleLabel.pack(side='left')
-        self.millAngle = tkExtra.FloatEntry(lineFrame, background=tkExtra.GLOBAL_CONTROL_BACKGROUND, width=10, textvariable=self.canvas.millAngle)
-        self.millAngle.pack(side='left', fill='x', expand=True, padx=5)
-        tkExtra.Balloon.set(self.millAngle, _("V-bit included tip angle (degrees)"))
-        self.addWidget(self.millAngle)
-        self.canvas.millType.trace_add('write', self.onMillTypeChange)
-        self.onMillTypeChange()
+        # The end mills come from the database, only the shapes the simulator
+        # can mill are enabled. The menu is filled when opened, as the
+        # database may have changed.
+        self.millButton = Menubutton(lframe, relief=RAISED, indicatoron=True, anchor=W)
+        self.millMenu = Menu(self.millButton, tearoff=0, postcommand=self.fillMillMenu)
+        self.millButton["menu"] = self.millMenu
+        self.millButton.pack(side='top', fill='x', pady=5)
+        tkExtra.Balloon.set(self.millButton, _("End mill from the database (Square End, Ball End or V-cutting)"))
+        self.canvas.millTool.trace_add('write', self.showMillTool)
 
         Label(self.simPanel, text=_("Opacity:")).pack(side='top', fill='x')
 
@@ -4769,10 +4774,26 @@ class CanvasFrame(Frame):
         else:
             self._simAnimJob = self.after(40, self._animationTick)
 
-    def onMillTypeChange(self, *args):
-        state = 'normal' if self.canvas.millType.get() == "V-bit" else 'disabled'
-        self.millAngleLabel.config(state=state)
-        self.millAngle.config(state=state)
+    # ----------------------------------------------------------------------
+    # End mill of the simulator
+    # ----------------------------------------------------------------------
+    def fillMillMenu(self):
+        endmill = self.app.tools["EndMill"]
+        menu = self.millMenu
+        menu.delete(0, "end")
+        for key, label in endmill.items():
+            menu.add_radiobutton(
+                label=label,
+                variable=self.canvas.millTool,
+                value=key,
+                state="normal" if endmill.get(key, "shape") in MILL_TYPES else "disabled",
+            )
+        self.showMillTool()
+
+    def showMillTool(self, *args):
+        label = self.app.tools["EndMill"].label(self.canvas.millTool.get())
+        self.millButton.config(text=label or _("Select end mill"))
+        self.canvas.queueDraw()  # the tool cone is sized by it
 
     # ----------------------------------------------------------------------
     def updateStockSize(self):
@@ -4878,17 +4899,7 @@ class CanvasFrame(Frame):
             bool(int(Utils.getBool("Simulation", "relative", True)))
         )
 
-        self.canvas.millType.set(Utils.getStr("Simulation", "milltype", MILL_TYPE))
-        if self.canvas.millType.get() not in MILL_TYPES:
-            self.canvas.millType.set(MILL_TYPE)
-
-        self.canvas.millDiameter.set(Utils.getFloat("Simulation", "milldiameter", MILL_DIAMETER))
-        if self.canvas.millDiameter.get() == 0:
-            self.canvas.millDiameter.set(MILL_DIAMETER)
-
-        self.canvas.millAngle.set(Utils.getFloat("Simulation", "millangle", MILL_ANGLE))
-        if not (0.0 < self.canvas.millAngle.get() < 180.0):
-            self.canvas.millAngle.set(MILL_ANGLE)
+        self.canvas.millTool.set(Utils.getStr("Simulation", "endmill"))
 
         self.canvas.stockOpacity.set(Utils.getInt("Simulation", "stockopacity", 100))
         if self.canvas.stockOpacity.get() == 0:
@@ -4918,9 +4929,7 @@ class CanvasFrame(Frame):
             Utils.setFloat("Simulation", "zmin", self.stockZmin.get())
             Utils.setFloat("Simulation", "zmax", self.stockZmax.get())
             Utils.setBool("Simulation", "relative", self.stockRelative.get())
-            Utils.setStr("Simulation", "milltype", self.canvas.millType.get())
-            Utils.setFloat("Simulation", "milldiameter", self.canvas.millDiameter.get())
-            Utils.setFloat("Simulation", "millangle", self.canvas.millAngle.get())
+            Utils.setStr("Simulation", "endmill", self.canvas.millTool.get())
             Utils.setInt("Simulation", "stockopacity", self.canvas.stockOpacity.get())
 
     # ----------------------------------------------------------------------

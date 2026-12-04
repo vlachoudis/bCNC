@@ -10,7 +10,8 @@ There are too much commits, so i've created this brief overview of new features 
   - Czech, Polish and Ukrainian translations, big update of the other translations
   - Convert files without the GUI: `bCNC --convert in.dxf out.ngc` (DXF, SVG, Gerber, G-code...)
   - G-Code simulator is animated now
-  - End mill database: each end mill has a unique T number (for future T2 M6 tool changes) and is shown everywhere as "[T03] name (3.175mm)"
+  - End mill database (tool table): each end mill has a unique T number (for future T3 M6 tool changes) and is shown everywhere as "[T03] name (3.175mm)"
+  - G-Code simulator loads geometry from tool table (only supported: Square End, Ball End and V-cutting); a V-bit has a flat tip of its diameter and widens up to its shank
 - Improvements:
   - Offset plugin pockets much better: passes are linked by direct cuts instead of retracts, no uncut material left between passes, arcs are kept
 - Bug fixes:
