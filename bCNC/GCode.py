@@ -1380,6 +1380,27 @@ class GCode:
         return block
 
     # ----------------------------------------------------------------------
+    # The (x, y) of the holes of a block as importHoles() writes them:
+    # where it feeds straight down, or turns the laser on in place
+    # (M3/M4 in laser mode). Rapids down (g0 z3) are travel, not holes.
+    # ----------------------------------------------------------------------
+    def plungePoints(self, bid):
+        points = []
+        self.initPath(bid)
+        self.cnc.z = self.cnc.zval = 1000.0
+        for line in self.blocks[bid]:
+            cmds = CNC.parseLine(line)
+            if cmds is None:
+                continue
+            self.cnc.motionStart(cmds)
+            plunge = self.cnc.dz < 0.0 and self.cnc.gcmd != 0
+            if self.cnc.dx == 0.0 and self.cnc.dy == 0.0 and (
+                    plunge or self.cnc.mval in (3, 4)):
+                points.append((self.cnc.xval, self.cnc.yval))
+            self.cnc.motionEnd()
+        return points
+
+    # ----------------------------------------------------------------------
     # Import paths as block
     # return ids of blocks added in newblocks list if declared
     # ----------------------------------------------------------------------

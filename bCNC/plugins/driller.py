@@ -4,12 +4,10 @@
 # Date: 9 November 2015
 # A special thanks to Vasilis for his patient explanations
 
-import os.path
 from collections import OrderedDict
 
 import Utils
 from CNC import CNC
-from excellon import Excellon
 from GCode import Block
 from ToolsPage import Plugin
 
@@ -17,7 +15,7 @@ __author__ = "Filippo Rivato"
 __email__ = "f.rivato@gmail.com"
 
 __name__ = _("Driller")
-__version__ = "0.0.10"
+__version__ = "0.0.11"
 
 
 # =============================================================================
@@ -65,7 +63,6 @@ class Tool(Plugin):
             ("Peck", "mm", 0.0, _("Peck, 0 means None")),
             ("Dwell", "float", 0.0, _("Dwell time, 0 means None")),
             ("useAnchor", "bool", False, _("Use anchor")),
-            ("File", "file", "", _("Excellon-File")),
             ("useCustom", "bool", False, _("M3 for laser (settings below)")),
             (
                 "rFeed",
@@ -92,7 +89,11 @@ class Tool(Plugin):
         self.buttons.append("exe")
         self.help = "\n".join([
             "Create drill holes along the selected blocks (all blocks if "
-            + "nothing is selected), or from an Excellon drill file.",
+            + "nothing is selected).",
+            "",
+            "Blocks of holes only, as imported from Excellon drill files or "
+            + "DXF points, are drilled at their holes, one block each, so "
+            + "each drill size stays a block of its own.",
             "",
             "MODULE PARAMETERS:",
             "",
@@ -110,43 +111,9 @@ class Tool(Plugin):
             "* Use anchor: instead of spacing holes by distance, drill one "
             + "hole at the start and end point of every cutting segment.",
             "",
-            "* Excellon-File: if given, holes are imported from this file "
-            + "and the selected blocks are ignored.",
-            "",
             "* M3 for laser: generate laser pulses with M3 and the power "
             + "settings below instead of Z drilling moves.",
         ])
-
-    # Excellon Import
-    def excellonimport(self, filename, app):
-        drill = Excellon(filename)
-
-        def unit(value):  # file units to bCNC units
-            return drill.to(CNC.inch, value)
-
-        targetDepth = self.fromMm("TargetDepth")
-
-        unittext = "inch" if CNC.inch else "mm"
-        n = self["name"]
-        if not n or n == "default":
-            n = "Driller"
-        holesCounter = 0
-        blocks = []
-        for tool in drill.tools.values():
-            dia = unit(tool.diameter)
-            blockholes = [[(unit(x), unit(y), targetDepth)
-                           for x, y in tool.holes]]
-            block, holesCount = self.create_block(
-                blockholes, n + " (" + str(dia) + " " + unittext + ")"
-            )
-            holesCounter = holesCounter + holesCount
-            if not CNC.lasercutter:
-                block.insert(
-                    0, "M6 T" + str(dia).replace(".", "")
-                )  # added a tool change command
-            blocks.append(block)
-
-        self.finish_blocks(app, blocks, holesCounter)
 
     # ----------------------------------------------------------------------
     def execute(self, app):
@@ -155,23 +122,17 @@ class Tool(Plugin):
         peck = self.fromMm("Peck")
         dwell = self["Dwell"]
         useAnchor = self["useAnchor"]
-        excellonFileName = self["File"]
 
         # ------------------------------------------------------------------
         # Custom for laser in M3 mode
         self.useCustom = self["useCustom"]
 
-        self.rFeed = int(min(CNC.feedmax_x, CNC.feedmax_y))
-        if self["rFeed"]:
-            self.rFeed = self["rFeed"]
-
-        self.spinMin = Utils.config.get("CNC", "spindlemin")
-        if self["spinMin"]:
-            self.spinMin = self["spinMin"]
-
-        self.spinMax = Utils.config.get("CNC", "spindlemax")
-        if self["spinMax"]:
-            self.spinMax = self["spinMax"]
+        # blank: defaults from the config
+        self.rFeed = self["rFeed"] or int(min(CNC.feedmax_x, CNC.feedmax_y))
+        self.spinMin = (self["spinMin"]
+                        or Utils.config.get("CNC", "spindlemin"))
+        self.spinMax = (self["spinMax"]
+                        or Utils.config.get("CNC", "spindlemax"))
         # ------------------------------------------------------------------
 
         # Check inputs
@@ -189,13 +150,6 @@ class Tool(Plugin):
             )
             return
 
-        if excellonFileName != "":
-            if os.path.isfile(excellonFileName):
-                self.excellonimport(excellonFileName, app)
-            else:
-                app.setStatus(_("Driller abort: Excellon-File not a file"))
-            return
-
         # Get selected blocks from editor
         selBlocks = app.editor.getSelectedBlocks()
         if not selBlocks:
@@ -206,12 +160,20 @@ class Tool(Plugin):
             app.setStatus(_("Driller abort: Please select some path"))
             return
 
-        allSegments = app.gcode.extractSegments(selBlocks, disable=True)
-
         # Create holes locations
         allHoles = []
-        for bidSegment in allSegments:
-            if len(bidSegment) == 0:
+        holeBlocks = []  # (name, holes) of the blocks of holes only
+        for bid in selBlocks:
+            segments = app.gcode.extractSegments([bid], disable=True)
+            if not segments:  # Header, Footer
+                continue
+            bidSegment = segments[0]
+            if all(s[2] for s in bidSegment):
+                # no cutting moves: holes (Excellon, DXF points) or nothing
+                holes = app.gcode.plungePoints(bid)
+                if holes:
+                    holeBlocks.append((app.gcode.blocks[bid].name(),
+                                       [(x, y, 0.0) for x, y in holes]))
                 continue
 
             if useAnchor is True:
@@ -273,8 +235,14 @@ class Tool(Plugin):
             n = "Driller"
         if self.useCustom:
             n += "-laser-mode"
-        block, holesCount = self.create_block(allHoles, n)
-        blocks.append(block)
+        holesCount = 0
+        if allHoles or not holeBlocks:  # paths: all holes in one block
+            block, holesCount = self.create_block(allHoles, n)
+            blocks.append(block)
+        for name, holes in holeBlocks:
+            block, count = self.create_block([holes], f"{n} ({name})")
+            blocks.append(block)
+            holesCount += count
         self.finish_blocks(app, blocks, holesCount)
 
     # Write gcommands from allHoles to the drill block

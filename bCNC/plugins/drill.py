@@ -10,6 +10,8 @@ from Utils import N_
 __author__ = "Vasilis Vlachoudis"
 __email__ = "Vasilis.Vlachoudis@cern.ch"
 
+__name__ = _("Drill")
+__version__ = "0.2"
 
 # ----------------------------------------------------------------------
 # Peck distance
@@ -99,15 +101,22 @@ def apply_drill(
         # construct new name
         undoinfo.append(gcode.addBlockOperationUndo(bid, opname))
 
+        paths = gcode.toPath(bid)
+        if paths:
+            points = [path.center() for path in paths] if center else None
+        else:
+            # Holes only (Excellon, DXF points): drill each one, whatever
+            # the mode, they have no path to find a center or walk along
+            points = gcode.plungePoints(bid)
+
         # 1st detect limits of first pass
         gcode.initPath(bid)
         gcode.cnc.z = gcode.cnc.zval = 1000.0
         lines = []
 
-        if center:
-            # Drill in center only
-            for path in gcode.toPath(bid):
-                x, y = path.center()
+        if points is not None:
+            # Drill in center only, or at the holes
+            for x, y in points:
                 lines.append(f"g0 {gcode.fmt('x', x)} {gcode.fmt('y', y)}")
                 drillHole(lines)
 
@@ -133,7 +142,7 @@ def apply_drill(
                 gcode.cnc.motionEnd()
         else:
             # Drill multiple holes along path
-            for path in gcode.toPath(bid):
+            for path in paths:
 
                 length = path.length()
                 if number > 0:
@@ -175,6 +184,12 @@ class Tool(Plugin):
         self.help = "\n".join([
             "Drill a hole in the center of the selected path or drill many "
             + "holes along the selected path.",
+            "",
+            "Blocks of holes only, as imported from Excellon drill files or "
+            + "DXF points, are drilled at each hole in any mode.",
+            "",
+            "In laser cutter mode each hole is a laser pulse (M3/M4, the "
+            + "dwell, M5).",
             "",
             "MODULE PARAMETERS:",
             "",

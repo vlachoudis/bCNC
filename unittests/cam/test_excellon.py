@@ -8,7 +8,10 @@ import pathfix  # noqa: F401,E402
 
 from excellon import Excellon  # noqa: E402
 from CNC import CNC  # noqa: E402
+from GCode import GCode  # noqa: E402
+from fileformats.excellon import ExcellonFormat  # noqa: E402
 from plugins import driller  # noqa: E402
+from plugins.drill import apply_drill  # noqa: E402
 
 KICAD = """M48
 ; DRILL file KiCad 10.0.8
@@ -96,31 +99,102 @@ class TestParser(unittest.TestCase):
         self.assertAlmostEqual(parse("M48\nINCH\n%\n").to(False, 1.0), 25.4)
 
 
-class TestDriller(unittest.TestCase):
-    """The Driller plugin reads its Excellon file with the same parser."""
+class TestImportedHoles(unittest.TestCase):
+    """An Excellon file opened in bCNC is blocks of holes, one per drill
+    size, that CAM > Drill and the Driller plugin drill to depth."""
 
     def setUp(self):
-        self.saved = CNC.inch
-        self.dir = tempfile.TemporaryDirectory()
+        self.saved = (CNC.inch, CNC.lasercutter, CNC.vars["surface"])
+        CNC.inch = False
+        CNC.lasercutter = False
+        CNC.vars["surface"] = 0.0
+        self.load()
+
+    def load(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            filename = os.path.join(tmp, "board.drl")
+            with open(filename, "w") as f:
+                f.write(KICAD)
+            self.gcode = GCode()
+            ExcellonFormat().load(self.gcode, filename)
+        self.bids = [i for i, b in enumerate(self.gcode.blocks)
+                     if b.name().startswith("board T")]
+        self.assertEqual(len(self.bids), 2)
 
     def tearDown(self):
-        CNC.inch = self.saved
-        self.dir.cleanup()
+        CNC.inch, CNC.lasercutter, CNC.vars["surface"] = self.saved
 
-    def test_blocks(self):
-        CNC.inch = False
-        filename = os.path.join(self.dir.name, "board.drl")
-        with open(filename, "w") as f:
-            f.write(KICAD)
+    def drilled(self, block, depth="z-1.6"):
+        """(x, y) of the moves before each plunge to depth"""
+        lines = [line.lower() for line in block]
+        return [lines[i - 1] for i, line in enumerate(lines)
+                if line.startswith(f"g1 {depth} ")]
+
+    def test_plunge_points(self):
+        self.assertEqual(self.gcode.plungePoints(self.bids[0]),
+                         [(61.341, -32.004), (61.341, -34.544)])
+        # a rapid down to the safe height is travel, not a hole
+        self.gcode.blocks[self.bids[0]][0:0] = ["g0 z3"]
+        self.assertEqual(len(self.gcode.plungePoints(self.bids[0])), 2)
+
+    def test_drill_any_mode(self):
+        # "Drill in center only" (the default) emptied the blocks: holes
+        # have no path to take the center of
+        for kwargs in ({"center": True}, {"center": False},
+                       {"center": False, "distance": 5.0}):
+            self.load()
+            self.assertIsNone(apply_drill(self.gcode, self.bids,
+                                          depth=-1.6, **kwargs))
+            self.assertEqual(
+                self.drilled(self.gcode.blocks[self.bids[0]]),
+                ["g0 x61.341 y-32.004", "g0 x61.341 y-34.544"], kwargs)
+            self.assertEqual(
+                self.drilled(self.gcode.blocks[self.bids[1]]),
+                ["g0 x77.8 y-32.2"], kwargs)
+
+    def test_drill_laser(self):
+        # laser cutter mode: the holes import as M3/M5 pulses in place,
+        # drilling them adds the dwell
+        CNC.lasercutter = True
+        self.load()
+        self.assertIsNone(apply_drill(self.gcode, self.bids[:1], depth=-1.6,
+                                      dwell=0.2))
+        self.assertEqual(list(self.gcode.blocks[self.bids[0]]), [
+            "g0 x61.341 y-32.004", "m3", "g4 p0.2", "m5",
+            "g0 x61.341 y-34.544", "m3", "g4 p0.2", "m5"])
+
+    def test_driller(self):
+        # the Driller plugin drills them too, a block per drill size
+        gcode = self.gcode
+        got = []
+
+        class App:
+            class editor:
+                def getSelectedBlocks():
+                    return list(range(len(gcode.blocks)))
+
+            def __init__(self):
+                self.gcode = gcode
+
+            def activeBlock(self):
+                return len(gcode.blocks) - 1
+
+            def refresh(self):
+                pass
+
+            def setStatus(self, text):
+                got.append(text)
 
         # the plugin's own methods on a stand-in: test_CAM may have
         # replaced ToolsPage.Plugin with a bare stub
         class Holes:
-            excellonimport = driller.Tool.excellonimport
+            execute = driller.Tool.execute
             create_block = driller.Tool.create_block
-            useCustom = False
-            values = {"name": "Holes", "TargetDepth": -1.6, "Peck": 0.0,
-                      "Dwell": 0.0}
+            finish_blocks = driller.Tool.finish_blocks
+            values = {"name": "Holes", "HolesDistance": 10.0,
+                      "TargetDepth": -1.6, "Peck": 0.0, "Dwell": 0.0,
+                      "useAnchor": False, "useCustom": False, "rFeed": 1,
+                      "spinMin": 1, "spinMax": 2}
 
             def __getitem__(self, name):
                 return self.values[name]
@@ -128,18 +202,13 @@ class TestDriller(unittest.TestCase):
             def fromMm(self, name):
                 return self.values[name]
 
-            def finish_blocks(self, app, blocks, n):
-                got.append((blocks, n))
-
-        got = []
-        tool = Holes()
-        tool.excellonimport(filename, None)
-        blocks, count = got[0]
-        self.assertEqual(count, 3)
-        self.assertEqual([b.name() for b in blocks],
-                         ["Holes (1.0 mm)", "Holes (3.2 mm)"])
-        self.assertIn("g0 x77.8 y-32.2", blocks[1])
-        self.assertIn("g1 z-1.6 f500", blocks[1])
+        Holes().execute(App())
+        new = [b for b in gcode.blocks if b.name().startswith("Holes")]
+        self.assertEqual([b.name() for b in new],
+                         ["Holes (board T1 D1)", "Holes (board T2 D3.2)"])
+        self.assertEqual(self.drilled(new[1]), ["g0 x77.8 y-32.2"])
+        self.assertEqual(len(self.drilled(new[0])), 2)
+        self.assertIn("3 holes", got[-1])
 
 
 if __name__ == "__main__":

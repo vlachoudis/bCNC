@@ -2,6 +2,12 @@
 
 There are too much commits, so i've created this brief overview of new features in bCNC.
 
+## 1.0.3
+- Improvements:
+  - Imported Excellon drill holes can be drilled by Driller too (also its laser mode), one block per drill size; Driller no longer loads Excellon files itself, open or import them instead
+- Bug fixes:
+  - Drill in center only (the default) emptied blocks of holes (Excellon, DXF points) instead of drilling them
+
 ## 1.0.2
 - New features:
   - Gerber file import directly from KiCAD (also pre-generates isolation outline, so select correct endmill before importing!) #1264
