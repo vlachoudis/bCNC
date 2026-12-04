@@ -1398,7 +1398,9 @@ class Path(list):
     # crossings (marked by intersectSelf()) share the same decision.
     # ----------------------------------------------------------------------
     def removeExcluded(self, path, offset):
-        chkofs = abs(offset) * (1.0 - EPS)
+        # a run may start with a tiny joint at a corner, its middle as far
+        # from the path as the offset, give or take rounding
+        chkofs = abs(offset) * (1.0 - EPS) - EPSV
 
         # --------------------------------------------------------------
         # Return if point P is far enough (not closer than chkofs),
@@ -1433,7 +1435,7 @@ class Path(list):
                 del self[i]
                 i -= 1
             i += 1
-            if cross:  # end of self[i] is a crossing point
+            if cross and self:  # end of self[i] is a crossing point
                 # FIXME Can become more intelligent
                 #    check if really it crosses the segment
                 #    or it goes back (only touching)

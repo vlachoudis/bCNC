@@ -140,6 +140,27 @@ def reference_inside(points, P):
     return inside
 
 
+class TestRemoveExcluded(unittest.TestCase):
+    def test_nothing_left(self):
+        # inside offset of a shape smaller than the tool: all is excluded
+        path = polyline([(0, 0), (1, 0), (1, 1), (0, 1)])
+        opath = path.offset(1.0)
+        opath.intersectSelf()
+        opath.removeExcluded(path, 1.0)
+        self.assertEqual(len(opath), 0)
+
+    def test_rounding_keeps_the_run(self):
+        # small offset, the run is decided by a segment just 1e-8 closer:
+        # rounding (e.g. a tiny joint at a corner) dropped the whole run
+        path = polyline([(0, 0), (1, 0), (1, 1), (0, 1)])
+        d = 0.04
+        opath = polyline([(-d, -d + 1e-8), (1 + d, -d + 1e-8),
+                          (1 + d, 1 + d), (-d, 1 + d)])
+        opath[-1]._cross = True  # the run starts with the first segment
+        opath.removeExcluded(path, d)
+        self.assertEqual(len(opath), 4)
+
+
 class TestIsInsidePolygon(unittest.TestCase):
     def test_square(self):
         sq = polyline([(0, 0), (10, 0), (10, 10), (0, 10)])
