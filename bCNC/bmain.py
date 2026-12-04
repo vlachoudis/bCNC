@@ -2054,10 +2054,7 @@ class Application(Tk, Sender):
             )
         else:
             self.setStatus(_("'{}' loaded").format(filename))
-        self.title(
-            f"{Utils.__prg__} {Utils.__full_version__}: "
-            + f"{self.gcode.filename} {Utils.__platform_fingerprint__}"
-        )
+        self.title(f"{Utils.__title__}: {self.gcode.filename}")
 
     # -----------------------------------------------------------------------
     def save(self, filename):
@@ -2070,10 +2067,7 @@ class Application(Tk, Sender):
             self.setStatus(_("'{}' not saved").format(filename))
             return
         self.setStatus(_("'{}' saved").format(filename))
-        self.title(
-            f"{Utils.__prg__} {Utils.__full_version__}: "
-            + f"{self.gcode.filename} {Utils.__platform_fingerprint__}"
-        )
+        self.title(f"{Utils.__title__}: {self.gcode.filename}")
 
     # -----------------------------------------------------------------------
     def saveAll(self, event=None):
