@@ -230,6 +230,15 @@ class TestDrillModes(unittest.TestCase):
     def test_center_start_vertices(self):
         self.assertEqual(self.holes(self.SQUARE), [(5, 5)])
         self.assertEqual(self.holes(self.SQUARE, mode="start"), [(0, 0)])
+        # an imported path (Gerber, DXF, SVG) enters by a rapid to the
+        # surface
+        self.assertEqual(self.holes([
+            "g0 z3", "g0 x5 y5", "g0 z0", "(entered)", "g1 x10 y5 z0 f1000",
+            "g1 x10 y10 z0", "g0 z3"], mode="start"), [(5, 5)])
+        # a ramp from above the surface: where it starts, once
+        self.assertEqual(self.holes([
+            "g0 x0 y0", "g0 z1", "g1 x5 z-1", "g1 x0 z-2", "g1 x5",
+            "g0 z3"], mode="start"), [(0, 0)])
         # a spindle start is not a hole, only the laser turned on is
         self.assertEqual(self.holes(["M3 S12000", "g0 x10 y10", "g1 z-1",
                                      "g1 x20"], mode="start"), [(10, 10)])
