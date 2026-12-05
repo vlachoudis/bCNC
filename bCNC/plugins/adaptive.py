@@ -288,7 +288,11 @@ class Clearing:
         # one it came from.
         families = []
         active = []
-        loops = self.contours(c) or self.contours(c + 1e-3)
+        loops = self.contours(c)
+        while not loops and c < 1.0:  # u lowest off S (blur, coarse geodesic)
+            c = min(1.0, c + 0.2 * self.delta / h * max(
+                self.gradients([circ]), 1e-4))
+            loops = self.contours(c) if c < 0.999 else exact
         for _k in range(100000):
             active = self.track(families, active, loops, c, S)
             if c >= 1.0 or not active:
@@ -319,7 +323,7 @@ class Clearing:
             else:
                 f = min(ready, key=lambda f: numpy.hypot(
                     *(self.toworld(f["rings"][0][1]) - pos).T).min())
-            todo.remove(f)
+            todo = [g for g in todo if g is not f]
             done.add(id(f))
             if not f["parents"]:
                 # entry: a helix circle, in the center of the loop
@@ -394,7 +398,8 @@ class Clearing:
                   else 0.0 for j in range(len(loops))]
             if fr and max(fr) > 0.5:
                 into.setdefault(int(numpy.argmax(fr)), []).append(f)
-        left = [f for f in olds if not any(f in v for v in into.values())]
+        taken = {id(g) for v in into.values() for g in v}
+        left = [f for f in olds if id(f) not in taken]
         for j, (pts, outer, _p) in enumerate(loops):
             if not outer:
                 continue
