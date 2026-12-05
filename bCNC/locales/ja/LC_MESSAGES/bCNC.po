@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: bCNC Japanese\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 17:40+0100\n"
+"POT-Creation-Date: 2026-12-05 16:10+0100\n"
 "PO-Revision-Date: 2022-07-19 20:24+0200\n"
 "Last-Translator: @SteveMoto [GitHub]\n"
 "Language-Team: hoge\n"
@@ -21,46 +21,16 @@ msgstr ""
 "X-Poedit-SourceCharset: UTF-8\n"
 
 # machine translation, needs review
-#: bCNC/bmain.py:105
-msgid "All accepted"
-msgstr "すべて承認"
-
-# machine translation, needs review
-#: bCNC/bmain.py:119 bCNC/bmain.py:2116
-msgid "G-Code"
-msgstr "Gコード"
-
-# machine translation, needs review
-#: bCNC/bmain.py:120
-msgid "G-Code clean"
-msgstr "Gコード整理"
-
-# machine translation, needs review
-#: bCNC/bmain.py:124 bCNC/ProbePage.py:112 bCNC/ProbePage.py:120
-#: bCNC/ProbePage.py:539 bCNC/ProbePage.py:627
-msgid "Probe"
-msgstr "プローブ"
-
-# machine translation, needs review
-#: bCNC/bmain.py:125 bCNC/ProbePage.py:676 bCNC/ProbePage.py:821
-msgid "Orient"
-msgstr "方向合わせ"
-
-#: bCNC/bmain.py:127 bCNC/EditorPage.py:106
-msgid "All"
-msgstr "すべて"
-
-# machine translation, needs review
-#: bCNC/bmain.py:193
+#: bCNC/bmain.py:170
 msgid "Controller buffer fill"
 msgstr "バッファ使用率"
 
-#: bCNC/bmain.py:206 bCNC/ControlPage.py:263
+#: bCNC/bmain.py:183 bCNC/ControlPage.py:263
 msgid "Command:"
 msgstr "コマンド:"
 
 # machine translation, needs review
-#: bCNC/bmain.py:222
+#: bCNC/bmain.py:199
 msgid ""
 "MDI Command line: Accept g-code commands or macro commands (RESET/HOME...) "
 "or editor commands (move,inkscape, round...) [Space or Ctrl-Space]"
@@ -68,11 +38,11 @@ msgstr ""
 "MDIコマンドライン: Gコード、マクロコマンド (RESET/HOME...)、エディタコマンド "
 "(move,inkscape, round...) を入力 [Space または Ctrl-Space]"
 
-#: bCNC/bmain.py:282
+#: bCNC/bmain.py:260
 msgid "bCNC configuration"
 msgstr "bCNCの設定"
 
-#: bCNC/bmain.py:283
+#: bCNC/bmain.py:261
 #, python-brace-format
 msgid ""
 "The following pages \"{}\" are found in your bCNC config file, which are "
@@ -82,22 +52,22 @@ msgstr ""
 "くなっています"
 
 # machine translation, needs review
-#: bCNC/bmain.py:621
+#: bCNC/bmain.py:602
 msgid "Running"
 msgstr "実行中"
 
 # machine translation, needs review
-#: bCNC/bmain.py:622
+#: bCNC/bmain.py:603
 msgid "CNC is currently running, please stop it before."
 msgstr "CNCが実行中です。先に停止してください。"
 
 # machine translation, needs review
-#: bCNC/bmain.py:690
+#: bCNC/bmain.py:684
 msgid "python serial missing"
 msgstr "python serialがありません"
 
 # machine translation, needs review
-#: bCNC/bmain.py:692
+#: bCNC/bmain.py:686
 msgid ""
 "ERROR: Please install the python pyserial module\n"
 "Windows:\n"
@@ -134,8 +104,8 @@ msgstr ""
 msgid "last change:"
 msgstr "最終変更:"
 
-#: bCNC/bmain.py:1064 bCNC/bmain.py:1288 bCNC/bmain.py:2191
-#: bCNC/FilePage.py:257 bCNC/Updates.py:135 bCNC/Utils.py:556
+#: bCNC/bmain.py:1064 bCNC/bmain.py:1288 bCNC/bmain.py:2180
+#: bCNC/FilePage.py:257 bCNC/Updates.py:135 bCNC/Utils.py:587
 msgid "Close"
 msgstr "閉じる"
 
@@ -180,96 +150,95 @@ msgid "All GCode"
 msgstr "全Gコード"
 
 # machine translation, needs review
-#: bCNC/bmain.py:1519
+#: bCNC/bmain.py:1521
 msgid "Evaluation error"
 msgstr "評価エラー"
 
-#: bCNC/bmain.py:1557
+#: bCNC/bmain.py:1559
 msgid "Feed appending turned on"
 msgstr "送り速度の付加: オン"
 
-#: bCNC/bmain.py:1558
+#: bCNC/bmain.py:1560
 msgid "Feed appending turned off"
 msgstr "送り速度の付加: オフ"
 
-#: bCNC/bmain.py:1563
+#: bCNC/bmain.py:1565
 msgid "Message"
 msgstr "メッセージ"
 
 # machine translation, needs review
-#: bCNC/bmain.py:1665 bCNC/EditorPage.py:474
+#: bCNC/bmain.py:1667 bCNC/EditorPage.py:474
 msgid "Optimize"
 msgstr "最適化"
 
 # machine translation, needs review
-#: bCNC/bmain.py:1666
+#: bCNC/bmain.py:1668
 msgid "Please select the blocks of gcode you want to optimize."
 msgstr "最適化するGコードのブロックを選択してください。"
 
-# machine translation, needs review
-#: bCNC/bmain.py:1761
+#: bCNC/bmain.py:1759
 #, python-brace-format
-msgid "EndMill: {} {}"
-msgstr "エンドミル: {} {}"
+msgid "EndMill: {}"
+msgstr "エンドミル: {}"
 
 # machine translation, needs review
-#: bCNC/bmain.py:1780
+#: bCNC/bmain.py:1779
 #, python-brace-format
 msgid "Invalid user command {}"
 msgstr "無効なユーザーコマンド {}"
 
 # machine translation, needs review
-#: bCNC/bmain.py:1844
+#: bCNC/bmain.py:1843
 msgid "Nothing to do"
 msgstr "処理なし"
 
 # machine translation, needs review
-#: bCNC/bmain.py:1845
+#: bCNC/bmain.py:1844
 msgid "Operation requires some gcode to be selected"
 msgstr "Gコードを選択する必要があります"
 
 # machine translation, needs review
-#: bCNC/bmain.py:1855
+#: bCNC/bmain.py:1854
 msgid "Operation error"
 msgstr "操作エラー"
 
 # machine translation, needs review
-#: bCNC/bmain.py:1974
+#: bCNC/bmain.py:1973
 msgid "Open file"
 msgstr "ファイルを開く"
 
 # machine translation, needs review
-#: bCNC/bmain.py:1995
+#: bCNC/bmain.py:1994 bCNC/bmain.py:2092
 msgid "Save file"
 msgstr "ファイルを保存"
 
 # machine translation, needs review
-#: bCNC/bmain.py:2007
+#: bCNC/bmain.py:2006
 msgid "File modified"
 msgstr "ファイル変更あり"
 
 # machine translation, needs review
-#: bCNC/bmain.py:2008
+#: bCNC/bmain.py:2007
 msgid "Gcode was modified do you want to save it first?"
 msgstr "Gコードが変更されています。先に保存しますか?"
 
 # machine translation, needs review
-#: bCNC/bmain.py:2019
+#: bCNC/bmain.py:2018
 msgid "Probe File modified"
 msgstr "プローブ変更あり"
 
 # machine translation, needs review
-#: bCNC/bmain.py:2020
+#: bCNC/bmain.py:2019
 msgid "Probe was modified do you want to save it first?"
 msgstr "プローブデータが変更されています。先に保存しますか?"
 
 # machine translation, needs review
-#: bCNC/bmain.py:2046
+#: bCNC/bmain.py:2043
 msgid "Existing Autolevel"
 msgstr "既存の高さ補正"
 
 # machine translation, needs review
-#: bCNC/bmain.py:2047
+#: bCNC/bmain.py:2044
 msgid ""
 "Autolevel/probe information already exists.\n"
 "Delete it?"
@@ -278,46 +247,52 @@ msgstr ""
 "削除しますか?"
 
 # machine translation, needs review
-#: bCNC/bmain.py:2053
+#: bCNC/bmain.py:2050
 #, python-brace-format
 msgid "Loading: {} ..."
 msgstr "読込中: {} ..."
 
-# machine translation, needs review
 #: bCNC/bmain.py:2075
+#, python-brace-format
+msgid "'{}' not loaded"
+msgstr "'{}' を読み込めませんでした"
+
+# machine translation, needs review
+#: bCNC/bmain.py:2080
 #, python-brace-format
 msgid "'{}' reloaded at '{}'"
 msgstr "'{}' を '{}' に再読込"
 
 # machine translation, needs review
-#: bCNC/bmain.py:2079
+#: bCNC/bmain.py:2084
 #, python-brace-format
 msgid "'{}' loaded"
 msgstr "'{}' 読込完了"
 
+#: bCNC/bmain.py:2095
+#, python-brace-format
+msgid "'{}' not saved"
+msgstr "'{}' を保存できませんでした"
+
 # machine translation, needs review
-#: bCNC/bmain.py:2088
+#: bCNC/bmain.py:2097
 #, python-brace-format
 msgid "'{}' saved"
 msgstr "'{}' 保存完了"
 
 # machine translation, needs review
-#: bCNC/bmain.py:2111
+#: bCNC/bmain.py:2117
 msgid "Import Gcode/DXF file"
 msgstr "Gコード/DXFをインポート"
 
-#: bCNC/bmain.py:2135 bCNC/Sender.py:358
-msgid "Gerber import"
-msgstr "Gerberインポート"
-
 # machine translation, needs review
-#: bCNC/bmain.py:2161 bCNC/CNCCanvas.py:4591 bCNC/CNCCanvas.py:4622
-#: bCNC/CNCCanvas.py:4627 bCNC/CNCCanvas.py:4632
+#: bCNC/bmain.py:2150 bCNC/CNCCanvas.py:4718 bCNC/CNCCanvas.py:4749
+#: bCNC/CNCCanvas.py:4754 bCNC/CNCCanvas.py:4759
 msgid "Warning"
 msgstr "警告"
 
 # machine translation, needs review
-#: bCNC/bmain.py:2163
+#: bCNC/bmain.py:2152
 #, python-brace-format
 msgid ""
 "Gcode file {} was changed since editing started\n"
@@ -326,70 +301,70 @@ msgstr ""
 "Gコードファイル {} は編集開始後に変更されました\n"
 "新しい版を再読込しますか?"
 
-#: bCNC/bmain.py:2183 bCNC/FilePage.py:114 bCNC/FilePage.py:365
+#: bCNC/bmain.py:2172 bCNC/FilePage.py:114 bCNC/FilePage.py:365
 #: bCNC/lib/bFileDialog.py:335 bCNC/lib/bFileDialog.py:931
 #: bCNC/lib/bFileDialog.py:1055
 msgid "Open"
 msgstr "開く"
 
 # machine translation, needs review
-#: bCNC/bmain.py:2205
+#: bCNC/bmain.py:2194
 msgid "Error opening serial"
 msgstr "シリアルを開けません"
 
 # machine translation, needs review
-#: bCNC/bmain.py:2236
+#: bCNC/bmain.py:2225
 msgid "Serial Error"
 msgstr "シリアルエラー"
 
 # machine translation, needs review
-#: bCNC/bmain.py:2236
+#: bCNC/bmain.py:2225
 msgid "Serial is not connected"
 msgstr "シリアル未接続"
 
 # machine translation, needs review
-#: bCNC/bmain.py:2244
+#: bCNC/bmain.py:2233
 msgid "Already running"
 msgstr "既に実行中"
 
 # machine translation, needs review
-#: bCNC/bmain.py:2244
+#: bCNC/bmain.py:2233
 msgid "Please stop before"
 msgstr "先に停止してください"
 
 # machine translation, needs review
-#: bCNC/bmain.py:2278
+#: bCNC/bmain.py:2267
 msgid "Empty gcode"
 msgstr "Gコードが空"
 
 # machine translation, needs review
-#: bCNC/bmain.py:2279
+#: bCNC/bmain.py:2268
 msgid "Not gcode file was loaded"
 msgstr "Gコードファイルが読み込まれていません"
 
 # machine translation, needs review
-#: bCNC/bmain.py:2302
+#: bCNC/bmain.py:2291
 msgid "Running..."
 msgstr "実行中..."
 
 # machine translation, needs review
-#: bCNC/bmain.py:2320 bCNC/bmain.py:2326 bCNC/bmain.py:2340
+#: bCNC/bmain.py:2309 bCNC/bmain.py:2315 bCNC/bmain.py:2329
 #: bCNC/FilePage.py:222
 msgid "Pendant"
 msgstr "ペンダント"
 
 # machine translation, needs review
-#: bCNC/bmain.py:2321
+#: bCNC/bmain.py:2310
 msgid "Pendant started:\n"
 msgstr "ペンダント開始:\n"
 
 # machine translation, needs review
-#: bCNC/bmain.py:2327
+#: bCNC/bmain.py:2316
 msgid "Pendant already started:\n"
 msgstr "ペンダントは既に開始済み:\n"
 
 # machine translation, needs review
-#: bCNC/bmain.py:2329
+#: bCNC/bmain.py:2318
 msgid ""
 "\n"
 "Would you like open it locally?"
@@ -398,52 +373,52 @@ msgstr ""
 "ローカルで開きますか?"
 
 # machine translation, needs review
-#: bCNC/bmain.py:2341
+#: bCNC/bmain.py:2330
 msgid "Pendant stopped"
 msgstr "ペンダント停止"
 
 # machine translation, needs review
-#: bCNC/CNCCanvas.py:1408
+#: bCNC/CNCCanvas.py:1426
 msgid "Select objects with mouse"
 msgstr "マウスでオブジェクトを選択"
 
 # machine translation, needs review
-#: bCNC/CNCCanvas.py:1413
+#: bCNC/CNCCanvas.py:1431
 msgid "Pan viewport"
 msgstr "表示をパン"
 
 # machine translation, needs review
-#: bCNC/CNCCanvas.py:1419
+#: bCNC/CNCCanvas.py:1437
 msgid "Click to set the origin (zero)"
 msgstr "クリックで原点 (ゼロ) を設定"
 
 # machine translation, needs review
-#: bCNC/CNCCanvas.py:1424
+#: bCNC/CNCCanvas.py:1442
 msgid "Move selected objects horizontally (Hold SHIFT Key to move in Z)"
 msgstr "選択オブジェクトを水平移動 (SHIFTでZ移動)"
 
 # machine translation, needs review
-#: bCNC/CNCCanvas.py:1429
+#: bCNC/CNCCanvas.py:1447
 msgid "Move CNC gantry to mouse location"
 msgstr "CNCガントリをマウス位置へ移動"
 
 # machine translation, needs review
-#: bCNC/CNCCanvas.py:1435
+#: bCNC/CNCCanvas.py:1453
 msgid "Set mouse location as current machine position (X/Y only)"
 msgstr "マウス位置を現在の機械位置に設定 (X/Yのみ)"
 
 # machine translation, needs review
-#: bCNC/CNCCanvas.py:1440
+#: bCNC/CNCCanvas.py:1458
 msgid "Drag a ruler to measure distances"
 msgstr "ルーラーをドラッグして距離を測定"
 
 # machine translation, needs review
-#: bCNC/CNCCanvas.py:1445
+#: bCNC/CNCCanvas.py:1463
 msgid "Add an orientation marker"
 msgstr "方向マーカーを追加"
 
 # machine translation, needs review
-#: bCNC/CNCCanvas.py:1457
+#: bCNC/CNCCanvas.py:1475
 msgid ""
 "ERROR: Cannot set Gantry location with the current view (Too parallel to the "
 "XY plane)"
@@ -451,13 +426,13 @@ msgstr ""
 "エラー: 現在の視点ではガントリ位置を設定できません (XY平面と平行に近すぎ)"
 
 # machine translation, needs review
-#: bCNC/CNCCanvas.py:1471
+#: bCNC/CNCCanvas.py:1489
 msgid ""
 "ERROR: Cannot set WPOS with the current view (Too parallel to the XY plane)"
 msgstr "エラー: 現在の視点ではWPOSを設定できません (XY平面と平行に近すぎ)"
 
 # machine translation, needs review
-#: bCNC/CNCCanvas.py:1489
+#: bCNC/CNCCanvas.py:1507
 msgid ""
 "ERROR: Cannot set X-Y marker with the current view (Too parallel to the XY "
 "plane)"
@@ -465,297 +440,308 @@ msgstr ""
 "エラー: 現在の視点ではX-Yマーカーを設定できません (XY平面と平行に近すぎ)"
 
 # machine translation, needs review
-#: bCNC/CNCCanvas.py:1498
+#: bCNC/CNCCanvas.py:1516
 msgid "X-Y marker created."
 msgstr "X-Yマーカーを作成しました。"
 
 # machine translation, needs review
-#: bCNC/CNCCanvas.py:1630
+#: bCNC/CNCCanvas.py:1648
 #, python-brace-format
 msgid "origin {:g} {:g} {:g}"
 msgstr "原点 {:g} {:g} {:g}"
 
 # machine translation, needs review
-#: bCNC/CNCCanvas.py:1634
+#: bCNC/CNCCanvas.py:1652
 msgid ""
 "ERROR: Cannot set Origin with the current view (Too parallel to the XY plane)"
 msgstr "エラー: 現在の視点では原点を設定できません (XY平面と平行に近すぎ)"
 
 # machine translation, needs review
-#: bCNC/CNCCanvas.py:1775 bCNC/CNCCanvas.py:1821
+#: bCNC/CNCCanvas.py:1791 bCNC/CNCCanvas.py:1837
 #, python-brace-format
 msgid "dx={:g}  dy={:g}  dz={:g}  length={:g}  dxy={:g}  angleXY={:g}"
 msgstr "dx={:g}  dy={:g}  dz={:g}  長さ={:g}  dxy={:g}  角度XY={:g}"
 
 # machine translation, needs review
-#: bCNC/CNCCanvas.py:1981
+#: bCNC/CNCCanvas.py:2006
 #, python-brace-format
 msgid "Move by {:g}, {:g}, {:g}"
 msgstr "移動量 {:g}, {:g}, {:g}"
 
 # machine translation, needs review
-#: bCNC/CNCCanvas.py:4019
+#: bCNC/CNCCanvas.py:3961
 #, python-brace-format
 msgid ">>> ERROR: {}\n"
 msgstr ">>> エラー: {}\n"
 
 # machine translation, needs review
-#: bCNC/CNCCanvas.py:4021
+#: bCNC/CNCCanvas.py:3963
 #, python-brace-format
 msgid "     line: {}\n"
 msgstr "     行: {}\n"
 
-#: bCNC/CNCCanvas.py:4446
+#: bCNC/CNCCanvas.py:4334
+msgid "Simulation: select a Square End, Ball End or V-cutting end mill"
+msgstr ""
+"シミュレーション: Square End、Ball End または V-cutting のエンドミルを選択し"
+"てください"
+
+#: bCNC/CNCCanvas.py:4492
 #, fuzzy
 msgid "Stock dimensions"
 msgstr "内部の寸法"
 
 # machine translation, needs review
-#: bCNC/CNCCanvas.py:4452 bCNC/ProbePage.py:1229
+#: bCNC/CNCCanvas.py:4498 bCNC/ProbePage.py:1229
 msgid "Min"
 msgstr "最小"
 
 # machine translation, needs review
-#: bCNC/CNCCanvas.py:4454 bCNC/ProbePage.py:1231
+#: bCNC/CNCCanvas.py:4500 bCNC/ProbePage.py:1231
 msgid "Max"
 msgstr "最大"
 
 # machine translation, needs review
-#: bCNC/CNCCanvas.py:4459 bCNC/ProbePage.py:1240
+#: bCNC/CNCCanvas.py:4505 bCNC/ProbePage.py:1240
 msgid "X:"
 msgstr "X:"
 
 # machine translation, needs review
-#: bCNC/CNCCanvas.py:4463 bCNC/ProbePage.py:1246
+#: bCNC/CNCCanvas.py:4509 bCNC/ProbePage.py:1246
 msgid "X minimum"
 msgstr "X最小"
 
 # machine translation, needs review
-#: bCNC/CNCCanvas.py:4469 bCNC/ProbePage.py:1254
+#: bCNC/CNCCanvas.py:4515 bCNC/ProbePage.py:1254
 msgid "X maximum"
 msgstr "X最大"
 
 # machine translation, needs review
-#: bCNC/CNCCanvas.py:4475 bCNC/ProbePage.py:1280
+#: bCNC/CNCCanvas.py:4521 bCNC/ProbePage.py:1280
 msgid "Y:"
 msgstr "Y:"
 
 # machine translation, needs review
-#: bCNC/CNCCanvas.py:4479 bCNC/ProbePage.py:1286
+#: bCNC/CNCCanvas.py:4525 bCNC/ProbePage.py:1286
 msgid "Y minimum"
 msgstr "Y最小"
 
 # machine translation, needs review
-#: bCNC/CNCCanvas.py:4485 bCNC/ProbePage.py:1294
+#: bCNC/CNCCanvas.py:4531 bCNC/ProbePage.py:1294
 msgid "Y maximum"
 msgstr "Y最大"
 
 # machine translation, needs review
-#: bCNC/CNCCanvas.py:4491 bCNC/ProbePage.py:1321
+#: bCNC/CNCCanvas.py:4537 bCNC/ProbePage.py:1321
 msgid "Z:"
 msgstr "Z:"
 
 # machine translation, needs review
-#: bCNC/CNCCanvas.py:4495
+#: bCNC/CNCCanvas.py:4541
 msgid "Z minimum"
 msgstr "Z最小"
 
 # machine translation, needs review
-#: bCNC/CNCCanvas.py:4501
+#: bCNC/CNCCanvas.py:4547
 msgid "Z maximum"
 msgstr "Z最大"
 
 # machine translation, needs review
-#: bCNC/CNCCanvas.py:4508
+#: bCNC/CNCCanvas.py:4554
 msgid "Relative to G-code bounds"
 msgstr "Gコード範囲基準"
 
-#: bCNC/CNCCanvas.py:4515
+#: bCNC/CNCCanvas.py:4561
 #, fuzzy
 msgid "Update"
 msgstr "更新"
 
 # machine translation, needs review
-#: bCNC/CNCCanvas.py:4524 bCNC/ToolsPage.py:1082 bCNC/plugins/camProfile.py:116
-#: bCNC/plugins/endmilloffset.py:456 bCNC/plugins/Helical_Descent.py:82
-#: bCNC/plugins/pocket.py:86 bCNC/plugins/stlSlicer.py:688
-#: bCNC/plugins/trochoidal_3D.py:48 bCNC/plugins/trochoidPath.py:234
+#: bCNC/CNCCanvas.py:4570 bCNC/ToolsPage.py:809 bCNC/ToolsPage.py:1218
+#: bCNC/plugins/adaptive.py:587 bCNC/plugins/camProfile.py:105
+#: bCNC/plugins/endmilloffset.py:480 bCNC/plugins/Helical_Descent.py:82
+#: bCNC/plugins/pocket.py:70 bCNC/plugins/stlSlicer.py:688
+#: bCNC/plugins/trochoidal_3D.py:48 bCNC/plugins/trochoidPath.py:227
 msgid "End Mill"
 msgstr "エンドミル"
 
-# machine translation, needs review
-#: bCNC/CNCCanvas.py:4528
-msgid "Type of End Mill"
-msgstr "エンドミルの種類"
+#: bCNC/CNCCanvas.py:4579
+msgid "End mill from the database (Square End, Ball End or V-cutting)"
+msgstr "データベースのエンドミル (Square End、Ball End または V-cutting)"
 
 # machine translation, needs review
-#: bCNC/CNCCanvas.py:4533 bCNC/ProbePage.py:648
-msgid "Diameter:"
-msgstr "直径:"
-
-# machine translation, needs review
-#: bCNC/CNCCanvas.py:4536
-msgid "Mill Diameter"
-msgstr "工具径"
-
-# machine translation, needs review
-#: bCNC/CNCCanvas.py:4542 bCNC/ProbePage.py:807
-msgid "Angle:"
-msgstr "角度:"
-
-# machine translation, needs review
-#: bCNC/CNCCanvas.py:4546
-msgid "V-bit included tip angle (degrees)"
-msgstr "Vビットの先端角 (度)"
-
-# machine translation, needs review
-#: bCNC/CNCCanvas.py:4551
+#: bCNC/CNCCanvas.py:4582
 msgid "Opacity:"
 msgstr "不透明度:"
 
 # machine translation, needs review
-#: bCNC/CNCCanvas.py:4563
+#: bCNC/CNCCanvas.py:4594
 msgid "Mill selected paths only"
 msgstr "選択パスのみ切削"
 
 # machine translation, needs review
-#: bCNC/CNCCanvas.py:4566
+#: bCNC/CNCCanvas.py:4597
 msgid "Run simulation"
 msgstr "シミュレーション実行"
 
-#: bCNC/CNCCanvas.py:4591
+#: bCNC/CNCCanvas.py:4601
+msgid "Animation"
+msgstr "アニメーション"
+
+#: bCNC/CNCCanvas.py:4618
+msgid "Drag to mill the toolpath up to this point [% of its length]"
+msgstr "ドラッグするとこの位置までツールパスを切削します [長さの %]"
+
+#: bCNC/CNCCanvas.py:4620 bCNC/CNCCanvas.py:4672
+msgid "Play"
+msgstr "再生"
+
+#: bCNC/CNCCanvas.py:4623
+msgid "Speed [%/s]:"
+msgstr "速度 [%/s]:"
+
+# machine translation, needs review
+#: bCNC/CNCCanvas.py:4664 bCNC/ControlPage.py:366
+msgid "Pause"
+msgstr "一時停止"
+
+#: bCNC/CNCCanvas.py:4704
+msgid "Select end mill"
+msgstr "エンドミルを選択"
+
+#: bCNC/CNCCanvas.py:4718
 msgid "Please fill in all the stock dimensions"
 msgstr "ストックの寸法をすべて入力してください"
 
-#: bCNC/CNCCanvas.py:4622
+#: bCNC/CNCCanvas.py:4749
 msgid "Xmax must be greater than Xmin"
 msgstr "XmaxはXminより大きくなければなりません"
 
-#: bCNC/CNCCanvas.py:4627
+#: bCNC/CNCCanvas.py:4754
 msgid "Ymax must be greater than Ymin"
 msgstr "YmaxはYminより大きくなければなりません"
 
-#: bCNC/CNCCanvas.py:4632
+#: bCNC/CNCCanvas.py:4759
 msgid "Zmax must be greater than Zmin"
 msgstr "ZmaxはZminより大きくなければなりません"
 
 # machine translation, needs review
-#: bCNC/CNCCanvas.py:4737
+#: bCNC/CNCCanvas.py:4852
 msgid "Change viewing angle"
 msgstr "視点を変更"
 
 # machine translation, needs review
-#: bCNC/CNCCanvas.py:4743
+#: bCNC/CNCCanvas.py:4858
 msgid "Zoom In [Ctrl-=]"
 msgstr "拡大 [Ctrl-=]"
 
 # machine translation, needs review
-#: bCNC/CNCCanvas.py:4750
+#: bCNC/CNCCanvas.py:4865
 msgid "Zoom Out [Ctrl--]"
 msgstr "縮小 [Ctrl--]"
 
 # machine translation, needs review
-#: bCNC/CNCCanvas.py:4757
+#: bCNC/CNCCanvas.py:4872
 msgid "Fit to screen [F]"
 msgstr "全体表示 [F]"
 
 # machine translation, needs review
-#: bCNC/CNCCanvas.py:4760 bCNC/ControlPage.py:2101
+#: bCNC/CNCCanvas.py:4875 bCNC/ControlPage.py:2101
 msgid "Tool:"
 msgstr "ツール:"
 
 # machine translation, needs review
-#: bCNC/CNCCanvas.py:4775
+#: bCNC/CNCCanvas.py:4890
 msgid "Select tool [S]"
 msgstr "選択ツール [S]"
 
 # machine translation, needs review
-#: bCNC/CNCCanvas.py:4787
+#: bCNC/CNCCanvas.py:4902
 msgid "Pan viewport [X]"
 msgstr "表示をパン [X]"
 
 # machine translation, needs review
-#: bCNC/CNCCanvas.py:4798
+#: bCNC/CNCCanvas.py:4913
 msgid "Ruler [R]"
 msgstr "ルーラー [R]"
 
 # machine translation, needs review
-#: bCNC/CNCCanvas.py:4804
+#: bCNC/CNCCanvas.py:4919
 msgid "Draw:"
 msgstr "描画:"
 
 # machine translation, needs review
-#: bCNC/CNCCanvas.py:4816
+#: bCNC/CNCCanvas.py:4931
 msgid "Toggle display of axes"
 msgstr "軸の表示切替"
 
 # machine translation, needs review
-#: bCNC/CNCCanvas.py:4826
+#: bCNC/CNCCanvas.py:4941
 msgid "Toggle display of grid lines"
 msgstr "グリッド線の表示切替"
 
 # machine translation, needs review
-#: bCNC/CNCCanvas.py:4836
+#: bCNC/CNCCanvas.py:4951
 msgid "Toggle display of margins"
 msgstr "範囲の表示切替"
 
 # machine translation, needs review
-#: bCNC/CNCCanvas.py:4847
+#: bCNC/CNCCanvas.py:4962
 msgid "Toggle display of probe"
 msgstr "プローブの表示切替"
 
 # machine translation, needs review
-#: bCNC/CNCCanvas.py:4857
+#: bCNC/CNCCanvas.py:4972
 msgid "Toggle display of paths (G1,G2,G3)"
 msgstr "パス (G1,G2,G3) の表示切替"
 
 # machine translation, needs review
-#: bCNC/CNCCanvas.py:4867
+#: bCNC/CNCCanvas.py:4982
 msgid "Toggle display of rapid motion (G0)"
 msgstr "早送り (G0) の表示切替"
 
 # machine translation, needs review
-#: bCNC/CNCCanvas.py:4877
+#: bCNC/CNCCanvas.py:4992
 msgid "Toggle display of workarea"
 msgstr "作業範囲の表示切替"
 
 # machine translation, needs review
-#: bCNC/CNCCanvas.py:4887
+#: bCNC/CNCCanvas.py:5002
 msgid "Toggle display of camera"
 msgstr "カメラの表示切替"
 
 # machine translation, needs review
-#: bCNC/CNCCanvas.py:4894
+#: bCNC/CNCCanvas.py:5009
 msgid "Redraw display [Ctrl-R]"
 msgstr "再描画 [Ctrl-R]"
 
-#: bCNC/CNCCanvas.py:4899
+#: bCNC/CNCCanvas.py:5014
 #, fuzzy
 msgid "Set Canvas colors"
 msgstr "色を反転"
 
 # machine translation, needs review
-#: bCNC/CNCCanvas.py:4911
+#: bCNC/CNCCanvas.py:5026
 msgid "Show 3D simulation. --- REQUIRES ABOUT 500MB OF FREE GPU MEMORY ---"
 msgstr "3Dシミュレーションを表示。--- 約500MBの空きGPUメモリが必要 ---"
 
 # machine translation, needs review
-#: bCNC/CNCCanvas.py:4918
+#: bCNC/CNCCanvas.py:5033
 msgid "Draw timeout in seconds"
 msgstr "描画タイムアウト (秒)"
 
 # machine translation, needs review
-#: bCNC/CNCCanvas.py:4923
+#: bCNC/CNCCanvas.py:5038
 msgid "Timeout:"
 msgstr "タイムアウト:"
 
 # machine translation, needs review
-#: bCNC/CNCCanvas.py:4932
+#: bCNC/CNCCanvas.py:5047
 msgid "3D Simulation"
 msgstr "3Dシミュレーション"
 
 # machine translation, needs review
-#: bCNC/CNCCanvas.py:4933
+#: bCNC/CNCCanvas.py:5048
 #, python-brace-format
 msgid ""
 "Failed to initialize 3D simulation.\n"
@@ -779,16 +765,16 @@ msgid "Paste"
 msgstr "貼り付け"
 
 #: bCNC/CNCList.py:101 bCNC/EditorPage.py:244 bCNC/ProbePage.py:701
-#: bCNC/ToolsPage.py:1117
+#: bCNC/ToolsPage.py:1253
 msgid "Add"
 msgstr "追加"
 
-#: bCNC/CNCList.py:102 bCNC/EditorPage.py:262 bCNC/ToolsPage.py:1134
+#: bCNC/CNCList.py:102 bCNC/EditorPage.py:262 bCNC/ToolsPage.py:1270
 msgid "Clone"
 msgstr "複製"
 
 #: bCNC/CNCList.py:103 bCNC/EditorPage.py:278 bCNC/ProbePage.py:749
-#: bCNC/ToolsPage.py:1151
+#: bCNC/ToolsPage.py:1287
 msgid "Delete"
 msgstr "削除"
 
@@ -808,8 +794,8 @@ msgid "Expand"
 msgstr "展開"
 
 # machine translation, needs review
-#: bCNC/CNCList.py:108 bCNC/EditorPage.py:354 bCNC/ToolsPage.py:743
-#: bCNC/ToolsPage.py:770 bCNC/ToolsPage.py:800
+#: bCNC/CNCList.py:108 bCNC/EditorPage.py:354 bCNC/ToolsPage.py:777
+#: bCNC/ToolsPage.py:813 bCNC/ToolsPage.py:940
 msgid "Comment"
 msgstr "コメント"
 
@@ -949,11 +935,6 @@ msgstr "開始"
 #: bCNC/ControlPage.py:358
 msgid "Run g-code commands from editor to controller"
 msgstr "エディタのGコードをコントローラーで実行"
-
-# machine translation, needs review
-#: bCNC/ControlPage.py:366
-msgid "Pause"
-msgstr "一時停止"
 
 # machine translation, needs review
 #: bCNC/ControlPage.py:373
@@ -1601,6 +1582,11 @@ msgstr "コピー [Ctrl-C]"
 msgid "Select"
 msgstr "選択"
 
+#: bCNC/EditorPage.py:106 bCNC/fileformats/__init__.py:65
+#: bCNC/plugins/text.py:56
+msgid "All"
+msgstr "すべて"
+
 #: bCNC/EditorPage.py:112
 msgid "Select all blocks [Ctrl-A]"
 msgstr "すべてのブロックを選択 [Ctrl-A]"
@@ -1989,7 +1975,7 @@ msgstr "gcode/dxfを別名保存"
 msgid "Options"
 msgstr "設定"
 
-#: bCNC/FilePage.py:179 bCNC/Utils.py:527
+#: bCNC/FilePage.py:179 bCNC/Utils.py:558
 msgid "Report"
 msgstr "報告"
 
@@ -2090,7 +2076,7 @@ msgstr "シリアルポート 開く/閉じる"
 msgid "File I/O and configuration"
 msgstr "ファイル入出力と設定"
 
-#: bCNC/GCode.py:2534
+#: bCNC/GCode.py:2256
 msgid "ERROR: Orientation information is not valid"
 msgstr "エラー: 方向合わせの情報が無効です"
 
@@ -2150,6 +2136,12 @@ msgid "BEFORE & AFTER probing"
 msgstr "プロービング前と後"
 
 # machine translation, needs review
+#: bCNC/ProbePage.py:112 bCNC/ProbePage.py:120 bCNC/ProbePage.py:539
+#: bCNC/ProbePage.py:627 bCNC/fileformats/probe.py:8
+msgid "Probe"
+msgstr "プローブ"
+
+# machine translation, needs review
 #: bCNC/ProbePage.py:127
 msgid "Simple probing along a direction"
 msgstr "一方向の単純プロービング"
@@ -2159,7 +2151,7 @@ msgstr "一方向の単純プロービング"
 msgid "Autolevel Z surface"
 msgstr "Z面の高さ補正"
 
-#: bCNC/ProbePage.py:148 bCNC/ProbePage.py:1657 bCNC/ToolsPage.py:1332
+#: bCNC/ProbePage.py:148 bCNC/ProbePage.py:1657 bCNC/ToolsPage.py:1499
 msgid "Camera"
 msgstr "カメラ"
 
@@ -2357,6 +2349,11 @@ msgid "Perform a single probe cycle"
 msgstr "プロービングを1回実行"
 
 # machine translation, needs review
+#: bCNC/ProbePage.py:648
+msgid "Diameter:"
+msgstr "直径:"
+
+# machine translation, needs review
 #: bCNC/ProbePage.py:654
 msgid "Probing ring internal diameter"
 msgstr "リング内径 (プロービング)"
@@ -2365,6 +2362,11 @@ msgstr "リング内径 (プロービング)"
 #: bCNC/ProbePage.py:670
 msgid "Center probing using a ring"
 msgstr "リングで中心プロービング"
+
+# machine translation, needs review
+#: bCNC/ProbePage.py:676 bCNC/ProbePage.py:821 bCNC/fileformats/orient.py:7
+msgid "Orient"
+msgstr "方向合わせ"
 
 # machine translation, needs review
 #: bCNC/ProbePage.py:682
@@ -2419,6 +2421,11 @@ msgstr "方向点の機械Y座標"
 #: bCNC/ProbePage.py:802 bCNC/ProbePage.py:1061
 msgid "Delete all markers"
 msgstr "全マーカーを削除"
+
+# machine translation, needs review
+#: bCNC/ProbePage.py:807
+msgid "Angle:"
+msgstr "角度:"
 
 # machine translation, needs review
 #: bCNC/ProbePage.py:830
@@ -2913,32 +2920,27 @@ msgstr "進む [Ctrl-Y]"
 msgid "Help [F1]"
 msgstr "ヘルプ [F1]"
 
+#: bCNC/Sender.py:102
+msgid "Tool change: touch off, then Start"
+msgstr "工具交換: 工具長を測定してから開始"
+
+#: bCNC/Sender.py:115
+#, python-brace-format
+msgid "Not sent after the tool change: {}"
+msgstr "工具交換後に送信されませんでした: {}"
+
 # machine translation, needs review
-#: bCNC/Sender.py:261
+#: bCNC/Sender.py:321
 msgid "unknown command"
 msgstr "不明なコマンド"
 
 # machine translation, needs review
-#: bCNC/Sender.py:261
+#: bCNC/Sender.py:321
 #, python-brace-format
 msgid "Invalid command {}"
 msgstr "無効なコマンド {}"
 
-#: bCNC/Sender.py:339
-msgid "Open 3D Mesh"
-msgstr "3Dメッシュを開く"
-
-#: bCNC/Sender.py:340
-msgid ""
-"Importing of 3D mesh files in .STL and .PLY format is supported by SliceMesh "
-"plugin.\n"
-"You can find it in CAM->SliceMesh."
-msgstr ""
-".STLおよび.PLY形式の3Dメッシュのインポートは、メッシュスライスプラグインで行"
-"えます。\n"
-"CAM->メッシュスライスにあります。"
-
-#: bCNC/Sender.py:623
+#: bCNC/Sender.py:647
 msgid "Run ended"
 msgstr "実行終了"
 
@@ -3053,7 +3055,7 @@ msgid "Serial Terminal"
 msgstr "シリアルターミナル"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:570
+#: bCNC/ToolsPage.py:604
 msgid ""
 "Canvas and simulator display colors.\n"
 "Click a color cell to pick a color.\n"
@@ -3066,627 +3068,673 @@ msgstr ""
 "実行で既定の色に戻す。"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:628 bCNC/ToolsPage.py:640 bCNC/ToolsPage.py:652
+#: bCNC/ToolsPage.py:662 bCNC/ToolsPage.py:674 bCNC/ToolsPage.py:686
 msgid "F1"
 msgstr "F1"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:629 bCNC/ToolsPage.py:641 bCNC/ToolsPage.py:653
+#: bCNC/ToolsPage.py:663 bCNC/ToolsPage.py:675 bCNC/ToolsPage.py:687
 msgid "F2"
 msgstr "F2"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:630 bCNC/ToolsPage.py:642 bCNC/ToolsPage.py:654
+#: bCNC/ToolsPage.py:664 bCNC/ToolsPage.py:676 bCNC/ToolsPage.py:688
 msgid "F3"
 msgstr "F3"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:631 bCNC/ToolsPage.py:643 bCNC/ToolsPage.py:655
+#: bCNC/ToolsPage.py:665 bCNC/ToolsPage.py:677 bCNC/ToolsPage.py:689
 msgid "F4"
 msgstr "F4"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:632 bCNC/ToolsPage.py:644 bCNC/ToolsPage.py:656
+#: bCNC/ToolsPage.py:666 bCNC/ToolsPage.py:678 bCNC/ToolsPage.py:690
 msgid "F5"
 msgstr "F5"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:633 bCNC/ToolsPage.py:645 bCNC/ToolsPage.py:657
+#: bCNC/ToolsPage.py:667 bCNC/ToolsPage.py:679 bCNC/ToolsPage.py:691
 msgid "F6"
 msgstr "F6"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:634 bCNC/ToolsPage.py:646 bCNC/ToolsPage.py:658
+#: bCNC/ToolsPage.py:668 bCNC/ToolsPage.py:680 bCNC/ToolsPage.py:692
 msgid "F7"
 msgstr "F7"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:635 bCNC/ToolsPage.py:647 bCNC/ToolsPage.py:659
+#: bCNC/ToolsPage.py:669 bCNC/ToolsPage.py:681 bCNC/ToolsPage.py:693
 msgid "F8"
 msgstr "F8"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:636 bCNC/ToolsPage.py:648 bCNC/ToolsPage.py:660
+#: bCNC/ToolsPage.py:670 bCNC/ToolsPage.py:682 bCNC/ToolsPage.py:694
 msgid "F9"
 msgstr "F9"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:637 bCNC/ToolsPage.py:649 bCNC/ToolsPage.py:661
+#: bCNC/ToolsPage.py:671 bCNC/ToolsPage.py:683 bCNC/ToolsPage.py:695
 msgid "F10"
 msgstr "F10"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:638 bCNC/ToolsPage.py:650 bCNC/ToolsPage.py:662
+#: bCNC/ToolsPage.py:672 bCNC/ToolsPage.py:684 bCNC/ToolsPage.py:696
 msgid "F11"
 msgstr "F11"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:639 bCNC/ToolsPage.py:651 bCNC/ToolsPage.py:663
+#: bCNC/ToolsPage.py:673 bCNC/ToolsPage.py:685 bCNC/ToolsPage.py:697
 msgid "F12"
 msgstr "F12"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:640 bCNC/ToolsPage.py:641 bCNC/ToolsPage.py:642
-#: bCNC/ToolsPage.py:643 bCNC/ToolsPage.py:644 bCNC/ToolsPage.py:645
-#: bCNC/ToolsPage.py:646 bCNC/ToolsPage.py:647 bCNC/ToolsPage.py:648
-#: bCNC/ToolsPage.py:649 bCNC/ToolsPage.py:650 bCNC/ToolsPage.py:651
+#: bCNC/ToolsPage.py:674 bCNC/ToolsPage.py:675 bCNC/ToolsPage.py:676
+#: bCNC/ToolsPage.py:677 bCNC/ToolsPage.py:678 bCNC/ToolsPage.py:679
+#: bCNC/ToolsPage.py:680 bCNC/ToolsPage.py:681 bCNC/ToolsPage.py:682
+#: bCNC/ToolsPage.py:683 bCNC/ToolsPage.py:684 bCNC/ToolsPage.py:685
 msgid "Shift-"
 msgstr "Shift-"
 
-#: bCNC/ToolsPage.py:652 bCNC/ToolsPage.py:653 bCNC/ToolsPage.py:654
-#: bCNC/ToolsPage.py:655 bCNC/ToolsPage.py:656 bCNC/ToolsPage.py:657
-#: bCNC/ToolsPage.py:658 bCNC/ToolsPage.py:659 bCNC/ToolsPage.py:660
-#: bCNC/ToolsPage.py:661 bCNC/ToolsPage.py:662 bCNC/ToolsPage.py:663
+#: bCNC/ToolsPage.py:686 bCNC/ToolsPage.py:687 bCNC/ToolsPage.py:688
+#: bCNC/ToolsPage.py:689 bCNC/ToolsPage.py:690 bCNC/ToolsPage.py:691
+#: bCNC/ToolsPage.py:692 bCNC/ToolsPage.py:693 bCNC/ToolsPage.py:694
+#: bCNC/ToolsPage.py:695 bCNC/ToolsPage.py:696 bCNC/ToolsPage.py:697
 #, fuzzy
 msgid "Control-"
 msgstr "コントローラー"
 
-#: bCNC/ToolsPage.py:678
+#: bCNC/ToolsPage.py:712
 #, fuzzy
 msgid "Align Camera"
 msgstr "カメラ"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:679
+#: bCNC/ToolsPage.py:713
 msgid "Align Camera Width"
 msgstr "位置合わせカメラ幅"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:680
+#: bCNC/ToolsPage.py:714
 msgid "Align Camera Height"
 msgstr "位置合わせカメラ高さ"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:681
+#: bCNC/ToolsPage.py:715
 msgid "Align Camera Angle"
 msgstr "位置合わせカメラ角度"
 
-#: bCNC/ToolsPage.py:682
+#: bCNC/ToolsPage.py:716
 #, fuzzy
 msgid "Web Camera"
 msgstr "カメラ"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:683
+#: bCNC/ToolsPage.py:717
 msgid "Web Camera Width"
 msgstr "Webカメラ幅"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:684
+#: bCNC/ToolsPage.py:718
 msgid "Web Camera Height"
 msgstr "Webカメラ高さ"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:685
+#: bCNC/ToolsPage.py:719
 msgid "Web Camera Angle"
 msgstr "Webカメラ角度"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:697
+#: bCNC/ToolsPage.py:731
 msgid "Units (inches)"
 msgstr "単位 (インチ)"
 
-#: bCNC/ToolsPage.py:698
+#: bCNC/ToolsPage.py:732
 #, fuzzy
 msgid "Laser Cutter"
 msgstr "レーザーカッター"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:699
+#: bCNC/ToolsPage.py:733
 msgid "Laser Adaptive Power"
 msgstr "レーザー出力自動調整"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:700
+#: bCNC/ToolsPage.py:734
 msgid "Double Size Icon"
 msgstr "アイコン2倍サイズ"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:701
+#: bCNC/ToolsPage.py:735
 msgid "Enable 6 Axis Displays"
 msgstr "6軸表示を有効化"
 
-#: bCNC/ToolsPage.py:702
+#: bCNC/ToolsPage.py:736
 msgid "Acceleration x"
 msgstr "x軸 加速度"
 
-#: bCNC/ToolsPage.py:703
+#: bCNC/ToolsPage.py:737
 msgid "Acceleration y"
 msgstr "y軸 加速度"
 
-#: bCNC/ToolsPage.py:704
+#: bCNC/ToolsPage.py:738
 msgid "Acceleration z"
 msgstr "z軸 加速度"
 
-#: bCNC/ToolsPage.py:705
+#: bCNC/ToolsPage.py:739
 msgid "Feed max x"
 msgstr "x軸 最大送り速度"
 
-#: bCNC/ToolsPage.py:706
+#: bCNC/ToolsPage.py:740
 msgid "Feed max y"
 msgstr "y軸 最大送り速度"
 
-#: bCNC/ToolsPage.py:707
+#: bCNC/ToolsPage.py:741
 msgid "Feed max z"
 msgstr "z軸 最大送り速度"
 
-#: bCNC/ToolsPage.py:708
+#: bCNC/ToolsPage.py:742
 msgid "Travel x"
 msgstr "x軸 可動域"
 
-#: bCNC/ToolsPage.py:709
+#: bCNC/ToolsPage.py:743
 msgid "Travel y"
 msgstr "y軸 可動域"
 
-#: bCNC/ToolsPage.py:710
+#: bCNC/ToolsPage.py:744
 msgid "Travel z"
 msgstr "z軸 可動域"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:711
+#: bCNC/ToolsPage.py:745
 msgid "Decimal digits"
 msgstr "小数点以下桁数"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:712
+#: bCNC/ToolsPage.py:746
 msgid "Plotting Arc accuracy"
 msgstr "円弧描画の精度"
 
-#: bCNC/ToolsPage.py:713
+#: bCNC/ToolsPage.py:747
 msgid "Start up"
 msgstr "開始"
 
-#: bCNC/ToolsPage.py:714
+#: bCNC/ToolsPage.py:748
 msgid "Spindle min (RPM)"
 msgstr "スピンドル 最低回転数 (RPM)"
 
-#: bCNC/ToolsPage.py:715
+#: bCNC/ToolsPage.py:749
 msgid "Spindle max (RPM)"
 msgstr "スピンドル 最高回転数 (RPM)"
 
-#: bCNC/ToolsPage.py:716
+#: bCNC/ToolsPage.py:750
 msgid "DRO Zero padding"
 msgstr "DRO"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:717
+#: bCNC/ToolsPage.py:751
 msgid "Header gcode"
 msgstr "ヘッダGコード"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:718
+#: bCNC/ToolsPage.py:752
 msgid "Footer gcode"
 msgstr "フッタGコード"
 
-#: bCNC/ToolsPage.py:719
+#: bCNC/ToolsPage.py:753
 #, fuzzy
 msgid "Connection init string"
 msgstr "起動時に接続"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:742 bCNC/ToolsPage.py:769 bCNC/ToolsPage.py:799
-#: bCNC/ToolsPage.py:1429 bCNC/lib/bFileDialog.py:303 bCNC/plugins/arcfit.py:31
+#: bCNC/ToolsPage.py:776 bCNC/ToolsPage.py:811 bCNC/ToolsPage.py:939
+#: bCNC/ToolsPage.py:1596 bCNC/lib/bFileDialog.py:303
+#: bCNC/plugins/adaptive.py:586 bCNC/plugins/arcfit.py:31
 #: bCNC/plugins/bowl.py:112 bCNC/plugins/box.py:376
-#: bCNC/plugins/camProfile.py:111 bCNC/plugins/center.py:35
-#: bCNC/plugins/cut.py:334 bCNC/plugins/difference.py:39
-#: bCNC/plugins/dragknife.py:40 bCNC/plugins/driller.py:62
-#: bCNC/plugins/drillmark.py:39 bCNC/plugins/drill.py:167
-#: bCNC/plugins/endmilloffset.py:455 bCNC/plugins/flatten.py:287
-#: bCNC/plugins/function_plot.py:23 bCNC/plugins/halftone.py:37
-#: bCNC/plugins/heightmap.py:64 bCNC/plugins/Helical_Descent.py:75
-#: bCNC/plugins/hilbert.py:110 bCNC/plugins/intersection.py:40
-#: bCNC/plugins/involuteGear.py:234 bCNC/plugins/jigsaw.py:377
-#: bCNC/plugins/LaserCut.py:100 bCNC/plugins/linearize.py:31
-#: bCNC/plugins/midi2cnc.py:61 bCNC/plugins/pocket.py:85
-#: bCNC/plugins/pyrograph.py:37 bCNC/plugins/Random.py:28
-#: bCNC/plugins/scaling.py:35 bCNC/plugins/sketch.py:36
-#: bCNC/plugins/slicemesh.py:42 bCNC/plugins/spiral.py:467
-#: bCNC/plugins/spirograph.py:117 bCNC/plugins/stlSlicer.py:686
-#: bCNC/plugins/tabs.py:78 bCNC/plugins/text.py:40 bCNC/plugins/tile.py:26
+#: bCNC/plugins/camProfile.py:100 bCNC/plugins/center.py:35
+#: bCNC/plugins/cut.py:336 bCNC/plugins/difference.py:39
+#: bCNC/plugins/dragknife.py:40 bCNC/plugins/drillmark.py:39
+#: bCNC/plugins/drill.py:167 bCNC/plugins/endmilloffset.py:479
+#: bCNC/plugins/flatten.py:287 bCNC/plugins/function_plot.py:23
+#: bCNC/plugins/halftone.py:37 bCNC/plugins/heightmap.py:64
+#: bCNC/plugins/Helical_Descent.py:75 bCNC/plugins/hilbert.py:110
+#: bCNC/plugins/intersection.py:40 bCNC/plugins/involuteGear.py:234
+#: bCNC/plugins/jigsaw.py:377 bCNC/plugins/LaserCut.py:100
+#: bCNC/plugins/linearize.py:31 bCNC/plugins/midi2cnc.py:61
+#: bCNC/plugins/pocket.py:69 bCNC/plugins/pyrograph.py:37
+#: bCNC/plugins/Random.py:28 bCNC/plugins/scaling.py:35
+#: bCNC/plugins/sketch.py:36 bCNC/plugins/slicemesh.py:42
+#: bCNC/plugins/spiral.py:467 bCNC/plugins/spirograph.py:117
+#: bCNC/plugins/stlSlicer.py:686 bCNC/plugins/tabs.py:78
+#: bCNC/plugins/text.py:40 bCNC/plugins/tile.py:26
 #: bCNC/plugins/trochoidal.py:42 bCNC/plugins/trochoidal_3D.py:46
-#: bCNC/plugins/trochoidPath.py:228 bCNC/plugins/zigzag.py:105
+#: bCNC/plugins/trochoidPath.py:221 bCNC/plugins/zigzag.py:105
 msgid "Name"
 msgstr "名前"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:744 bCNC/plugins/cut.py:338 bCNC/plugins/scaling.py:40
+#: bCNC/ToolsPage.py:778 bCNC/plugins/cut.py:340 bCNC/plugins/scaling.py:40
 #: bCNC/plugins/trochoidal_3D.py:94
 msgid "Feed"
 msgstr "送り"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:745 bCNC/plugins/cut.py:339 bCNC/plugins/scaling.py:41
+#: bCNC/ToolsPage.py:779 bCNC/plugins/cut.py:341 bCNC/plugins/scaling.py:41
 #: bCNC/plugins/trochoidal_3D.py:95
 msgid "Plunge Feed"
 msgstr "切込み送り"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:746 bCNC/plugins/cut.py:337
-#: bCNC/plugins/trochoidal_3D.py:89 bCNC/plugins/trochoidPath.py:245
+#: bCNC/ToolsPage.py:780 bCNC/plugins/cut.py:339
+#: bCNC/plugins/trochoidal_3D.py:89 bCNC/plugins/trochoidPath.py:238
 msgid "Depth Increment"
 msgstr "切込み量"
 
-# machine translation, needs review
-#: bCNC/ToolsPage.py:771 bCNC/lib/bFileDialog.py:304
-msgid "Type"
-msgstr "種類"
+#: bCNC/ToolsPage.py:804
+msgid ""
+"Every end mill has a unique T number\n"
+"for tool changes (e.g. T2 M6).\n"
+"New end mills get the lowest free one.\n"
+"Elsewhere it is referred to by its T number."
+msgstr ""
+"各エンドミルには工具交換用の固有の T 番号があります\n"
+"(例: T2 M6)。\n"
+"新しいエンドミルには空いている最小の番号が付きます。\n"
+"他の場所ではその T 番号で参照されます。"
+
+#: bCNC/ToolsPage.py:810
+msgid "T number"
+msgstr "T 番号"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:772
-msgid "Shape"
-msgstr "形状"
-
-# machine translation, needs review
-#: bCNC/ToolsPage.py:773 bCNC/ToolsPage.py:801 bCNC/ToolsPage.py:1066
-msgid "Material"
-msgstr "材質"
-
-# machine translation, needs review
-#: bCNC/ToolsPage.py:774
-msgid "Coating"
-msgstr "コーティング"
-
-# machine translation, needs review
-#: bCNC/ToolsPage.py:775 bCNC/plugins/bowl.py:113
+#: bCNC/ToolsPage.py:812 bCNC/plugins/bowl.py:113
 msgid "Diameter"
 msgstr "直径"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:776
+#: bCNC/ToolsPage.py:814 bCNC/lib/bFileDialog.py:304
+msgid "Type"
+msgstr "種類"
+
+# machine translation, needs review
+#: bCNC/ToolsPage.py:815
+msgid "Shape"
+msgstr "形状"
+
+# machine translation, needs review
+#: bCNC/ToolsPage.py:816 bCNC/ToolsPage.py:941 bCNC/ToolsPage.py:1202
+msgid "Material"
+msgstr "材質"
+
+# machine translation, needs review
+#: bCNC/ToolsPage.py:817
+msgid "Coating"
+msgstr "コーティング"
+
+# machine translation, needs review
+#: bCNC/ToolsPage.py:818
 msgid "Mount Axis"
 msgstr "取付軸"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:777
+#: bCNC/ToolsPage.py:819
 msgid "Flutes"
 msgstr "刃数"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:778
+#: bCNC/ToolsPage.py:820
 msgid "Length"
 msgstr "長さ"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:779
+#: bCNC/ToolsPage.py:821
 msgid "Angle"
 msgstr "角度"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:780
+#: bCNC/ToolsPage.py:822
 msgid "Stepover %"
 msgstr "ピック量 %"
 
+#: bCNC/ToolsPage.py:892 bCNC/ToolsPage.py:898
+msgid "Tool number"
+msgstr "工具番号"
+
+#: bCNC/ToolsPage.py:893
+msgid "The tool number must be a positive integer."
+msgstr "工具番号は正の整数である必要があります。"
+
+#: bCNC/ToolsPage.py:899
+#, python-brace-format
+msgid ""
+"T{0} is already used by '{1}'.\n"
+"Swap the numbers, so it becomes T{2}?"
+msgstr ""
+"T{0} は既に '{1}' が使用しています。\n"
+"番号を入れ替えて T{2} にしますか?"
+
 # machine translation, needs review
-#: bCNC/ToolsPage.py:802
+#: bCNC/ToolsPage.py:942
 msgid "Safe Z"
 msgstr "安全Z"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:803 bCNC/plugins/cut.py:335
+#: bCNC/ToolsPage.py:943 bCNC/plugins/cut.py:337
 msgid "Surface Z"
 msgstr "表面Z"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:804
+#: bCNC/ToolsPage.py:944
 msgid "Thickness"
 msgstr "厚さ"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:827
+#: bCNC/ToolsPage.py:967
 msgid "$0 Step pulse time [us]"
 msgstr "$0 ステップパルス時間 [us]"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:828
+#: bCNC/ToolsPage.py:968
 msgid "$1 Step idle delay [ms]"
 msgstr "$1 ステップ待機遅延 [ms]"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:829
+#: bCNC/ToolsPage.py:969
 msgid "$2 Step port invert [mask]"
 msgstr "$2 ステップポート反転 [mask]"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:830
+#: bCNC/ToolsPage.py:970
 msgid "$3 Direction port invert [mask]"
 msgstr "$3 方向ポート反転 [mask]"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:831
+#: bCNC/ToolsPage.py:971
 msgid "$4 Step enable invert"
 msgstr "$4 ステップ有効反転"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:832
+#: bCNC/ToolsPage.py:972
 msgid "$5 Limit pins invert"
 msgstr "$5 リミットピン反転"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:833
+#: bCNC/ToolsPage.py:973
 msgid "$6 Probe pin invert"
 msgstr "$6 プローブピン反転"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:834
+#: bCNC/ToolsPage.py:974
 msgid "$10 Status report [mask]"
 msgstr "$10 状態レポート [mask]"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:835
+#: bCNC/ToolsPage.py:975
 msgid "$11 Junction deviation [mm]"
 msgstr "$11 コーナー偏差 [mm]"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:836
+#: bCNC/ToolsPage.py:976
 msgid "$12 Arc tolerance [mm]"
 msgstr "$12 円弧許容差 [mm]"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:837
+#: bCNC/ToolsPage.py:977
 msgid "$13 Report inches"
 msgstr "$13 インチで報告"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:838
+#: bCNC/ToolsPage.py:978
 msgid "$20 Soft limits"
 msgstr "$20 ソフトリミット"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:839
+#: bCNC/ToolsPage.py:979
 msgid "$21 Hard limits"
 msgstr "$21 ハードリミット"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:840
+#: bCNC/ToolsPage.py:980
 msgid "$22 Homing cycle"
 msgstr "$22 原点復帰サイクル"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:841
+#: bCNC/ToolsPage.py:981
 msgid "$23 Homing direction invert [mask]"
 msgstr "$23 原点復帰方向反転 [mask]"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:842
+#: bCNC/ToolsPage.py:982
 msgid "$24 Homing feed [mm/min]"
 msgstr "$24 原点復帰送り [mm/min]"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:843
+#: bCNC/ToolsPage.py:983
 msgid "$25 Homing seek [mm/min]"
 msgstr "$25 原点復帰探索 [mm/min]"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:844
+#: bCNC/ToolsPage.py:984
 msgid "$26 Homing debounce [ms]"
 msgstr "$26 原点復帰デバウンス [ms]"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:845
+#: bCNC/ToolsPage.py:985
 msgid "$27 Homing pull-off [mm]"
 msgstr "$27 原点復帰退避量 [mm]"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:846
+#: bCNC/ToolsPage.py:986
 msgid "$30 Max spindle speed [RPM]"
 msgstr "$30 最大主軸回転数 [RPM]"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:847
+#: bCNC/ToolsPage.py:987
 msgid "$31 Min spindle speed [RPM]"
 msgstr "$31 最小主軸回転数 [RPM]"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:848
+#: bCNC/ToolsPage.py:988
 msgid "$32 Laser mode enable"
 msgstr "$32 レーザーモード有効"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:849
+#: bCNC/ToolsPage.py:989
 msgid "$100 X steps/mm"
 msgstr "$100 X ステップ/mm"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:850
+#: bCNC/ToolsPage.py:990
 msgid "$101 Y steps/mm"
 msgstr "$101 Y ステップ/mm"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:851
+#: bCNC/ToolsPage.py:991
 msgid "$102 Z steps/mm"
 msgstr "$102 Z ステップ/mm"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:852
+#: bCNC/ToolsPage.py:992
 msgid "$110 X max rate [mm/min]"
 msgstr "$110 X 最大速度 [mm/min]"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:853
+#: bCNC/ToolsPage.py:993
 msgid "$111 Y max rate [mm/min]"
 msgstr "$111 Y 最大速度 [mm/min]"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:854
+#: bCNC/ToolsPage.py:994
 msgid "$112 Z max rate [mm/min]"
 msgstr "$112 Z 最大速度 [mm/min]"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:855
+#: bCNC/ToolsPage.py:995
 msgid "$120 X acceleration [mm/sec^2]"
 msgstr "$120 X 加速度 [mm/sec^2]"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:856
+#: bCNC/ToolsPage.py:996
 msgid "$121 Y acceleration [mm/sec^2]"
 msgstr "$121 Y 加速度 [mm/sec^2]"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:857
+#: bCNC/ToolsPage.py:997
 msgid "$122 Z acceleration [mm/sec^2]"
 msgstr "$122 Z 加速度 [mm/sec^2]"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:858
+#: bCNC/ToolsPage.py:998
 msgid "$130 X max travel [mm]"
 msgstr "$130 X 最大移動量 [mm]"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:859
+#: bCNC/ToolsPage.py:999
 msgid "$131 Y max travel [mm]"
 msgstr "$131 Y 最大移動量 [mm]"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:860
+#: bCNC/ToolsPage.py:1000
 msgid "$132 Z max travel [mm]"
 msgstr "$132 Z 最大移動量 [mm]"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:861
+#: bCNC/ToolsPage.py:1001
 msgid "$140 X homing pull-off [mm]"
 msgstr "$140 X 原点復帰退避 [mm]"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:862
+#: bCNC/ToolsPage.py:1002
 msgid "$141 Y homing pull-off [mm]"
 msgstr "$141 Y 原点復帰退避 [mm]"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:863
+#: bCNC/ToolsPage.py:1003
 msgid "$142 Z homing pull-off [mm]"
 msgstr "$142 Z 原点復帰退避 [mm]"
 
-#: bCNC/ToolsPage.py:1042
+#: bCNC/ToolsPage.py:1178
 msgid "Database"
 msgstr "データベース"
 
-#: bCNC/ToolsPage.py:1050
+#: bCNC/ToolsPage.py:1186
 msgid "Stock"
 msgstr "ストック"
 
-#: bCNC/ToolsPage.py:1058
+#: bCNC/ToolsPage.py:1194
 msgid "Stock material currently on machine"
 msgstr "現在の材料設定を保存する"
 
-#: bCNC/ToolsPage.py:1074
+#: bCNC/ToolsPage.py:1210
 msgid "Editable database of material properties"
 msgstr "材料の設定"
 
-#: bCNC/ToolsPage.py:1090
+#: bCNC/ToolsPage.py:1226
 msgid "Editable database of EndMills properties"
 msgstr "エンドミルの設定"
 
-#: bCNC/ToolsPage.py:1100
+#: bCNC/ToolsPage.py:1236
 msgid "Rename"
 msgstr "リネーム"
 
-#: bCNC/ToolsPage.py:1106
+#: bCNC/ToolsPage.py:1242
 msgid "Edit name of current operation/object"
 msgstr "現在の 操作/オブジェクト の名称を変更"
 
-#: bCNC/ToolsPage.py:1123
+#: bCNC/ToolsPage.py:1259
 msgid "Add a new operation/object"
 msgstr "新しい 操作/オブジェクト を追加"
 
-#: bCNC/ToolsPage.py:1140
+#: bCNC/ToolsPage.py:1276
 msgid "Clone selected operation/object"
 msgstr "選択された 操作/オブジェクト を複製"
 
-#: bCNC/ToolsPage.py:1157
+#: bCNC/ToolsPage.py:1293
 msgid "Delete selected operation/object"
 msgstr "選択された 操作/オブジェクト を削除"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:1171 bCNC/ToolsPage.py:1550
+#: bCNC/ToolsPage.py:1307 bCNC/ToolsPage.py:1717
 msgid "CAM"
 msgstr "CAM"
 
-#: bCNC/ToolsPage.py:1257 bCNC/ToolsPage.py:1283
+#: bCNC/ToolsPage.py:1333
+msgid "REPLACE"
+msgstr "置換"
+
+#: bCNC/ToolsPage.py:1344
+msgid ""
+"Delete the original blocks after a CAM operation instead of disabling them. "
+"Islands and tabs are always kept."
+msgstr ""
+"CAM 操作の後、元のブロックを無効にする代わりに削除します。島とタブは常に残り"
+"ます。"
+
+#: bCNC/ToolsPage.py:1424 bCNC/ToolsPage.py:1450
 msgid "Config"
 msgstr "設定"
 
-#: bCNC/ToolsPage.py:1272
+#: bCNC/ToolsPage.py:1439
 msgid "Change program language restart is required"
 msgstr "言語を変更 再起動が必要です"
 
-#: bCNC/ToolsPage.py:1291
+#: bCNC/ToolsPage.py:1458
 msgid "Machine configuration for bCNC"
 msgstr "bCNC用の装置設定"
 
-#: bCNC/ToolsPage.py:1299
+#: bCNC/ToolsPage.py:1466
 msgid "Shortcuts"
 msgstr "ショートカット"
 
-#: bCNC/ToolsPage.py:1307
+#: bCNC/ToolsPage.py:1474
 msgid "Shortcuts configuration"
 msgstr "ショートカット設定"
 
-#: bCNC/ToolsPage.py:1316
+#: bCNC/ToolsPage.py:1483
 msgid "Controller"
 msgstr "コントローラー"
 
-#: bCNC/ToolsPage.py:1324
+#: bCNC/ToolsPage.py:1491
 msgid "Controller (GRBL) configuration"
 msgstr "コントローラー (GRBL) 設定"
 
-#: bCNC/ToolsPage.py:1340
+#: bCNC/ToolsPage.py:1507
 msgid "Camera Configuration"
 msgstr "カメラ設定"
 
-#: bCNC/ToolsPage.py:1359
+#: bCNC/ToolsPage.py:1526
 msgid "Language change"
 msgstr "言語を変更"
 
-#: bCNC/ToolsPage.py:1360
+#: bCNC/ToolsPage.py:1527
 msgid "Please restart the program."
 msgstr "ソフトを再起動してください"
 
-#: bCNC/ToolsPage.py:1369
+#: bCNC/ToolsPage.py:1536
 msgid "User File"
 msgstr "ユーザーファイル"
 
-#: bCNC/ToolsPage.py:1375
+#: bCNC/ToolsPage.py:1542
 msgid "Events"
 msgstr "イベント"
 
-#: bCNC/ToolsPage.py:1382
+#: bCNC/ToolsPage.py:1549
 #, fuzzy
 msgid "Canvas colors"
 msgstr "色"
 
-#: bCNC/ToolsPage.py:1389
+#: bCNC/ToolsPage.py:1556
 msgid "Fonts"
 msgstr "フォント"
 
-#: bCNC/ToolsPage.py:1415
+#: bCNC/ToolsPage.py:1582
 msgid "Execute"
 msgstr "実行"
 
-#: bCNC/ToolsPage.py:1429
+#: bCNC/ToolsPage.py:1596
 msgid "Value"
 msgstr "値"
 
-#: bCNC/ToolsPage.py:1549
+#: bCNC/ToolsPage.py:1716
 msgid "GCode manipulation tools and user plugins"
 msgstr "Gコードの操作ツール ユーザープラグイン"
 
@@ -3793,12 +3841,12 @@ msgstr ""
 msgid "Upgrade failed"
 msgstr "アップグレードに失敗しました"
 
-#: bCNC/Utils.py:524
+#: bCNC/Utils.py:555
 msgid "Error Reporting"
 msgstr "エラー報告"
 
 # machine translation, needs review
-#: bCNC/Utils.py:532
+#: bCNC/Utils.py:563
 msgid ""
 "Review the report below. It will open a pre-filled GitHub issue in your web "
 "browser."
@@ -3807,12 +3855,12 @@ msgstr ""
 "す。"
 
 # machine translation, needs review
-#: bCNC/Utils.py:552
+#: bCNC/Utils.py:583
 msgid "Show this dialog on exit after errors"
 msgstr "エラー後の終了時にこのダイアログを表示"
 
 # machine translation, needs review
-#: bCNC/Utils.py:557
+#: bCNC/Utils.py:588
 msgid "Report on GitHub"
 msgstr "GitHubで報告"
 
@@ -3835,6 +3883,15 @@ msgstr "ホールド中... 再開 (一時停止) を押して継続"
 
 #: bCNC/controllers/_GenericGRBL.py:15
 msgid ""
+"grblHAL waits for a manual tool change (M6). Change the tool, jog, touch off "
+"(e.g. $TPW) and click on Start or resume (pause) to continue the program"
+msgstr ""
+"grblHAL は手動工具交換 (M6) を待っています。工具を交換し、ジョグし、工具長を"
+"測定し (例: $TPW)、開始または再開 (一時停止) をクリックしてプログラムを続行し"
+"てください"
+
+#: bCNC/controllers/_GenericGRBL.py:20
+msgid ""
 "Alarm is an emergency state. Something has gone terribly wrong when these "
 "occur. Typically, they are caused by limit error when the machine has moved "
 "or wants to move outside the machine space and crash into something. They "
@@ -3855,7 +3912,7 @@ msgstr ""
 "認識 することができ, 問題点を修正したり, 原因を特定することができます."
 
 # machine translation, needs review
-#: bCNC/controllers/_GenericGRBL.py:18
+#: bCNC/controllers/_GenericGRBL.py:23
 msgid ""
 "Grbl is in g-code check mode. If you send g-code to it, it will only check "
 "it without actually doing any motion. You can exit this by $C command (Or "
@@ -3865,12 +3922,12 @@ msgstr ""
 "す。$Cコマンド (またはターミナルタブの対応ボタン) で終了できます"
 
 # machine translation, needs review
-#: bCNC/controllers/_GenericGRBL.py:20
+#: bCNC/controllers/_GenericGRBL.py:25
 msgid "Grbl executes jogging motion"
 msgstr "Grblはジョグ動作を実行中"
 
 # machine translation, needs review
-#: bCNC/controllers/_GenericGRBL.py:22
+#: bCNC/controllers/_GenericGRBL.py:27
 msgid ""
 "Grbl is in sleep mode. Motors are disabled, so you can move them manually. "
 "That also means that your machine might have lost the position (or "
@@ -3882,7 +3939,7 @@ msgstr ""
 "セット+ロック解除 (または停止) でGrblを復帰させます。"
 
 # machine translation, needs review
-#: bCNC/controllers/_GenericGRBL.py:25
+#: bCNC/controllers/_GenericGRBL.py:30
 msgid ""
 "Grbl is in queue state. This also means you have relatively old GRBL "
 "version, there are even 0.9 versions newer than this."
@@ -3890,17 +3947,17 @@ msgstr ""
 "Grblはキュー状態です。比較的古いGRBLバージョンを使用しています。これより新し"
 "い0.9版もあります。"
 
-#: bCNC/controllers/_GenericGRBL.py:28
+#: bCNC/controllers/_GenericGRBL.py:33
 msgid "Grbl is not connected. Please specify the correct port and click Open."
 msgstr ""
 "Grblが接続されていません. 正しいポートを確認して, \"オープン\" をクリックして"
 "ください."
 
-#: bCNC/controllers/_GenericGRBL.py:30
+#: bCNC/controllers/_GenericGRBL.py:35
 msgid "Connection is established with Grbl"
 msgstr "Grblとの接続に成功しました"
 
-#: bCNC/controllers/_GenericGRBL.py:32
+#: bCNC/controllers/_GenericGRBL.py:37
 msgid ""
 "All is good! Everything in the last line was understood by Grbl and was "
 "successfully processed and executed."
@@ -3908,39 +3965,39 @@ msgstr ""
 "すばらしい!! Grblは, 最終行のすべてを理解しました. また, 確実に処理され, 実行"
 "されました."
 
-#: bCNC/controllers/_GenericGRBL.py:34
+#: bCNC/controllers/_GenericGRBL.py:39
 msgid "G-code words consist of a letter and a value. Letter was not found."
 msgstr ""
 "Gコードは, アルファベットと数字からなるものですが, アルファベットがありませ"
 "ん."
 
-#: bCNC/controllers/_GenericGRBL.py:35
+#: bCNC/controllers/_GenericGRBL.py:40
 msgid "Numeric value format is not valid or missing an expected value."
 msgstr "数値のフォーマットが正しくないか, 想定される数値がありません."
 
-#: bCNC/controllers/_GenericGRBL.py:36
+#: bCNC/controllers/_GenericGRBL.py:41
 msgid "Grbl '$' system command was not recognized or supported."
 msgstr ""
 "Grblの システムコマンド '$' が, 認識されていないか, サポートされていません."
 
-#: bCNC/controllers/_GenericGRBL.py:37
+#: bCNC/controllers/_GenericGRBL.py:42
 msgid "Negative value received for an expected positive value."
 msgstr "正の数であるべきところに, 負の数が入っています."
 
-#: bCNC/controllers/_GenericGRBL.py:38
+#: bCNC/controllers/_GenericGRBL.py:43
 msgid "Homing cycle is not enabled via settings."
 msgstr "初期位置補正の設定が有効化されていません."
 
-#: bCNC/controllers/_GenericGRBL.py:39
+#: bCNC/controllers/_GenericGRBL.py:44
 msgid "Minimum step pulse time must be greater than 3usec"
 msgstr "ステップパルスは3usecより長い必要があります."
 
-#: bCNC/controllers/_GenericGRBL.py:40
+#: bCNC/controllers/_GenericGRBL.py:45
 msgid "EEPROM read failed. Reset and restored to default values."
 msgstr ""
 "EEPROMの読み込みに失敗たので, リセットされ, デフォルトの値が復元されました."
 
-#: bCNC/controllers/_GenericGRBL.py:42
+#: bCNC/controllers/_GenericGRBL.py:47
 msgid ""
 "Grbl '$' command cannot be used unless Grbl is IDLE. Ensures smooth "
 "operation during a job."
@@ -3948,21 +4005,21 @@ msgstr ""
 "Grblが待機状態でないときは, Grbl '$' コマンドは使えません. 稼働中のスムースな"
 "制御を確実にするためです."
 
-#: bCNC/controllers/_GenericGRBL.py:44
+#: bCNC/controllers/_GenericGRBL.py:49
 msgid "G-code locked out during alarm or jog state"
 msgstr "警報状態や手動操作している間(jog state)は, Gコードはロックされます."
 
-#: bCNC/controllers/_GenericGRBL.py:45
+#: bCNC/controllers/_GenericGRBL.py:50
 msgid "Soft limits cannot be enabled without homing also enabled."
 msgstr ""
 "ソフトリミットを利用するには, 初期位置補正が有効化されている必要があります."
 
-#: bCNC/controllers/_GenericGRBL.py:47
+#: bCNC/controllers/_GenericGRBL.py:52
 msgid "Max characters per line exceeded. Line was not processed and executed."
 msgstr ""
 "一行あたりの文字数制限を超えています. この行は処理されず, 実行されません."
 
-#: bCNC/controllers/_GenericGRBL.py:50
+#: bCNC/controllers/_GenericGRBL.py:55
 msgid ""
 "(Compile Option) Grbl '$' setting value exceeds the maximum step rate "
 "supported."
@@ -3970,11 +4027,11 @@ msgstr ""
 "(コンパイル オプション) Grbl '$' の設定値は, サポートされたステップ速度を超え"
 "ています."
 
-#: bCNC/controllers/_GenericGRBL.py:52
+#: bCNC/controllers/_GenericGRBL.py:57
 msgid "Safety door detected as opened and door state initiated."
 msgstr "安全扉が開かれたことを検出したため, 保護モードに入ります."
 
-#: bCNC/controllers/_GenericGRBL.py:54
+#: bCNC/controllers/_GenericGRBL.py:59
 msgid ""
 "(Grbl-Mega Only) Build info or startup line exceeded EEPROM line length "
 "limit."
@@ -3982,49 +4039,49 @@ msgstr ""
 "(Grbl-Mega Only) ビルド情報やスタートアップラインが, EEPROMの容量制限を超えて"
 "います."
 
-#: bCNC/controllers/_GenericGRBL.py:56
+#: bCNC/controllers/_GenericGRBL.py:61
 msgid "Jog target exceeds machine travel. Command ignored."
 msgstr "手動操作は, 装置の可動範囲を超えたため, コマンドは無視されました."
 
-#: bCNC/controllers/_GenericGRBL.py:57
+#: bCNC/controllers/_GenericGRBL.py:62
 msgid "Jog command with no '=' or contains prohibited g-code."
 msgstr "'=' のない手動操作コマンドであるか, 禁止されたGコードです"
 
 # machine translation, needs review
-#: bCNC/controllers/_GenericGRBL.py:58
+#: bCNC/controllers/_GenericGRBL.py:63
 msgid "Laser mode requires PWM output."
 msgstr "レーザーモードにはPWM出力が必要です。"
 
-#: bCNC/controllers/_GenericGRBL.py:59
+#: bCNC/controllers/_GenericGRBL.py:64
 msgid "Unsupported or invalid g-code command found in block."
 msgstr ""
 "ブロック内で,サポートされていないか, 無効なGコード コマンドが見つかりました."
 
-#: bCNC/controllers/_GenericGRBL.py:60
+#: bCNC/controllers/_GenericGRBL.py:65
 msgid "More than one g-code command from same modal group found in block."
 msgstr "一つの文法ブロックの中に, 2つ以上のGコードがあります."
 
-#: bCNC/controllers/_GenericGRBL.py:61
+#: bCNC/controllers/_GenericGRBL.py:66
 msgid "Feed rate has not yet been set or is undefined."
 msgstr "送る(移動)速度が定義されていません."
 
-#: bCNC/controllers/_GenericGRBL.py:62
+#: bCNC/controllers/_GenericGRBL.py:67
 msgid "G-code command in block requires an integer value."
 msgstr "ブロック内のGコードは十分な値が必要です."
 
 # machine translation, needs review
-#: bCNC/controllers/_GenericGRBL.py:64
+#: bCNC/controllers/_GenericGRBL.py:69
 msgid ""
 "Two G-code commands that both require the use of the XYZ axis words were "
 "detected in the block."
 msgstr ""
 "XYZ軸ワードを必要とするGコードコマンドがブロック内に2つ検出されました。"
 
-#: bCNC/controllers/_GenericGRBL.py:66
+#: bCNC/controllers/_GenericGRBL.py:71
 msgid "A G-code word was repeated in the block."
 msgstr "ブロック内で, Gコードの命令が繰り返されています."
 
-#: bCNC/controllers/_GenericGRBL.py:68
+#: bCNC/controllers/_GenericGRBL.py:73
 msgid ""
 "A G-code command implicitly or explicitly requires XYZ axis words in the "
 "block, but none were detected."
@@ -4032,19 +4089,19 @@ msgstr ""
 "Gコードのコマンドは, 陰に陽に, ブロック内でXYZ軸の命令を必要としますが, 見つ"
 "かりませんでした."
 
-#: bCNC/controllers/_GenericGRBL.py:71
+#: bCNC/controllers/_GenericGRBL.py:76
 msgid "N line number value is not within the valid range of 1 - 9,999,999."
 msgstr "N lineの値が有効な範囲1 - 9,999,999に収まっていません."
 
 # machine translation, needs review
-#: bCNC/controllers/_GenericGRBL.py:74
+#: bCNC/controllers/_GenericGRBL.py:79
 msgid ""
 "A G-code command was sent, but is missing some required P or L value words "
 "in the line."
 msgstr ""
 "Gコードコマンドが送信されましたが、必要なPまたはL値ワードが行にありません。"
 
-#: bCNC/controllers/_GenericGRBL.py:77
+#: bCNC/controllers/_GenericGRBL.py:82
 msgid ""
 "Grbl supports six work coordinate systems G54-G59. G59.1, G59.2, and G59.3 "
 "are not supported."
@@ -4053,7 +4110,7 @@ msgstr ""
 "には対応していません."
 
 # machine translation, needs review
-#: bCNC/controllers/_GenericGRBL.py:80
+#: bCNC/controllers/_GenericGRBL.py:85
 msgid ""
 "The G53 G-code command requires either a G0 seek or G1 feed motion mode to "
 "be active. A different motion was active."
@@ -4062,7 +4119,7 @@ msgstr ""
 "別のモードが有効でした。"
 
 # machine translation, needs review
-#: bCNC/controllers/_GenericGRBL.py:83
+#: bCNC/controllers/_GenericGRBL.py:88
 msgid ""
 "There are unused axis words in the block and G80 motion mode cancel is "
 "active."
@@ -4070,7 +4127,7 @@ msgstr ""
 "ブロック内に未使用の軸ワードがあり、G80モーションキャンセルが有効です。"
 
 # machine translation, needs review
-#: bCNC/controllers/_GenericGRBL.py:86
+#: bCNC/controllers/_GenericGRBL.py:91
 msgid ""
 "A G2 or G3 arc was commanded but there are no XYZ axis words in the selected "
 "plane to trace the arc."
@@ -4079,7 +4136,7 @@ msgstr ""
 "ん。"
 
 # machine translation, needs review
-#: bCNC/controllers/_GenericGRBL.py:89
+#: bCNC/controllers/_GenericGRBL.py:94
 msgid ""
 "The motion command has an invalid target. G2, G3, and G38.2 generates this "
 "error, if the arc is impossible to generate or if the probe target is the "
@@ -4089,7 +4146,7 @@ msgstr ""
 "置の場合、G2、G3、G38.2がこのエラーを出します。"
 
 # machine translation, needs review
-#: bCNC/controllers/_GenericGRBL.py:92
+#: bCNC/controllers/_GenericGRBL.py:97
 msgid ""
 "A G2 or G3 arc, traced with the radius definition, had a mathematical error "
 "when computing the arc geometry. Try either breaking up the arc into semi-"
@@ -4099,7 +4156,7 @@ msgstr ""
 "を半円または四分円に分割するか、中心オフセット指定で再定義してください。"
 
 # machine translation, needs review
-#: bCNC/controllers/_GenericGRBL.py:95
+#: bCNC/controllers/_GenericGRBL.py:100
 msgid ""
 "A G2 or G3 arc, traced with the offset definition, is missing the IJK offset "
 "word in the selected plane to trace the arc."
@@ -4107,14 +4164,14 @@ msgstr ""
 "オフセット指定のG2またはG3円弧で、選択平面のIJKオフセットワードがありません。"
 
 # machine translation, needs review
-#: bCNC/controllers/_GenericGRBL.py:98
+#: bCNC/controllers/_GenericGRBL.py:103
 msgid ""
 "There are unused, leftover G-code words that aren't used by any command in "
 "the block."
 msgstr "ブロック内にどのコマンドにも使われない余分なGコードワードがあります。"
 
 # machine translation, needs review
-#: bCNC/controllers/_GenericGRBL.py:101
+#: bCNC/controllers/_GenericGRBL.py:106
 msgid ""
 "The G43.1 dynamic tool length offset command cannot apply an offset to an "
 "axis other than its configured axis. The Grbl default axis is the Z-axis."
@@ -4123,7 +4180,7 @@ msgstr ""
 "Grblの既定軸はZ軸です。"
 
 # machine translation, needs review
-#: bCNC/controllers/_GenericGRBL.py:104
+#: bCNC/controllers/_GenericGRBL.py:109
 msgid ""
 "Tool number greater than max supported value or undefined tool selected. "
 "(grblHAL)"
@@ -4131,99 +4188,99 @@ msgstr ""
 "工具番号が最大値を超えているか、未定義の工具が選択されました。(grblHAL)"
 
 # machine translation, needs review
-#: bCNC/controllers/_GenericGRBL.py:106
+#: bCNC/controllers/_GenericGRBL.py:111
 msgid "Value out of range. (grblHAL)"
 msgstr "値が範囲外です。(grblHAL)"
 
 # machine translation, needs review
-#: bCNC/controllers/_GenericGRBL.py:107
+#: bCNC/controllers/_GenericGRBL.py:112
 msgid "G-code command not allowed when tool change is pending. (grblHAL)"
 msgstr "工具交換待ちの間はGコードコマンドを実行できません。(grblHAL)"
 
 # machine translation, needs review
-#: bCNC/controllers/_GenericGRBL.py:109
+#: bCNC/controllers/_GenericGRBL.py:114
 msgid ""
 "Spindle not running when motion commanded in CSS or spindle sync mode. "
 "(grblHAL)"
 msgstr "CSSまたは主軸同期モードで移動指令時に主軸が回転していません。(grblHAL)"
 
 # machine translation, needs review
-#: bCNC/controllers/_GenericGRBL.py:111
+#: bCNC/controllers/_GenericGRBL.py:116
 msgid "Plane must be ZX for threading. (grblHAL)"
 msgstr "ねじ切りには平面がZXである必要があります。(grblHAL)"
 
 # machine translation, needs review
-#: bCNC/controllers/_GenericGRBL.py:112
+#: bCNC/controllers/_GenericGRBL.py:117
 msgid "Max. feed rate exceeded. (grblHAL)"
 msgstr "最大送り速度を超えました。(grblHAL)"
 
 # machine translation, needs review
-#: bCNC/controllers/_GenericGRBL.py:113
+#: bCNC/controllers/_GenericGRBL.py:118
 msgid "RPM out of range. (grblHAL)"
 msgstr "回転数が範囲外です。(grblHAL)"
 
 # machine translation, needs review
-#: bCNC/controllers/_GenericGRBL.py:114
+#: bCNC/controllers/_GenericGRBL.py:119
 msgid "Only homing is allowed when a limit switch is engaged. (grblHAL)"
 msgstr "リミットスイッチ作動中は原点復帰のみ可能です。(grblHAL)"
 
 # machine translation, needs review
-#: bCNC/controllers/_GenericGRBL.py:115
+#: bCNC/controllers/_GenericGRBL.py:120
 msgid "Home machine to continue. (grblHAL)"
 msgstr "続行するには原点復帰してください。(grblHAL)"
 
 # machine translation, needs review
-#: bCNC/controllers/_GenericGRBL.py:116
+#: bCNC/controllers/_GenericGRBL.py:121
 msgid "ATC: current tool is not set. Set current tool with M61. (grblHAL)"
 msgstr "ATC: 現在の工具が未設定です。M61で設定してください。(grblHAL)"
 
 # machine translation, needs review
-#: bCNC/controllers/_GenericGRBL.py:117
+#: bCNC/controllers/_GenericGRBL.py:122
 msgid "Value word conflict. (grblHAL)"
 msgstr "値ワードの競合。(grblHAL)"
 
 # machine translation, needs review
-#: bCNC/controllers/_GenericGRBL.py:118
+#: bCNC/controllers/_GenericGRBL.py:123
 msgid "Emergency stop active. (grblHAL)"
 msgstr "非常停止が有効です。(grblHAL)"
 
 # machine translation, needs review
-#: bCNC/controllers/_GenericGRBL.py:119
+#: bCNC/controllers/_GenericGRBL.py:124
 msgid "(grblHAL internal)"
 msgstr "(grblHAL内部)"
 
 # machine translation, needs review
-#: bCNC/controllers/_GenericGRBL.py:120
+#: bCNC/controllers/_GenericGRBL.py:125
 msgid "SD Card mount failed. (grblHAL bdring)"
 msgstr "SDカードのマウントに失敗。(grblHAL bdring)"
 
 # machine translation, needs review
-#: bCNC/controllers/_GenericGRBL.py:121
+#: bCNC/controllers/_GenericGRBL.py:126
 msgid "SD Card file open/read failed. (grblHAL bdring)"
 msgstr "SDカードのファイルを開く/読込に失敗。(grblHAL bdring)"
 
 # machine translation, needs review
-#: bCNC/controllers/_GenericGRBL.py:122
+#: bCNC/controllers/_GenericGRBL.py:127
 msgid "SD Card directory listing failed. (grblHAL bdring)"
 msgstr "SDカードのディレクトリ一覧取得に失敗。(grblHAL bdring)"
 
 # machine translation, needs review
-#: bCNC/controllers/_GenericGRBL.py:123
+#: bCNC/controllers/_GenericGRBL.py:128
 msgid "SD Card directory not found. (grblHAL bdring)"
 msgstr "SDカードのディレクトリが見つかりません。(grblHAL bdring)"
 
 # machine translation, needs review
-#: bCNC/controllers/_GenericGRBL.py:124
+#: bCNC/controllers/_GenericGRBL.py:129
 msgid "SD Card file empty. (grblHAL bdring)"
 msgstr "SDカードのファイルが空です。(grblHAL bdring)"
 
 # machine translation, needs review
-#: bCNC/controllers/_GenericGRBL.py:125
+#: bCNC/controllers/_GenericGRBL.py:130
 msgid "Bluetooth initialisation failed. (grblHAL bdring)"
 msgstr "Bluetoothの初期化に失敗。(grblHAL bdring)"
 
 # machine translation, needs review
-#: bCNC/controllers/_GenericGRBL.py:127
+#: bCNC/controllers/_GenericGRBL.py:132
 msgid ""
 "Hard limit triggered. Machine position is likely lost due to sudden and "
 "immediate halt. Re-homing is highly recommended."
@@ -4232,7 +4289,7 @@ msgstr ""
 "す。再度の原点復帰を強く推奨します。"
 
 # machine translation, needs review
-#: bCNC/controllers/_GenericGRBL.py:130
+#: bCNC/controllers/_GenericGRBL.py:135
 msgid ""
 "G-code motion target exceeds machine travel. Machine position safely "
 "retained. Alarm may be unlocked."
@@ -4241,7 +4298,7 @@ msgstr ""
 "アラームは解除可能です。"
 
 # machine translation, needs review
-#: bCNC/controllers/_GenericGRBL.py:133
+#: bCNC/controllers/_GenericGRBL.py:138
 msgid ""
 "Reset while in motion. Grbl cannot guarantee position. Lost steps are "
 "likely. Re-homing is highly recommended."
@@ -4250,7 +4307,7 @@ msgstr ""
 "す。再度の原点復帰を強く推奨します。"
 
 # machine translation, needs review
-#: bCNC/controllers/_GenericGRBL.py:136
+#: bCNC/controllers/_GenericGRBL.py:141
 msgid ""
 "Probe fail. The probe is not in the expected initial state before starting "
 "probe cycle, where G38.2 and G38.3 is not triggered and G38.4 and G38.5 is "
@@ -4260,7 +4317,7 @@ msgstr ""
 "G38.3は未作動、G38.4とG38.5は作動である必要があります)。"
 
 # machine translation, needs review
-#: bCNC/controllers/_GenericGRBL.py:139
+#: bCNC/controllers/_GenericGRBL.py:144
 msgid ""
 "Probe fail. Probe did not contact the workpiece within the programmed travel "
 "for G38.2 and G38.4."
@@ -4269,17 +4326,17 @@ msgstr ""
 "せんでした。"
 
 # machine translation, needs review
-#: bCNC/controllers/_GenericGRBL.py:141
+#: bCNC/controllers/_GenericGRBL.py:146
 msgid "Homing fail. Reset during active homing cycle."
 msgstr "原点復帰失敗。原点復帰サイクル中にリセットされました。"
 
 # machine translation, needs review
-#: bCNC/controllers/_GenericGRBL.py:142
+#: bCNC/controllers/_GenericGRBL.py:147
 msgid "Homing fail. Safety door was opened during active homing cycle."
 msgstr "原点復帰失敗。原点復帰サイクル中に安全扉が開きました。"
 
 # machine translation, needs review
-#: bCNC/controllers/_GenericGRBL.py:144
+#: bCNC/controllers/_GenericGRBL.py:149
 msgid ""
 "Homing fail. Cycle failed to clear limit switch when pulling off. Try "
 "increasing pull-off setting or check wiring."
@@ -4288,7 +4345,7 @@ msgstr ""
 "か配線を確認してください。"
 
 # machine translation, needs review
-#: bCNC/controllers/_GenericGRBL.py:147
+#: bCNC/controllers/_GenericGRBL.py:152
 msgid ""
 "Homing fail. Could not find limit switch within search distance. Defined as "
 "1.5 * max_travel on search and 5 * pulloff on locate phases."
@@ -4297,33 +4354,33 @@ msgstr ""
 "max_travel、位置決め時は5 * pulloffです。"
 
 # machine translation, needs review
-#: bCNC/controllers/_GenericGRBL.py:149
+#: bCNC/controllers/_GenericGRBL.py:154
 msgid "EStop asserted. Clear and reset (grblHAL)"
 msgstr "非常停止作動。解除してリセットしてください (grblHAL)"
 
 # machine translation, needs review
-#: bCNC/controllers/_GenericGRBL.py:151
+#: bCNC/controllers/_GenericGRBL.py:156
 msgid "Homing required. Execute homing command ($H) to continue. (grblHAL)"
 msgstr ""
 "原点復帰が必要です。原点復帰コマンド ($H) を実行してください。(grblHAL)"
 
 # machine translation, needs review
-#: bCNC/controllers/_GenericGRBL.py:153
+#: bCNC/controllers/_GenericGRBL.py:158
 msgid "Limit switch engaged. Clear before continuing. (grblHAL)"
 msgstr "リミットスイッチ作動中。解除してから続行してください。(grblHAL)"
 
 # machine translation, needs review
-#: bCNC/controllers/_GenericGRBL.py:154
+#: bCNC/controllers/_GenericGRBL.py:159
 msgid "Probe protection triggered. Clear before continuing. (grblHAL)"
 msgstr "プローブ保護が作動。解除してから続行してください。(grblHAL)"
 
 # machine translation, needs review
-#: bCNC/controllers/_GenericGRBL.py:155
+#: bCNC/controllers/_GenericGRBL.py:160
 msgid "Spindle at speed timeout. Clear before continuing. (grblHAL)"
 msgstr "主軸の回転到達タイムアウト。解除してから続行してください。(grblHAL)"
 
 # machine translation, needs review
-#: bCNC/controllers/_GenericGRBL.py:157
+#: bCNC/controllers/_GenericGRBL.py:162
 msgid ""
 "Homing fail. Could not find second limit switch for auto squared axis within "
 "search distances. Try increasing max travel, decreasing pull-off distance, "
@@ -4334,27 +4391,27 @@ msgstr ""
 "(grblHAL)"
 
 # machine translation, needs review
-#: bCNC/controllers/_GenericGRBL.py:159
+#: bCNC/controllers/_GenericGRBL.py:164
 msgid "Hold complete. Ready to resume."
 msgstr "ホールド完了。再開可能です。"
 
 # machine translation, needs review
-#: bCNC/controllers/_GenericGRBL.py:160
+#: bCNC/controllers/_GenericGRBL.py:165
 msgid "Hold in-progress. Reset will throw an alarm."
 msgstr "ホールド処理中。リセットするとアラームになります。"
 
 # machine translation, needs review
-#: bCNC/controllers/_GenericGRBL.py:161
+#: bCNC/controllers/_GenericGRBL.py:166
 msgid "Door closed. Ready to resume."
 msgstr "扉が閉じました。再開可能です。"
 
 # machine translation, needs review
-#: bCNC/controllers/_GenericGRBL.py:162
+#: bCNC/controllers/_GenericGRBL.py:167
 msgid "Machine stopped. Door still ajar. Can't resume until closed."
 msgstr "機械停止。扉が開いたままです。閉じるまで再開できません。"
 
 # machine translation, needs review
-#: bCNC/controllers/_GenericGRBL.py:164
+#: bCNC/controllers/_GenericGRBL.py:169
 msgid ""
 "Door opened. Hold (or parking retract) in-progress. Reset will throw an "
 "alarm."
@@ -4363,13 +4420,44 @@ msgstr ""
 "ムになります。"
 
 # machine translation, needs review
-#: bCNC/controllers/_GenericGRBL.py:167
+#: bCNC/controllers/_GenericGRBL.py:172
 msgid ""
 "Door closed and resuming. Restoring from park, if applicable. Reset will "
 "throw an alarm."
 msgstr ""
 "扉が閉じ、再開中。必要に応じてパーキングから復帰中。リセットするとアラームに"
 "なります。"
+
+# machine translation, needs review
+#: bCNC/fileformats/gcode.py:8
+msgid "G-Code"
+msgstr "Gコード"
+
+# machine translation, needs review
+#: bCNC/fileformats/gcode.py:24
+msgid "G-Code clean"
+msgstr "Gコード整理"
+
+#: bCNC/fileformats/gerber.py:91
+msgid "Gerber import needs the shapely python module (pip install shapely)"
+msgstr ""
+"Gerber のインポートには python モジュール shapely が必要です (pip install "
+"shapely)"
+
+# machine translation, needs review
+#: bCNC/fileformats/__init__.py:65
+msgid "All accepted"
+msgstr "すべて承認"
+
+#: bCNC/fileformats/probe.py:36
+msgid ""
+"Importing of 3D mesh files in .STL and .PLY format is supported by SliceMesh "
+"plugin.\n"
+"You can find it in CAM->SliceMesh."
+msgstr ""
+".STLおよび.PLY形式の3Dメッシュのインポートは、メッシュスライスプラグインで行"
+"えます。\n"
+"CAM->メッシュスライスにあります。"
 
 # machine translation, needs review
 #: bCNC/lib/bFileDialog.py:274
@@ -4470,6 +4558,103 @@ msgstr "既存のファイル {} を上書きしますか?"
 msgid "Choose Directory"
 msgstr "ディレクトリを選択"
 
+#: bCNC/plugins/adaptive.py:27 bCNC/plugins/adaptive.py:642
+#: bCNC/plugins/adaptive.py:651 bCNC/plugins/adaptive.py:669
+msgid "Adaptive"
+msgstr "アダプティブ"
+
+#: bCNC/plugins/adaptive.py:46 bCNC/plugins/camProfile.py:64
+#: bCNC/plugins/endmilloffset.py:45 bCNC/plugins/pocket.py:27
+#: bCNC/plugins/trochoidPath.py:75
+#, python-brace-format
+msgid "Path: '{}' is OPEN"
+msgstr "パス'{}'が閉じていません"
+
+#: bCNC/plugins/adaptive.py:77 bCNC/plugins/adaptive.py:675
+msgid "Adaptive clearing"
+msgstr "アダプティブ荒取り"
+
+#: bCNC/plugins/adaptive.py:86
+#, python-brace-format
+msgid "Block '{}': the tool doesn't fit"
+msgstr "ブロック '{}': 工具が入りません"
+
+#: bCNC/plugins/adaptive.py:578
+msgid "Adaptive pocket clearing with a smooth morphed spiral"
+msgstr "滑らかに変形するスパイラルによるアダプティブポケット荒取り"
+
+#: bCNC/plugins/adaptive.py:592
+msgid "Stepover (% of diameter)"
+msgstr "ステップオーバー (直径の %)"
+
+#: bCNC/plugins/adaptive.py:593
+msgid ""
+"Largest distance between the revolutions of the spiral in % of the tool "
+"diameter (in most places they are closer). For aluminum on a light machine "
+"about 5-15 %."
+msgstr ""
+"スパイラルの周回間の最大距離 (工具直径の %、ほとんどの場所ではより近い)。軽量"
+"機でアルミニウムなら約 5-15 %。"
+
+# machine translation, needs review
+#: bCNC/plugins/adaptive.py:601 bCNC/plugins/endmilloffset.py:510
+msgid "Climb milling"
+msgstr "ダウンカット"
+
+#: bCNC/plugins/adaptive.py:602
+msgid ""
+"Climb milling (material on the right of the tool with M3), otherwise "
+"conventional."
+msgstr "ダウンカット (M3 で材料が工具の右側)、それ以外は上向き削り。"
+
+#: bCNC/plugins/adaptive.py:609
+msgid "Finishing pass"
+msgstr "仕上げパス"
+
+#: bCNC/plugins/adaptive.py:610
+msgid ""
+"Cut the walls at the end. Without it a little material is left on the walls."
+msgstr "最後に壁を削ります。無しでは壁に少し材料が残ります。"
+
+# machine translation, needs review
+#: bCNC/plugins/adaptive.py:617 bCNC/plugins/endmilloffset.py:533
+msgid "Island behaviour"
+msgstr "島の扱い"
+
+# machine translation, needs review
+#: bCNC/plugins/adaptive.py:618 bCNC/plugins/endmilloffset.py:535
+msgid ""
+"Tabs are always ignored. You can select if all islands are active, none, or "
+"only selected"
+msgstr "タブは常に無視されます。島をすべて有効、なし、選択のみから選べます"
+
+# machine translation, needs review
+#: bCNC/plugins/adaptive.py:625 bCNC/plugins/endmilloffset.py:542
+msgid "Link segments"
+msgstr "セグメントを連結"
+
+#: bCNC/plugins/adaptive.py:626
+msgid ""
+"Move between the spirals through the cleared area instead of retracting, "
+"where possible"
+msgstr "可能な場合、退避せずに削り終えた領域を通ってスパイラル間を移動します"
+
+#: bCNC/plugins/adaptive.py:643
+msgid "The Adaptive plugin needs numpy, shapely and opencv"
+msgstr "アダプティブプラグインには numpy、shapely、opencv が必要です"
+
+#: bCNC/plugins/adaptive.py:652
+msgid "The end mill has no diameter"
+msgstr "エンドミルに直径がありません"
+
+# machine translation, needs review
+#: bCNC/plugins/adaptive.py:669 bCNC/plugins/camProfile.py:226
+#: bCNC/plugins/endmilloffset.py:593 bCNC/plugins/pocket.py:99
+#: bCNC/plugins/trochoidPath.py:190
+#, python-brace-format
+msgid "WARNING: {}"
+msgstr "警告: {}"
+
 # machine translation, needs review
 #: bCNC/plugins/arcfit.py:10
 msgid "ArcFit"
@@ -4511,7 +4696,7 @@ msgid "minimal number of segments to create arc"
 msgstr "円弧を作成する最小セグメント数"
 
 # machine translation, needs review
-#: bCNC/plugins/arcfit.py:93
+#: bCNC/plugins/arcfit.py:91
 msgid "Generated: Arc fit"
 msgstr "生成済み: 円弧近似"
 
@@ -4576,13 +4761,13 @@ msgstr "組みつぎ Ny"
 msgid "Fingers Nz"
 msgstr "組みつぎ Nz"
 
-#: bCNC/plugins/box.py:384
+#: bCNC/plugins/box.py:384 bCNC/plugins/camProfile.py:213
 msgid "Profile"
 msgstr "プロファイル"
 
 # machine translation, needs review
-#: bCNC/plugins/box.py:385 bCNC/plugins/camProfile.py:131
-#: bCNC/plugins/trochoidal_3D.py:76 bCNC/plugins/trochoidPath.py:243
+#: bCNC/plugins/box.py:385 bCNC/plugins/camProfile.py:120
+#: bCNC/plugins/trochoidal_3D.py:76 bCNC/plugins/trochoidPath.py:236
 msgid "Overcut"
 msgstr "オーバカット"
 
@@ -4603,73 +4788,60 @@ msgstr "組みつぎの作成"
 msgid "Generated: BOX with fingers"
 msgstr "生成済み: 組みつぎ"
 
-#: bCNC/plugins/camProfile.py:65 bCNC/plugins/endmilloffset.py:71
-#: bCNC/plugins/pocket.py:30 bCNC/plugins/trochoidPath.py:76
-#, python-brace-format
-msgid "Path: '{}' is OPEN"
-msgstr "パス'{}'が閉じていません"
-
-#: bCNC/plugins/camProfile.py:103
+#: bCNC/plugins/camProfile.py:92
 msgid "Perform a profile operation on selected code"
 msgstr "選択された部分にポケット加工"
 
 # machine translation, needs review
-#: bCNC/plugins/camProfile.py:117
+#: bCNC/plugins/camProfile.py:106
 msgid "Size of this endmill will be used as offset distance"
 msgstr "このエンドミルの径がオフセット距離に使われます"
 
 # machine translation, needs review
-#: bCNC/plugins/camProfile.py:123 bCNC/plugins/pyrograph.py:46
-#: bCNC/plugins/trochoidal_3D.py:60 bCNC/plugins/trochoidPath.py:231
+#: bCNC/plugins/camProfile.py:112 bCNC/plugins/pyrograph.py:46
+#: bCNC/plugins/trochoidal_3D.py:60 bCNC/plugins/trochoidPath.py:224
 msgid "Direction"
 msgstr "方向"
 
 # machine translation, needs review
-#: bCNC/plugins/camProfile.py:124
+#: bCNC/plugins/camProfile.py:113
 msgid "Should we machine on inside or outside of the shape?"
 msgstr "形状の内側と外側のどちらを加工しますか?"
 
 # machine translation, needs review
-#: bCNC/plugins/camProfile.py:126 bCNC/plugins/trochoidal_3D.py:65
-#: bCNC/plugins/trochoidPath.py:232
+#: bCNC/plugins/camProfile.py:115 bCNC/plugins/trochoidal_3D.py:65
+#: bCNC/plugins/trochoidPath.py:225
 msgid "Additional offset distance"
 msgstr "追加オフセット距離"
 
 # machine translation, needs review
-#: bCNC/plugins/camProfile.py:132
+#: bCNC/plugins/camProfile.py:121
 msgid "Sets if we want to overcut or not."
 msgstr "オーバカットするかどうかを設定。"
 
-#: bCNC/plugins/camProfile.py:138
+#: bCNC/plugins/camProfile.py:127
 msgid "Pocket"
 msgstr "ポケット"
 
 # machine translation, needs review
-#: bCNC/plugins/camProfile.py:140
+#: bCNC/plugins/camProfile.py:129
 msgid ""
 "Generate pocket after profiling? Useful for making pockets with overcuts."
 msgstr "輪郭加工後にポケットを生成? オーバカット付きポケットに便利。"
 
 # machine translation, needs review
-#: bCNC/plugins/camProfile.py:183
+#: bCNC/plugins/camProfile.py:172
 msgid "Generate profile path"
 msgstr "輪郭パスを生成"
 
 # machine translation, needs review
-#: bCNC/plugins/camProfile.py:235 bCNC/plugins/endmilloffset.py:569
-#: bCNC/plugins/pocket.py:115 bCNC/plugins/trochoidPath.py:197
+#: bCNC/plugins/camProfile.py:226 bCNC/plugins/endmilloffset.py:593
+#: bCNC/plugins/pocket.py:99 bCNC/plugins/trochoidPath.py:190
 msgid "Open paths"
 msgstr "開いたパス"
 
 # machine translation, needs review
-#: bCNC/plugins/camProfile.py:235 bCNC/plugins/endmilloffset.py:569
-#: bCNC/plugins/pocket.py:115 bCNC/plugins/trochoidPath.py:197
-#, python-brace-format
-msgid "WARNING: {}"
-msgstr "警告: {}"
-
-# machine translation, needs review
-#: bCNC/plugins/camProfile.py:241 bCNC/plugins/trochoidPath.py:212
+#: bCNC/plugins/camProfile.py:232 bCNC/plugins/trochoidPath.py:205
 #, python-brace-format
 msgid "Profile block distance={:g}"
 msgstr "輪郭ブロック 距離={:g}"
@@ -4680,7 +4852,7 @@ msgid "Find center of bounding box"
 msgstr "外接矩形の中心を求める"
 
 # machine translation, needs review
-#: bCNC/plugins/center.py:67
+#: bCNC/plugins/center.py:64
 msgid "Generated: Center"
 msgstr "生成済み: 中心"
 
@@ -4699,7 +4871,7 @@ msgstr "パスを閉じる"
 msgid "Generated: Closepath"
 msgstr "生成済み: パスを閉じる"
 
-#: bCNC/plugins/cut.py:211
+#: bCNC/plugins/cut.py:212
 msgid ""
 "ERROR: Starting cut height is higher than stock surface. Please change stock "
 "surface in Tools->Stock or cut depth."
@@ -4707,7 +4879,7 @@ msgstr ""
 "エラー: 切削開始高さがストック表面より上です。ツール->ストックでストック表面"
 "または切削深さを変更してください。"
 
-#: bCNC/plugins/cut.py:219
+#: bCNC/plugins/cut.py:220
 #, python-brace-format
 msgid ""
 "ERROR: Cut depth {:g} outside stock surface: {:g} .. {:g}\n"
@@ -4720,29 +4892,29 @@ msgstr ""
 msgid "You must select toolpaths along with islands!"
 msgstr "アイランドと一緒にツールパスを選択してください!"
 
-#: bCNC/plugins/cut.py:326
+#: bCNC/plugins/cut.py:328
 msgid "Cut for the full stock thickness selected code"
 msgstr "選択された部分を切り取る"
 
 # machine translation, needs review
-#: bCNC/plugins/cut.py:336 bCNC/plugins/driller.py:64 bCNC/plugins/drill.py:169
+#: bCNC/plugins/cut.py:338 bCNC/plugins/drill.py:169
 #: bCNC/plugins/spirograph.py:121 bCNC/plugins/trochoidal_3D.py:82
-#: bCNC/plugins/trochoidPath.py:244
+#: bCNC/plugins/trochoidPath.py:237
 msgid "Target Depth"
 msgstr "目標深さ"
 
 # machine translation, needs review
-#: bCNC/plugins/cut.py:344
+#: bCNC/plugins/cut.py:346
 msgid "Cutting strategy"
 msgstr "切削方法"
 
 # machine translation, needs review
-#: bCNC/plugins/cut.py:350
+#: bCNC/plugins/cut.py:352
 msgid "Ramp length"
 msgstr "ランプ長"
 
 # machine translation, needs review
-#: bCNC/plugins/cut.py:352
+#: bCNC/plugins/cut.py:354
 msgid ""
 "positive value = relative to tool diameter (5 to 10 probably makes sense), "
 "negative = absolute ramp distance (you probably don't need this). Also note "
@@ -4752,17 +4924,17 @@ msgstr ""
 "常は不要)。現状、ランプは対象のGコードセグメントより短くできません。"
 
 # machine translation, needs review
-#: bCNC/plugins/cut.py:359
+#: bCNC/plugins/cut.py:361
 msgid "First cut at surface height"
 msgstr "初回切削を表面高さで"
 
 # machine translation, needs review
-#: bCNC/plugins/cut.py:364
+#: bCNC/plugins/cut.py:366
 msgid "Spring pass"
 msgstr "仕上げ追い込み"
 
 # machine translation, needs review
-#: bCNC/plugins/cut.py:366
+#: bCNC/plugins/cut.py:368
 msgid ""
 "Do the last cut once more in opposite direction. Helix bottom is disabled in "
 "such case."
@@ -4770,32 +4942,32 @@ msgstr ""
 "最後の切削を逆方向にもう一度行います。この場合ヘリカル底面は無効になります。"
 
 # machine translation, needs review
-#: bCNC/plugins/cut.py:374
+#: bCNC/plugins/cut.py:376
 msgid "Exit strategy (useful for threads)"
 msgstr "退出方法 (ねじ用)"
 
 # machine translation, needs review
-#: bCNC/plugins/cut.py:376
+#: bCNC/plugins/cut.py:378
 msgid "You should probably always use 'on path', unless you are threadmilling!"
 msgstr "ねじ切りフライス加工以外は常に 'on path' を使うのが良いでしょう!"
 
 # machine translation, needs review
-#: bCNC/plugins/cut.py:380
+#: bCNC/plugins/cut.py:382
 msgid "Leave islands uncut"
 msgstr "島を未加工で残す"
 
 # machine translation, needs review
-#: bCNC/plugins/cut.py:385
+#: bCNC/plugins/cut.py:387
 msgid "Only leave selected islands uncut"
 msgstr "選択した島のみ残す"
 
 # machine translation, needs review
-#: bCNC/plugins/cut.py:391
+#: bCNC/plugins/cut.py:393
 msgid "Compensate islands for cutter radius"
 msgstr "島に工具半径補正"
 
 # machine translation, needs review
-#: bCNC/plugins/cut.py:393
+#: bCNC/plugins/cut.py:395
 msgid ""
 "Add additional margin/offset around islands to compensate for endmill "
 "radius. This is automatically done for all islands if they are marked as "
@@ -4805,12 +4977,12 @@ msgstr ""
 "指定された島には自動で適用されます。"
 
 # machine translation, needs review
-#: bCNC/plugins/cut.py:398
+#: bCNC/plugins/cut.py:400
 msgid "Cut contours of selected islands"
 msgstr "選択した島の輪郭を切削"
 
 # machine translation, needs review
-#: bCNC/plugins/cut.py:430 bCNC/plugins/cut.py:491
+#: bCNC/plugins/cut.py:432 bCNC/plugins/cut.py:493
 msgid "CUT selected paths"
 msgstr "選択パスを切削"
 
@@ -4825,7 +4997,7 @@ msgid "Difference of two shapes"
 msgstr "2つの形状の差"
 
 # machine translation, needs review
-#: bCNC/plugins/difference.py:97
+#: bCNC/plugins/difference.py:96
 msgid "Generated: Diff"
 msgstr "生成済み: 差"
 
@@ -4969,95 +5141,9 @@ msgstr ""
 "ノイドの動作を待ちます。"
 
 # machine translation, needs review
-#: bCNC/plugins/dragknife.py:262
+#: bCNC/plugins/dragknife.py:260
 msgid "Generated: Dragknife"
 msgstr "生成済み: ドラッグナイフ"
-
-# machine translation, needs review
-#: bCNC/plugins/driller.py:19
-msgid "Driller"
-msgstr "穴あけ"
-
-# machine translation, needs review
-#: bCNC/plugins/driller.py:54
-msgid "Create holes along selected blocks"
-msgstr "選択ブロックに沿って穴を作成"
-
-# machine translation, needs review
-#: bCNC/plugins/driller.py:63
-msgid "Distance between holes"
-msgstr "穴の間隔"
-
-# machine translation, needs review
-#: bCNC/plugins/driller.py:65
-msgid "Peck, 0 means None"
-msgstr "ペック、0でなし"
-
-# machine translation, needs review
-#: bCNC/plugins/driller.py:66
-msgid "Dwell time, 0 means None"
-msgstr "ドウェル時間、0でなし"
-
-# machine translation, needs review
-#: bCNC/plugins/driller.py:67
-msgid "Use anchor"
-msgstr "アンカーを使用"
-
-# machine translation, needs review
-#: bCNC/plugins/driller.py:68
-msgid "Excellon-File"
-msgstr "Excellonファイル"
-
-# machine translation, needs review
-#: bCNC/plugins/driller.py:69
-msgid "M3 for laser (settings below)"
-msgstr "レーザー用M3 (下の設定)"
-
-#: bCNC/plugins/driller.py:74
-#, fuzzy
-msgid "Feed rapid G0"
-msgstr "x軸 最大送り速度"
-
-# machine translation, needs review
-#: bCNC/plugins/driller.py:81
-msgid "Laser power minimum"
-msgstr "レーザー出力 最小"
-
-# machine translation, needs review
-#: bCNC/plugins/driller.py:88
-msgid "Laser power maximum"
-msgstr "レーザー出力 最大"
-
-# machine translation, needs review
-#: bCNC/plugins/driller.py:252
-msgid "Driller abort: Distance must be > 0"
-msgstr "穴あけ中止: 距離は > 0 である必要があります"
-
-# machine translation, needs review
-#: bCNC/plugins/driller.py:256
-msgid "Driller abort: Peck must be >= 0"
-msgstr "穴あけ中止: ペックは >= 0 である必要があります"
-
-# machine translation, needs review
-#: bCNC/plugins/driller.py:261
-msgid "Driller abort: Dwell time >= 0, here time runs only forward!"
-msgstr "穴あけ中止: ドウェル時間 >= 0、時間は前にしか進みません!"
-
-# machine translation, needs review
-#: bCNC/plugins/driller.py:269
-msgid "Driller abort: Excellon-File not a file"
-msgstr "穴あけ中止: Excellonファイルがファイルではありません"
-
-# machine translation, needs review
-#: bCNC/plugins/driller.py:279
-msgid "Driller abort: Please select some path"
-msgstr "穴あけ中止: パスを選択してください"
-
-# machine translation, needs review
-#: bCNC/plugins/driller.py:418
-#, python-brace-format
-msgid "Generated Driller: {} holes"
-msgstr "穴あけ生成: {} 個の穴"
 
 # machine translation, needs review
 #: bCNC/plugins/drillmark.py:24
@@ -5122,34 +5208,34 @@ msgstr "手動穴あけマーク"
 msgid "Generated: Manual drillmark"
 msgstr "生成済み: 手動穴あけマーク"
 
-#: bCNC/plugins/drill.py:39
+#: bCNC/plugins/drill.py:13 bCNC/plugins/drill.py:162
+msgid "Drill"
+msgstr "ドリル"
+
+#: bCNC/plugins/drill.py:82
 #, python-brace-format
 msgid ""
-"ERROR: Drill depth {:g} outside stock surface: {:g} .. {:g}\n"
+"ERROR: Drill depth {:g} above the stock surface {:g}.\n"
 "Please change stock surface in Tools->Stock or drill depth."
 msgstr ""
-"エラー: 穴あけ深さ{:g}がストックの範囲外です: {:g} .. {:g}\n"
+"エラー: 穴あけ深さ {:g} がストック表面 {:g} より上です。\n"
 "ツール->ストックでストック表面または穴あけ深さを変更してください。"
 
-#: bCNC/plugins/drill.py:54
+#: bCNC/plugins/drill.py:90
 #, python-brace-format
-msgid ""
-"Invalid peck depth value of {:g}. In this configuration, peck value should "
-"be greater than zero."
-msgstr ""
-"ペック深さ{:g}が無効です。この設定ではペック深さはゼロより大きくなければなり"
-"ません。"
+msgid "Unknown drill mode {}"
+msgstr "不明な穴あけモード {}"
 
-#: bCNC/plugins/drill.py:58
+#: bCNC/plugins/drill.py:93
 #, python-brace-format
-msgid ""
-"Invalid peck depth value of {:g}. In this configuration, peck value should "
-"be less than zero."
-msgstr ""
-"ペック深さ{:g}が無効です。この設定ではペック深さはゼロより小さくなければなり"
-"ません。"
+msgid "Invalid peck depth value of {:g}, it should be greater than zero."
+msgstr "無効なペック深さ {:g}、ゼロより大きくなければなりません。"
 
-#: bCNC/plugins/drill.py:70
+#: bCNC/plugins/drill.py:97
+msgid "Spacing of the holes must be greater than zero."
+msgstr "穴の間隔はゼロより大きくなければなりません。"
+
+#: bCNC/plugins/drill.py:100
 #, python-brace-format
 msgid "Invalid number of holes {}, it should be positive."
 msgstr "穴の数{}が無効です。正の値でなければなりません。"
@@ -5159,14 +5245,9 @@ msgstr "穴の数{}が無効です。正の値でなければなりません。"
 msgid "Insert a drill cycle on current objects/location"
 msgstr "現在のオブジェクト/位置に穴あけサイクルを挿入"
 
-#: bCNC/plugins/drill.py:162
-msgid "Drill"
-msgstr "ドリル"
-
-# machine translation, needs review
 #: bCNC/plugins/drill.py:168
-msgid "Drill in center only"
-msgstr "中心のみ穴あけ"
+msgid "Holes at"
+msgstr "穴の位置"
 
 # machine translation, needs review
 #: bCNC/plugins/drill.py:170
@@ -5178,76 +5259,78 @@ msgstr "ペック深さ"
 msgid "Dwell (s)"
 msgstr "ドウェル (s)"
 
-# machine translation, needs review
 #: bCNC/plugins/drill.py:172
-msgid "Distance (mm)"
-msgstr "距離 (mm)"
+msgid "Spacing"
+msgstr "間隔"
 
-# machine translation, needs review
 #: bCNC/plugins/drill.py:173
-msgid "Number"
-msgstr "数"
+msgid "Count"
+msgstr "個数"
+
+#: bCNC/plugins/drill.py:174
+msgid "Laser power (S)"
+msgstr "レーザー出力 (S)"
+
+#: bCNC/plugins/drill.py:238
+#, python-brace-format
+msgid "DRILL: depth {:g} is below the stock bottom {:g}"
+msgstr "穴あけ: 深さ {:g} がストック底面 {:g} より下です"
 
 # machine translation, needs review
-#: bCNC/plugins/drill.py:227
+#: bCNC/plugins/drill.py:241
 msgid "DRILL selected points"
 msgstr "選択点を穴あけ"
 
-#: bCNC/plugins/endmilloffset.py:16
+#: bCNC/plugins/endmilloffset.py:17
 #, fuzzy
 msgid "Offset"
 msgstr "半径のオフセット"
 
 # machine translation, needs review
-#: bCNC/plugins/endmilloffset.py:88 bCNC/plugins/endmilloffset.py:575
-#: bCNC/plugins/pocket.py:121
+#: bCNC/plugins/endmilloffset.py:95 bCNC/plugins/endmilloffset.py:599
+#: bCNC/plugins/pocket.py:105
 msgid "Generate pocket path"
 msgstr "ポケットパスを生成"
 
 # machine translation, needs review
-#: bCNC/plugins/endmilloffset.py:447
+#: bCNC/plugins/endmilloffset.py:471
 msgid "Generate a pocket or profile for selected shape (regarding islands)"
 msgstr "選択形状のポケットまたは輪郭を生成 (島を考慮)"
 
-#: bCNC/plugins/endmilloffset.py:461
+#: bCNC/plugins/endmilloffset.py:485
 #, fuzzy
 msgid "Operation"
 msgstr "設定"
 
 # machine translation, needs review
-#: bCNC/plugins/endmilloffset.py:463
+#: bCNC/plugins/endmilloffset.py:487
 msgid ""
 "indicates the number of profile passes (single,custom number,full pocket)"
 msgstr "輪郭パス数を指定 (1回、任意数、全面ポケット)"
 
 # machine translation, needs review
-#: bCNC/plugins/endmilloffset.py:470
+#: bCNC/plugins/endmilloffset.py:494
 msgid "Custom offset count"
 msgstr "任意オフセット数"
 
-#: bCNC/plugins/endmilloffset.py:472
+#: bCNC/plugins/endmilloffset.py:496
 msgid ""
 "Number of contours (Custom offset count) : indicates the number of contours "
 "if custom selected."
 msgstr "輪郭の数(カスタムオフセット数): カスタムを選択した場合の輪郭の数です。"
 
-#: bCNC/plugins/endmilloffset.py:479
+#: bCNC/plugins/endmilloffset.py:503
 #, fuzzy
 msgid "Offset side"
 msgstr "半径のオフセット"
 
 # machine translation, needs review
-#: bCNC/plugins/endmilloffset.py:480
+#: bCNC/plugins/endmilloffset.py:504
 msgid "indicates the direction (inside / outside) for making profiles"
 msgstr "輪郭を作成する方向 (内側/外側)"
 
 # machine translation, needs review
-#: bCNC/plugins/endmilloffset.py:486
-msgid "Climb milling"
-msgstr "ダウンカット"
-
-# machine translation, needs review
-#: bCNC/plugins/endmilloffset.py:488
+#: bCNC/plugins/endmilloffset.py:512
 msgid ""
 "This can be used to switch between Conventional and Climb milling. If unsure "
 "use Convetional (default)."
@@ -5256,42 +5339,25 @@ msgstr ""
 "使用。"
 
 # machine translation, needs review
-#: bCNC/plugins/endmilloffset.py:495
+#: bCNC/plugins/endmilloffset.py:519
 msgid "Additional offset (mm)"
 msgstr "追加オフセット (mm)"
 
 # machine translation, needs review
-#: bCNC/plugins/endmilloffset.py:496
+#: bCNC/plugins/endmilloffset.py:520
 msgid "acts like a tool corrector inside the profile"
 msgstr "輪郭内で工具径補正のように働く"
 
 # machine translation, needs review
-#: bCNC/plugins/endmilloffset.py:502
+#: bCNC/plugins/endmilloffset.py:526
 msgid "Overcut corners"
 msgstr "コーナーをオーバカット"
 
-#: bCNC/plugins/endmilloffset.py:503
+#: bCNC/plugins/endmilloffset.py:527
 msgid "Move into sharp inside corners until the tool reaches them"
 msgstr "工具が届くまで鋭い内側コーナーに切り込む"
 
-# machine translation, needs review
-#: bCNC/plugins/endmilloffset.py:509
-msgid "Island behaviour"
-msgstr "島の扱い"
-
-# machine translation, needs review
-#: bCNC/plugins/endmilloffset.py:511
-msgid ""
-"Tabs are always ignored. You can select if all islands are active, none, or "
-"only selected"
-msgstr "タブは常に無視されます。島をすべて有効、なし、選択のみから選べます"
-
-# machine translation, needs review
-#: bCNC/plugins/endmilloffset.py:518
-msgid "Link segments"
-msgstr "セグメントを連結"
-
-#: bCNC/plugins/endmilloffset.py:520
+#: bCNC/plugins/endmilloffset.py:544
 msgid "Connect the passes with cutting moves where safe instead of retracting"
 msgstr "安全な箇所ではリトラクトせずに切削送りでパスをつなぐ"
 
@@ -5306,7 +5372,7 @@ msgid "Flatten the path"
 msgstr "パスを平坦化"
 
 # machine translation, needs review
-#: bCNC/plugins/flatpath.py:45
+#: bCNC/plugins/flatpath.py:43
 msgid "Generated: Flat"
 msgstr "生成済み: 平坦化"
 
@@ -5818,7 +5884,7 @@ msgid "Intersection of two shapes"
 msgstr "2つの形状の交差"
 
 # machine translation, needs review
-#: bCNC/plugins/intersection.py:73
+#: bCNC/plugins/intersection.py:72
 msgid "Generated: Intersect"
 msgstr "生成済み: 交差"
 
@@ -6060,7 +6126,7 @@ msgid ""
 msgstr "直線も分割します。無効時は円弧とスプラインのみ分割"
 
 # machine translation, needs review
-#: bCNC/plugins/linearize.py:87
+#: bCNC/plugins/linearize.py:85
 msgid "Generated: Linearize"
 msgstr "生成済み: 直線化"
 
@@ -6128,7 +6194,7 @@ msgstr "エラー: MIDIファイルを解析できません。"
 msgid "Generated Midi2CNC, ready to play?"
 msgstr "Midi2CNCを生成しました。再生しますか?"
 
-#: bCNC/plugins/pocket.py:77
+#: bCNC/plugins/pocket.py:61
 msgid "Perform a pocket operation on selected code"
 msgstr "選択された部分にポケット加工"
 
@@ -7044,20 +7110,24 @@ msgstr "画像からASCII"
 msgid "Image chars width"
 msgstr "画像フォントの幅"
 
-#: bCNC/plugins/text.py:67
+#: bCNC/plugins/text.py:55
+msgid "Font files"
+msgstr "フォントファイル"
+
+#: bCNC/plugins/text.py:76
 msgid "Text abort: please input a Font size > 0"
 msgstr "テキストは無視: 0より大きいフォントサイズを指定してください."
 
-#: bCNC/plugins/text.py:70
+#: bCNC/plugins/text.py:79
 msgid "Text abort: please select a font file"
 msgstr "テキストは無視:　フォントファイルを選択してください."
 
-#: bCNC/plugins/text.py:100 bCNC/plugins/text.py:165
+#: bCNC/plugins/text.py:109 bCNC/plugins/text.py:174
 #, fuzzy
 msgid "Text abort: That's embarrassing, I can't read this font file!"
 msgstr "テキストは無視: 困りましたねえ... このフォントファイル読めないわ..."
 
-#: bCNC/plugins/text.py:156 bCNC/plugins/text.py:216
+#: bCNC/plugins/text.py:165 bCNC/plugins/text.py:225
 msgid "Generated Text"
 msgstr "テキストを生成しました"
 
@@ -7146,8 +7216,8 @@ msgid "Type of Splice"
 msgstr "接続の種類"
 
 # machine translation, needs review
-#: bCNC/plugins/trochoidal_3D.py:72 bCNC/plugins/trochoidPath.py:201
-#: bCNC/plugins/trochoidPath.py:239
+#: bCNC/plugins/trochoidal_3D.py:72 bCNC/plugins/trochoidPath.py:194
+#: bCNC/plugins/trochoidPath.py:232
 msgid "Adaptative"
 msgstr "適応"
 
@@ -7196,7 +7266,11 @@ msgstr "トロコイドを生成"
 msgid "Trochoidal Path"
 msgstr "トロコイドパス"
 
-#: bCNC/plugins/trochoidPath.py:202
+#: bCNC/plugins/trochoidPath.py:172
+msgid "Trochoidal profile"
+msgstr "トロコイドプロファイル"
+
+#: bCNC/plugins/trochoidPath.py:195
 msgid ""
 "WARNING: Adaptive route generated, but Trocoidal still does not implement "
 "it. Use will give wrong results in the corners!"
@@ -7204,37 +7278,37 @@ msgstr ""
 "警告: アダプティブパスを生成しましたが、トロコイド加工はまだ対応していませ"
 "ん。コーナーの結果は正しくありません!"
 
-#: bCNC/plugins/trochoidPath.py:220
+#: bCNC/plugins/trochoidPath.py:213
 #, fuzzy
 msgid "Create a trochoid route along selected blocks"
 msgstr "選択範囲にタイルを貼る"
 
-#: bCNC/plugins/trochoidPath.py:223
+#: bCNC/plugins/trochoidPath.py:216
 msgid "Trochoid_Path"
 msgstr "トロコイドパス"
 
 # machine translation, needs review
-#: bCNC/plugins/trochoidPath.py:229
+#: bCNC/plugins/trochoidPath.py:222
 msgid "Cut Diameter"
 msgstr "切削径"
 
 # machine translation, needs review
-#: bCNC/plugins/trochoidPath.py:250
+#: bCNC/plugins/trochoidPath.py:243
 msgid "Number of Tabs 0 = Not Tabs"
 msgstr "タブ数 0 = タブなし"
 
 # machine translation, needs review
-#: bCNC/plugins/trochoidPath.py:253
+#: bCNC/plugins/trochoidPath.py:246
 msgid "Tabs Diameter"
 msgstr "タブ径"
 
-#: bCNC/plugins/trochoidPath.py:254
+#: bCNC/plugins/trochoidPath.py:247
 #, fuzzy
 msgid "Tabs Height"
 msgstr "高さ Dz"
 
 # machine translation, needs review
-#: bCNC/plugins/trochoidPath.py:297
+#: bCNC/plugins/trochoidPath.py:290
 msgid "Generated path for trochoidal cutting"
 msgstr "トロコイド加工パスを生成"
 
@@ -7289,6 +7363,134 @@ msgstr "中止 ジグザグ加工: 深さは,0以上である必要がありま�
 #: bCNC/plugins/zigzag.py:158
 msgid "Generated: Zig-Zag"
 msgstr "生成済み: ジグザグ"
+
+# machine translation, needs review
+#, python-brace-format
+#~ msgid "EndMill: {} {}"
+#~ msgstr "エンドミル: {} {}"
+
+#~ msgid "Gerber import"
+#~ msgstr "Gerberインポート"
+
+# machine translation, needs review
+#~ msgid "Type of End Mill"
+#~ msgstr "エンドミルの種類"
+
+# machine translation, needs review
+#~ msgid "Mill Diameter"
+#~ msgstr "工具径"
+
+# machine translation, needs review
+#~ msgid "V-bit included tip angle (degrees)"
+#~ msgstr "Vビットの先端角 (度)"
+
+#~ msgid "Open 3D Mesh"
+#~ msgstr "3Dメッシュを開く"
+
+# machine translation, needs review
+#~ msgid "Driller"
+#~ msgstr "穴あけ"
+
+# machine translation, needs review
+#~ msgid "Create holes along selected blocks"
+#~ msgstr "選択ブロックに沿って穴を作成"
+
+# machine translation, needs review
+#~ msgid "Distance between holes"
+#~ msgstr "穴の間隔"
+
+# machine translation, needs review
+#~ msgid "Peck, 0 means None"
+#~ msgstr "ペック、0でなし"
+
+# machine translation, needs review
+#~ msgid "Dwell time, 0 means None"
+#~ msgstr "ドウェル時間、0でなし"
+
+# machine translation, needs review
+#~ msgid "Use anchor"
+#~ msgstr "アンカーを使用"
+
+# machine translation, needs review
+#~ msgid "Excellon-File"
+#~ msgstr "Excellonファイル"
+
+# machine translation, needs review
+#~ msgid "M3 for laser (settings below)"
+#~ msgstr "レーザー用M3 (下の設定)"
+
+#, fuzzy
+#~ msgid "Feed rapid G0"
+#~ msgstr "x軸 最大送り速度"
+
+# machine translation, needs review
+#~ msgid "Laser power minimum"
+#~ msgstr "レーザー出力 最小"
+
+# machine translation, needs review
+#~ msgid "Laser power maximum"
+#~ msgstr "レーザー出力 最大"
+
+# machine translation, needs review
+#~ msgid "Driller abort: Distance must be > 0"
+#~ msgstr "穴あけ中止: 距離は > 0 である必要があります"
+
+# machine translation, needs review
+#~ msgid "Driller abort: Peck must be >= 0"
+#~ msgstr "穴あけ中止: ペックは >= 0 である必要があります"
+
+# machine translation, needs review
+#~ msgid "Driller abort: Dwell time >= 0, here time runs only forward!"
+#~ msgstr "穴あけ中止: ドウェル時間 >= 0、時間は前にしか進みません!"
+
+# machine translation, needs review
+#~ msgid "Driller abort: Excellon-File not a file"
+#~ msgstr "穴あけ中止: Excellonファイルがファイルではありません"
+
+# machine translation, needs review
+#~ msgid "Driller abort: Please select some path"
+#~ msgstr "穴あけ中止: パスを選択してください"
+
+# machine translation, needs review
+#, python-brace-format
+#~ msgid "Generated Driller: {} holes"
+#~ msgstr "穴あけ生成: {} 個の穴"
+
+#, python-brace-format
+#~ msgid ""
+#~ "ERROR: Drill depth {:g} outside stock surface: {:g} .. {:g}\n"
+#~ "Please change stock surface in Tools->Stock or drill depth."
+#~ msgstr ""
+#~ "エラー: 穴あけ深さ{:g}がストックの範囲外です: {:g} .. {:g}\n"
+#~ "ツール->ストックでストック表面または穴あけ深さを変更してください。"
+
+#, python-brace-format
+#~ msgid ""
+#~ "Invalid peck depth value of {:g}. In this configuration, peck value "
+#~ "should be greater than zero."
+#~ msgstr ""
+#~ "ペック深さ{:g}が無効です。この設定ではペック深さはゼロより大きくなければな"
+#~ "りません。"
+
+#, python-brace-format
+#~ msgid ""
+#~ "Invalid peck depth value of {:g}. In this configuration, peck value "
+#~ "should be less than zero."
+#~ msgstr ""
+#~ "ペック深さ{:g}が無効です。この設定ではペック深さはゼロより小さくなければな"
+#~ "りません。"
+
+# machine translation, needs review
+#~ msgid "Drill in center only"
+#~ msgstr "中心のみ穴あけ"
+
+# machine translation, needs review
+#~ msgid "Distance (mm)"
+#~ msgstr "距離 (mm)"
+
+# machine translation, needs review
+#~ msgid "Number"
+#~ msgstr "数"
 
 # machine translation, needs review
 #~ msgid ""
