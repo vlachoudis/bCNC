@@ -90,7 +90,9 @@ VIEW_YZ = 2
 VIEW_ISO1 = 3
 VIEW_ISO2 = 4
 VIEW_ISO3 = 5
-VIEWS = ["X-Y", "X-Z", "Y-Z", "ISO1", "ISO2", "ISO3"]
+VIEW_ISO4 = 6
+VIEW_FRONT = 7
+VIEWS = ["X-Y", "X-Z", "Y-Z", "ISO1", "ISO2", "ISO3", "ISO4", "Front"]
 
 DRAW_TIME = 5  # Maximum draw time permitted
 
@@ -5159,7 +5161,19 @@ class CanvasFrame(Frame):
                 vec3(-1, 1, 1),
                 vec3(0, 0, 0),
                 vec3(0, 0, 1))
-        
+        elif view == VIEW_ISO4:
+            self.canvas.MVMatrix = lookAt(
+                vec3(1, 1, 1),
+                vec3(0, 0, 0),
+                vec3(0, 0, 1))
+        elif view == VIEW_FRONT:
+            # Low tilted front view (~27 deg above the table),
+            # makes Z depths more readable than isometric
+            self.canvas.MVMatrix = lookAt(
+                vec3(0, -2, 1),
+                vec3(0, 0, 0),
+                vec3(0, 0, 1))
+
         #self.event_generate("<<ViewChange>>")
         self.canvas.fit2Screen()
 
@@ -5186,6 +5200,14 @@ class CanvasFrame(Frame):
     # ----------------------------------------------------------------------
     def viewISO3(self, event=None):
         self.view.set(VIEWS[VIEW_ISO3])
+
+    # ----------------------------------------------------------------------
+    def viewISO4(self, event=None):
+        self.view.set(VIEWS[VIEW_ISO4])
+
+    # ----------------------------------------------------------------------
+    def viewFront(self, event=None):
+        self.view.set(VIEWS[VIEW_FRONT])
 
     # ----------------------------------------------------------------------
     def toggleDrawFlag(self):

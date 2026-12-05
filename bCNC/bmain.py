@@ -1455,6 +1455,8 @@ class Application(Tk, Sender):
         R("ISO1", lambda a, args, o: a.canvasFrame.viewISO1())
         R("ISO2", lambda a, args, o: a.canvasFrame.viewISO2())
         R("ISO3", lambda a, args, o: a.canvasFrame.viewISO3())
+        R("ISO4", lambda a, args, o: a.canvasFrame.viewISO4())
+        R("FRONT", lambda a, args, o: a.canvasFrame.viewFront())
         R("LOAD", A.cmdLoad, 2)
         R("MIRROR", A.cmdMirror, 3)
         R("ORDER", A.cmdOrder, 2)
