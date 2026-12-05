@@ -135,6 +135,9 @@ class Camera:
         if cv is None:
             return
         self.camera = cv.VideoCapture(self.idx)
+        # Keep only the newest frame: with the default queue (4 on V4L2)
+        # a reader slower than the camera gets frames ~0.4s old
+        self.camera.set(cv.CAP_PROP_BUFFERSIZE, 1)
 
         for prop_id, prop_value in self.props.items():
             self.camera.set(prop_id, prop_value)

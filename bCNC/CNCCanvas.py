@@ -2776,7 +2776,8 @@ class CNCCanvas(GLCanvas):
             self._showCamera = True  # only once a frame is on the GPU
             self.queueDraw()
 
-        self._cameraAfter = self.after(100, self.cameraRefresh)
+        # Poll a bit slower than the camera (30fps) so read() rarely blocks
+        self._cameraAfter = self.after(50, self.cameraRefresh)
 
     # -----------------------------------------------------------------------
     def cameraFreeze(self, freeze):

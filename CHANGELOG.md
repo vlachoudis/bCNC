@@ -12,6 +12,7 @@ There are too much commits, so i've created this brief overview of new features 
   - Undo restores the block selection too, so an operation can be undone and run again with other parameters right away #1259
   - Profile with pocket and Trochoidal profile are a single undo step #1259
   - Offset: correct isolation of imported Gerber copper, holes inside outlines are kept like islands
+  - Probe camera latency greatly improved
 - Bug fixes:
   - Canvas ruler now snaps better to arcs
   - Import without a selection added the file after the footer, which stops the spindle; ArcFit, Linearize, FlatPath, DragKnife, Difference, Center and Scaling put their result before the last block also when there was no footer
