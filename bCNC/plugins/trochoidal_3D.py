@@ -40,7 +40,7 @@ class Tool(Plugin):
     def __init__(self, master):
         Plugin.__init__(self, master, N_("Trochoidal 3D"))
         self.icon = "trochoidal"
-        self.group = "CAM"
+        self.group = "Development"
 
         self.variables = [
             ("name", "db", "", _("Name")),
