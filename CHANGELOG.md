@@ -3,22 +3,20 @@
 There are too much commits, so i've created this brief overview of new features in bCNC.
 
 ## 1.0.3
-- Improvements:
+- New features:
   - Voronoi isolation toolpath for imported Gerber copper
-  - Imported Excellon drill holes can be drilled by Drill plugin too (also its laser mode), one block per drill size; Driller no longer loads Excellon files itself, open or import them instead
   - Driller plugin was merged to Drill plugin
+  - Drill plugin can now drill excellon files loaded/imported via main file opening UI
   - grblHAL manual tool change (`$341`, tool policy "Send M6 commands"): on M6 the program waits in the Tool state, jogging and touch off (DRO or `$TPW`) work, Start or Resume continues the program #1602
-  - CAM > Replace switch: CAM operations (Cut, Drill, Profile, Pocket, Offset, Trochoidal profile, Scaling, ArcFit, Linearize, FlatPath, DragKnife, Difference, Intersection) delete their source blocks instead of disabling them; islands and tabs are always kept #1259
-  - Undo restores the block selection too, so an operation can be undone and run again with other parameters right away #1259
-  - Profile with pocket and Trochoidal profile are a single undo step #1259
+  - CAM > Replace switch: CAM operations (Cut, Drill, Profile, Pocket, Offset, Trochoidal profile, Scaling, ArcFit, Linearize, FlatPath, DragKnife, Difference, Intersection) delete their source blocks instead of disabling them; islands and tabs are always kept
+  - New button that switches wheter blocks should be replaced or disabled after CAM operation #1259
+- Improvements:
+  - Better undo logic #1259
   - Offset: correct isolation of imported Gerber copper, holes inside outlines are kept like islands
   - Probe camera latency greatly improved
-- Bug fixes:
   - Canvas ruler now snaps better to arcs
+- Bug fixes:
   - Import without a selection added the file after the footer, which stops the spindle; ArcFit, Linearize, FlatPath, DragKnife, Difference, Center and Scaling put their result before the last block also when there was no footer
-  - Undoing Profile, Pocket, Offset, Trochoidal profile, Cut or Drill left the original blocks disabled (or enabled) #1259
-  - ArcFit, Linearize, FlatPath, DragKnife, Difference and Intersection left the source blocks enabled, so both the source and the result got machined #1259
-  - Undo of ArcFit, Linearize, FlatPath, DragKnife, Difference and Scaling did not remove the generated blocks; undo of Scaling left the source blocks disabled #1259
   - Drill in center only (the default) emptied blocks of holes (Excellon, DXF points) instead of drilling them
   - Drill in laser mode never fired a GRBL laser (laser mode $32=1): M3 is ignored while G0 is active and M4 has no power at standstill; holes are now G1 M3 pulses
   - Drill at path start drilled a ramped or helical entry many times
