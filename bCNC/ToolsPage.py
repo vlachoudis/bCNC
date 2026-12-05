@@ -1298,8 +1298,8 @@ class DataBaseGroup(CNCRibbon.ButtonGroup):
 # =============================================================================
 # CAM Group
 # Ribbon layout (preserved via plugin group + order):
-#   CAM-core-big  → large buttons  (Cut, Offset, Profile, ...)
-#   CAM-core      → compact buttons (Pocket, Drill, Tabs, Island, DragKnife, ...)
+#   CAM-core-big  → large buttons  (Cut, Offset, Drill, ...)
+#   CAM-core      → compact buttons (Pocket, Profile, Tabs, Island, DragKnife, ...)
 #   CAM           → more compact buttons
 # =============================================================================
 class CAMGroup(CNCRibbon.ButtonMenuGroup):
@@ -1390,6 +1390,7 @@ class CAMGroup(CNCRibbon.ButtonMenuGroup):
     # ----------------------------------------------------------------------
     def createMenu(self):
         menu = Menu(self, tearoff=0)
+        self._oneshotVar = BooleanVar(value=False)
         for group in ("Artistic", "Generator", "Development"):
             submenu = Menu(menu, tearoff=0)
             menu.add_cascade(label=group, menu=submenu)
@@ -1397,10 +1398,16 @@ class CAMGroup(CNCRibbon.ButtonMenuGroup):
                 if tool.group != group:
                     continue
                 if tool.oneshot:
-                    submenu.add_command(
+                    # Checkbutton without indicator: reserves the same
+                    # indicator column as the radiobuttons, so labels align
+                    submenu.add_checkbutton(
                         label=_(tool.name),
                         image=Utils.icons[tool.icon],
                         compound=LEFT,
+                        indicatoron=False,
+                        variable=self._oneshotVar,
+                        onvalue=False,
+                        offvalue=False,
                         command=lambda a=self.app, t=tool: a.tools[
                             t.name.upper()
                         ].execute(a),

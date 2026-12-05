@@ -161,8 +161,8 @@ class Tool(Plugin):
     def __init__(self, master):
         Plugin.__init__(self, master, N_("Drill"))
         self.icon = "drill"
-        self.group = "CAM-core"
-        self.order = 20
+        self.group = "CAM-core-big"
+        self.order = 30
         self.variables = [
             ("name", "db", "", _("Name")),
             ("mode", ",".join(MODES), "center", _("Holes at")),

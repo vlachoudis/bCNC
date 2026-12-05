@@ -94,8 +94,8 @@ class Tool(Plugin):
     def __init__(self, master):
         Plugin.__init__(self, master, "Profile")
         self.icon = "profile"
-        self.group = "CAM-core-big"
-        self.order = 30
+        self.group = "CAM-core"
+        self.order = 20
         self.variables = [
             ("name", "db", "", _("Name")),
             (
