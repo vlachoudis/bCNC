@@ -97,10 +97,16 @@ def _toPolygon(path, maxseg):
     points = [(seg.A[0], seg.A[1]) for seg in path.linearize(maxseg)]
     if len(points) < 3:
         return None
-    poly = shapely.make_valid(Polygon(points))
-    poly = unary_union([g for g in getattr(poly, "geoms", [poly])
-                        if g.geom_type in ("Polygon", "MultiPolygon")])
+    poly = unary_union(_polygons(shapely.make_valid(Polygon(points))))
     return None if poly.is_empty else poly
+
+
+# The polygons of a geometry (make_valid may return a collection of
+# multipolygons and lines)
+def _polygons(geom):
+    if geom.geom_type == "Polygon":
+        return [] if geom.is_empty else [geom]
+    return [p for g in getattr(geom, "geoms", []) for p in _polygons(g)]
 
 
 # =============================================================================
@@ -140,7 +146,8 @@ class Clearing:
             if progress is not None:
                 progress(i / len(polys))
             for line in self._pocket(poly):
-                line = LineString(line).simplify(0.005 * self.D)
+                line = LineString(self.snap(poly, line)) \
+                    .simplify(0.005 * self.D)
                 coords = list(line.coords)
                 path = Path(name)
                 for a, b in zip(coords, coords[1:]):
@@ -149,11 +156,23 @@ class Clearing:
                     paths.append(path)
         return paths
 
+    # points of the polyline outside of poly (by the inaccuracy of the
+    # raster) moved onto its boundary
+    def snap(self, poly, line):
+        p = numpy.array(line, float)
+        out = ~shapely.contains_xy(poly, p[:, 0], p[:, 1])
+        if out.any():
+            # the nearest points of the boundary
+            near = shapely.shortest_line(poly.boundary,
+                                         shapely.points(p[out]))
+            p[out] = shapely.get_coordinates(near)[::2]
+        return p
+
     # ------------------------------------------------------------------
     def _grid(self, poly):
         minx, miny, maxx, maxy = poly.bounds
         h = max(self.D / GRID, max(maxx - minx, maxy - miny) / 800.0)
-        m = 3 * h
+        m = self.r + 3 * h  # room for the area swept by the tool
         self.h = h
         self.x0, self.y0 = minx - m, miny - m
         W = int(math.ceil((maxx - minx + 2 * m) / h)) + 1
@@ -241,22 +260,15 @@ class Clearing:
         self.gx = gx.astype(numpy.float32)
         self.gy = gy.astype(numpy.float32)
         self.mask = mask
+        self.dwall = dwall
+        self.cleared = numpy.zeros_like(mask)  # area swept by the tool
 
-        # helix entry in the center
+        # the first level: inside of the hole of the helix in the center
         hr = max(0.0, min(0.4 * self.D, room - 0.05))
-        C = self.toworld(S)
-        cur = []  # polyline being built (the tool stays down)
-        if hr > 0.05:
-            a = numpy.linspace(0, 2 * math.pi, 48)
-            sgn = 1 if self.climb else -1
-            cur.extend(zip(C[0] + hr * numpy.cos(sgn * a),
-                           C[1] + hr * numpy.sin(sgn * a)))
-        else:
-            cur.append(tuple(C))
-        # the first level: inside of the hole of the helix
         a = numpy.linspace(0, 2 * math.pi, 64)
-        circ = S + (hr / h) * numpy.stack((numpy.cos(a), numpy.sin(a)), 1)
-        c = float(self.sample(u, circ).min()) if hr > 0.05 else 0.0
+        rc = min(max(hr / h, 3.0), room / h - 0.5)  # loops of 3+ cells
+        circ = S + rc * numpy.stack((numpy.cos(a), numpy.sin(a)), 1)
+        c = float(self.sample(u, circ).min()) if rc > 0 else 0.0
         # the exact boundary for the last level
         exact = []
         opoly = shapely.geometry.polygon.orient(poly, 1.0)
@@ -264,65 +276,75 @@ class Clearing:
             pts = self.topx(numpy.array(ring.coords)[:-1])
             if not self.climb:
                 pts = pts[::-1]
-            exact.append((pts, k == 0))
+            exact.append((pts, k == 0, None if k == 0 else 0))
 
-        # Families of loops: a loop continues on the next level as the
-        # nearest loop there. Where a loop splits (it closed around an
-        # island) the new loop starts a new family.
-        first = self.contours(c) or self.contours(c + 1e-3)
-        families = [{"rings": [(c, first[0][0])], "outer": True,
-                     "parent": None}] if first else []
-        active = list(families)
+        # Families of loops, each one cut as one spiral. The loops of
+        # u <= level grow with the level: an outer loop continues as the
+        # loop around it on the next level, a loop around an island as the
+        # loop inside of it. A new outer loop (u has more minima: an open
+        # area behind a narrow passage) starts a family with its own entry,
+        # loops merging start a family cut after all of them, a loop around
+        # an island splitting or appearing starts a family cut after the
+        # one it came from.
+        families = []
+        active = []
+        loops = self.contours(c) or self.contours(c + 1e-3)
         for _k in range(100000):
+            active = self.track(families, active, loops, c, S)
             if c >= 1.0 or not active:
                 break
             # the next level: the rings at most a stepover apart
             g = self.gradients([f["rings"][-1][1] for f in active])
-            cn = min(1.0, c + 0.95 * self.delta / h * max(g, 1e-4))
-            loops = None if cn > 0.999 else self.contours(cn)
+            c = min(1.0, c + 0.95 * self.delta / h * max(g, 1e-4))
+            loops = None if c > 0.999 else self.contours(c)
             if not loops:
-                cn, loops = 1.0, exact
-            groups = {}
-            for pts, outer in loops:
-                d = [self.ringDistance(pts, f["rings"][-1][1])
-                     for f in active]
-                k = int(numpy.argmin(d))
-                if d[k] <= 4.0 * self.delta / h + 3.0:
-                    groups.setdefault(k, []).append((pts, outer))
-            nxt = []
-            for k, lst in groups.items():
-                f = active[k]
-                same = [x for x in lst if x[1] == f["outer"]] or lst
-                cont = max(same, key=lambda x: len(x[0]))
-                f["rings"].append((cn, cont[0]))
-                nxt.append(f)
-                for x in lst:
-                    if x is not cont:
-                        child = {"rings": [(cn, x[0])], "outer": x[1],
-                                 "parent": f}
-                        families.append(child)
-                        nxt.append(child)
-            active = nxt
-            c = cn
+                c, loops = 1.0, exact
+        if not families:
+            return []
 
-        # the families one after the other (after the one they split from),
+        # the families one after the other (after the ones they came from),
         # the nearest first
         out = []
+        cur = []  # polyline being built (the tool stays down)
         done = set()
-        todo = list(range(len(families)))
+        todo = list(families)
         while todo:
-            pos = numpy.array(cur[-1])
-            ready = [i for i in todo if families[i]["parent"] is None
-                     or id(families[i]["parent"]) in done]
-            i = min(ready, key=lambda i: numpy.hypot(
-                *(self.toworld(families[i]["rings"][0][1]) - pos).T).min())
-            todo.remove(i)
-            done.add(id(families[i]))
-            pts = self.spiralOf(families[i], cur[-1], i == 0)
-            if i != 0 and not self.linkOk(pos, pts[0]):
-                out.append(cur)
-                cur = []
+            pos = numpy.array(cur[-1]) if cur else None
+            ready = [f for f in todo
+                     if all(id(p) in done for p in f["parents"])]
+            if not ready:  # should not happen
+                ready = todo
+            if pos is None:
+                f = ready[0]
+            else:
+                f = min(ready, key=lambda f: numpy.hypot(
+                    *(self.toworld(f["rings"][0][1]) - pos).T).min())
+            todo.remove(f)
+            done.add(id(f))
+            if not f["parents"]:
+                # entry: a helix circle, in the center of the loop
+                if cur:
+                    out.append(cur)
+                E = f["entry"]
+                hr = max(0.0, min(0.4 * self.D,
+                                  float(self.sample(dwall, [E])[0]) - 0.05))
+                C = self.toworld(E)
+                if hr > 0.05:
+                    a = numpy.linspace(0, 2 * math.pi, 48)
+                    sgn = 1 if self.climb else -1
+                    cur = list(zip(C[0] + hr * numpy.cos(sgn * a),
+                                   C[1] + hr * numpy.sin(sgn * a)))
+                else:
+                    cur = [tuple(C)]
+                pts = self.spiralOf(f, cur[-1], True)
+            else:
+                pts = self.spiralOf(f, cur[-1], False)
+                if not self.linkOk(pos, pts[0]):
+                    out.append(cur)
+                    cur = []
+            start = len(cur)
             cur.extend(map(tuple, pts))
+            self.sweep(cur[max(0, start - 50):])
         out.append(cur)
         clean = []
         for line in out:
@@ -340,10 +362,10 @@ class Clearing:
                                       LinearRing(b)).mean())
 
     # the spiral of a family of loops (world)
-    def spiralOf(self, f, last, first):
+    def spiralOf(self, f, last, entry):
         rings = f["rings"]
         res = []
-        if not first:
+        if not entry:
             # a full turn on its first loop, from the point next to the tool
             p0 = self.rotateTo(rings[0][1], self.topx(numpy.array(last)))
             res.append(numpy.vstack((p0, p0[:1])))
@@ -357,31 +379,109 @@ class Clearing:
         res.append(numpy.vstack((pl, pl[:1])))
         return self.toworld(numpy.vstack(res))
 
+    # ------------------------------------------------------------------
+    # Next level of the families: the loops (from contours) of level c.
+    # Returns the active families.
+    # ------------------------------------------------------------------
+    def track(self, families, active, loops, c, S):
+        polys = [Polygon(pts).buffer(1.0) for pts, _o, _p in loops]
+        fam = {}  # loop index -> family continued or started by it
+        # outer loops: the old ones they contain
+        olds = [f for f in active if f["outer"]]
+        into = {}
+        for f in olds:
+            fr = [self.inside(f["rings"][-1][1], polys[j]) if loops[j][1]
+                  else 0.0 for j in range(len(loops))]
+            if fr and max(fr) > 0.5:
+                into.setdefault(int(numpy.argmax(fr)), []).append(f)
+        left = [f for f in olds if not any(f in v for v in into.values())]
+        for j, (pts, outer, _p) in enumerate(loops):
+            if not outer:
+                continue
+            m = into.get(j, [])
+            if not m and left:  # lost by the inaccuracy of the loops
+                d = [self.ringDistance(pts, f["rings"][-1][1]) for f in left]
+                k = int(numpy.argmin(d))
+                if d[k] <= 4.0 * self.delta / self.h + 3.0:
+                    m = [left.pop(k)]
+            if len(m) == 1:
+                m[0]["rings"].append((c, pts))
+                fam[j] = m[0]
+                continue
+            f = {"rings": [(c, pts)], "outer": True, "parents": m}
+            if not m:  # a new minimum of the field
+                P = Polygon(pts)
+                f["entry"] = S if P.contains(shapely.Point(S)) \
+                    else numpy.array(P.representative_point().coords[0])
+            families.append(f)
+            fam[j] = f
+        # loops around islands: the old one around them
+        olds = [f for f in active if not f["outer"]]
+        groups = {}
+        for j, (pts, outer, par) in enumerate(loops):
+            if outer:
+                continue
+            fr = [self.inside(pts, Polygon(f["rings"][-1][1]).buffer(1.0))
+                  for f in olds]
+            if fr and max(fr) > 0.5:
+                groups.setdefault(int(numpy.argmax(fr)), []).append(j)
+            elif par in fam:  # a loop closed around an island
+                f = {"rings": [(c, pts)], "outer": False,
+                     "parents": [fam[par]]}
+                families.append(f)
+                fam[j] = f
+        for k, lst in groups.items():
+            f = olds[k]
+            cont = max(lst, key=lambda j: len(loops[j][0]))
+            f["rings"].append((c, loops[cont][0]))
+            fam[cont] = f
+            for j in lst:
+                if j != cont:  # split: around two islands now
+                    child = {"rings": [(c, loops[j][0])], "outer": False,
+                             "parents": [f]}
+                    families.append(child)
+                    fam[j] = child
+        return list({id(f): f for f in fam.values()}.values())
+
+    # fraction of the points of the loop pts inside of the polygon P
+    def inside(self, pts, P):
+        idx = numpy.linspace(0, len(pts) - 1, min(len(pts), 40)).astype(int)
+        return float(shapely.contains_xy(P, pts[idx, 0], pts[idx, 1]).mean())
+
+    # mark the area swept by the tool along the polyline (world)
+    def sweep(self, line):
+        if len(line) < 2:
+            return
+        p = numpy.round(self.topx(numpy.array(line)) * 16).astype(numpy.int32)
+        cv2.polylines(self.cleared, [p], False, 1,
+                      max(1, int(self.D / self.h) - 1), cv2.LINE_8, 4)
+
     # a move between two spirals through the cleared area
     def linkOk(self, A, B):
         if not self.linking or numpy.hypot(*(B - A)) > 3 * self.D:
             return False
+        dt = cv2.distanceTransform(self.cleared, cv2.DIST_L2, 3)
         seg = self.topx(numpy.linspace(A, B, 30))
-        return bool((self.sample(self.u, seg) < 0.999).all())
+        return bool((self.sample(dt, seg) >= self.r / self.h - 1.5).all())
 
     # ------------------------------------------------------------------
-    # The loops of u == c (raster): [(points, outer loop)], oriented with
-    # the material on the right for climb milling (outer loops CCW, loops
+    # The loops of u == c (raster): [(points, outer loop, index of the
+    # outer loop around a loop around an island)], oriented with the
+    # material on the right for climb milling (outer loops CCW, loops
     # around islands CW)
     # ------------------------------------------------------------------
     def contours(self, c):
         m = ((self.u <= c) & (self.mask > 0)).astype(numpy.uint8)
         cs, hier = cv2.findContours(m, cv2.RETR_CCOMP, cv2.CHAIN_APPROX_NONE)
         loops = []
+        index = {}
         for i, cnt in enumerate(cs):
             p = cnt[:, 0, :].astype(float)
             if len(p) < 8:
                 continue
             p = self.project(p, c)
             # repair small self intersections from the projection
-            poly = shapely.make_valid(Polygon(p))
-            parts = [g for g in getattr(poly, "geoms", [poly])
-                     if g.geom_type == "Polygon"]
+            parts = _polygons(shapely.make_valid(Polygon(p)))
             if not parts:
                 continue
             poly = max(parts, key=lambda g: g.area)
@@ -392,8 +492,11 @@ class Clearing:
             pts = numpy.array(ring.coords)[:-1]
             if ring.is_ccw != (outer if self.climb else not outer):
                 pts = pts[::-1]
-            loops.append((pts, outer))
-        return loops
+            index[i] = len(loops)
+            loops.append((pts, outer, None if outer else hier[0][i][3]))
+        # outer loops by their index in loops (or None if dropped)
+        return [(p, o, None if o else index.get(par))
+                for p, o, par in loops]
 
     # move the points p (raster) along the field to the levels t
     def project(self, p, t, iters=4):
