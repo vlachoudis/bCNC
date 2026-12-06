@@ -300,6 +300,10 @@ class Application(Tk, Sender):
                 side = LEFT
             self.ribbon.addPage(self.pages[name], side)
 
+        # Before restoring the last page, which already needs them
+        self.bind("<<ChangePage>>", self.updateEditorColumn, add="+")
+        self.bind("<<PageReselect>>", self.pageReselect)
+
         # Restore last page
         # Select "Probe:Probe" tab to show the dialogs!
         self.pages["Probe"].tabChange()
@@ -318,8 +322,6 @@ class Application(Tk, Sender):
         self.bind("<<OrientUpdate>>", probe.orientUpdate)
 
         # Global bindings
-        self.bind("<<ChangePage>>", self.updateEditorColumn, add="+")
-        self.bind("<<PageReselect>>", self.pageReselect)
         self.bind("<<Undo>>", self.undo)
         self.bind("<<Redo>>", self.redo)
         self.bind("<<Copy>>", self.copy)
