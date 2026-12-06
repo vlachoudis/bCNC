@@ -1332,6 +1332,10 @@ class DXF:
             self.write(70, 0)
         self.write(9, "$INSUNITS")
         self.write(70, self.units)
+        self.write(9, "$PDMODE")  # POINTs as dots, LibreCAD defaults to
+        self.write(70, 0)  # a square with a circle otherwise
+        self.write(9, "$PDSIZE")
+        self.write(40, 0.0)
         self.write(0, "ENDSEC")
 
         if layers:
