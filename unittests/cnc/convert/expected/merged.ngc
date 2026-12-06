@@ -50,10 +50,6 @@ g0 z3
 g0 x45 y5
 g1 z0 f500
 g0 z3
-(Block-name: holes [P])
-(Block-expand: 0)
-(Block-enable: 1)
-(Block-color: #000000)
 g0 x5 y25
 g1 z0 f500
 g0 z3
