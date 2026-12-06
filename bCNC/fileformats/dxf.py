@@ -84,27 +84,31 @@ class DxfFormat(FileFormat):
     def save(self, gcode, filename):
         """Lines and arcs of the G1-G3 moves in XY, a layer per block name
         (up to the first :), frozen when all its blocks are disabled.
-        Layers without entities are left out."""
+        A block without moves in XY, like a drill block, gives a POINT
+        where it enters the material, and goes back to the layer it was
+        imported from (without the [P]). Empty layers are left out."""
         cnc = gcode.cnc
         layers = {}  # block name -> [layer name, frozen, used]
         entities = []  # (method, args), written after the layer table
-        for block in gcode.blocks:
+        for bid, block in enumerate(gcode.blocks):
             key = block.name().split(":")[0]
+            if key.endswith(" [P]"):
+                key = key[:-4]
             if key not in layers:
                 used = {layer[0] for layer in layers.values()}
                 layers[key] = [self.layerName(key, used), True, False]
             layer = layers[key]
             layer[1] &= not block.enable
             name = layer[0]
+            count = len(entities)
             for line in block:
                 cmds = CNC.parseLine(line)
                 if cmds is None:
                     continue
                 cnc.motionStart(cmds)
-                if cnc.gcmd == 1:
+                if cnc.gcmd == 1 and (cnc.x, cnc.y) != (cnc.xval, cnc.yval):
                     entities.append((DXF.line, (cnc.x, cnc.y, cnc.xval,
                                                 cnc.yval, name)))
-                    layer[2] = True
                 elif cnc.gcmd in (2, 3):
                     xc, yc = cnc.motionCenter()
                     sphi = math.atan2(cnc.y - yc, cnc.x - xc)
@@ -116,8 +120,11 @@ class DxfFormat(FileFormat):
                     entities.append((DXF.arc, (xc, yc, cnc.rval,
                                                math.degrees(sphi),
                                                math.degrees(ephi), name)))
-                    layer[2] = True
                 cnc.motionEnd()
+            if len(entities) == count:  # nothing in XY, holes
+                entities.extend((DXF.point, (x, y, name))
+                                for x, y in gcode.plungePoints(bid))
+            layer[2] |= len(entities) > count
 
         dxf = DXF(filename, "w")
         dxf.units = DXF.INCHES if CNC.inch else DXF.MILLIMETERS
