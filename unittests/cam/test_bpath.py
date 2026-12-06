@@ -160,6 +160,18 @@ class TestRemoveExcluded(unittest.TestCase):
         opath.removeExcluded(path, d)
         self.assertEqual(len(opath), 4)
 
+    def test_tiny_joint_does_not_decide_the_run(self):
+        # a corner rounded by the tool radius shrinks to an arc of a few
+        # nm, its middle 3e-5 closer than the offset (the line before the
+        # arc is not quite tangent): it must not drop the whole run
+        path = polyline([(0, 0), (10, 0), (10, 10), (0, 10)])
+        d = 0.5
+        opath = polyline([(5, -d + 6e-5), (5 + 1e-6, -d), (10 + d, -d),
+                          (10 + d, 10 + d), (-d, 10 + d), (-d, -d)])
+        opath[-1]._cross = True  # the run starts with the tiny joint
+        opath.removeExcluded(path, d)
+        self.assertEqual(len(opath), 6)
+
 
 class TestIsInsidePolygon(unittest.TestCase):
     def test_square(self):

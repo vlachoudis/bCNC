@@ -1398,8 +1398,7 @@ class Path(list):
     # crossings (marked by intersectSelf()) share the same decision.
     # ----------------------------------------------------------------------
     def removeExcluded(self, path, offset):
-        # a run may start with a tiny joint at a corner, its middle as far
-        # from the path as the offset, give or take rounding
+        # a segment as far from the path as the offset, give or take rounding
         chkofs = abs(offset) * (1.0 - EPS) - EPSV
 
         # --------------------------------------------------------------
@@ -1420,27 +1419,37 @@ class Path(list):
             return True, last
 
         # The path may start in the middle of a run of segments between
-        # crossings. Decide for that run by its first segment, like for all
-        # the other runs, otherwise the run is decided twice by different
-        # segments and the result may be left open.
-        first = 0
-        for i, segment in enumerate(self):
-            if segment._cross:
-                first = i + 1
-        include, last = isFar(self[first % len(self)].midPoint(), 0)
-        i = 0
-        while i < len(self):
-            cross = self[i]._cross
-            if not include:
-                del self[i]
-                i -= 1
-            i += 1
-            if cross and self:  # end of self[i] is a crossing point
-                # FIXME Can become more intelligent
-                #    check if really it crosses the segment
-                #    or it goes back (only touching)
-                # Check middle of next path
-                include, last = isFar(self[i % len(self)].midPoint(), last)
+        # crossings, it continues at the end of the path: start after the
+        # last crossing, otherwise the run is decided twice and the result
+        # may be left open.
+        first = max((i + 1 for i, segment in enumerate(self)
+                     if segment._cross), default=0)
+
+        # FIXME Can become more intelligent
+        #    check if really it crosses the segment
+        #    or it goes back (only touching)
+        # Decide each run by its first segment, but not by a tiny one (as
+        # removeZeroLength() would remove): a corner rounded by the offset
+        # radius shrinks to an arc of a few nm, its middle at the corner of
+        # the path, and a line next to it not quite tangent is closer than
+        # the offset: the whole run would be dropped (#1989)
+        tiny = abs(offset) / 100.0
+        n = len(self)
+        exclude = set()
+        run = []
+        last = 0
+        for k in range(n):
+            i = (first + k) % n
+            run.append(i)
+            if self[i]._cross or k == n - 1:  # end of the run
+                pick = next((j for j in run if self[j].length() >= tiny),
+                            run[0])
+                include, last = isFar(self[pick].midPoint(), last)
+                if not include:
+                    exclude.update(run)
+                run = []
+        self[:] = [segment for i, segment in enumerate(self)
+                   if i not in exclude]
 
     # ----------------------------------------------------------------------
     # Perform overcut movements on corners, moving at half angle by
