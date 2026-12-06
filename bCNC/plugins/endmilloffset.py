@@ -89,7 +89,9 @@ def pocket(
         # by the previous one, until nothing is left to cut
         pieces = []  # (order, path): passes 0, 2, 4.. their gaps 1, 3..
         excursions = []  # (order, contour, point on it, gap piece)
-        islands = islandslist + holes
+        # outside, the islands are in the material the tool goes around
+        # (issue #1082), only its own holes are cut (e.g. of a copper pour)
+        islands = (islandslist if options["profiledir"] > 0 else []) + holes
         previous = None  # contours of the previous pass
         depth = 0
         while depth < passes:

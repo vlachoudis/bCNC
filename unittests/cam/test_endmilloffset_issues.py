@@ -542,13 +542,16 @@ class TestPocket(OffsetCase):
 
 
 class TestOutsideIslands(OffsetCase):
-    @unittest.expectedFailure
     def test_island_in_the_outline(self):
         # #1082: the outline is the island offset by 3; its outside profile
         # also cut inside of the island, an island is never to be cut
         gcode = load("1082-union_5.ngc")
         result = Result(gcode, [3], "Single profile", "outside", 6.0)
         self.assertNotInIslands(result, 3)
+        # the profile of the outline (it passes 2 from the next island,
+        # out of the outline: an outside profile does not go around those)
+        result.islands = []
+        self.assertProfile(result, 3)
 
 
 # ----------------------------------------------------------------------------
