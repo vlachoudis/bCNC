@@ -30,9 +30,13 @@ void main() {
 
     // Hidden lines are moved out of the view, so they are clipped away
     bool isRapid = (floor(mod(flags / 4.0, 2.0)) == 1.0);
-    // Rapids get no vertex dots: a retract's top would cover the plunge bottom
-    if ((isRapid ? showRapids : showPaths) < 0.5 || (isRapid && pointPass > 0.5)) {
+    if ((isRapid ? showRapids : showPaths) < 0.5) {
         gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+    }
+    // Rapid vertex dots go to the back, so a retract's top does not cover
+    // the plunge bottom below it
+    else if (isRapid && pointPass > 0.5) {
+        gl_Position.z = 0.9999 * gl_Position.w;
     }
 
     // Dummy operations, so that the linker does not optimize these variables
