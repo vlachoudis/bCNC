@@ -157,6 +157,30 @@ class TestOffsetIslands(unittest.TestCase):
             self.assertAlmostEqual(
                 closest(gcode.toPath(sel[0]), shapes), 1.5, 3)
 
+    def test_open_contour_ends_full_pocket(self):
+        # an offset left open (a geometry problem, cadran_v3.dxf in #1989)
+        # has no inside: it was offset by 0 into itself again and again
+        calls = []
+        remove = Path.removeExcluded
+
+        def opening(path, *args):
+            calls.append(path)
+            self.assertLess(len(calls), 50, "full pocket does not end")
+            remove(path, *args)
+            if len(calls) == 1:  # the first pass only
+                del path[-1]
+
+        with mock.patch.object(Path, "removeExcluded", opening):
+            run([block("pocket", square(0, 0, 20, 20))], [0], "inside", 3.0,
+                operation="Full pocket")
+
+    def test_speck_is_ignored(self):
+        # a shape smaller than removeTiny() keeps (project-X-2.dxf) crashed
+        speck = block("speck", ["g0 x0 y0", "g1 x0.0026 y0"])
+        gcode, sel, shapes = run([speck, block("A", square(0, 0, 20, 20))],
+                                 [0, 1], "inside", 3.0)
+        self.assertEqual(len(sel), 1)
+
     def test_blocks_separately(self):
         # each block gets its own toolpath only
         blocks = [block("A", square(0, 0, 20, 20)),

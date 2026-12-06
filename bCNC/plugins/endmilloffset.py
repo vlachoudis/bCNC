@@ -47,7 +47,8 @@ def pocket(
                     warnings.append(m)
                 path.close()
             _removeTiny(path, diameter)
-        return paths
+        # a speck (e.g. a single segment of 3 um) leaves nothing
+        return [path for path in paths if path]
 
     # all islands first, the selected ones hold for every selected block
     regarded = {
@@ -160,6 +161,10 @@ def offsetPass(outpaths, islands, depth, stepover, overcut,
         if depth == 0:
             path.directionSet(sign * cutdir * profiledir)
         dist = sign * profiledir * float(path.direction())
+        if not dist:
+            # an open contour (a geometry problem) has no inside: its offset
+            # by 0 would be the same contour again, pass after pass
+            return Path(path.name)
         opath = _offset(path, dist * offset)
         if lastPass and not opath:
             opath = _offset(path, dist * last)
