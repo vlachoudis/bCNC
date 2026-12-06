@@ -1,0 +1,236 @@
+(Block-name: Header)
+(Block-expand: 0)
+(Block-enable: 1)
+M3 S12000
+G4 P3
+G0 Z10
+(Block-name: fit path26)
+(Block-expand: 0)
+(Block-enable: 0)
+(Block-X: g0 z3)
+(Block-X: g0 x103.0738 y-15.2312)
+(Block-X: g0 z0)
+(Block-X: [entered])
+(Block-X: g2 x100.8334 y-17.5288 i-2.297326 j-0.000979 z0 f300)
+(Block-X: g1 x2.8371 y-17.5285 z0)
+(Block-X: g2 x0.6078 y-15.2312 i0.067341 j2.295654 z0)
+(Block-X: g2 x1.272 y-1.2893 i43.312519 j4.923338 z0)
+(Block-X: g2 x2.9055 y-0.6078 i1.632867 j-1.615417 z0)
+(Block-X: g1 x100.8438 y-0.6088 z0)
+(Block-X: g2 x103.0738 y-2.9055 i-0.066699 j-2.29573 z0)
+(Block-X: g1 x103.0738 y-15.2312 z0)
+(Block-X: [exiting])
+(Block-X: g0 z3)
+(Block-name: fit path34 [island])
+(Block-expand: 0)
+(Block-enable: 1)
+(Block-color: #ff0000)
+g0 z3
+g0 x12.1898 y-10.8452
+g0 z0
+(entered)
+g3 x7.7354 y-7.594 i-3.244789 j0.231423 z0 f300
+g2 x10.8348 y-6.5247 i1.760536 j-0.076465 z0
+g1 x11.9598 y-5.4131 z0
+g3 x6.2462 y-8.5923 i-2.490708 j-2.247533 z0
+g3 x10.1736 y-10.1326 i2.869619 j1.539728 z0
+g2 x7.4273 y-11.7748 i-1.562829 j-0.503895 z0
+g2 x6.6424 y-11.2541 i0.903762 j2.214253 z0
+g3 x5.8901 y-12.7603 i2.045145 j-1.962462 z0
+g3 x12.1898 y-10.8452 i2.557544 j2.905934 z0
+(exiting)
+g0 z3
+(Block-name: fit path38 [island])
+(Block-expand: 0)
+(Block-enable: 1)
+(Block-color: #ff0000)
+g0 z3
+g0 x20.3955 y-7.2663
+g0 z0
+(entered)
+g3 x17.4285 y-4.429 i-2.895391 j-0.057782 z0 f300
+g1 x13.8642 y-4.4289 z0
+g1 x13.8642 y-13.5291 z0
+g1 x15.6408 y-13.5291 z0
+g1 x15.6408 y-10.1036 z0
+g3 x20.3955 y-7.2663 i1.390547 j3.072318 z0
+(exiting)
+g0 z3
+(Block-name: fit path42 [island])
+(Block-expand: 0)
+(Block-enable: 1)
+(Block-color: #ff0000)
+g0 z3
+g0 x28.3072 y-8.979
+g0 z0
+(entered)
+g3 x23.816 y-4.5183 i-4.07455 j0.388895 z0 f300
+g3 x21.6039 y-10.2929 i2.266165 j-4.179108 z0
+g3 x28.3072 y-8.979 i3.434944 j0.231999 z0
+(exiting)
+g0 z3
+(Block-name: fit path46 [island])
+(Block-expand: 0)
+(Block-enable: 1)
+(Block-color: #ff0000)
+g0 z3
+g0 x34.2255 y-10.5384
+g0 z0
+(entered)
+g1 x34.2255 y-4.4287 z0 f300
+g1 x32.4489 y-4.4287 z0
+g2 x31.5491 y-11.9449 i-9.215316 j-2.70875 z0
+g2 x29.8542 y-11.5096 i-0.474401 j1.670167 z0
+g3 x29.057 y-13.007 i1.792575 j-1.915258 z0
+g3 x34.2255 y-10.5384 i1.942627 j2.577663 z0
+(exiting)
+g0 z3
+(Block-name: fit path50 [island])
+(Block-expand: 0)
+(Block-enable: 1)
+(Block-color: #ff0000)
+g0 z3
+g0 x42.2267 y-13.5293
+g0 z0
+(entered)
+g1 x42.2267 y-11.9442 z0 f300
+g1 x38.0086 y-11.9442 z0
+g1 x38.0086 y-9.733 z0
+g1 x41.6006 y-9.733 z0
+g1 x41.6006 y-8.1483 z0
+g1 x38.0086 y-8.1483 z0
+g1 x38.0086 y-6.0137 z0
+g1 x42.2267 y-6.0137 z0
+g1 x42.2267 y-4.4287 z0
+g1 x36.232 y-4.4287 z0
+g1 x36.232 y-13.5293 z0
+g1 x42.2267 y-13.5293 z0
+(exiting)
+g0 z3
+(Block-name: fit path54 [island])
+(Block-expand: 0)
+(Block-enable: 1)
+(Block-color: #ff0000)
+g0 z3
+g0 x45.6777 y-13.5293
+g0 z0
+(entered)
+g1 x45.6777 y-11.6377 z0 f300
+g1 x43.7734 y-11.6377 z0
+g1 x43.7734 y-13.5293 z0
+g1 x45.6777 y-13.5293 z0
+(exiting)
+g0 z3
+(Block-name: fit path58 [island])
+(Block-expand: 0)
+(Block-enable: 1)
+(Block-color: #ff0000)
+g0 z3
+g0 x54.5736 y-13.5293
+g0 z0
+(entered)
+g1 x54.5736 y-4.4287 z0 f300
+g1 x52.797 y-4.4287 z0
+g1 x52.797 y-10.0015 z0
+g1 x49.1927 y-4.4287 z0
+g1 x47.6077 y-4.4287 z0
+g1 x47.6077 y-13.5293 z0
+g1 x49.3842 y-13.5293 z0
+g1 x49.3842 y-7.9437 z0
+g1 x52.9886 y-13.5293 z0
+g1 x54.5736 y-13.5293 z0
+(exiting)
+g0 z3
+(Block-name: fit path62 [island])
+(Block-expand: 0)
+(Block-enable: 1)
+(Block-color: #ff0000)
+g0 z3
+g0 x62.69 y-13.5293
+g0 z0
+(entered)
+g1 x62.69 y-11.9442 z0 f300
+g1 x58.4719 y-11.9442 z0
+g1 x58.4719 y-9.733 z0
+g1 x62.0639 y-9.733 z0
+g1 x62.0639 y-8.1483 z0
+g1 x58.4719 y-8.1483 z0
+g1 x58.4719 y-6.0137 z0
+g1 x62.69 y-6.0137 z0
+g1 x62.69 y-4.4287 z0
+g1 x56.6953 y-4.4287 z0
+g1 x56.6953 y-13.5293 z0
+g1 x62.69 y-13.5293 z0
+(exiting)
+g0 z3
+(Block-name: fit path66 [island])
+(Block-expand: 0)
+(Block-enable: 1)
+(Block-color: #ff0000)
+g0 z3
+g0 x70.2822 y-6.0136
+g0 z0
+(entered)
+g1 x70.2822 y-4.4286 z0 f300
+g1 x63.7508 y-4.4286 z0
+g1 x63.7508 y-6.0136 z0
+g1 x66.1282 y-6.0136 z0
+g1 x66.1282 y-13.5292 z0
+g1 x67.9048 y-13.5292 z0
+g1 x67.9048 y-6.0136 z0
+g1 x70.2822 y-6.0136 z0
+(exiting)
+g0 z3
+(Block-name: fit path70 [island])
+(Block-expand: 0)
+(Block-enable: 1)
+(Block-color: #ff0000)
+g0 z3
+g0 x74.1546 y-13.0997
+g0 z0
+(entered)
+g1 x78.1456 y-9.343 z0 f300
+g1 x74.1546 y-5.5862 z0
+g1 x75.6053 y-4.0449 z0
+g1 x81.2335 y-9.343 z0
+g1 x75.6053 y-14.6413 z0
+g1 x74.1546 y-13.0997 z0
+(exiting)
+g0 z3
+(Block-name: fit path74 [island])
+(Block-expand: 0)
+(Block-enable: 1)
+(Block-color: #ff0000)
+g0 z3
+g0 x82.5527 y-13.0997
+g0 z0
+(entered)
+g1 x86.5437 y-9.343 z0 f300
+g1 x82.5534 y-5.5862 z0
+g1 x84.0037 y-4.0453 z0
+g1 x89.6305 y-9.343 z0
+g1 x84.0037 y-14.6413 z0
+g1 x82.5527 y-13.0997 z0
+(exiting)
+g0 z3
+(Block-name: fit path78 [island])
+(Block-expand: 0)
+(Block-enable: 1)
+(Block-color: #ff0000)
+g0 z3
+g0 x90.9518 y-13.1
+g0 z0
+(entered)
+g1 x94.9421 y-9.3429 z0 f300
+g1 x90.9518 y-5.5862 z0
+g1 x92.4018 y-4.0453 z0
+g1 x98.03 y-9.3429 z0
+g1 x92.4025 y-14.6406 z0
+g1 x90.9518 y-13.1 z0
+(exiting)
+g0 z3
+(Block-name: Footer)
+(Block-expand: 0)
+(Block-enable: 1)
+G0 Z10
+M5

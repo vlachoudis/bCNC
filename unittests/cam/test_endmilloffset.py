@@ -174,6 +174,20 @@ class TestOffsetIslands(unittest.TestCase):
             run([block("pocket", square(0, 0, 20, 20))], [0], "inside", 3.0,
                 operation="Full pocket")
 
+    @unittest.expectedFailure
+    def test_island_touching_a_pass(self):
+        # the tip of the island is 10 below the outline: with a 2 mm end
+        # mill (0.8 stepover) the 5th passes of both touch, 1 + 4 * 0.8 from
+        # each. Touching, the island was not found inside of the outline,
+        # it became an outline of its own and the next passes ran over it
+        # (triangle4.dxf of #1536)
+        island = ["g0 x20 y30", "g1 x10 y15", "g1 x30 y15", "g1 x20 y30"]
+        blocks = [block("pocket", square(0, 0, 40, 40)),
+                  block("tip [island]", island)]
+        gcode, sel, shapes = run(blocks, [0], "inside", 2.0,
+                                 operation="Full pocket")
+        self.assertGreater(closest(gcode.toPath(sel[0]), shapes), 0.99)
+
     def test_speck_is_ignored(self):
         # a shape smaller than removeTiny() keeps (project-X-2.dxf) crashed
         speck = block("speck", ["g0 x0 y0", "g1 x0.0026 y0"])

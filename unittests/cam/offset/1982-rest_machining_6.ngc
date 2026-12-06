@@ -1,0 +1,26 @@
+(Block-name: Header)
+(Block-expand: 0)
+(Block-enable: 1)
+G0 Z 20
+M3 S12000
+G4 P12
+(Block-name: SimpleRectangle 0)
+(Block-expand: 0)
+(Block-enable: 1)
+G0 X-10 Y-20
+G0 Z0
+(entered)
+G1 X-10 Y0
+G1 X-0 Y0
+G1 X-0 Y01
+G1 X-0 Y20
+G1 X10 Y20
+G1 X10 Y-20
+G1 X-10 Y-20
+(exiting)
+G0 Z3
+(Block-name: Footer)
+(Block-expand: 0)
+(Block-enable: 1)
+G0 Z20
+M5

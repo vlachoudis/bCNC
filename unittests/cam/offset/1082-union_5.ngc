@@ -1,0 +1,144 @@
+(Block-name: Header)
+(Block-expand: 0)
+(Block-enable: 1)
+M3 S12000
+G4 P3
+G0 Z10
+(Block-name: isolate [island])
+(Block-expand: 0)
+(Block-enable: 1)
+(---- Scale (x 1.0 : 1.0),(y 2.0 : 1.0),(z 2.0 : 1.0) ---- )
+(center 0 ,0 )
+M03
+S 12000
+G0 Z3
+F 400
+G0 X41 Y-15
+G0 X41 Y-15 Z0
+F 1200
+G1 X31 Y-15 Z0
+G1 X31 Y5 Z0
+G1 X41 Y5 Z0
+G1 X41 Y-15 Z0
+G1 X41 Y-15 Z3
+G0 Z3
+( ---------- cut-here ---------- )
+(---- Scale (x 1.0 : 1.0),(y 2.0 : 1.0),(z 2.0 : 1.0) ---- )
+(center 0 ,0 )
+M03
+S 12000
+G0 Z3
+F 400
+G0 X23 Y-15
+G0 X23 Y-15 Z0
+F 1200
+G1 X13 Y-15 Z0
+G1 X13 Y5 Z0
+G1 X23 Y5 Z0
+G1 X23 Y-15 Z0
+G1 X23 Y-15 Z3
+G0 Z3
+( ---------- cut-here ---------- )
+(---- Scale (x 1.0 : 1.0),(y 2.0 : 1.0),(z 2.0 : 1.0) ---- )
+(center 0 ,0 )
+M03
+S 12000
+G0 Z3
+F 400
+G0 X10 Y-16
+G0 X10 Y-16 Z0
+F 1200
+G1 X0 Y-16 Z0
+G1 X0 Y4 Z0
+G1 X10 Y4 Z0
+G1 X10 Y-16 Z0
+G1 X10 Y-16 Z3
+G0 Z3
+( ---------- cut-here ---------- )
+(---- Scale (x 1.0 : 1.0),(y 2.0 : 1.0),(z 2.0 : 1.0) ---- )
+(center 0 ,0 )
+M03
+S 12000
+G0 Z3
+F 400
+G0 X-1 Y-17
+G0 X-1 Y-17 Z0
+F 1200
+G1 X-11 Y-17 Z0
+G1 X-11 Y3 Z0
+G1 X-1 Y3 Z0
+G1 X-1 Y-17 Z0
+G1 X-1 Y-17 Z3
+G0 Z3
+( ---------- cut-here ---------- )
+(---- Scale (x 1.0 : 1.0),(y 2.0 : 1.0),(z 2.0 : 1.0) ---- )
+(center 0 ,0 )
+M03
+S 12000
+G0 Z3
+F 400
+G0 X1 Y0
+G0 X-14 Y-18 Z3
+G0 X-14 Y-18 Z0
+F 1200
+G1 X-24 Y-18 Z0
+G1 X-24 Y2 Z0
+G1 X-14 Y2 Z0
+G1 X-14 Y-18 Z0
+G1 X-14 Y-18 Z3
+G0 Z3
+(Block-name: union 0)
+(Block-expand: 0)
+(Block-enable: 0)
+(Block-X: g0 z3)
+(Block-X: g0 x26 y-15)
+(Block-X: g0 z0)
+(Block-X: [entered])
+(Block-X: g2 x23 y-18 i-3 j0 z0 f750)
+(Block-X: g1 x13 y-18 z0)
+(Block-X: g2 x12.306226 y-17.918677 i0 j3 z0)
+(Block-X: g2 x10 y-19 i-2.306226 j1.918677 z0)
+(Block-X: g1 x1.236068 y-19 z0)
+(Block-X: g2 x-1 y-20 i-2.236068 j2 z0)
+(Block-X: g1 x-11 y-20 z0)
+(Block-X: g2 x-11.693774 y-19.918677 i0 j3 z0)
+(Block-X: g2 x-14 y-21 i-2.306226 j1.918677 z0)
+(Block-X: g1 x-24 y-21 z0)
+(Block-X: g2 x-27 y-18 i0 j3 z0)
+(Block-X: g1 x-27 y2 z0)
+(Block-X: g2 x-24 y5 i3 j0 z0)
+(Block-X: g1 x-14 y5 z0)
+(Block-X: g2 x-13.306226 y4.918677 i0 j-3 z0)
+(Block-X: g2 x-11 y6 i2.306226 j-1.918677 z0)
+(Block-X: g1 x-2.236068 y6 z0)
+(Block-X: g2 x0 y7 i2.236068 j-2 z0)
+(Block-X: g1 x10 y7 z0)
+(Block-X: g2 x10.693774 y6.918677 i0 j-3 z0)
+(Block-X: g2 x13 y8 i2.306226 j-1.918677 z0)
+(Block-X: g1 x23 y8 z0)
+(Block-X: g2 x26 y5 i0 j-3 z0)
+(Block-X: g1 x26 y-15 z0)
+(Block-X: [exiting])
+(Block-X: g0 z3)
+(Block-name: union 4)
+(Block-expand: 0)
+(Block-enable: 0)
+(Block-X: g0 z3)
+(Block-X: g0 x44 y-15)
+(Block-X: g0 z0)
+(Block-X: [pass 0.000000])
+(Block-X: g2 x41 y-18 i-3 j0 z0 f750)
+(Block-X: g1 x31 y-18 z0)
+(Block-X: g2 x28 y-15 i0 j3 z0)
+(Block-X: g1 x28 y5 z0)
+(Block-X: g2 x31 y8 i3 j0 z0)
+(Block-X: g1 x41 y8 z0)
+(Block-X: g2 x44 y5 i0 j-3 z0)
+(Block-X: g1 x44 y-15 z0)
+(Block-X: [exiting])
+(Block-X: g0 z3)
+(Block-name: Footer)
+(Block-expand: 0)
+(Block-enable: 1)
+M5
+G53 G0 Z-2

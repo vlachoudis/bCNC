@@ -1,0 +1,100 @@
+(Block-name: Header)
+(Block-expand: 0)
+(Block-enable: 1)
+G0 Z40
+M3 S20000
+G4 P19
+(Block-name: Footer)
+(Block-expand: 0)
+(Block-enable: 1)
+G91 G28 Z10 X0 Y0
+M5
+G90
+(Block-name: intersect 3 T2 bit 0.7 [cut -0.5])
+(Block-expand: 0)
+(Block-enable: 1)
+(pass -0.500000)
+g0 z20
+g0 x11 y-4.4
+g0 z1
+g1 z-0.5 f250
+(entered)
+g2 x10.752513 y-4.297487 i0 j0.35 z-0.5 f2500
+g1 x10.702513 y-4.247487 z-0.5
+g2 x10.6 y-4 i0.247487 j0.247487 z-0.5
+g1 x10.6 y0.05 z-0.5
+g1 x10.6 y0.4 z-0.5
+g1 x10.949 y0.4 z-0.5
+g1 x14 y0.4 z-0.5
+g2 x14.4 y0 i0 j-0.4 z-0.5
+g1 x14.4 y-4.05 z-0.5
+g1 x14.4 y-4.4 z-0.5
+g1 x14.051 y-4.4 z-0.5
+g1 x11 y-4.4 z-0.5
+(exiting)
+g0 z20
+(Block-name: intersect 2 T2 bit 0.7 [cut -0.5])
+(Block-expand: 0)
+(Block-enable: 1)
+(pass -0.500000)
+g0 z20
+g0 x10.4 y0.4
+g0 z1
+g1 z-0.5 f250
+(entered)
+g1 x10.4 y0.051 z-0.5 f2500
+g1 x10.4 y-4 z-0.5
+g2 x10 y-4.4 i-0.4 j0 z-0.5
+g1 x5.95 y-4.4 z-0.5
+g1 x5.6 y-4.4 z-0.5
+g1 x5.6 y-4.051 z-0.5
+g1 x5.6 y0 z-0.5
+g2 x6 y0.4 i0.4 j0 z-0.5
+g1 x10.05 y0.4 z-0.5
+g1 x10.4 y0.4 z-0.5
+(exiting)
+g0 z20
+(Block-name: intersect 1 T2 bit 0.7 [cut -0.5])
+(Block-expand: 0)
+(Block-enable: 1)
+(pass -0.500000)
+g0 z20
+g0 x1.6 y1.6
+g0 z1
+g1 z-0.5 f250
+(entered)
+g1 x1.6 y1.949 z-0.5 f2500
+g1 x1.6 y3.7 z-0.5
+g1 x1.6 y4 z-0.5
+g2 x1.60359 y4.05 i0.35 j0 z-0.5
+g1 x1.949 y4.05 z-0.5
+g1 x2.3 y4.05 z-0.5
+g2 x2.7 y3.65 i0 j-0.4 z-0.5
+g1 x2.7 y2 z-0.5
+g2 x2.3 y1.6 i-0.4 j0 z-0.5
+g1 x1.95 y1.6 z-0.5
+g1 x1.6 y1.6 z-0.5
+(exiting)
+g0 z20
+(Block-name: intersect 0 T2 bit 0.7 [cut -0.5])
+(Block-expand: 0)
+(Block-enable: 1)
+(pass -0.500000)
+g0 z20
+g0 x1.603137 y-4.05
+g0 z1
+g1 z-0.5 f250
+(entered)
+g2 x1.6 y-4 i0.396863 j0.05 z-0.5 f2500
+g1 x1.6 y-3.701 z-0.5
+g1 x1.6 y-1.95 z-0.5
+g1 x1.6 y-1.6 z-0.5
+g1 x1.949 y-1.6 z-0.5
+g1 x2.3 y-1.6 z-0.5
+g2 x2.7 y-2 i0 j-0.4 z-0.5
+g1 x2.7 y-3.65 z-0.5
+g2 x2.3 y-4.05 i-0.4 j0 z-0.5
+g1 x1.95 y-4.05 z-0.5
+g1 x1.603137 y-4.05 z-0.5
+(exiting)
+g0 z20
