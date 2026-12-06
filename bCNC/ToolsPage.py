@@ -160,6 +160,12 @@ class _Base:
         self.master.listbox.delete(0, END)
         for var in self.variables:
             n, t, d, lp = var[:4]
+            if t == "sep":  # visual separator, optionally labelled
+                lb = self.master.listbox
+                line = "─" * 40
+                lb.insert(END, (f"── {lp} {line}" if lp else line, line))
+                lb.itemconfig(END, fg="gray55", selectforeground="gray55")
+                continue
             value = self[n]
             if t == "db":
                 db = self._db(n)
@@ -282,6 +288,8 @@ class _Base:
         save = lb.get(ACTIVE)
 
         n, t, d, lp = self.variables[active][:4]
+        if t == "sep":
+            return
 
         if t == "int":
             edit = tkExtra.InPlaceInteger(lb)
@@ -442,13 +450,16 @@ class _Base:
 
                 for var in self.variables:
                     n, t, d, lp = var[:4]
-                    if t == "db" and n != "name" and self._db(n) is self:
-                        continue  # selection row, nothing to store
+                    if t == "sep" or (
+                            t == "db" and n != "name" and self._db(n) is self):
+                        continue  # separator/selection row, nothing to store
                     key = "%s.%d" % (n, i)
                     Utils.setStr(self.name, key, str(self.values.get(key, d)))
         else:
             for var in self.variables:
                 n, t, d, lp = var[:4]
+                if t == "sep":
+                    continue
                 val = self.values.get(n, d)
                 Utils.setStr(self.name, n, str(val))
 
@@ -809,17 +820,19 @@ class EndMill(DataBase):
             ("endmill", "db", "", _("End Mill")),
             ("number", "int", 0, _("T number")),
             ("name", "str", "", _("Name")),
-            ("diameter", "mm", 3.175, _("Diameter")),
-            ("comment", "str", "", _("Comment")),
-            ("type", "list", "", _("Type")),
+            ("", "sep", "", _("Geometry")),
             ("shape", "list", "", _("Shape")),
+            ("diameter", "mm", 3.175, _("Diameter")),
+            ("axis", "mm", 3.175, _("Shank diameter")),
+            ("angle", "float", "", _("Angle")),
+            ("length", "mm", 20.0, _("Length")),
+            ("stepover", "float", 40.0, _("Stepover %")),
+            ("", "sep", "", _("Details")),
+            ("comment", "str", "", _("Comment")),
+            ("flutes", "int", 2, _("Flutes")),
+            ("type", "list", "", _("Type")),
             ("material", "list", "", _("Material")),
             ("coating", "list", "", _("Coating")),
-            ("axis", "mm", 3.175, _("Mount Axis")),
-            ("flutes", "int", 2, _("Flutes")),
-            ("length", "mm", 20.0, _("Length")),
-            ("angle", "float", "", _("Angle")),
-            ("stepover", "float", 40.0, _("Stepover %")),
         ]
 
     # ----------------------------------------------------------------------
@@ -1607,6 +1620,8 @@ class ToolsFrame(CNCRibbon.PageFrame):
             background=tkExtra.GLOBAL_CONTROL_BACKGROUND,
         )
         self.toolList.sortAssist = None
+        lb = self.toolList.listbox(0)  # keep long names pinned to the left
+        lb.config(xscrollcommand=lambda *a: lb.xview_moveto(0))
         self.toolList.pack(fill=BOTH, expand=YES)
         self.toolList.bindList("<Double-1>", self.help)
         self.toolList.bindList("<Return>", self.edit)
