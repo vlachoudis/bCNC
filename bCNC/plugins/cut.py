@@ -334,11 +334,14 @@ class Tool(Plugin):
         self.order = 10
         self.variables = [
             ("name", "db", "", _("Name")),
+            ("", "sep", "", _("Depth")),
             ("surface", "mm", "", _("Surface Z")),
             ("depth", "mm", "", _("Target Depth")),
             ("stepz", "mm", "", _("Depth Increment")),
+            ("", "sep", "", _("Feeds")),
             ("feed", "mm", "", _("Feed")),
             ("feedz", "mm", "", _("Plunge Feed")),
+            ("", "sep", "", _("Strategy")),
             (
                 "strategy",
                 "flat,helical+bottom,helical,ramp",
@@ -379,6 +382,7 @@ class Tool(Plugin):
                     + "you are threadmilling!"
                 ),
             ),
+            ("", "sep", "", _("Islands")),
             ("islandsLeave", "bool", True, _("Leave islands uncut")),
             (
                 "islandsSelectedOnly",

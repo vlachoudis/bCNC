@@ -165,12 +165,15 @@ class Tool(Plugin):
         self.order = 30
         self.variables = [
             ("name", "db", "", _("Name")),
+            ("", "sep", "", _("Placement")),
             ("mode", ",".join(MODES), "center", _("Holes at")),
+            ("distance", "mm", "", _("Spacing")),
+            ("number", "int", "", _("Count")),
+            ("", "sep", "", _("Drilling")),
             ("depth", "mm", "", _("Target Depth")),
             ("peck", "mm", "", _("Peck depth")),
             ("dwell", "float", "", _("Dwell (s)")),
-            ("distance", "mm", "", _("Spacing")),
-            ("number", "int", "", _("Count")),
+            ("", "sep", "", _("Laser")),
             ("power", "int", "", _("Laser power (S)")),
         ]
         self.help = "\n".join([
