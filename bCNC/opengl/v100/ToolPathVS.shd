@@ -22,13 +22,17 @@ uniform vec3 processColor;
 uniform float lastProcessedPath;
 uniform float showPaths;    // 0. hides cutting paths, still loaded for the simulator
 uniform float showRapids;   // 0. hides rapid motions
+uniform float pointSize;    // vertex dot size in the GL_POINTS pass
+uniform float pointPass;    // 1. while drawing vertices as dots
 
 void main() {
     gl_Position = MVP * vec4(xyz, 1);
+    gl_PointSize = pointSize;
 
     // Hidden lines are moved out of the view, so they are clipped away
     bool isRapid = (floor(mod(flags / 4.0, 2.0)) == 1.0);
-    if ((isRapid ? showRapids : showPaths) < 0.5) {
+    // Rapids get no vertex dots: a retract's top would cover the plunge bottom
+    if ((isRapid ? showRapids : showPaths) < 0.5 || (isRapid && pointPass > 0.5)) {
         gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
     }
 

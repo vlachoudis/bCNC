@@ -531,6 +531,13 @@ class CNCCanvas(GLCanvas):
         return id
 
     def initGL(self):
+        # Let the tool path shader set gl_PointSize (vertex dots).
+        # Desktop GL needs this; GLES has it always on and rejects the enum
+        try:
+            glEnable(GL_PROGRAM_POINT_SIZE)
+        except Exception:
+            pass
+
         if self.mode == CNCCanvas.MODE_CNC:
             self.initGL_cnc()
         elif self.mode == CNCCanvas.MODE_SIM:
@@ -3200,10 +3207,18 @@ class CNCCanvas(GLCanvas):
 
         glUniform1f(glGetUniformLocation(self.toolPathProgram, "showPaths"), 1.0 if self.draw_paths else 0.0)
         glUniform1f(glGetUniformLocation(self.toolPathProgram, "showRapids"), 1.0 if self.draw_rapid else 0.0)
+        glUniform1f(glGetUniformLocation(self.toolPathProgram, "pointSize"), float(lineWidth))
 
         glLineWidth(lineWidth)
         size = glGetBufferParameteriv(GL_ARRAY_BUFFER, GL_BUFFER_SIZE) // 4
         glDrawArrays(GL_LINES, 0, size // PARAMETERS_PER_VERTEX)
+
+        # Every vertex again as a dot of the line width. A line seen end-on
+        # (a drill plunge from the top) rasterizes to nothing, its dot stays
+        pointPass_loc = glGetUniformLocation(self.toolPathProgram, "pointPass")
+        glUniform1f(pointPass_loc, 1.0)
+        glDrawArrays(GL_POINTS, 0, size // PARAMETERS_PER_VERTEX)
+        glUniform1f(pointPass_loc, 0.0)
         glBindBuffer(GL_ARRAY_BUFFER, 0)
     
     def gantryDiameter(self):
