@@ -96,6 +96,7 @@ class Tool(Plugin):
         self.icon = "inkscape"
         self.group = "CAM"
         self.oneshot = True
+        self.order = 100
         self.commands = {"INKSCAPE": (self.cmdline, 3)}
 
     def cmdline(self, app, args, oline=None):
