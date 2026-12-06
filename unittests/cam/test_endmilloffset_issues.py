@@ -248,6 +248,8 @@ class TestCircle(OffsetCase):
     """#126, #842: a circle of one arc, start and end in the same point"""
 
     def test_profiles(self):
+        # #126, #842: inside and outside profile of a circle of one arc, start
+        # and end in the same point: one closed contour of the right length
         for side, radius in (("inside", 50 - 1.5875), ("outside", 51.5875)):
             gcode = load("842-simple-circle.dxf")
             result = Result(gcode, [0], "Single profile", side, 3.175)
@@ -327,33 +329,52 @@ class TestPocketIslands(OffsetCase):
         self.assertPocket(result, bids[0])
 
     def test_circles(self):
+        # a circle (one arc) with a concentric circle island (one arc): the
+        # ring between two shapes without corners
         self.full("1536-circles.dxf", 5.0)
 
     def test_islands_crossing_the_outline(self):
+        # two circle islands sticking out of the circle outline: the pocket
+        # is the circle without them, its edge partly the islands
         self.full("1536-intersecCircle.dxf", 10.0)
 
-    def test_island_crossing_the_outline(self):
+    def test_passes_of_island_and_outline_merge(self):
+        # a pentagon island 17 from an irregular outline: the passes of the
+        # outline and of the island meet and merge into one contour
         self.full("1536-intersectIsland.dxf", 5.0)
 
     def test_squares_crossing(self):
+        # a square island over the bottom edge of the outline: the pocket is
+        # a U, the island's offsets end on the outline
         self.full("1536-intersectSquares.dxf", 5.0)
 
     def test_N(self):
+        # a concave island (an N): its inside corners and the notches between
+        # its legs
         self.full("1536-N.dxf", 5.0)
 
     def test_rectangle(self):
+        # a rectangle island 28 to 41 from the sides of the outline: the
+        # passes meet at different depths on each side
         self.full("1536-rectangle.dxf", 5.0)
 
     def test_narrow_rectangle(self):
+        # a 160 x 8 slot with a 5 mm end mill: one pass and a smaller last
+        # one, no island
         self.full("1536-fraised8.dxf", 5.0)
 
     def test_triangle(self):
+        # a triangle with cut corners (short edges) and a circle island
         self.full("1536-triangle.dxf", 5.0)
 
     def test_triangle_without_island(self):
+        # the same triangle, a notch of its outline in place of the island:
+        # a concave outline
         self.full("1536-triangle2.dxf", 5.0)
 
-    def test_triangles_crossing_the_outline(self):
+    def test_islands_in_and_out_of_the_outline(self):
+        # a circle island in the outline and two triangle islands out of it,
+        # those are no part of the pocket
         self.full("1536-triangle3.dxf", 5.0)
 
     def test_triangle4(self):
@@ -371,9 +392,12 @@ class TestPocketIslands(OffsetCase):
         self.full("1536-triangle4.dxf", 2.0)
 
     def test_triangles5(self):
+        # two islands 6.7 and 7.3 from the outline, a 5 mm end mill: narrow
+        # passages between the islands and the outline
         self.full("1536-triangles5.dxf", 5.0)
 
     def test_island_out_of_the_outline(self):
+        # triangles5 and two more islands out of the outline, ignored
         self.full("1536-triangles6.dxf", 5.0)
 
     def test_logo(self):
@@ -405,6 +429,8 @@ class TestLetters(OffsetCase):
         return result
 
     def test_behenno(self):
+        # letters of many short lines, their holes (two in the B, one in the e
+        # and the o) as islands, 1 mm end mill
         self.letters("1536-01_Behenno.dxf")
 
     def test_c_cedilla(self):
@@ -590,6 +616,9 @@ class TestCutDirection(OffsetCase):
         return [path.direction() for path in result.toolpath(0)]
 
     def test_profiles(self):
+        # a rectangle drawn both ways, with and without overcut (the overcut
+        # moves must not turn the direction): inside and outside, conventional
+        # and climb milling
         for side, climb, expected in (("inside", False, CW),
                                       ("inside", True, CCW),
                                       ("outside", False, CCW),
@@ -604,6 +633,8 @@ class TestCutDirection(OffsetCase):
                             [expected])
 
     def test_around_an_island(self):
+        # the contour around an island runs the other way than the one along
+        # the outline (the tool cuts with the same side), profile and pocket
         for climb, outline, island in ((False, CW, CCW), (True, CCW, CW)):
             for operation in ("Single profile", "Full pocket"):
                 gcode = make(("pocket", [square(0, 0, 40, 30)]),
@@ -625,6 +656,8 @@ class TestAdditionalOffset(OffsetCase):
     closer to the shapes (positive) or farther from them (negative)"""
 
     def test_profile(self):
+        # single profile inside (with an island) and outside: exactly
+        # radius - additional from the shapes
         for additional in (0.5, -0.5):
             for side in ("inside", "outside"):
                 # an island in an outside profile is TestOutsideIslands
@@ -637,6 +670,8 @@ class TestAdditionalOffset(OffsetCase):
                     self.assertProfile(result, 0, contours=1 + len(island))
 
     def test_pocket(self):
+        # full pocket with an island: radius - additional from the outline
+        # and the island, and still cleared everywhere the tool fits
         for additional in (0.5, -0.5):
             gcode = make(("pocket", [square(0, 0, 40, 30)]),
                          ("isl [island]", [square(10, 10, 20, 20)]))
@@ -718,6 +753,9 @@ class TestOvercutPocket(OffsetCase):
         return result, sorted(result.toolpath(0), key=lambda p: -p.length())
 
     def test_first_pass_only(self):
+        # the overcut moves are on the first pass (more segments), the inner
+        # passes are the same as without overcut (#1990: overcuts along the
+        # bisectors of the inner passes)
         plain, without = self.contours(False)
         result, paths = self.contours(True)
         self.assertEqual(len(paths), len(without))
@@ -727,6 +765,8 @@ class TestOvercutPocket(OffsetCase):
             self.assertAlmostEqual(path.length(), other.length(), 6)
 
     def test_reaches_the_corners(self):
+        # the tool reaches every inside corner of the outline: the first
+        # pass comes exactly the radius close to it
         result, paths = self.contours(True)
         for corner in ((0, 0), (40, 0), (40, 30), (0, 30)):
             P = Vector(*corner)
@@ -736,6 +776,9 @@ class TestOvercutPocket(OffsetCase):
                                        delta=result.tolerance)
 
     def test_pocket_finishes(self):
+        # #517: overcut and pocket hung with the old tools. The overcut moves
+        # go diagonally into the corners, closer than the radius to the
+        # edges (radius / sqrt 2), nothing else is
         result, paths = self.contours(True)
         self.assertFinished(result, 10)
         # the overcut moves go into the corners, the rest is a pocket
@@ -766,6 +809,8 @@ class TestIslandsSynthetic(OffsetCase):
                 self.assertPocket(result, 0)
 
     def test_island_crossing_the_outline(self):
+        # #1536: a bar island from inside out over the right edge: the pocket
+        # goes around the part inside, the part outside is no matter
         gcode = make(("pocket", [square(0, 0, 40, 30)]),
                      ("bar [island]", [square(18, 10, 50, 20)]))
         result = Result(gcode, [0], "Full pocket", "inside", 3.0)
@@ -783,6 +828,7 @@ class TestIslandsSynthetic(OffsetCase):
                 self.assertPocket(result, 0)
 
     def test_islands_ignored(self):
+        # "Ignore all islands": the pocket is cleared over the island too
         gcode = make(("pocket", [square(0, 0, 40, 30)]),
                      ("isl [island]", [square(10, 10, 20, 20)]))
         result = Result(gcode, [0], "Full pocket", "inside", 3.0,
