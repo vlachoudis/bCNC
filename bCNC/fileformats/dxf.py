@@ -1,6 +1,8 @@
 """DXF drawings: layers become blocks, POINT entities become drill blocks."""
 
 import math
+import re
+import unicodedata
 
 import Utils
 from bpath import Path
@@ -59,20 +61,46 @@ class DxfFormat(FileFormat):
                               color if entity.color() is None
                               else entity.color())
 
+    @staticmethod
+    def layerName(name, used):
+        """A valid R12 layer name, unique among the used ones: letters,
+        digits, $ and _ only (accents dropped, others become _), at most
+        31 characters. R12 allows - too, but LibreCAD splits layer names
+        at - into a tree of sublayers."""
+        name = unicodedata.normalize("NFKD", name)
+        name = name.encode("ascii", "ignore").decode()
+        name = re.sub(r"[^A-Za-z0-9$_]+", "_", name)[:31] or "0"
+        unique, n = name, 1
+        while unique in used:
+            n += 1
+            suffix = f"_{n}"
+            unique = name[:31 - len(suffix)] + suffix
+        return unique
+
     def save(self, gcode, filename):
+        """Lines and arcs of the G1-G3 moves in XY, a layer per block name
+        (up to the first :), frozen when all its blocks are disabled.
+        Layers without entities are left out."""
         cnc = gcode.cnc
-        dxf = DXF(filename, "w")
-        dxf.units = DXF.INCHES if CNC.inch else DXF.MILLIMETERS
-        dxf.writeHeader()
+        layers = {}  # block name -> [layer name, frozen, used]
+        entities = []  # (method, args), written after the layer table
         for block in gcode.blocks:
-            name = block.name().split(":")[0]
+            key = block.name().split(":")[0]
+            if key not in layers:
+                used = {layer[0] for layer in layers.values()}
+                layers[key] = [self.layerName(key, used), True, False]
+            layer = layers[key]
+            layer[1] &= not block.enable
+            name = layer[0]
             for line in block:
                 cmds = CNC.parseLine(line)
                 if cmds is None:
                     continue
                 cnc.motionStart(cmds)
                 if cnc.gcmd == 1:
-                    dxf.line(cnc.x, cnc.y, cnc.xval, cnc.yval, name)
+                    entities.append((DXF.line, (cnc.x, cnc.y, cnc.xval,
+                                                cnc.yval, name)))
+                    layer[2] = True
                 elif cnc.gcmd in (2, 3):
                     xc, yc = cnc.motionCenter()
                     sphi = math.atan2(cnc.y - yc, cnc.x - xc)
@@ -81,9 +109,18 @@ class DxfFormat(FileFormat):
                         ephi += 2.0 * math.pi
                     if cnc.gcmd == 2:  # DXF arcs go CCW
                         sphi, ephi = ephi, sphi
-                    dxf.arc(xc, yc, cnc.rval, math.degrees(sphi),
-                            math.degrees(ephi), name)
+                    entities.append((DXF.arc, (xc, yc, cnc.rval,
+                                               math.degrees(sphi),
+                                               math.degrees(ephi), name)))
+                    layer[2] = True
                 cnc.motionEnd()
+
+        dxf = DXF(filename, "w")
+        dxf.units = DXF.INCHES if CNC.inch else DXF.MILLIMETERS
+        dxf.writeHeader([(name, frozen)
+                         for name, frozen, used in layers.values() if used])
+        for method, args in entities:
+            method(dxf, *args)
         dxf.writeEOF()
         dxf.close()
         return True

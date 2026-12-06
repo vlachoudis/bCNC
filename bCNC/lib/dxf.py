@@ -1295,8 +1295,27 @@ class DXF:
             self.write(30 + idx, f"{z:g}")
 
     # ----------------------------------------------------------------------
-    def writeHeader(self):
-        """Write DXF standard header"""
+    def writeLayers(self, layers):
+        """Write the TABLES section with a LAYER table, layers is a list
+        of (name, frozen)"""
+        self.write(0, "SECTION")
+        self.write(2, "TABLES")
+        self.write(0, "TABLE")
+        self.write(2, "LAYER")
+        self.write(70, len(layers))
+        for name, frozen in layers:
+            self.write(0, "LAYER")
+            self.write(2, name)
+            self.write(70, 1 if frozen else 0)
+            self.write(62, 7)  # white/black
+            self.write(6, "CONTINUOUS")
+        self.write(0, "ENDTAB")
+        self.write(0, "ENDSEC")
+
+    # ----------------------------------------------------------------------
+    def writeHeader(self, layers=None):
+        """Write DXF standard header, then the layer table when layers
+        (see writeLayers) are given, and open the ENTITIES section"""
         self.write(999, self.title)
         self.write(0, "SECTION")
         self.write(2, "HEADER")
@@ -1314,6 +1333,9 @@ class DXF:
         self.write(9, "$INSUNITS")
         self.write(70, self.units)
         self.write(0, "ENDSEC")
+
+        if layers:
+            self.writeLayers(layers)
 
         self.write(0, "SECTION")
         self.write(2, "ENTITIES")
