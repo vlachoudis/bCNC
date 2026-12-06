@@ -33,7 +33,8 @@ class DxfFormat(FileFormat):
                 entities = dxf.entities(name)
                 if not entities:
                     continue
-                self.loadPoints(gcode, entities, name, enable, layer.color())
+                self.loadPoints(gcode, dxf, entities, name, enable,
+                                layer.color(), units)
                 path = Path(name)
                 path.fromDxf(dxf, entities, units)
                 path.removeZeroLength()
@@ -53,13 +54,16 @@ class DxfFormat(FileFormat):
                 gcode.importPath(None, opath, None, enable)
 
     @staticmethod
-    def loadPoints(gcode, entities, name, enable, color):
-        """A drill block for each POINT entity, removed from entities."""
+    def loadPoints(gcode, dxf, entities, name, enable, color, units):
+        """One drill block of the POINT entities of a layer, one per color
+        when they differ, the points removed from entities."""
+        holes = {}  # color -> points
         for entity in [e for e in entities if e.type == "POINT"]:
             entities.remove(entity)
-            gcode.importHoles(f"{name} [P]", [entity.start()], enable,
-                              color if entity.color() is None
-                              else entity.color())
+            holes.setdefault(entity.color() or color, []).append(
+                dxf.convert(entity.start(), units))
+        for c, points in holes.items():
+            gcode.importHoles(f"{name} [P]", points, enable, c)
 
     @staticmethod
     def layerName(name, used):
