@@ -439,6 +439,7 @@ class DROFrame(CNCRibbon.PageFrame):
             self,
             font=DROFrame.dro_wpos,
             background=tkExtra.GLOBAL_CONTROL_BACKGROUND,
+            highlightbackground=tkExtra.GLOBAL_CONTROL_BACKGROUND,
             relief=FLAT,
             borderwidth=0,
             justify=RIGHT,
@@ -455,6 +456,7 @@ class DROFrame(CNCRibbon.PageFrame):
             self,
             font=DROFrame.dro_wpos,
             background=tkExtra.GLOBAL_CONTROL_BACKGROUND,
+            highlightbackground=tkExtra.GLOBAL_CONTROL_BACKGROUND,
             relief=FLAT,
             borderwidth=0,
             justify=RIGHT,
@@ -471,6 +473,7 @@ class DROFrame(CNCRibbon.PageFrame):
             self,
             font=DROFrame.dro_wpos,
             background=tkExtra.GLOBAL_CONTROL_BACKGROUND,
+            highlightbackground=tkExtra.GLOBAL_CONTROL_BACKGROUND,
             relief=FLAT,
             borderwidth=0,
             justify=RIGHT,
@@ -493,7 +496,7 @@ class DROFrame(CNCRibbon.PageFrame):
             background=tkExtra.GLOBAL_CONTROL_BACKGROUND,
             anchor=E,
         )
-        self.xmachine.grid(row=row, column=col, padx=1, sticky=EW)
+        self.xmachine.grid(row=row, column=col, padx=1, pady=(2, 0), sticky=EW)
 
         col += 1
         self.ymachine = Label(
@@ -502,7 +505,7 @@ class DROFrame(CNCRibbon.PageFrame):
             background=tkExtra.GLOBAL_CONTROL_BACKGROUND,
             anchor=E,
         )
-        self.ymachine.grid(row=row, column=col, padx=1, sticky=EW)
+        self.ymachine.grid(row=row, column=col, padx=1, pady=(2, 0), sticky=EW)
 
         col += 1
         self.zmachine = Label(
@@ -511,7 +514,7 @@ class DROFrame(CNCRibbon.PageFrame):
             background=tkExtra.GLOBAL_CONTROL_BACKGROUND,
             anchor=E,
         )
-        self.zmachine.grid(row=row, column=col, padx=1, sticky=EW)
+        self.zmachine.grid(row=row, column=col, padx=1, pady=(2, 0), sticky=EW)
 
         # Set buttons
         row += 1
@@ -807,6 +810,7 @@ class abcDROFrame(CNCRibbon.PageExLabelFrame):
             frame,
             font=abcDROFrame.dro_wpos,
             background=tkExtra.GLOBAL_CONTROL_BACKGROUND,
+            highlightbackground=tkExtra.GLOBAL_CONTROL_BACKGROUND,
             width=8,
             relief=FLAT,
             borderwidth=0,
@@ -824,6 +828,7 @@ class abcDROFrame(CNCRibbon.PageExLabelFrame):
             frame,
             font=abcDROFrame.dro_wpos,
             background=tkExtra.GLOBAL_CONTROL_BACKGROUND,
+            highlightbackground=tkExtra.GLOBAL_CONTROL_BACKGROUND,
             width=8,
             relief=FLAT,
             borderwidth=0,
@@ -841,6 +846,7 @@ class abcDROFrame(CNCRibbon.PageExLabelFrame):
             frame,
             font=abcDROFrame.dro_wpos,
             background=tkExtra.GLOBAL_CONTROL_BACKGROUND,
+            highlightbackground=tkExtra.GLOBAL_CONTROL_BACKGROUND,
             width=8,
             relief=FLAT,
             borderwidth=0,
@@ -864,7 +870,7 @@ class abcDROFrame(CNCRibbon.PageExLabelFrame):
             background=tkExtra.GLOBAL_CONTROL_BACKGROUND,
             anchor=E,
         )
-        self.amachine.grid(row=row, column=col, padx=1, sticky=EW)
+        self.amachine.grid(row=row, column=col, padx=1, pady=(2, 0), sticky=EW)
         col += 1
         self.bmachine = Label(
             frame,
@@ -872,7 +878,7 @@ class abcDROFrame(CNCRibbon.PageExLabelFrame):
             background=tkExtra.GLOBAL_CONTROL_BACKGROUND,
             anchor=E,
         )
-        self.bmachine.grid(row=row, column=col, padx=1, sticky=EW)
+        self.bmachine.grid(row=row, column=col, padx=1, pady=(2, 0), sticky=EW)
 
         col += 1
         self.cmachine = Label(
@@ -881,7 +887,7 @@ class abcDROFrame(CNCRibbon.PageExLabelFrame):
             background=tkExtra.GLOBAL_CONTROL_BACKGROUND,
             anchor=E,
         )
-        self.cmachine.grid(row=row, column=col, padx=1, sticky=EW)
+        self.cmachine.grid(row=row, column=col, padx=1, pady=(2, 0), sticky=EW)
 
         # Set buttons
         row += 1
