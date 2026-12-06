@@ -438,17 +438,19 @@ class TestLetters(OffsetCase):
         # other letters are those of Behenno again
         self.letters("1536-02_Besancon.dxf", [3, 11])
 
-    @unittest.expectedFailure
     def test_a_climb_milling(self):
         # #1989 (comment 7460677198, the same letters in cadran_v3.dxf):
         # climb milling with a 1 mm end mill, the toolpath of the "a" of
-        # Besancon (block 5) runs out of the letter, into its outline.
-        # Conventional milling, 0.8 and 1.2 mm end mills are fine
-        gcode = load("1536-02_Besancon.dxf")
-        nestedIslands(gcode)
-        result = Result(gcode, [5], "Full pocket", "inside", 1.0,
-                        climb=True)
-        self.assertPocket(result, 5)
+        # Besancon (block 5) ran out of the letter, into its outline: a
+        # crossing 1e-6 past the end of an arc split it into an almost
+        # full circle
+        for climb in (False, True):
+            gcode = load("1536-02_Besancon.dxf")
+            nestedIslands(gcode)
+            result = Result(gcode, [5], "Full pocket", "inside", 1.0,
+                            climb=climb)
+            with self.subTest(climb=climb):
+                self.assertPocket(result, 5)
 
     def test_nine_and_an_open_path(self):
         # the 9 (of 04_Numbers.dxf too) with its hole and a separate open

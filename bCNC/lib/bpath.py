@@ -509,16 +509,25 @@ class Segment:
     def order(self, P):
         if self.type == Segment.LINE:
             return (P - self.A).length2()
+        return self._arcAngle(P)[0]
 
+    # ----------------------------------------------------------------------
+    # Angle of point P along the arc from its start, and whether P is out of
+    # the arc. A point out of the arc (a crossing found a bit past its end,
+    # e.g. 1e-6 by rounding) is at its nearer end: otherwise its angle wraps
+    # around, sorting it first and splitting the arc into an almost full
+    # circle (issue #1989)
+    # ----------------------------------------------------------------------
+    def _arcAngle(self, P):
         phi = atan2(P[1] - self.C[1], P[0] - self.C[0])
         if self.type == Segment.CW:
-            if phi < self.endPhi - EPS / self.radius:
-                phi += PI2
-            return self.startPhi - phi
-        elif self.type == Segment.CCW:
-            if phi < self.startPhi - EPS / self.radius:
-                phi += PI2
-            return phi - self.startPhi
+            angle = (self.startPhi - phi) % PI2
+        else:
+            angle = (phi - self.startPhi) % PI2
+        sweep = abs(self.endPhi - self.startPhi)
+        if angle <= sweep:
+            return angle, False
+        return (sweep if angle - sweep < PI2 - angle else 0.0), True
 
     # ----------------------------------------------------------------------
     # Intersect a line with line
@@ -709,14 +718,25 @@ class Segment:
                 return abs(sqrt(PCx**2 + PCy**2) - self.radius)
 
     # ----------------------------------------------------------------------
+    # Is P the start point (of an arc also a point a bit before it)
+    # ----------------------------------------------------------------------
+    def atStart(self, P):
+        if eq(P, self.A, EPS):
+            return True
+        return self.type != Segment.LINE and self._arcAngle(P) == (0.0, True)
+
+    # ----------------------------------------------------------------------
     # Split segment at crossing point P and mark the crossing with _cross
     # @return the new second part, or None if P is an end point
     # ----------------------------------------------------------------------
     def split(self, P):
-        if eq(P, self.A, EPS):
+        if self.atStart(P):
             return None  # it is the end of the previous segment
         if eq(P, self.B, EPS):
             self._cross = True
+            return None
+        if self.type != Segment.LINE and self._arcAngle(P)[1]:
+            self._cross = True  # past the end: it is the end
             return None
 
         new = Segment(self.type, P, self.B)
@@ -1347,7 +1367,7 @@ class Path(list):
         for i, P in crossings:
             # crossing at the start of a segment = at the end of previous one
             # (split() then only marks it as crossing, without splitting)
-            if eq(P, self[i].A, EPS):
+            if self[i].atStart(P):
                 if i == 0 and not closed:
                     continue  # start of an open path, nothing to mark
                 i = (i - 1) % len(self)

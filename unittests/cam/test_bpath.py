@@ -22,6 +22,59 @@ def polyline(points, closed=True):
     return path
 
 
+class TestSplitArc(unittest.TestCase):
+    """A crossing found a bit out of an arc (1e-6 by rounding, more than
+    EPS) is at its nearer end: it wrapped around to an almost full circle
+    (the "a" of Besancon, issue #1989)"""
+
+    def arcs(self):
+        # quarter circles from (10, 0) to (0, 10), both ways
+        return (Segment(Segment.CCW, Vector(10, 0), Vector(0, 10),
+                        Vector(0, 0)),
+                Segment(Segment.CW, Vector(0, 10), Vector(10, 0),
+                        Vector(0, 0)))
+
+    def test_past_the_end(self):
+        # 1e-6 past the end: the end, no split, the crossing is marked there
+        for arc in self.arcs():
+            past = arc.B + (arc.B - arc.A).unit() * 1e-6
+            with self.subTest(arc=arc.type):
+                self.assertAlmostEqual(arc.order(past), math.pi / 2, 5)
+                self.assertIsNone(arc.split(past))
+                self.assertTrue(arc._cross)
+                self.assertAlmostEqual(arc.length(), 5 * math.pi, 9)
+
+    def test_before_the_start(self):
+        # 1e-6 before the start: the start (the end of the previous segment)
+        for arc in self.arcs():
+            before = arc.A + (arc.A - arc.B).unit() * 1e-6
+            with self.subTest(arc=arc.type):
+                self.assertEqual(arc.order(before), 0.0)
+                self.assertTrue(arc.atStart(before))
+                self.assertIsNone(arc.split(before))
+                self.assertAlmostEqual(arc.length(), 5 * math.pi, 9)
+
+    def test_in_the_arc(self):
+        # a point in the arc still splits it into two parts of the same length
+        for arc in self.arcs():
+            P = Vector(10 * math.cos(0.3), 10 * math.sin(0.3))
+            if arc.type == Segment.CW:
+                P = Vector(P[1], P[0])
+            with self.subTest(arc=arc.type):
+                self.assertAlmostEqual(arc.order(P), 0.3, 9)
+                second = arc.split(P)
+                self.assertAlmostEqual(arc.length() + second.length(),
+                                       5 * math.pi, 9)
+
+    def test_full_circle(self):
+        # a full circle (start = end) has no point out of it
+        circle = Segment(Segment.CCW, Vector(10, 0), Vector(10, 0),
+                         Vector(0, 0))
+        P = Vector(-10, 0)
+        self.assertAlmostEqual(circle.order(P), math.pi, 9)
+        self.assertFalse(circle.atStart(P))
+
+
 class TestIntersectSelf(unittest.TestCase):
     def test_last_two_segments_are_checked(self):
         # the only crossing is between the last two segments: the final
