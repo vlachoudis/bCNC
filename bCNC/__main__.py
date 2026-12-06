@@ -17,7 +17,9 @@ def usage(rc):
         + f"{Utils.__platform_fingerprint__}\n"
     )
     wrt(f"{Utils.__author__} <{Utils.__email__}>\n\n")
-    wrt("Usage: [options] [filename...]\n\n")
+    wrt("Usage: [options] [filename...]\n")
+    wrt("\tThe first G-code, drawing or Gerber file is opened, the others\n"
+        "\timported into it; probe and orient files are loaded alongside\n\n")
     wrt("Options:\n")
     wrt("\t-b # | --baud #\t\tSet the baud rate\n")
     wrt("\t-c | --convert IN... OUT\tConvert files without the GUI: open IN,\n"
@@ -239,11 +241,10 @@ def _main():
     if fullscreen:
         application.attributes("-fullscreen", True)
 
-    # Parse remaining arguments except files
+    # Open the files, the recent one first
     if recent:
-        args.append(recent)
-    for fn in args:
-        application.load(fn)
+        args.insert(0, recent)
+    application.loadFiles(args)
 
     if serial is None:
         application.showSerialError()

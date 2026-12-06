@@ -2145,6 +2145,22 @@ class Application(Tk, Sender):
         self.load(self.gcode.filename)
 
     # -----------------------------------------------------------------------
+    def loadFiles(self, filenames):
+        """Open the first G-code-type file (G-code, DXF, SVG, Gerber,
+        Excellon...), import the other ones before its Footer, as
+        File > Import, then load the probe and orient files."""
+        gcode = [fn for fn in filenames
+                 if fileformats.find(fn).target == "gcode"]
+        if gcode:
+            self.load(gcode[0])
+        for filename in gcode[1:]:
+            self.editor.selectClear()  # import at the end
+            self.importFile(filename)
+        for filename in filenames:
+            if filename not in gcode:
+                self.load(filename)
+
+    # -----------------------------------------------------------------------
     def importFile(self, filename=None):
         if filename is None:
             filename = bFileDialog.askopenfilename(

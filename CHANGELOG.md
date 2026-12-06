@@ -2,6 +2,10 @@
 
 There are too much commits, so i've created this brief overview of new features in bCNC.
 
+## 1.0.4
+- Improvements:
+  - Several files on the command line: the first is opened, the others imported into it, probe and orient files loaded alongside
+
 ## 1.0.3
 - New features:
   - Voronoi isolation toolpath for imported Gerber copper

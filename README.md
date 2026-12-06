@@ -129,6 +129,13 @@ installation directory.
 
 *PLEASE DO NOT CHANGE THIS FILE, IT'S GOING TO BE OVERWRITTEN ON EACH UPGRADE OF BCNC*
 
+# Opening files from the command line
+`bCNC FILE...` opens the first G-code, drawing, Gerber or Excellon file and
+imports the others into it, as File > Import; probe and orient files are
+loaded alongside it, in any order.
+
+    bCNC board-Edge_Cuts.gm1 board-PTH.drl board.probe
+
 # Command line conversion
 `bCNC --convert IN... OUT` converts files without starting the GUI:
 the first input is opened, the others are imported before its footer, and the
