@@ -31,6 +31,7 @@ void main() {
 
     // Hidden lines are moved out of the view, so they are clipped away
     bool isRapid = (floor(mod(flags / 4.0, 2.0)) == 1.0);
+    bool isSelected = (mod(flags, 2.0) == 1.0);
     if ((isRapid ? showRapids : showPaths) < 0.5) {
         gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
     }
@@ -39,6 +40,11 @@ void main() {
     else if (isRapid && pointPass > 0.5) {
         gl_Position.z = 0.9999 * gl_Position.w;
     }
+    // Selected paths take the front half of the depth range, so unselected
+    // ones at the same or a nearer depth do not cover them
+    else if (isSelected) {
+        gl_Position.z = 0.5 * (gl_Position.z - gl_Position.w);
+    }
 
     // Dummy operations, so that the linker does not optimize these variables
     if (id == -1.0) return;
@@ -46,7 +52,6 @@ void main() {
     linePos = pos;
 
     // Apply a different color based on whether the path is selected/enabled
-    bool isSelected = (mod(flags, 2.0) == 1.0);
     bool isEnabled = (floor(mod(flags / 2.0, 2.0)) == 1.0);
 
     // The color code is different depending on whether the path is being executed or not
