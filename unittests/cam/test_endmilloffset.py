@@ -174,7 +174,6 @@ class TestOffsetIslands(unittest.TestCase):
             run([block("pocket", square(0, 0, 20, 20))], [0], "inside", 3.0,
                 operation="Full pocket")
 
-    @unittest.expectedFailure
     def test_island_touching_a_pass(self):
         # the tip of the island is 10 below the outline: with a 2 mm end
         # mill (0.8 stepover) the 5th passes of both touch, 1 + 4 * 0.8 from

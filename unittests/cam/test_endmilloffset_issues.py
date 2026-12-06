@@ -381,12 +381,11 @@ class TestPocketIslands(OffsetCase):
         # linking segments went over the islands with 2 and 5 mm end mills
         self.full("1536-triangle4.dxf", 5.0)
 
-    @unittest.expectedFailure
     def test_triangle4_small_tool(self):
         # The tips of two islands are 10 below the outline: with a 2 mm end
         # mill the 5th pass of the islands touches the one of the outline.
-        # Touching, they are not found inside of it (_nesting), become
-        # outlines and vanish, the next passes cut over the islands. See
+        # Touching, they were not found inside of it (_nesting), became
+        # outlines and vanished, the next passes cut over the islands. See
         # TestOffsetIslands.test_island_touching_a_pass for the same in
         # small.
         self.full("1536-triangle4.dxf", 2.0)

@@ -236,19 +236,36 @@ def offsetPass(outpaths, islands, depth, stepover, overcut,
         if path.link:
             links.remove(path.link)
     # contours inside of other ones are the islands of the next pass
-    return Pass(contours, *_nesting(contours))
+    return Pass(contours, *_nesting(contours, _touchingInside))
+
+
+# Is the path inside of the other one (paths that may cross)
+def _crossingInside(path, other):
+    return path.isPathInside(other) == 1
 
 
 # Split the paths to the outer ones and the holes in them: inside of an odd
 # number of the other ones
-def _nesting(paths):
+def _nesting(paths, inside=_crossingInside):
     boxes = [path.bbox() for path in paths]
     outer, holes = [], []
     for path, box in zip(paths, boxes):
-        depth = sum(_overlap(box, obox) and path.isPathInside(other) == 1
+        depth = sum(_overlap(box, obox) and inside(path, other)
                     for other, obox in zip(paths, boxes) if other is not path)
         (holes if depth % 2 else outer).append(path)
     return outer, holes
+
+
+# Is the path inside of the other one, the contours of the boundary of an
+# area: they don't cross, but they touch where an island touches the outline
+# (isPathInside() can't tell then, the island was lost, issue #1536). One
+# point of the path not on the other one tells.
+def _touchingInside(path, other):
+    for seg in path:
+        P = seg.midPoint()
+        if all(oseg.distance(P) > EPSV for oseg in other):
+            return other.isInside(P)
+    return False  # the same contour
 
 
 # Remove tiny segments, but keep the arcs: an arc flattened to a line would
