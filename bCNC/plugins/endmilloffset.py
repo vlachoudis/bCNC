@@ -46,6 +46,11 @@ def pocket(
                 if m not in warnings:
                     warnings.append(m)
                 path.close()
+            if _onceAround(path):
+                m = _("Path: '{}' goes around more than once").format(
+                    path.name)
+                if m not in warnings:
+                    warnings.append(m)
             _removeTiny(path, diameter)
         # a speck (e.g. a single segment of 3 um) leaves nothing
         return [path for path in paths if path]
@@ -266,6 +271,27 @@ def _touchingInside(path, other):
         if all(oseg.distance(P) > EPSV for oseg in other):
             return other.isInside(P)
     return False  # the same contour
+
+
+# A path going around its loop more than once (dxf2gcode traced every
+# outline twice, issue #1047) is cut to once around: twice around, its
+# offsets cancel each other out and nothing is left. Only the same
+# segments repeated, a path coming back to its start otherwise stays.
+# @return True if it was cut
+def _onceAround(path):
+    n = len(path)
+    for h in range(1, n // 2 + 1):
+        if (n % h == 0 and eq(path[h - 1].B, path[0].A, EPSV)
+                and all(_same(path[k], path[k % h]) for k in range(h, n))):
+            del path[h:]
+            path._length = None
+            return True
+    return False
+
+
+def _same(a, b):
+    return (a.type == b.type and eq(a.A, b.A, EPSV) and eq(a.B, b.B, EPSV)
+            and (a.type == Segment.LINE or eq(a.C, b.C, EPSV)))
 
 
 # Remove tiny segments, but keep the arcs: an arc flattened to a line would

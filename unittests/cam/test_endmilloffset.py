@@ -9,7 +9,7 @@ import pathfix  # noqa: F401
 
 from bpath import Path
 from GCode import Block, GCode
-from plugins.endmilloffset import pocket
+from plugins.endmilloffset import _onceAround, pocket
 
 ISLANDS = "Regard all islands except tabs"
 
@@ -202,6 +202,49 @@ class TestOffsetIslands(unittest.TestCase):
         self.assertEqual(len(sel), 2)
         for bid in sel:
             self.assertEqual(len(gcode.toPath(bid)), 1)
+
+
+class TestOnceAround(unittest.TestCase):
+    """#1047: dxf2gcode traced every outline twice around"""
+
+    def path(self, *shapes):
+        gcode = GCode()
+        gcode.blocks = [block("b", ["g0 x0 y0"] + [
+            line for shape in shapes for line in shape[1:]])]
+        return gcode.toPath(0)[0]
+
+    def test_twice_and_three_times(self):
+        # the same square repeated: cut to once around, its length too
+        for times in (2, 3):
+            path = self.path(*[square(0, 0, 10, 10)] * times)
+            self.assertEqual(len(path), 4 * times)
+            self.assertTrue(_onceAround(path))
+            self.assertEqual(len(path), 4)
+            self.assertAlmostEqual(path.length(), 40)
+
+    def test_two_loops_stay(self):
+        # a figure 8 comes back to its start, but it is no repeat
+        path = self.path(square(0, 0, 10, 10), square(0, 0, -10, -10))
+        self.assertFalse(_onceAround(path))
+        self.assertEqual(len(path), 8)
+
+    def test_once_around_stays(self):
+        # a plain closed path is left as it is
+        path = self.path(square(0, 0, 10, 10))
+        self.assertFalse(_onceAround(path))
+        self.assertEqual(len(path), 4)
+
+    def test_warned(self):
+        # the plugin cuts it, warns, and pockets the square
+        blocks = [block("twice", square(0, 0, 20, 20),
+                        square(0, 0, 20, 20)[1:])]
+        gcode = GCode()
+        gcode.blocks = blocks
+        sel = [0]
+        message = pocket(sel, "Full pocket", "inside", False, 0.0, False, 3,
+                         ISLANDS, True, 3.0, 0.4, gcode, App())
+        self.assertIn("more than once", message)
+        self.assertTrue(gcode.toPath(sel[0]))
 
 
 if __name__ == "__main__":

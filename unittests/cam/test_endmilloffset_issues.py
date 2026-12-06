@@ -29,7 +29,7 @@ import pathfix  # noqa: F401
 import fileformats
 from bmath import Vector
 from GCode import Block, GCode
-from plugins.endmilloffset import pocket
+from plugins.endmilloffset import _onceAround, pocket
 
 HERE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "offset")
 ISLANDS = "Regard all islands except tabs"
@@ -532,13 +532,17 @@ class TestPocket(OffsetCase):
             with self.subTest(block=bid):
                 self.assertPocket(result, bid)
 
-    @unittest.expectedFailure
     def test_outline_traced_twice(self):
-        # #1047, #1052: dxf2gcode wrote every outline twice, the offsets of
-        # the two copies cancel each other out and nothing is left
+        # #1047, #1052: dxf2gcode wrote every outline twice around, the
+        # offsets of the two copies cancelled each other out and nothing
+        # was left: once around, with a warning
         gcode = load("1047-test2noComp.ngc")
         result = Result(gcode, [1, 2], "Full pocket", "inside", 1.0)
+        self.assertIn("more than once", result.message)
         for bid in (1, 2):
+            # twice around a point is inside of it 0 times (even-odd)
+            for path in result.outlines[bid]:
+                self.assertTrue(_onceAround(path))
             self.assertPocket(result, bid)
 
 
