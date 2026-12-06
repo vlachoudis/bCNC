@@ -662,7 +662,7 @@ class TabRibbonFrame(Frame):
             compound=LEFT,
             value=page.name,
             variable=self.activePage,
-            command=self.changePage,
+            command=self._tabClicked,
         )
         tkExtra.Balloon.set(page._tab, page.__doc__)
 
@@ -676,6 +676,17 @@ class TabRibbonFrame(Frame):
                      + [self._ribbonFrame.cget("height")])
         self._ribbonFrame.config(height=height)
         self._ribbonFrame.pack_propagate(False)
+
+    # ----------------------------------------------------------------------
+    # Tab clicked by the user: change page, or if the clicked tab is
+    # already the active one, generate <<PageReselect>>
+    # ----------------------------------------------------------------------
+    def _tabClicked(self):
+        if self.oldActive is not None and \
+                self.activePage.get() == self.oldActive.name:
+            self.event_generate("<<PageReselect>>")
+        else:
+            self.changePage()
 
     # ----------------------------------------------------------------------
     # Unpack the old page

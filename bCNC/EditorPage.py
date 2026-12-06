@@ -799,5 +799,5 @@ class EditorPage(CNCRibbon.Page):
                 RouteGroup,
                 InfoGroup,
             ),
-            (EditorFrame,),
+            (),  # EditorFrame is created by the app in the editor column
         )
