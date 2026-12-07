@@ -480,6 +480,9 @@ class Tool(Plugin):
             ("LiftPass", "True,False", "False", _("Lift before rotate")),
         ]
         self.buttons.append("exe")
+        self.help = """Turn down round or square stock on the 4th (rotary) axis, like a lathe.
+Use it to reduce stock diameter or to make a cylinder from square stock.
+Set the stock along the alignment axis, Z start at the stock top, Depth to Reduce is negative."""
 
     # ----------------------------------------------------------------------
     def execute(self, app):

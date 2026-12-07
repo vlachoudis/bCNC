@@ -99,6 +99,9 @@ class Tool(Plugin):
         self.buttons.append(
             "exe"
         )
+        self.help = """Helical ramp down at X,Y (or at points of selected blocks).
+Use it to bore holes bigger than the end mill, to plunge into a pocket without a drill, or to mill threads with a thread mill.
+Diameter Cut is the hole diameter, Drop by lap is the Z step per turn (thread pitch)."""
 
     # ----------------------------------------------------------------------
     # This method is executed when user presses the plugin execute button
