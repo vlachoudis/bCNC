@@ -6,6 +6,7 @@ There are too much commits, so i've created this brief overview of new features 
 - Improvements:
   - Several files on the command line: the first is opened, the others imported into it, probe and orient files loaded alongside
   - One geometric tolerance (0.00001) everywhere: offsets (Profile, Pocket, Cut, Tabs) behave the same at any coordinates
+  - DXF import joins ends of lines and arcs closer than 0.01 mm into one point, the contours are closed exactly
 - Bug fixes:
   - The bounding box of an arc was the one of its whole circle: Center, Scaling and Gerber import were off on shapes with arcs
   - Arcs with a negative R (more than half a circle) were drawn, autoleveled and used by CAM as arcs around their start point

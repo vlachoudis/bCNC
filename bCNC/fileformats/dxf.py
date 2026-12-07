@@ -10,6 +10,11 @@ from dxf import DXF
 from CNC import CNC
 from fileformats import FileFormat, framed
 
+# ends of entities closer than this (mm) are joined: the lines and arcs of
+# drawings miss each other, by up to 5e-4 in those of the tests and issues,
+# more in other exports
+JOIN = 0.01
+
 
 class DxfFormat(FileFormat):
     name = "DXF"
@@ -42,8 +47,8 @@ class DxfFormat(FileFormat):
                     path.color = layer.color()
                 if path.color == "#FFFFFF":
                     path.color = None
-                # low accuracy, arcs and lines of DXF do not meet exactly
-                opath = path.split2contours(0.0001)
+                opath = path.split2contours(
+                    JOIN / 25.4 if CNC.inch else JOIN)
                 while opath:
                     longest = opath.pop(max(range(len(opath)),
                                             key=lambda i: opath[i].length()))
