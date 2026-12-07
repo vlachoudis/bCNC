@@ -1359,8 +1359,6 @@ class Application(Tk, Sender):
     def selectAll(self, event=None):
         focus = self.focus_get()
         if focus in (self.canvas, self.editor):
-            self.editor.copy()
-            self.ribbon.changePage("Editor")
             self.editor.selectAll()
             self.selectionChange()
             return "break"
@@ -1369,7 +1367,6 @@ class Application(Tk, Sender):
     def unselectAll(self, event=None):
         focus = self.focus_get()
         if focus in (self.canvas, self.editor):
-            self.ribbon.changePage("Editor")
             self.editor.selectClear()
             self.selectionChange()
             return "break"
@@ -1378,7 +1375,6 @@ class Application(Tk, Sender):
     def selectInvert(self, event=None):
         focus = self.focus_get()
         if focus in (self.canvas, self.editor):
-            self.ribbon.changePage("Editor")
             self.editor.selectInvert()
             self.selectionChange()
             return "break"
@@ -1387,7 +1383,6 @@ class Application(Tk, Sender):
     def selectLayer(self, event=None):
         focus = self.focus_get()
         if focus in (self.canvas, self.editor):
-            self.ribbon.changePage("Editor")
             self.editor.selectLayer()
             self.selectionChange()
             return "break"
