@@ -45,6 +45,7 @@ jobs:
           python -m unittest discover -s unittests/cnc -v
           python -m unittest discover -s unittests/cam -v
           python -m unittest discover -s unittests/integration -v
+          python -m unittest unittests/test_circular_dependencies.py -v
           python bCNC/lib/rexx.py
           #python -m unittest discover -s unittests -v
 
