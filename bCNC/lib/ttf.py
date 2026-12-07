@@ -137,6 +137,14 @@ class TruetypeInfo:
             self._data, offsets.size, offsets.num_tables
         ):
             self._tables[table.tag] = table
+        if "glyf" not in self._tables:
+            # OpenType with CFF (PostScript) outlines, most .otf files (#1942)
+            self._data.close()
+            os.close(self._fileno)
+            raise ValueError(
+                _("Font has no TrueType outlines (probably an OpenType font "
+                  "with PostScript/CFF outlines), it can't be used")
+            )
         self._names = None
         self._horizontal_metrics = None
         self._character_advances = None

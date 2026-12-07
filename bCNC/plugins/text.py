@@ -29,7 +29,7 @@ class Text:
 # Create Text
 # =============================================================================
 class Tool(Plugin):
-    __doc__ = _("Create text using a ttf font")
+    __doc__ = _("Create text using a ttf, otf or shx font")
 
     def __init__(self, master):
         Plugin.__init__(self, master, N_("Text"))
@@ -41,18 +41,18 @@ class Tool(Plugin):
             ("Text", "text", "Write this!", _("Text to generate"),"enter here text to generate"),
             ("Depth", "mm", 0.0, _("Working Depth"),"enter here depth (negative inside material)"),
             ("FontSize", "mm", 10.0, _("Font size"),"enter here font height"),
-            ("FontFile", "file", "", _("Font file"),"pick the ttf or shx font"),
-            ("Closed", "bool", True, _("Close Contours"),"only for ttf fonts"),
+            ("FontFile", "file", "", _("Font file"),"pick the ttf, otf (with TrueType outlines) or shx font"),
+            ("Closed", "bool", True, _("Close Contours"),"only for ttf/otf fonts"),
             ("DrillDots", "bool", False, _("Dotted font (drill holes)"),"Instead of engraving glyph shape outlines, only drill one hole per shape. Good for: small text, sheet material and templates. You need some kind of artistic dotted TTF font that has each letter rendered as many individual dots rather than single shape."),
             ("ImageToAscii", "file", "", _("Image to Ascii")),
-            ("CharsWidth", "int", 80, _("Image chars width"),"for ttf fonts only"),
+            ("CharsWidth", "int", 80, _("Image chars width"),"for ttf/otf fonts only"),
         ]
         # Open font file dialog in a system font directory by default
         # (an already selected font keeps its own directory)
         self.fileoptions["FontFile"] = {
             "initialdir": fontDirectory(),
             "filetypes": [
-                (_("Font files"), ("*.ttf", "*.TTF", "*.shx", "*.SHX")),
+                (_("Font files"), ("*.ttf", "*.TTF", "*.otf", "*.OTF", "*.shx", "*.SHX")),
                 (_("All"), "*"),
             ],
         }
@@ -169,7 +169,10 @@ class Tool(Plugin):
             import ttf
 
             font = ttf.TruetypeInfo(fontFileName)
-        except ImportError:
+        except ValueError as exc:
+            app.setStatus(_("Text abort: {}").format(exc))
+            return
+        except Exception:
             app.setStatus(
                 _("Text abort: That's embarrassing, "
                   + "I can't read this font file!")
