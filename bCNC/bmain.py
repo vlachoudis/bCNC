@@ -123,6 +123,7 @@ class Application(Tk, Sender):
         # Widgets of a running program enabled for a manual tool change
         self.toolChangeWidgets = []
         self._toolChangeEnabled = False
+        self.cancellable = False  # see setCancellable()
 
         # Global variables
         self.tools = Tools(self.gcode)
@@ -406,7 +407,7 @@ class Application(Tk, Sender):
 
         self.bind("<Control-Key-a>", self.selectAll)
         self.bind("<Control-Key-A>", self.unselectAll)
-        self.bind("<Escape>", self.unselectAll)
+        self.bind("<Escape>", self.escape)
         self.bind("<Control-Key-i>", self.selectInvert)
 
         self.bind("<<SelectAll>>", self.selectAll)
@@ -536,6 +537,8 @@ class Application(Tk, Sender):
 
     # -----------------------------------------------------------------------
     def setStatus(self, msg, force_update=False):
+        if self.cancellable:
+            msg = _("[ESC to cancel] ") + msg
         self.statusbar.configText(text=msg, fill="DarkBlue")
         if force_update:
             self.statusbar.update_idletasks()
@@ -641,6 +644,24 @@ class Application(Tk, Sender):
             self.config(cursor="")
         except TclError:
             pass
+
+    # ----------------------------------------------------------------------
+    # A long operation the user can cancel with Escape: it sets cancellable,
+    # checks cancelled() now and then, clears cancellable once done. All
+    # input but Escape waits meanwhile.
+    # ----------------------------------------------------------------------
+    def setCancellable(self, on):
+        self.cancellable = on
+        if on:
+            with contextlib.suppress(TclError):
+                self.statusbar.grab_set()
+        else:
+            self.statusbar.grab_release()
+
+    # ----------------------------------------------------------------------
+    def cancelled(self):
+        self.update()  # let Escape in
+        return not self.cancellable
 
     # ---------------------------------------------------------------------
     def enable(self):
@@ -1362,6 +1383,14 @@ class Application(Tk, Sender):
             self.editor.selectAll()
             self.selectionChange()
             return "break"
+
+    # -----------------------------------------------------------------------
+    def escape(self, event=None):
+        if self.cancellable:
+            self.cancellable = False
+            self.setStatus(_("Cancelling..."))
+            return "break"
+        return self.unselectAll(event)
 
     # -----------------------------------------------------------------------
     def unselectAll(self, event=None):

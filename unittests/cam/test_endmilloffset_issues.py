@@ -40,6 +40,9 @@ class App:
     def setStatus(self, *args):
         pass
 
+    def cancelled(self):
+        return False
+
 
 def load(name):
     gcode = GCode()

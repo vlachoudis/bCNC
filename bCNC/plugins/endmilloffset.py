@@ -82,6 +82,8 @@ def pocket(
         cutdir=-1.0 if CutDir else 1.0,
     )
     for bid in reversed(selectedblocks):
+        if app.cancelled():
+            return None
         block = allblocks[bid]
         if (block.name() in ("Header", "Footer")
                 or block.operationTest("island")):
@@ -100,6 +102,8 @@ def pocket(
         previous = None  # contours of the previous pass
         depth = 0
         while depth < passes:
+            if app.cancelled():
+                return None
             app.setStatus(_("Generate pocket path") + f" - depth:{depth + 1}",
                           True)
             step = offsetPass(outpaths, islands, depth, stepover, Overcuts,
@@ -618,21 +622,29 @@ Grey is simulation of how part will look after machining
             stepover = 0.0
         app.busy()
         selectedblocks = app.editor.getSelectedBlocks()
-        msg = pocket(
-            selectedblocks,
-            self["RecursiveDepth"],
-            self["ProfileDir"],
-            self["CutDir"],
-            self["AdditionalCut"],
-            self["Overcuts"],
-            self["CustomRecursiveDepth"],
-            self["ignoreIslands"],
-            bool(self["allowG1"]),
-            app.tools.fromMm(endmill["diameter"]),
-            stepover,
-            app.gcode,
-            app,
-        )
+        app.setCancellable(True)
+        try:
+            msg = pocket(
+                selectedblocks,
+                self["RecursiveDepth"],
+                self["ProfileDir"],
+                self["CutDir"],
+                self["AdditionalCut"],
+                self["Overcuts"],
+                self["CustomRecursiveDepth"],
+                self["ignoreIslands"],
+                bool(self["allowG1"]),
+                app.tools.fromMm(endmill["diameter"]),
+                stepover,
+                app.gcode,
+                app,
+            )
+        finally:
+            app.setCancellable(False)
+            app.notBusy()
+        if msg is None:
+            app.setStatus(_("Cancelled"))
+            return
         if msg:
             messagebox.showwarning(
                 _("Open paths"), _("WARNING: {}").format(msg), parent=app
@@ -640,7 +652,6 @@ Grey is simulation of how part will look after machining
         app.editor.fill()
         app.editor.selectBlocks(selectedblocks)
         app.draw()
-        app.notBusy()
         app.setStatus(_("Generate pocket path") + "..done")
 
 

@@ -18,6 +18,9 @@ class App:
     def setStatus(self, *args):
         pass
 
+    def cancelled(self):
+        return False
+
 
 def square(x0, y0, x1, y1):
     return [f"g0 x{x0:g} y{y0:g}", f"g1 x{x1:g} y{y0:g}",
