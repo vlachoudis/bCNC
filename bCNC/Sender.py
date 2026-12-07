@@ -11,6 +11,7 @@ import threading
 import time
 import traceback
 import webbrowser
+from collections import deque
 from datetime import datetime
 from queue import (
     Empty,
@@ -18,6 +19,7 @@ from queue import (
 )
 
 import controllers
+from controllers._GenericController import InternalLine
 import Pendant
 import Utils
 import rexx
@@ -39,7 +41,6 @@ WIKI = "https://github.com/vlachoudis/bCNC/wiki"
 SERIAL_POLL = 0.125  # s
 SERIAL_TIMEOUT = 0.10  # s
 G_POLL = 10  # s
-RX_BUFFER_SIZE = 128
 
 GPAT = re.compile(r"[A-Za-z]\s*[-+]?\d+.*")
 FEEDPAT = re.compile(r"^(.*)[fF](\d+\.?\d+)(.*)$")
@@ -167,6 +168,9 @@ class Sender:
         self.pendant = Queue()  # Command queue to be executed from Pendant
         # Commands of the user during a manual tool change (#1602)
         self.toolQueue = Queue()
+        # Lines of the controller plugin, see sendInternal()
+        self.internal = deque()
+        self.urgent = deque()
         self.serial = None
         self.thread = None
 
@@ -437,6 +441,8 @@ class Sender:
         except Exception:
             pass
         self.serial = None
+        self.internal.clear()
+        self.urgent.clear()
         CNC.vars["state"] = NOT_CONNECTED
         CNC.vars["color"] = STATECOLOR[CNC.vars["state"]]
 
@@ -455,6 +461,20 @@ class Sender:
                 self.queue.put(cmd)
             else:
                 self.queue.put(cmd + "\n")
+
+    # ----------------------------------------------------------------------
+    # Send a line of the controller plugin itself: a status query, M400...
+    # Its ok is not a line of the program or of the user. An urgent line is
+    # written at once, even with the buffer of the controller full, the
+    # others before the next line of the program. Only for controllers
+    # answering every line with ok (Marlin, RRF), with a ok the plugin
+    # recognizes in parseLine() by the InternalLine at the top of sline.
+    # ----------------------------------------------------------------------
+    def sendInternal(self, line, urgent=False, tag=None):
+        if self.serial is None:
+            return
+        line = InternalLine(line.strip() + "\n", tag)
+        (self.urgent if urgent else self.internal).append(line)
 
     # ----------------------------------------------------------------------
     def sendHex(self, hexcode):
@@ -580,7 +600,7 @@ class Sender:
 
     # ----------------------------------------------------------------------
     def getBufferFill(self):
-        return self._sumcline * 100.0 / RX_BUFFER_SIZE
+        return self._sumcline * 100.0 / self.mcontrol.rx_buffer_size
 
     # ----------------------------------------------------------------------
     def initRun(self):
@@ -674,6 +694,7 @@ class Sender:
         cline = []  # length of pipeline commands
         sline = []  # pipeline commands
         tosend = None  # next string to send
+        split = deque()  # next parts of a line split by the controller
         tr = tg = time.time()  # last time a ? or $G was send to grbl
         tool = ToolChange(self)
 
@@ -694,6 +715,26 @@ class Sender:
                     tosend = tool.start(tosend, cline)
                 elif tool.active and not self._toolChange:
                     tosend = tool.end(tosend, cline, sline)
+
+                # Lines of the controller plugin (sendInternal), only for
+                # the controllers using it
+                while self.urgent:
+                    line = self.urgent.popleft()
+                    # Before the line fetched and not written yet
+                    i = len(cline) - (tosend is not None)
+                    cline.insert(i, len(line))
+                    sline.insert(i, line)
+                    self.serial_write(line)
+                if tosend is None and not split and self.internal:
+                    tosend = self.internal.popleft()
+                    cline.append(len(tosend))
+                    sline.append(tosend)
+
+                # Next part of a line split by the controller
+                if tosend is None and split:
+                    tosend = split.popleft()
+                    cline.append(len(tosend))
+                    sline.append(tosend)
 
                 # Fetch new command to send if...
                 if tool.active:  # only the commands of the user
@@ -781,6 +822,11 @@ class Sender:
                                     except Exception:
                                         pass
 
+                        # Lines to send for it, see splitLine()
+                        parts = self.mcontrol.splitLine(tosend)
+                        tosend = parts[0]
+                        split.extend(parts[1:])
+
                         # Bookkeeping of the buffers
                         sline.append(tosend)
                         cline.append(len(tosend))
@@ -789,7 +835,8 @@ class Sender:
                 # port) with the buffer of the controller full, not to loop
                 # at 100% CPU until an ok comes
                 full = (tosend is not None
-                        and sum(cline) - tool.heldBytes >= RX_BUFFER_SIZE)
+                        and sum(cline) - tool.heldBytes
+                        >= self.mcontrol.rx_buffer_size)
                 if self.serial.inWaiting() or tosend is None or full:
                     line = str(self.serial.readline().decode("ascii", "ignore")).strip()
 
@@ -798,7 +845,16 @@ class Sender:
                 # Received external message to stop
                 if self._stop:
                     self.emptyQueue()
-                    tosend = None
+                    if (isinstance(tosend, InternalLine)
+                            and not tosend.program):
+                        pass  # a line of the plugin, still sent
+                    elif tosend is not None:
+                        if self.mcontrol.ok_every_line:
+                            # Fetched, not written: no ok will come for it
+                            del cline[-1]
+                            del sline[-1]
+                        tosend = None
+                    split.clear()
                     tool.stop()
                     self.log.put((Sender.MSG_CLEAR, ""))
                     # WARNING if runLines==maxint then it means we are
@@ -811,19 +867,23 @@ class Sender:
                         self._runLines = 0
 
                 if (tosend is not None
-                        and sum(cline) - tool.heldBytes < RX_BUFFER_SIZE):
+                        and sum(cline) - tool.heldBytes
+                        < self.mcontrol.rx_buffer_size):
                     self._sumcline = sum(cline)
-                    if self.mcontrol.gcode_case > 0:
+                    # A line of the plugin is sent as it is
+                    internal = isinstance(tosend, InternalLine)
+                    if self.mcontrol.gcode_case > 0 and not internal:
                         tosend = tosend.upper()
-                    if self.mcontrol.gcode_case < 0:
+                    if self.mcontrol.gcode_case < 0 and not internal:
                         tosend = tosend.lower()
 
                     self.serial_write(tosend)
                     self.trackModes(tosend)
 
-                    self.log.put((Sender.MSG_BUFFER, tosend))
+                    if not internal:
+                        self.log.put((Sender.MSG_BUFFER, tosend))
 
-                    if tool.active:
+                    if tool.active and not internal:
                         # A command of the user: its ok/error is not a line
                         # of the program, don't count it for the end of run
                         self._gcount -= 1

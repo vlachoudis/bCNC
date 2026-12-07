@@ -126,6 +126,8 @@ class HeadlessSender(Sender):
 class SimulatorTestCase(unittest.TestCase):
     """Headless sender connected to a simulated controller"""
 
+    CONTROLLER = "GRBL1"
+
     def simulator(self):
         return SIM_CMD or FAKE_GRBL
 
@@ -167,7 +169,7 @@ class SimulatorTestCase(unittest.TestCase):
         os.close(master)
         self.slave = slave
         self.s = HeadlessSender()
-        self.s.controllerSet("GRBL1")
+        self.s.controllerSet(self.CONTROLLER)
         self.s.open(os.ttyname(slave), 115200)
 
     def tearDown(self):

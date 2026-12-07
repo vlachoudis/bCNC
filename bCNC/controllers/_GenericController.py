@@ -27,9 +27,37 @@ DOLLARPAT = re.compile(r"^\[G\d* .*\]$")
 VARPAT = re.compile(r"^\$(\d+)=(\d*\.?\d*) *\(?.*")
 
 
+# A line the controller plugin sends on its own (status query, M400...),
+# see Sender.sendInternal(). Its ok is not a line of the program or of the
+# user. tag tells the plugin what the line was for. program: sent for a
+# line of the program (see splitLine), dropped with it on a stop.
+class InternalLine(str):
+    def __new__(cls, text, tag=None, program=False):
+        line = super().__new__(cls, text)
+        line.tag = tag
+        line.program = program
+        return line
+
+
 class _GenericController:
+    # Bytes of lines sent and not acknowledged the controller can hold
+    rx_buffer_size = 128
+
+    # The controller answers every line with ok, even after an error, and
+    # no reset banner clears the bookkeeping of the Sender (Marlin, RRF).
+    # A line fetched and not sent when stopping is then dropped from it.
+    ok_every_line = False
+
+    # Class attributes, not set in __init__: the plugins don't call it
+
     def test(self):
         print("test supergen")
+
+    # Lines to send for one line of the program or of the user. The one
+    # that is a plain str is counted as that line, the others must be
+    # InternalLine. E.g. Marlin executes a single command per line.
+    def splitLine(self, line):
+        return [line]
 
     def initController(self):
         text = Utils.getStr("CNC","init")
