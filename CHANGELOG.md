@@ -12,6 +12,7 @@ There are too much commits, so i've created this brief overview of new features 
   - The bounding box of an arc was the one of its whole circle: Center, Scaling and Gerber import were off on shapes with arcs
   - Arcs with a negative R (more than half a circle) were drawn, autoleveled and used by CAM as arcs around their start point
   - A tiny arc could be written, rounded or edited into a full circle, cutting through the part
+  - Difference plugin failed
 - For plugin developers:
   - bpath: `EPS` is 1e-5, an absolute distance, `EPSV` is removed; `eq()` compares the absolute distance; `split2contours()` moves the ends it joins onto each other
 

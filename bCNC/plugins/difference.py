@@ -82,8 +82,8 @@ class Tool(Plugin):
                     ):  # and base.isInside(seg.A) and base.isInside(seg.B):
                         newbase.append(seg)
 
-                # Eulerize
-                paths_newbase.extend(newbase.eulerize())
+                # Join the segments into contours
+                paths_newbase.extend(newbase.split2contours())
             paths_base = paths_newbase
 
         for base in paths_base:
