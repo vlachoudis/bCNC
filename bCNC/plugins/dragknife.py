@@ -133,128 +133,142 @@ This fact introduces the need for preprocessing the g-code to account with that 
         simpreci = self["simpreci"]
         dwell = self["dwell"]
 
-        def initPoint(P, direction, offset):
-            P = Vector(P[0], P[1])
-
-            if direction == "X+":
-                P[0] += offset
-            elif direction == "X-":
-                P[0] -= offset
-            elif direction == "Y+":
-                P[1] += offset
-            elif direction == "Y-":
-                P[1] -= offset
-            return P
-
         blocks = []
         sources = []
         for bid in app.editor.getSelectedBlocks():
             if len(app.gcode.toPath(bid)) < 1:
                 continue
 
-            opath = app.gcode.toPath(bid)[0]
-            npath = Path(f"dragknife {dragoff}: {app.gcode[bid].name()}")
-
-            # Overcut: for closed paths, re-walk the start
-            if overcut > 0 and opath.isClosed():
-                rem = overcut
-                for seg in list(opath):
-                    if rem <= 0:
-                        break
-                    take = min(rem, seg.length())
-                    s = Segment(
-                        seg.type,
-                        seg.A,
-                        seg.distPoint(take),
-                        seg.C if seg.type != Segment.LINE else None,
-                    )
-                    opath.append(s)
-                    rem -= take
-
-            if not simulate:
-
-                # Entry vector
-                ventry = Segment(
-                    Segment.LINE,
-                    initPoint(opath[0].A, initdir, -dragoff),
-                    opath[0].A
-                )
-
-                # Exit vector
-                vexit = Segment(
-                    Segment.LINE,
-                    opath[-1].B,
-                    initPoint(opath[-1].B, initdir, dragoff)
-                )
-                opath.append(vexit)
-
-                prevseg = ventry
-                # Generate path with tangential lag for dragknife operation
-                for i, seg in enumerate(opath):
-                    # Get adjacent tangential vectors in this point
-                    TA = prevseg.tangentEnd()
-                    TB = seg.tangentStart()
-
-                    # Compute difference between tangential vectors of
-                    # two neighbor segments
-                    angle = degrees(acos(TA.dot(TB)))
-
-                    # Compute swivel direction
-                    arcdir = (TA[0] * TB[1]) - (TA[1] * TB[0])
-                    if arcdir < 0:
-                        arcdir = Segment.CW
-                    else:
-                        arcdir = Segment.CCW
-
-                    # Append swivel if needed (with an angle threshold of
-                    # 1 degree on entry/exit segments)
-                    if abs(angle) > angleth or (
-                        abs(angle) > 1 and (i == 0 or i == len(opath) - 1)
-                    ):
-                        arca = Segment(
-                            arcdir,
-                            prevseg.tangentialOffset(dragoff).B,
-                            seg.tangentialOffset(dragoff).A,
-                            prevseg.B,
-                        )
-
-                        if swivelz != 0:
-                            arca._inside = [swivelz]
-                        npath.append(arca)
-
-                    # Append segment with tangential offset
-                    if i < len(opath) - 1:
-                        newSeg = seg.tangentialOffset(dragoff)
-                        # To keep the path connected, we use the end of the
-                        # previous segment as the start of this segment.
-                        # if there is no previous entry, use the ventry vector
-                        if len(npath) == 0:
-                            newSeg.setStart(ventry.B)
-                        else:
-                            newSeg.setStart(npath[-1].B)
-
-                        npath.append(newSeg)
-
-                    prevseg = seg
-
-            elif simulate:
-
-                opath = opath.linearize(simpreci, True)
-                prevknife = initPoint(opath[0].A, initdir, -dragoff)
-                for seg in opath:
-                    dist = sqrt((seg.B[0] - prevknife[0]) ** 2
-                                + (seg.B[1] - prevknife[1]) ** 2)
-                    move = (seg.B - prevknife).unit() * (dist - dragoff)
-                    newknife = prevknife + move
-                    if not eq(newknife, prevknife):
-                        npath.append(Segment(Segment.LINE,
-                                             prevknife,
-                                             newknife))
-                    prevknife = newknife
-
+            npath = dragknife(
+                app.gcode.toPath(bid)[0],
+                f"dragknife {dragoff}: {app.gcode[bid].name()}",
+                dragoff, angleth, swivelz, initdir, overcut, simulate,
+                simpreci,
+            )
             eblock = app.gcode.fromPath(path=npath, dwell=dwell)
             blocks.append(eblock)
             sources.append(app.gcode.blocks[bid])
 
         self.replaceBlocks(app, sources, blocks, "Dragknife")
         app.setStatus(_("Generated: Dragknife"))  # <<< feed back result
+
+
+def initPoint(P, direction, offset):
+    P = Vector(P[0], P[1])
+
+    if direction == "X+":
+        P[0] += offset
+    elif direction == "X-":
+        P[0] -= offset
+    elif direction == "Y+":
+        P[1] += offset
+    elif direction == "Y-":
+        P[1] -= offset
+    return P
+
+
+def dragknife(opath, name, dragoff, angleth, swivelz, initdir, overcut,
+              simulate, simpreci):
+    """Return the path for the knife's rotation center so its blade tip
+    follows opath, or with simulate the shape a knife following opath
+    cuts. opath gets modified (overcut, exit vector)."""
+    npath = Path(name)
+
+    # Overcut: for closed paths, re-walk the start
+    if overcut > 0 and opath.isClosed():
+        rem = overcut
+        for seg in list(opath):
+            if rem <= 0:
+                break
+            take = min(rem, seg.length())
+            s = Segment(
+                seg.type,
+                seg.A,
+                seg.distPoint(take),
+                seg.C if seg.type != Segment.LINE else None,
+            )
+            opath.append(s)
+            rem -= take
+
+    if not simulate:
+
+        # Entry vector
+        ventry = Segment(
+            Segment.LINE,
+            initPoint(opath[0].A, initdir, -dragoff),
+            opath[0].A
+        )
+
+        # Exit vector
+        vexit = Segment(
+            Segment.LINE,
+            opath[-1].B,
+            initPoint(opath[-1].B, initdir, dragoff)
+        )
+        opath.append(vexit)
+
+        prevseg = ventry
+        # Generate path with tangential lag for dragknife operation
+        for i, seg in enumerate(opath):
+            # Get adjacent tangential vectors in this point
+            TA = prevseg.tangentEnd()
+            TB = seg.tangentStart()
+
+            # Compute difference between tangential vectors of
+            # two neighbor segments
+            angle = degrees(acos(TA.dot(TB)))
+
+            # Compute swivel direction
+            arcdir = (TA[0] * TB[1]) - (TA[1] * TB[0])
+            if arcdir < 0:
+                arcdir = Segment.CW
+            else:
+                arcdir = Segment.CCW
+
+            # Append swivel if needed (with an angle threshold of
+            # 1 degree on entry/exit segments)
+            if abs(angle) > angleth or (
+                abs(angle) > 1 and (i == 0 or i == len(opath) - 1)
+            ):
+                arca = Segment(
+                    arcdir,
+                    prevseg.tangentialOffset(dragoff).B,
+                    seg.tangentialOffset(dragoff).A,
+                    prevseg.B,
+                )
+
+                if swivelz != 0:
+                    arca._inside = [swivelz]
+                npath.append(arca)
+
+            # Append segment with tangential offset
+            if i < len(opath) - 1:
+                newSeg = seg.tangentialOffset(dragoff)
+                # To keep the path connected, we use the end of the
+                # previous segment as the start of this segment.
+                # if there is no previous entry, use the ventry vector
+                if len(npath) == 0:
+                    newSeg.setStart(ventry.B)
+                else:
+                    newSeg.setStart(npath[-1].B)
+
+                npath.append(newSeg)
+
+            prevseg = seg
+
+    elif simulate:
+
+        opath = opath.linearize(simpreci, True)
+        prevknife = initPoint(opath[0].A, initdir, -dragoff)
+        for seg in opath:
+            dist = sqrt((seg.B[0] - prevknife[0]) ** 2
+                        + (seg.B[1] - prevknife[1]) ** 2)
+            move = (seg.B - prevknife).unit() * (dist - dragoff)
+            newknife = prevknife + move
+            if not eq(newknife, prevknife):
+                npath.append(Segment(Segment.LINE,
+                                     prevknife,
+                                     newknife))
+            prevknife = newknife
+
+    return npath
