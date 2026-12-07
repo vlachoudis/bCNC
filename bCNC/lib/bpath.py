@@ -188,17 +188,22 @@ class Segment:
 
     # ----------------------------------------------------------------------
     def calcBBox(self):
-        if self.type == Segment.LINE:
-            self.minx = min(self.A[0], self.B[0]) - EPSV
-            self.maxx = max(self.A[0], self.B[0]) + EPSV
-            self.miny = min(self.A[1], self.B[1]) - EPSV
-            self.maxy = max(self.A[1], self.B[1]) + EPSV
-        else:
-            # FIXME very bad
-            self.minx = self.C[0] - self.radius - EPSV
-            self.maxx = self.C[0] + self.radius + EPSV
-            self.miny = self.C[1] - self.radius - EPSV
-            self.maxy = self.C[1] + self.radius + EPSV
+        xs = [self.A[0], self.B[0]]
+        ys = [self.A[1], self.B[1]]
+        if self.type != Segment.LINE:
+            # the points of the circle furthest right, up, left and down,
+            # where on the arc
+            lo, hi = sorted((self.startPhi, self.endPhi))
+            for k, (dx, dy) in enumerate(((1, 0), (0, 1), (-1, 0), (0, -1))):
+                phi = k * pi / 2.0
+                phi += PI2 * ceil((lo - phi) / PI2)  # first one from lo
+                if phi <= hi:
+                    xs.append(self.C[0] + dx * self.radius)
+                    ys.append(self.C[1] + dy * self.radius)
+        self.minx = min(xs) - EPSV
+        self.maxx = max(xs) + EPSV
+        self.miny = min(ys) - EPSV
+        self.maxy = max(ys) + EPSV
 
     # ----------------------------------------------------------------------
     def __repr__(self):

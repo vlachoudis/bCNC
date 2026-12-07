@@ -22,6 +22,28 @@ def polyline(points, closed=True):
     return path
 
 
+class TestBBox(unittest.TestCase):
+    def box(self, segment):
+        return [round(v, 4) for v in
+                (segment.minx, segment.miny, segment.maxx, segment.maxy)]
+
+    def test_arc(self):
+        # An arc's box is the box of the arc, not of its whole circle
+        # (a nearly flat arc of a large radius had a huge box)
+        C = Vector(0, 0)
+        quarter = Segment(Segment.CCW, Vector(10, 0), Vector(0, 10), C)
+        self.assertEqual(self.box(quarter), [0, 0, 10, 10])
+        over = Segment(Segment.CCW, Vector(0, 10), Vector(10, 0), C)
+        self.assertEqual(self.box(over), [-10, -10, 10, 10])
+        cw = Segment(Segment.CW, Vector(0, 10), Vector(10, 0), C)
+        self.assertEqual(self.box(cw), [0, 0, 10, 10])
+        flat = Segment(Segment.CW, Vector(-1, 999.9995), Vector(1, 999.9995),
+                       C)
+        self.assertEqual(self.box(flat), [-1, 999.9995, 1, 1000])
+        circle = Segment(Segment.CW, Vector(0, 10), Vector(0, 10), C)
+        self.assertEqual(self.box(circle), [-10, -10, 10, 10])
+
+
 class TestSplitArc(unittest.TestCase):
     """A crossing found a bit out of an arc (1e-6 by rounding, more than
     EPS) is at its nearer end: it wrapped around to an almost full circle

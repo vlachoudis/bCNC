@@ -5,6 +5,8 @@ There are too much commits, so i've created this brief overview of new features 
 ## 1.0.4
 - Improvements:
   - Several files on the command line: the first is opened, the others imported into it, probe and orient files loaded alongside
+- Bug fixes:
+  - The bounding box of an arc was the one of its whole circle: Center, Scaling and Gerber import were off on shapes with arcs
 
 ## 1.0.3
 - New features:
