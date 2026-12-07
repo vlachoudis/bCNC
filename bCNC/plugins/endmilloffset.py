@@ -282,16 +282,11 @@ def _onceAround(path):
     n = len(path)
     for h in range(1, n // 2 + 1):
         if (n % h == 0 and eq(path[h - 1].B, path[0].A)
-                and all(_same(path[k], path[k % h]) for k in range(h, n))):
+                and all(path[k].equals(path[k % h]) for k in range(h, n))):
             del path[h:]
             path._length = None
             return True
     return False
-
-
-def _same(a, b):
-    return (a.type == b.type and eq(a.A, b.A) and eq(a.B, b.B)
-            and (a.type == Segment.LINE or eq(a.C, b.C)))
 
 
 # Remove tiny segments, but keep the arcs: an arc flattened to a line would

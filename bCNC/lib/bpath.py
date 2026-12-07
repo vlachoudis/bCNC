@@ -56,7 +56,7 @@ class Segment:
     tag = None  # user data (e.g. the path it was made from), kept by split()
 
     # ----------------------------------------------------------------------
-    def __init__(self, t, s, e, c=None):  # , r=None): #, sPhi=None, ePhi=None):
+    def __init__(self, t, s, e, c=None):
         self.type = t
         self.A = s
         self.B = e
@@ -277,28 +277,12 @@ class Segment:
             return self.extrapolatePoint(abs(dist), True)
 
     # ----------------------------------------------------------------------
-    # Return True if 2 Vectors have the same type, the same
-    # A and B and the same C whenever it has a C attribute
+    # Is other the same segment: type, ends (and center), within EPS?
     # ----------------------------------------------------------------------
     def equals(self, other):
-        if not self.type == other.type:
-            return False
-        if not eq(self.A, other.A):
-            return False
-        if not eq(self.B, other.B):
-            return False
-        if hasattr(self, "C"):
-            if hasattr(other, "C"):
-                if eq(self.C, other.C):
-                    return True
-                else:
-                    return False
-            else:
-                return False
-        else:
-            if hasattr(other, "C"):
-                return False
-        return True
+        return (self.type == other.type and eq(self.A, other.A)
+                and eq(self.B, other.B)
+                and (self.type == Segment.LINE or eq(self.C, other.C)))
 
     # ----------------------------------------------------------------------
     # Return a point ON the segment in the middle (= factor 0.5) or different
@@ -307,7 +291,7 @@ class Segment:
         return self.extrapolatePoint(self.length() / 2)
 
     # ----------------------------------------------------------------------
-    # Return segment, which naturally continues this segment
+    # Return segment, which naturally continues this segment by dist
     # ----------------------------------------------------------------------
     def suffixSegment(self, dist):
         suffix = Segment(self.type, self.B, self.extrapolatePoint(dist, True))
@@ -316,14 +300,13 @@ class Segment:
         return suffix
 
     # ----------------------------------------------------------------------
-    # Return segment, which naturally continues this segment
+    # Return the rest of this segment after dist from its start (a point
+    # at the end, if dist is its length or more)
     # ----------------------------------------------------------------------
     def shortenedSegment(self, dist):
-        start = self.extrapolatePoint(dist)
-        end = self.B
         if dist >= self.length():
-            end = start
-        shortened = Segment(self.type, start, end)
+            return Segment(Segment.LINE, self.B, self.B)
+        shortened = Segment(self.type, self.extrapolatePoint(dist), self.B)
         if self.type != Segment.LINE:
             shortened.setCenter(self.C)
         return shortened
@@ -354,10 +337,6 @@ class Segment:
     # Return tangential offset of this segment
     # ----------------------------------------------------------------------
     def tangentialOffset(self, distance):
-        # self.A = self.A + ( self.tangentStart() * distance )
-        # self.B = self.B + ( self.tangentEnd() * distance )
-        # self.correct()
-
         seg = Segment(
             self.type,
             self.A + (self.tangentStart() * distance),
@@ -370,29 +349,27 @@ class Segment:
         return seg
 
     # ----------------------------------------------------------------------
+    # The angle an arc turns, 0..2pi (correct() keeps start < end for CCW,
+    # end < start for CW)
+    # ----------------------------------------------------------------------
+    def sweep(self):
+        return abs(self.endPhi - self.startPhi)
+
+    # ----------------------------------------------------------------------
     # return segment length
     # ----------------------------------------------------------------------
     def length(self):
         if self.type == Segment.LINE:
             return self.AB.length()
-
-        elif self.type == Segment.CW:
-            phi = self.startPhi - self.endPhi
-
-        elif self.type == Segment.CCW:
-            phi = self.endPhi - self.startPhi
-
-        if phi < 0.0:
-            phi += PI2
-        return self.radius * phi
+        return self.radius * self.sweep()
 
     # ----------------------------------------------------------------------
     # How far the middle of the segment is from its chord
     # ----------------------------------------------------------------------
     def sagitta(self):
-        if self.type == Segment.LINE or not self.radius:
+        if self.type == Segment.LINE:
             return 0.0
-        return self.radius * (1.0 - cos(self.length() / self.radius / 2.0))
+        return self.radius * (1.0 - cos(self.sweep() / 2.0))
 
     # ----------------------------------------------------------------------
     # Contribution of the segment to the doubled signed area of a closed
@@ -401,99 +378,63 @@ class Segment:
     # ----------------------------------------------------------------------
     def area2(self):
         area = self.A[0] * self.B[1] - self.B[0] * self.A[1]
-        if self.type != Segment.LINE and self.radius > 0.0:
-            phi = self.length() / self.radius
+        if self.type != Segment.LINE:
+            phi = self.sweep()
             arc = self.radius ** 2 * (phi - sin(phi))
             area += arc if self.type == Segment.CCW else -arc
         return area
 
     # ----------------------------------------------------------------------
-    # Tangent vector at start
+    # Unit vector orthogonal to the segment at its point P, to its left
     # ----------------------------------------------------------------------
-    def tangentStart(self):
+    def _orthogonal(self, P):
         if self.type == Segment.LINE:
-            t = self.AB.clone()
-            t.norm()
-            return t
+            o = self.AB.orthogonal()
+        elif self.type == Segment.CCW:
+            o = self.C - P
         else:
-            Oval = self.A - self.C
-            Oval.norm()
-            if self.type == Segment.CCW:
-                # return cross product -Oval x z(0,0,1)
-                return Vector(-Oval[1], Oval[0])
-            else:
-                # return cross product -Oval x z(0,0,1)
-                return Vector(Oval[1], -Oval[0])
+            o = P - self.C
+        o.norm()
+        return o
 
-    # ----------------------------------------------------------------------
-    # Tangent vector at end
-    # ----------------------------------------------------------------------
-    def tangentEnd(self):
-        if self.type == Segment.LINE:
-            t = self.AB.clone()
-            t.norm()
-            return t
-        else:
-            o_ = self.B - self.C
-            o_.norm()
-            if self.type == Segment.CCW:
-                # return cross product -O x z(0,0,1)
-                return Vector(-o_[1], o_[0])
-            else:
-                # return cross product -O x z(0,0,1)
-                return Vector(o_[1], -o_[0])
-
-    # ----------------------------------------------------------------------
-    # Orthogonal vector at start
-    # ----------------------------------------------------------------------
     def orthogonalStart(self):
-        if self.type == Segment.LINE:
-            o_ = self.AB.orthogonal()
-            o_.norm()
-            return o_
-        else:
-            o_ = self.A - self.C
-            o_.norm()
-            if self.type == Segment.CCW:
-                return -o_
-            else:
-                return o_
+        return self._orthogonal(self.A)
 
-    # ----------------------------------------------------------------------
-    # Orthogonal vector at end
-    # ----------------------------------------------------------------------
     def orthogonalEnd(self):
-        if self.type == Segment.LINE:
-            o_ = self.AB.orthogonal()
-            o_.norm()
-            return o_
-        else:
-            o_ = self.B - self.C
-            o_.norm()
-            if self.type == Segment.CCW:
-                return -o_
-            else:
-                return o_
+        return self._orthogonal(self.B)
+
+    # Unit tangent vector, in the direction of the segment
+    def tangentStart(self):
+        o = self.orthogonalStart()
+        return Vector(o[1], -o[0])
+
+    def tangentEnd(self):
+        o = self.orthogonalEnd()
+        return Vector(o[1], -o[0])
 
     # ----------------------------------------------------------------------
-    # Check if point P is on segment
-    # WARNING: this is not a robust test is used for the intersect
+    # Angle of P around the center of the arc, from its start in the
+    # direction of the arc, 0..2pi
     # ----------------------------------------------------------------------
-    def _insideArc(self, P):
+    def _angle(self, P):
         phi = atan2(P[1] - self.C[1], P[0] - self.C[0])
         if self.type == Segment.CW:
-            if phi < self.endPhi - EPS / self.radius:
-                phi += PI2
-            if phi <= self.startPhi + EPS / self.radius:
-                return True
-        elif self.type == Segment.CCW:
-            if phi < self.startPhi - EPS / self.radius:
-                phi += PI2
-            if phi <= self.endPhi + EPS / self.radius:
-                return True
-        if eq(self.A, P) or eq(self.B, P):
-            return True
-        return False
+            return (self.startPhi - phi) % PI2
+        return (phi - self.startPhi) % PI2
+
+    # ----------------------------------------------------------------------
+    # Is P in the angle of the arc (EPS past its ends too)?
+    # ----------------------------------------------------------------------
+    def _onArc(self, P):
+        angle = self._angle(P)
+        tol = EPS / self.radius
+        return angle <= self.sweep() + tol or angle >= PI2 - tol
+
+    # ----------------------------------------------------------------------
+    # Is the point P of the circle on the arc? For the intersections
+    # ----------------------------------------------------------------------
+    def _insideArc(self, P):
+        return self._onArc(P) or eq(self.A, P) or eq(self.B, P)
 
     # ----------------------------------------------------------------------
     # How far you turn (in radians) when standing at P and watching someone
@@ -537,12 +478,8 @@ class Segment:
     # circle (issue #1989)
     # ----------------------------------------------------------------------
     def _arcAngle(self, P):
-        phi = atan2(P[1] - self.C[1], P[0] - self.C[0])
-        if self.type == Segment.CW:
-            angle = (self.startPhi - phi) % PI2
-        else:
-            angle = (phi - self.startPhi) % PI2
-        sweep = abs(self.endPhi - self.startPhi)
+        angle = self._angle(P)
+        sweep = self.sweep()
         if angle <= sweep:
             return angle, False
         return (sweep if angle - sweep < PI2 - angle else 0.0), True
@@ -685,14 +622,11 @@ class Segment:
         if self.type == Segment.LINE and other.type == Segment.LINE:
             return self._intersectLineLine(other)
 
-        elif self.type == Segment.LINE and other.type != Segment.LINE:
+        elif self.type == Segment.LINE:
             return self._intersectLineArc(other)
-
-        elif self.type != Segment.LINE and other.type == Segment.LINE:
+        elif other.type == Segment.LINE:
             return other._intersectLineArc(self)
-
-        elif self.type != Segment.LINE and other.type != Segment.LINE:
-            return self._intersectCircleCircle(other)
+        return self._intersectCircleCircle(other)
 
     # ----------------------------------------------------------------------
     # Return minimum distance of P from segment
@@ -716,29 +650,12 @@ class Segment:
                     return 0.0
                 return sqrt(d)
 
-        elif self.type == Segment.CW:
-            PCx = P[0] - self.C[0]
-            PCy = P[1] - self.C[1]
-            phi = atan2(PCy, PCx)
-            if phi < self.endPhi - EPS / self.radius:
-                phi += PI2
-            if phi > self.startPhi + EPS / self.radius:
-                return sqrt(min((P[0] - Q[0]) ** 2 + (P[1] - Q[1]) ** 2
-                                for Q in (self.A, self.B)))
-            else:
-                return abs(sqrt(PCx**2 + PCy**2) - self.radius)
-
-        elif self.type == Segment.CCW:
-            PCx = P[0] - self.C[0]
-            PCy = P[1] - self.C[1]
-            phi = atan2(PCy, PCx)
-            if phi < self.startPhi - EPS / self.radius:
-                phi += PI2
-            if phi > self.endPhi + EPS / self.radius:
-                return sqrt(min((P[0] - Q[0]) ** 2 + (P[1] - Q[1]) ** 2
-                                for Q in (self.A, self.B)))
-            else:
-                return abs(sqrt(PCx**2 + PCy**2) - self.radius)
+        # arc: from the circle, or past the ends from the nearer one
+        if self._onArc(P):
+            return abs(sqrt((P[0] - self.C[0]) ** 2 + (P[1] - self.C[1]) ** 2)
+                       - self.radius)
+        return sqrt(min((P[0] - Q[0]) ** 2 + (P[1] - Q[1]) ** 2
+                        for Q in (self.A, self.B)))
 
     # ----------------------------------------------------------------------
     # Is P the start point (of an arc also a point a bit before it)
@@ -768,9 +685,8 @@ class Segment:
         self._cross = True
         self.B = P
         self.AB = self.B - self.A
-        if self.type > Segment.LINE:
-            new.setCenter(self.C)  # , self.radius, None, self.endPhi)
-            # , self.radius, self.startPhi, new.startPhi)
+        if self.type != Segment.LINE:
+            new.setCenter(self.C)
             self.setCenter(self.C)
         else:
             self.calcBBox()
@@ -796,16 +712,6 @@ class Path(list):
             self.name,
             "\n\t".join([f"{int(i):3d}: {x}" for i, x in enumerate(self)]),
         )
-
-    # ----------------------------------------------------------------------
-    def calcBBox(self):
-        self.minx = self.miny = 1e10
-        self.maxx = self.maxy = -1e10
-        for segment in self:
-            self.minx = min(self.minx, segment.minx)
-            self.miny = min(self.miny, segment.miny)
-            self.maxx = max(self.maxx, segment.maxx)
-            self.maxy = max(self.maxy, segment.maxy)
 
     # ----------------------------------------------------------------------
     # @return true if path is closed
@@ -888,19 +794,11 @@ class Path(list):
         return 0
 
     # ----------------------------------------------------------------------
-    # @return the bounding box of the path (very crude)
+    # @return the bounding box of the path
     # ----------------------------------------------------------------------
     def bbox(self):
-        minx = self[0].minx
-        miny = self[0].miny
-        maxx = self[0].maxx
-        maxy = self[0].maxy
-        for segment in self[1:]:
-            minx = min(minx, segment.minx)
-            miny = min(miny, segment.miny)
-            maxx = max(maxx, segment.maxx)
-            maxy = max(maxy, segment.maxy)
-        return minx, miny, maxx, maxy
+        return (min(s.minx for s in self), min(s.miny for s in self),
+                max(s.maxx for s in self), max(s.maxy for s in self))
 
     # ----------------------------------------------------------------------
     # @return the center of the path (based on bbox)
@@ -1163,11 +1061,7 @@ class Path(list):
                     # Test if no point diverts too far from proposed fited
                     # line (within specified precision)
                     fit = Segment(Segment.LINE, tmpath[0].A, self[j].B)
-                    toofar = False
-                    for seg in tmpath:
-                        if fit.distance(seg.B) > prec:
-                            toofar = True
-                    if toofar:
+                    if any(fit.distance(seg.B) > prec for seg in tmpath):
                         break
 
                     tmpath.append(self[j])
@@ -1205,12 +1099,9 @@ class Path(list):
     # Invert the whole path
     # ----------------------------------------------------------------------
     def invert(self):
-        new = []
-        for segment in reversed(self):
+        for segment in self:
             segment.invert()
-            new.append(segment)
-        del self[:]
-        self.extend(new)
+        list.reverse(self)
 
     reverse = invert
 
@@ -1296,13 +1187,10 @@ class Path(list):
         path = Path(name, self.color)
 
         if self.isClosed():
-            prev = self[-1]
-            Op = prev.orthogonalEnd()
-            Eo = prev.B + Op * offset
+            Op = self[-1].orthogonalEnd()  # previous orthogonal
+            Eo = self[-1].B + Op * offset
         else:
-            prev = None
-            Op = None  # previous orthogonal
-            Eo = None
+            Op = Eo = None
         for segment in self:
             Oval = segment.orthogonalStart()
             So = segment.A + Oval * offset
@@ -1336,7 +1224,6 @@ class Path(list):
                     path.append(Segment(segment.type, So, Eo, segment.C))
 
             Op = Oval
-            prev = segment
         return path
 
     # ----------------------------------------------------------------------
@@ -1421,7 +1308,7 @@ class Path(list):
     # mark all segments of intersected path that lay inside another path
     # ----------------------------------------------------------------------
     def markInside(self, path, setinside):
-        for i, si in enumerate(self):
+        for si in self:
             if path.isInside(si.midPoint()):
                 si._inside.append(setinside)
 
@@ -1582,8 +1469,6 @@ class Path(list):
                     costheta = Oss * Op
                     costheta2 = sqrt((1.0 + costheta) / 2.0)
                     distance = abs(offset) * (1.0 / costheta2 - 1.0)
-                    if overcut == 1 and adaptative == 0:
-                        pass
                     if overcut == 0 and adaptative == 1:
                         distance = abs(adaptedRadius) * (1.0 / costheta2 - 1.0)
                         distance += abs(adaptedRadius)
@@ -1637,26 +1522,18 @@ class Path(list):
         return None
 
     # ----------------------------------------------------------------------
-    # @return True if current Path contains the segment s, with the same
-    # type,A, B, and C whenever s has this attribute
+    # @return True if the path contains the segment s (Segment.equals)
     # ----------------------------------------------------------------------
     def hasSeg(self, s):
-        for seg in self:
-            if seg.equals(s):
-                return True
-        return False
+        return any(seg.equals(s) for seg in self)
 
     # ----------------------------------------------------------------------
-    # @return True if current Path and other have the same length, and
-    # contains all identical segments, in the same order
+    # @return True if the path has the same segments as other, in the same
+    # order
     # ----------------------------------------------------------------------
     def isidentical(self, other):
-        if not len(self) == len(other):
-            return False
-        for i, seg in enumerate(self):
-            if not self[i].equals(other[i]):
-                return False
-        return True
+        return len(self) == len(other) and all(
+            a.equals(b) for a, b in zip(self, other))
 
     # ----------------------------------------------------------------------
     # @return True if distance of P to the current path is < EPS
@@ -1739,120 +1616,6 @@ class Path(list):
         return merged
 
     # ----------------------------------------------------------------------
-    # return eulerian paths
-    # It takes bpath with random segments and tries to order and invert them
-    # to create longest possible continuous toolpaths that actually makes sense
-    # FIXME: This probably can be replaced with split2contours() and i've just
-    #        reinvented wheel LOL
-    # ----------------------------------------------------------------------
-    def eulerize(self, single=False):
-        # Find eulerian path of graph
-        def eulerPath(graph):
-            # counting the number of vertices with odd degree
-            odd = [x for x in graph.keys() if len(graph[x]) & 1]
-            odd.append(graph.keys()[0])
-
-            if len(odd) > 3:
-                # return None
-                print("Failed to find eulerian path! Using non-eulerized "
-                      + "path instead!")
-                # FIXME: Probably we should at least find some non-eulerian
-                #        paths instead?
-                return graph
-
-            stack = [odd[0]]
-            path = []
-
-            # main algorithm
-            while stack:
-                v = stack[-1]
-                if graph[v]:
-                    u = graph[v][0]
-                    stack.append(u)
-                    # deleting edge u-v
-                    del graph[u][graph[u].index(v)]
-                    del graph[v][0]
-                else:
-                    path.append(stack.pop())
-
-            return path
-
-        # Encode bpath to graph
-        #        bpath segments -> graph nodes
-        #        bpath points   -> graph edges
-        #   (yes it's confusing, but it has to be this way)
-        eulg = {}
-        for i, segi in enumerate(self):
-            eulg[i] = []
-        for i, segi in enumerate(self):
-            for j, segj in enumerate(self):
-                if i == j:
-                    continue
-                # TODO: some of these are probably redundant, for now i left
-                #       it here to be safe:
-                if eq(segi.B, segj.A) or eq(segi.A, segj.B):
-                    if j not in eulg[i]:
-                        eulg[i].append(j)
-                if eq(segi.B, segj.B) or eq(segi.A, segj.A):
-                    if j not in eulg[i]:
-                        eulg[i].append(j)
-
-        # Return first subgraph from graph
-        def getFirstSubGraph(graph):
-            if len(graph) == 0:
-                return None
-            subg = {}
-            todo = [graph.keys()[0]]
-            while len(todo) > 0:
-                if todo[0] in graph.keys():
-                    subg[todo[0]] = graph[todo[0]]
-                    todo.extend(graph[todo[0]])
-                    del graph[todo[0]]
-                del todo[0]
-            return subg
-
-        # Split to multiple graphs if there are subgraphs without
-        # interconnecting edges!
-        subgs = []
-        subg = getFirstSubGraph(eulg)
-        while subg is not None:
-            print("subgraph", subg)
-            subgs.append(subg)
-            subg = getFirstSubGraph(eulg)
-
-        eulpaths = []
-        for eulg in subgs:
-            # Find eulerian path in graph
-            eulp = eulerPath(eulg)
-            print("eulerpath", eulp)
-
-            # Reconstruct bpath from eulerian graph
-            eulpath = Path("euler")
-            lastb = self[eulp[-1]].B
-            print("--------")
-            for i in eulp:
-                seg = self[i]
-                if not eq(lastb, seg.A):
-                    seg.invert()
-                    # seg._cross=False
-                print(seg)
-                eulpath.append(seg)
-                lastb = seg.B
-            del eulpath[0]
-
-            eulpaths.append(eulpath)
-
-        # Return path(s)
-        if single:
-            return eulpaths[0]
-            eulpath = Path("euler")
-            for p in eulpaths:
-                print("path", p)
-                eulpath.extend(p)
-            return eulpath
-        return eulpaths
-
-    # ----------------------------------------------------------------------
     # Remove zero length segments
     # Replace small arcs with lines
     # ----------------------------------------------------------------------
@@ -1887,14 +1650,9 @@ class Path(list):
                 continue
 
             # Convert to line segments ones with small saggita
-            if self[i].type != Segment.LINE:
-                if self[i].type == Segment.CCW:
-                    df = self[i].endPhi - self[i].startPhi
-                else:
-                    df = self[i].startPhi - self[i].endPhi
-                if df < pi / 2.0:
-                    if self[i].sagitta() < sagitta:
-                        self[i].change2Line()
+            if (self[i].type != Segment.LINE and self[i].sweep() < pi / 2.0
+                    and self[i].sagitta() < sagitta):
+                self[i].change2Line()
             i += 1
 
         # Keep closed paths closed
@@ -1956,15 +1714,6 @@ class Path(list):
                     if abs(b) * (B - A).length() / 2.0 < EPS:  # sagitta
                         self.append(Segment(Segment.LINE, A, B))
 
-                    elif abs(b - 1.0) < EPS:
-                        # Semicircle
-                        center = (A + B) / 2.0
-                        if b < 0.0:
-                            t = Segment.CW
-                        else:
-                            t = Segment.CCW
-                        self.append(Segment(t, A, B, center))
-
                     else:
                         # arc with bulge = b
                         theta = 4.0 * atan(abs(b))
@@ -1975,20 +1724,18 @@ class Path(list):
                         d = ABlen / 2.0
                         r = d / sin(theta / 2.0)
                         C = (A + B) / 2.0
-                        try:
-                            OC = sqrt((r - d) * (r + d))
-                            if b < 0.0:
-                                t = Segment.CW
-                            else:
-                                t = Segment.CCW
-                                OC = -OC
-                            if abs(b) > 1.0:
-                                OC = -OC
-                            center = Vector(
-                                C[0] - OC * AB[1] / ABlen,
-                                C[1] + OC * AB[0] / ABlen
-                            )
-                            self.append(Segment(t, A, B, center))
-                        except Exception:
-                            self.append(Segment(Segment.LINE, A, B))
+                        # (a semicircle: 0, or a hair below by rounding)
+                        OC = sqrt(max(0.0, (r - d) * (r + d)))
+                        if b < 0.0:
+                            t = Segment.CW
+                        else:
+                            t = Segment.CCW
+                            OC = -OC
+                        if abs(b) > 1.0:
+                            OC = -OC
+                        center = Vector(
+                            C[0] - OC * AB[1] / ABlen,
+                            C[1] + OC * AB[0] / ABlen
+                        )
+                        self.append(Segment(t, A, B, center))
                     A = B

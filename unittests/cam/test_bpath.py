@@ -44,6 +44,48 @@ class TestBBox(unittest.TestCase):
         self.assertEqual(self.box(circle), [-10, -10, 10, 10])
 
 
+# Library API not used by bCNC itself, for plugins
+class TestSegmentAPI(unittest.TestCase):
+    def setUp(self):
+        self.line = Segment(Segment.LINE, Vector(0, 0), Vector(10, 0))
+        # a quarter of a circle of radius 10, CCW from (10, 0) to (0, 10)
+        self.arc = Segment(Segment.CCW, Vector(10, 0), Vector(0, 10),
+                           Vector(0, 0))
+
+    def test_equals(self):
+        same = Segment(Segment.LINE, Vector(1e-7, 0), Vector(10, 0))
+        self.assertTrue(self.line.equals(same))
+        self.assertFalse(self.line.equals(
+            Segment(Segment.LINE, Vector(10, 0), Vector(0, 0))))
+        self.assertFalse(self.arc.equals(Segment(
+            Segment.CW, Vector(10, 0), Vector(0, 10), Vector(10, 10))))
+        path = Path("p")
+        path.extend([self.line, self.arc])
+        other = Path("o")
+        other.extend([same, self.arc])
+        self.assertTrue(path.hasSeg(same))
+        self.assertTrue(path.isidentical(other))
+        self.assertFalse(path.isidentical(other[:1]))
+
+    def test_suffix(self):
+        suffix = self.line.suffixSegment(5)
+        self.assertEqual((list(suffix.A), list(suffix.B)), ([10, 0], [15, 0]))
+        suffix = self.arc.suffixSegment(10 * math.pi / 2)  # next quarter
+        self.assertAlmostEqual(suffix.B[0], -10)
+        self.assertAlmostEqual(suffix.B[1], 0)
+        self.assertEqual(suffix.type, Segment.CCW)
+
+    def test_shortened(self):
+        rest = self.line.shortenedSegment(4)
+        self.assertEqual((list(rest.A), list(rest.B)), ([4, 0], [10, 0]))
+        rest = self.arc.shortenedSegment(10 * math.pi / 4)  # half of it
+        self.assertAlmostEqual(rest.length(), 10 * math.pi / 4)
+        # all of it cut: a point at the end, not a full circle
+        rest = self.arc.shortenedSegment(100)
+        self.assertEqual(rest.length(), 0.0)
+        self.assertEqual(list(rest.A), [0, 10])
+
+
 class TestTolerance(unittest.TestCase):
     # One tolerance EPS, a distance, the same everywhere
 
