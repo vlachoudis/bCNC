@@ -20,7 +20,7 @@ from CNC import CNC
 from GCode import Block
 from ToolsPage import Plugin
 from bmath import Vector
-from bpath import EPS, EPSV,eq, Path, Segment
+from bpath import EPS, eq, Path, Segment
 
 
 __author__ = "@DodoLaSaumure  (Pierre Klein)"
@@ -362,13 +362,13 @@ class Surfacer():
 		for seg in sliceOriented :
 			newpos = seg.A
 			if self.direction == "x":
-				if (lastpos-newpos).length()>EPSV :
+				if (lastpos-newpos).length()>EPS :
 # 					newblock.append(CNC.gline(x=seg.A[0],z=seg.A[1]+self.diameter/2.,f=self.finishfeed))
 					newblock.append(CNC.gline(x=seg.A[0],z=seg.A[1]-self.diameterz/2.,f=self.finishfeed))
 # 				newblock.append(CNC.gline(x=seg.B[0],z=seg.B[1]+self.diameter/2.,f=self.finishfeed))
 				newblock.append(CNC.gline(x=seg.B[0],z=seg.B[1]-self.diameterz/2.,f=self.finishfeed))
 			else :
-				if (lastpos-newpos).length()>EPSV :
+				if (lastpos-newpos).length()>EPS :
 # 					newblock.append(CNC.gline(y=seg.A[0],z=seg.A[1]+self.diameter/2.,f=self.finishfeed))
 					newblock.append(CNC.gline(y=seg.A[0],z=seg.A[1]-self.diameterz/2.,f=self.finishfeed))
 # 				newblock.append(CNC.gline(y=seg.B[0],z=seg.B[1]+self.diameter/2.,f=self.finishfeed))
@@ -486,7 +486,7 @@ class Surfacer():
 			rotatingBufferSlicesPathList.append(sliceNmaxPath)
 		app.setStatus(_("init done"),True)
 		evenSense = False #direction along dir1 (going forwards / Back
-		while abs(currentposdir2 - dir2end)>EPSV:
+		while abs(currentposdir2 - dir2end)>EPS:
 			block = Block("Ball Finish dir:%s %.02f"%(self.direction,currentposdir2))
 			evenSense = not evenSense
 			dir1endend = dir1end if evenSense else dir1start
@@ -507,7 +507,7 @@ class Surfacer():
 				block.append(CNC.gline(x=currentposdir2,z=self.zend,f=self.finishfeed))
 			blocks.append(block)
 			delta = currentposdir2-dir2end
-			if abs(currentposdir2 -dir2end)<EPSV:
+			if abs(currentposdir2 -dir2end)<EPS:
 				break
 			rotatingBufferSlicesPathList = rotatingBufferSlicesPathList[1:] #+ rotatingBufferSlicesPathList[:1]#rotate buffer left
 			newRawSliceNlast = self.stlObj.getSliceAlongDir(self.direction,currentposdir2+self.slicesOffsets[-1][0])#.split2contours()

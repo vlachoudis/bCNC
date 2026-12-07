@@ -23,10 +23,16 @@ from bmath import Vector, quadratic
 __author__ = "Vasilis Vlachoudis"
 __email__ = "Vasilis.Vlachoudis@cern.ch"
 
-EPS = 1e-7  # strict tolerances for operations
+# The tolerance of all geometry: points closer than EPS are the same
+# point, a segment shorter than EPS has no length. It is a distance in the
+# units of the drawing (mm or inch), the same everywhere, not scaled by the
+# coordinates: the errors it covers (rounded G-code, gaps in drawings)
+# don't grow with the distance from the origin, the float error (1e-13 at
+# 1000) is far below it. Everything compared with it is a distance:
+# EPS**2 for squared distances, EPS / radius for an angle on an arc,
+# EPS / length for a position along a segment.
+EPS = 1e-5
 EPS2 = EPS**2
-EPSV = EPS * 10  # relaxed tolerances for vectors
-EPSV2 = EPSV**2
 PI2 = 2.0 * pi
 
 
@@ -36,12 +42,7 @@ PI2 = 2.0 * pi
 def eq(A, B, acc=EPS):
     if A is None or B is None:
         return False
-    d2 = (A[0] - B[0]) ** 2 + (A[1] - B[1]) ** 2
-    err = (
-        acc * acc * ((abs(A[0]) + abs(B[0])) ** 2
-                     + (abs(A[1]) + abs(B[1])) ** 2 + 1.0)
-    )
-    return d2 < err
+    return (A[0] - B[0]) ** 2 + (A[1] - B[1]) ** 2 < acc * acc
 
 
 # =============================================================================
@@ -97,7 +98,13 @@ class Segment:
         if self.type == Segment.LINE:
             return  # There's no use for this on lines
 
-        if self.AB.length2() > EPS:
+        # ends within EPS: a full circle, unless the arc goes the short way
+        full = self.AB.length2() < EPS2
+        if full:
+            CA, CB = self.A - self.C, self.B - self.C
+            cross = CA[0] * CB[1] - CA[1] * CB[0]
+            full = cross <= 0.0 if self.type == Segment.CCW else cross >= 0.0
+        if not full:
             # Correct center by finding the intersection of the
             # orthogonal line from the middle of the start-end segment
             # and the line in the direction start-existing.C
@@ -151,10 +158,8 @@ class Segment:
         self.radius = (self.A - self.C).length()  # based on starting point
         self.startPhi = atan2(self.A[1] - self.C[1], self.A[0] - self.C[0])
         self.endPhi = atan2(self.B[1] - self.C[1], self.B[0] - self.C[0])
-        if abs(self.startPhi) < EPS:
-            self.startPhi = 0.0
-        if abs(self.endPhi) < EPS:
-            self.endPhi = 0.0
+        if full:
+            self.endPhi = self.startPhi
 
         if self.type == Segment.CW:
             # CW/Inverted: it must be end < start
@@ -200,10 +205,10 @@ class Segment:
                 if phi <= hi:
                     xs.append(self.C[0] + dx * self.radius)
                     ys.append(self.C[1] + dy * self.radius)
-        self.minx = min(xs) - EPSV
-        self.maxx = max(xs) + EPSV
-        self.miny = min(ys) - EPSV
-        self.maxy = max(ys) + EPSV
+        self.minx = min(xs) - EPS
+        self.maxx = max(xs) + EPS
+        self.miny = min(ys) - EPS
+        self.maxy = max(ys) + EPS
 
     # ----------------------------------------------------------------------
     def __repr__(self):
@@ -382,6 +387,14 @@ class Segment:
         return self.radius * phi
 
     # ----------------------------------------------------------------------
+    # How far the middle of the segment is from its chord
+    # ----------------------------------------------------------------------
+    def sagitta(self):
+        if self.type == Segment.LINE or not self.radius:
+            return 0.0
+        return self.radius * (1.0 - cos(self.length() / self.radius / 2.0))
+
+    # ----------------------------------------------------------------------
     # Contribution of the segment to the doubled signed area of a closed
     # path (positive = CCW): shoelace term of the chord plus, for arcs,
     # the circular segment between the arc and its chord
@@ -478,7 +491,7 @@ class Segment:
                 phi += PI2
             if phi <= self.endPhi + EPS / self.radius:
                 return True
-        if eq(self.A, P, EPS) or eq(self.B, P, EPS):
+        if eq(self.A, P) or eq(self.B, P):
             return True
         return False
 
@@ -567,6 +580,7 @@ class Segment:
         a = self.AB[0] ** 2 + self.AB[1] ** 2
         if a < EPS2:
             return None, None
+        tol = EPS / sqrt(a)  # EPS as a fraction of the line
 
         # CA = self.A-arc.C
         # b  = 2.0*AB*CA
@@ -584,11 +598,11 @@ class Segment:
         t1, t2 = quadratic(b / a, c / a)
         if t1 is None:
             return None, None
-        if t1 < -EPS or t1 > 1.0 + EPS:
+        if t1 < -tol or t1 > 1.0 + tol:
             P1 = None
-        elif abs(t1) <= EPS:  # if t1 is near zero, then we are on point A
+        elif abs(t1) <= tol:  # if t1 is near zero, then we are on point A
             P1 = Vector(self.A)
-        elif t1 >= 1.0 - EPS:  # abs(t1-1.)<=EPS ?
+        elif t1 >= 1.0 - tol:
             P1 = Vector(self.B)
         else:
             # P1 = AB*t1 + self.A
@@ -597,11 +611,11 @@ class Segment:
         if P1 and not arc._insideArc(P1):
             P1 = None
 
-        if t2 < -EPS or t2 > 1.0 + EPS:
+        if t2 < -tol or t2 > 1.0 + tol:
             P2 = None
-        elif abs(t2) <= EPS:  # if t2 is near zero, then we are on point A
+        elif abs(t2) <= tol:  # if t2 is near zero, then we are on point A
             P2 = Vector(self.A)
-        elif t2 >= 1.0 - EPS:  # abs(t2-1.)<=EPS ?
+        elif t2 >= 1.0 - tol:
             P2 = Vector(self.B)
         else:
             # P2 = AB*t2 + self.A
@@ -622,7 +636,7 @@ class Segment:
         # Circle circle intersection
         CC = other.C - self.C
         d = CC.norm()
-        if d <= EPS2 or d >= self.radius + other.radius:
+        if d <= EPS or d > self.radius + other.radius + EPS:
             return None, None
         # x = (d**2 + self.radius**2 - other.radius**2) / (2.*d)
         if abs(d) < abs(self.radius):
@@ -633,10 +647,12 @@ class Segment:
                  + (self.radius + other.radius)
                  * (self.radius - other.radius)) / (2.0 * d)
 
+        # y**2, the circles are EPS from touching when it is 2*radius*EPS
         diff = (self.radius - x) * (self.radius + x)
-        if diff < -EPS:
+        tol = 2.0 * self.radius * EPS
+        if diff < -tol:
             return None, None
-        elif diff < EPS:
+        elif diff < tol:
             diff = 0.0
         y = sqrt(diff)
 
@@ -686,7 +702,7 @@ class Segment:
             AB2 = self.AB[0] ** 2 + self.AB[1] ** 2
             APx = P[0] - self.A[0]
             APy = P[1] - self.A[1]
-            if abs(AB2) < EPS:
+            if AB2 < EPS2:
                 return sqrt(APx**2 + APy**2)
             dot = APx * self.AB[0] + APy * self.AB[1]
             proj = dot / AB2
@@ -696,7 +712,7 @@ class Segment:
                 return sqrt((P[0] - self.B[0]) ** 2 + (P[1] - self.B[1]) ** 2)
             else:
                 d = (APx**2 + APy**2) - dot * proj
-                if abs(d) < EPS:
+                if d < EPS2:
                     return 0.0
                 return sqrt(d)
 
@@ -707,7 +723,8 @@ class Segment:
             if phi < self.endPhi - EPS / self.radius:
                 phi += PI2
             if phi > self.startPhi + EPS / self.radius:
-                return sqrt((P[0] - self.A[0]) ** 2 + (P[1] - self.A[1]) ** 2)
+                return sqrt(min((P[0] - Q[0]) ** 2 + (P[1] - Q[1]) ** 2
+                                for Q in (self.A, self.B)))
             else:
                 return abs(sqrt(PCx**2 + PCy**2) - self.radius)
 
@@ -718,7 +735,8 @@ class Segment:
             if phi < self.startPhi - EPS / self.radius:
                 phi += PI2
             if phi > self.endPhi + EPS / self.radius:
-                return sqrt((P[0] - self.B[0]) ** 2 + (P[1] - self.B[1]) ** 2)
+                return sqrt(min((P[0] - Q[0]) ** 2 + (P[1] - Q[1]) ** 2
+                                for Q in (self.A, self.B)))
             else:
                 return abs(sqrt(PCx**2 + PCy**2) - self.radius)
 
@@ -726,7 +744,7 @@ class Segment:
     # Is P the start point (of an arc also a point a bit before it)
     # ----------------------------------------------------------------------
     def atStart(self, P):
-        if eq(P, self.A, EPS):
+        if eq(P, self.A):
             return True
         return self.type != Segment.LINE and self._arcAngle(P) == (0.0, True)
 
@@ -737,7 +755,7 @@ class Segment:
     def split(self, P):
         if self.atStart(P):
             return None  # it is the end of the previous segment
-        if eq(P, self.B, EPS):
+        if eq(P, self.B):
             self._cross = True
             return None
         if self.type != Segment.LINE and self._arcAngle(P)[1]:
@@ -863,9 +881,9 @@ class Path(list):
         area = sum(segment.area2() for segment in self)
         # implicit closing chord (zero for closed paths)
         area += self[-1].B[0] * self[0].A[1] - self[0].A[0] * self[-1].B[1]
-        if area < -EPSV2:
+        if area < -EPS2:
             return 1  # CW
-        if area > EPSV2:
+        if area > EPS2:
             return -1  # CCW
         return 0
 
@@ -1202,7 +1220,7 @@ class Path(list):
     # and JOINs them to closed loops if possible
     # FIXME: If this is true, this should be probably called reconstructContours()
     # ----------------------------------------------------------------------
-    def split2contours(self, acc=EPSV):
+    def split2contours(self, acc=EPS):
         if not self:
             return []
 
@@ -1210,10 +1228,8 @@ class Path(list):
         paths = [path]
 
         # Find the segment with an endpoint closest to P (within acc).
-        # Always prefer the closest one: tolerance of eq() is relative to the
-        # coordinates, so far from origin it can be larger than the length of
-        # finely subdivided segments (e.g. splines) and the first match found
-        # might skip over the real neighbour.
+        # Always prefer the closest one: the first one within acc might
+        # skip over the real neighbour of finely subdivided segments.
         # @return (index, matched_on_B) or (None, None)
         def closest(P):
             best = None
@@ -1229,6 +1245,12 @@ class Path(list):
                 return best
             return None, None
 
+        # a path ending within acc of its start ends at its start
+        def close(path):
+            if (len(path) > 1 and path[-1].B is not path[0].A
+                    and eq(path[-1].B, path[0].A, acc)):
+                path[-1].setEnd(path[0].A)
+
         # Push first element as start point
         path.append(self.pop(0))
 
@@ -1240,6 +1262,8 @@ class Path(list):
                 segment = self.pop(i)
                 if onB:
                     segment.invert()
+                if segment.A is not path[-1].B:
+                    segment.setStart(path[-1].B)  # close the gap
                 path.append(segment)
                 continue
 
@@ -1249,14 +1273,18 @@ class Path(list):
                 segment = self.pop(i)
                 if not onB:
                     segment.invert()
+                if segment.B is not path[0].A:
+                    segment.setEnd(path[0].A)  # close the gap
                 path.insert(0, segment)
                 continue
 
+            close(path)
             # Not found push a path start point
             path = Path(self.name, self.color)
             paths.append(path)
             path.append(self.pop(0))
 
+        close(path)
         return paths
 
     # ----------------------------------------------------------------------
@@ -1287,7 +1315,9 @@ class Path(list):
                 # if cross*offset
                 cross = Oval[0] * Op[1] - Oval[1] * Op[0]
                 dot = Oval[0] * Op[0] + Oval[1] * Op[1]
-                if (abs(cross) > EPSV or dot < 0.0) and cross * offset >= 0:
+                # (the chord of the arc is about |cross * offset|)
+                if (abs(cross * offset) > EPS or dot < 0.0) \
+                        and cross * offset >= 0:
                     # either a circle
                     t = Segment.CW if offset > 0 else Segment.CCW
                     path.append(Segment(t, Eo, So, segment.A))
@@ -1298,7 +1328,7 @@ class Path(list):
             # connect with previous point
             Oval = segment.orthogonalEnd()
             Eo = segment.B + Oval * offset
-            if (So - Eo).length2() > EPSV2:
+            if (So - Eo).length2() > EPS2:
                 if segment.type == Segment.LINE:
                     path.append(Segment(Segment.LINE, So, Eo))
                 else:
@@ -1354,9 +1384,9 @@ class Path(list):
                     if P is None:
                         continue
                     # skip the joint shared by neighbouring segments
-                    if j == i + 1 and eq(P, si.B, EPS):
+                    if j == i + 1 and eq(P, si.B):
                         continue
-                    if i == 0 and j == n - 1 and eq(P, si.A, EPS):
+                    if i == 0 and j == n - 1 and eq(P, si.A):
                         continue
                     crossings += [(i, P), (j, P)]
         return self._splitAtCrossings(crossings)
@@ -1424,7 +1454,7 @@ class Path(list):
     # ----------------------------------------------------------------------
     def removeExcluded(self, path, offset):
         # a segment as far from the path as the offset, give or take rounding
-        chkofs = abs(offset) * (1.0 - EPS) - EPSV
+        chkofs = abs(offset) - EPS
 
         # --------------------------------------------------------------
         # Return if point P is far enough (not closer than chkofs),
@@ -1493,7 +1523,7 @@ class Path(list):
             if (
                 prev.type == Segment.LINE
                 and segment.type == Segment.LINE
-                and cross * offset < -EPSV
+                and cross * offset < -EPS
             ):
                 # direction towards the corner, at half angle
                 D = O1 + O2
@@ -1538,7 +1568,7 @@ class Path(list):
                 if (
                     prev.type == Segment.LINE
                     and segment.type == Segment.LINE
-                    and cross * offset < -EPSV
+                    and cross * offset < -EPS
                 ):
                     # find direction
                     D = Oss + Op
@@ -1546,7 +1576,8 @@ class Path(list):
                     if offset > 0.0:
                         D = -D
 
-                    Dpolice = D * 0.00001
+                    # a marker, long enough not to be removed as zero
+                    Dpolice = D * (10.0 * EPS)
 
                     costheta = Oss * Op
                     costheta2 = sqrt((1.0 + costheta) / 2.0)
@@ -1631,7 +1662,7 @@ class Path(list):
     # @return True if distance of P to the current path is < EPS
     # ----------------------------------------------------------------------
     def isOnPath(self, P):
-        # cheap bounding box test first (boxes are padded by EPSV > EPS)
+        # cheap bounding box test first (boxes are padded by EPS)
         return any(
             s.minx <= P[0] <= s.maxx
             and s.miny <= P[1] <= s.maxy
@@ -1825,7 +1856,7 @@ class Path(list):
     # Remove zero length segments
     # Replace small arcs with lines
     # ----------------------------------------------------------------------
-    def removeZeroLength(self, eps=EPSV, sagitta=None):
+    def removeZeroLength(self, eps=EPS, sagitta=None):
         # arcs bulging less than sagitta become lines
         if sagitta is None:
             sagitta = eps * 5
@@ -1862,7 +1893,7 @@ class Path(list):
                 else:
                     df = self[i].startPhi - self[i].endPhi
                 if df < pi / 2.0:
-                    if self[i].radius * (1.0 - cos(df / 2.0)) < sagitta:
+                    if self[i].sagitta() < sagitta:
                         self[i].change2Line()
             i += 1
 
@@ -1922,7 +1953,7 @@ class Path(list):
                     B = Vector(x, y)
                     if eq(A, B):
                         continue
-                    if abs(b) < EPS:
+                    if abs(b) * (B - A).length() / 2.0 < EPS:  # sagitta
                         self.append(Segment(Segment.LINE, A, B))
 
                     elif abs(b - 1.0) < EPS:

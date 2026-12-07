@@ -44,6 +44,44 @@ class TestBBox(unittest.TestCase):
         self.assertEqual(self.box(circle), [-10, -10, 10, 10])
 
 
+class TestTolerance(unittest.TestCase):
+    # One tolerance EPS, a distance, the same everywhere
+
+    def test_eq_same_everywhere(self):
+        # eq() was relative to the coordinates: 1e-4 apart was the same
+        # point at x=1000 but not at the origin. A part moved on the table
+        # could get another toolpath.
+        from bpath import EPS, eq
+        for x in (0.0, 1.0, 1000.0, -5000.0):
+            P = Vector(x, x)
+            self.assertTrue(eq(P, P + Vector(EPS / 2, 0)), x)
+            self.assertFalse(eq(P, P + Vector(EPS * 2, 0)), x)
+
+    def test_tiny_arc_not_full_circle(self):
+        # A 0.1 um arc on a large radius, its ends a bit either side of the
+        # angle 0: both angles were snapped to 0 (compared with EPS as an
+        # angle) and the arc became a full circle
+        C = Vector(0, 0)
+        A, B = Vector(1000, -5e-5), Vector(1000, 5e-5)
+        arc = Segment(Segment.CCW, A, B, C)
+        self.assertAlmostEqual(arc.length(), 1e-4, places=6)
+
+    def test_full_circle(self):
+        # ends closer than EPS are one point: a full circle
+        C = Vector(0, 0)
+        arc = Segment(Segment.CW, Vector(10, 0), Vector(10, 1e-9), C)
+        self.assertAlmostEqual(arc.length(), 20 * math.pi)
+        # unless the arc goes the short way: then it is a tiny arc
+        arc = Segment(Segment.CCW, Vector(10, 0), Vector(10, 1e-9), C)
+        self.assertAlmostEqual(arc.length(), 1e-9)
+
+    def test_distance_past_arc(self):
+        # Past its end a CW arc measured the distance to its start
+        arc = Segment(Segment.CW, Vector(0, 10), Vector(10, 0), Vector(0, 0))
+        self.assertAlmostEqual(arc.distance(Vector(10, -1)), 1.0)
+        self.assertAlmostEqual(arc.distance(Vector(-1, 10)), 1.0)
+
+
 class TestSplitArc(unittest.TestCase):
     """A crossing found a bit out of an arc (1e-6 by rounding, more than
     EPS) is at its nearer end: it wrapped around to an almost full circle
@@ -565,6 +603,28 @@ def shuffled_circle(cx, cy, r, n, seed):
 
 
 class TestSplit2Contours(unittest.TestCase):
+    def test_gaps_closed(self):
+        # Ends joined within acc (DXF entities don't meet exactly) are made
+        # one point: the G-code went over the gap with the next move, and
+        # an arc after it had its center off the start. A path ending
+        # within acc of its start is closed.
+        gap = 5e-4
+        path = Path("square")
+        path.append(Segment(Segment.LINE, Vector(0, 0), Vector(10, 0)))
+        path.append(Segment(Segment.CCW, Vector(10, gap), Vector(10, 10),
+                            Vector(10, 5)))
+        path.append(Segment(Segment.LINE, Vector(10, 10), Vector(0, 10)))
+        path.append(Segment(Segment.LINE, Vector(0, 10), Vector(0, gap)))
+        contours = path.split2contours(1e-3)
+        self.assertEqual(len(contours), 1)
+        contour = contours[0]
+        for prev, seg in zip(contour, contour[1:]):
+            self.assertIs(seg.A, prev.B)
+        self.assertIs(contour[-1].B, contour[0].A)
+        arc = [seg for seg in contour if seg.type != Segment.LINE][0]
+        self.assertAlmostEqual((arc.A - arc.C).length(),
+                               (arc.B - arc.C).length())
+
     def assertSingleClosedContour(self, result, n):
         self.assertEqual(len(result), 1)
         self.assertTrue(result[0].isClosed())

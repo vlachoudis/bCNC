@@ -9,7 +9,7 @@ import numpy
 from tkinter import messagebox
 
 from bmath import Vector
-from bpath import EPSV, Path, Segment, eq
+from bpath import EPS, Path, Segment, eq
 from ToolsPage import Plugin
 
 __author__ = "@DodoLaSaumure  (Pierre Klein)"
@@ -237,7 +237,7 @@ def offsetPass(outpaths, islands, depth, stepover, overcut,
                     for path in previous + contours)]
     for path in contours:
         path.link = next((link for link in links
-                          if eq(link.B, path[0].A, EPSV)), None)
+                          if eq(link.B, path[0].A)), None)
         if path.link:
             links.remove(path.link)
     # contours inside of other ones are the islands of the next pass
@@ -268,7 +268,7 @@ def _nesting(paths, inside=_crossingInside):
 def _touchingInside(path, other):
     for seg in path:
         P = seg.midPoint()
-        if all(oseg.distance(P) > EPSV for oseg in other):
+        if all(oseg.distance(P) > EPS for oseg in other):
             return other.isInside(P)
     return False  # the same contour
 
@@ -281,7 +281,7 @@ def _touchingInside(path, other):
 def _onceAround(path):
     n = len(path)
     for h in range(1, n // 2 + 1):
-        if (n % h == 0 and eq(path[h - 1].B, path[0].A, EPSV)
+        if (n % h == 0 and eq(path[h - 1].B, path[0].A)
                 and all(_same(path[k], path[k % h]) for k in range(h, n))):
             del path[h:]
             path._length = None
@@ -290,8 +290,8 @@ def _onceAround(path):
 
 
 def _same(a, b):
-    return (a.type == b.type and eq(a.A, b.A, EPSV) and eq(a.B, b.B, EPSV)
-            and (a.type == Segment.LINE or eq(a.C, b.C, EPSV)))
+    return (a.type == b.type and eq(a.A, b.A) and eq(a.B, b.B)
+            and (a.type == Segment.LINE or eq(a.C, b.C)))
 
 
 # Remove tiny segments, but keep the arcs: an arc flattened to a line would
@@ -353,7 +353,7 @@ def halfPassGaps(half, nextContours, step, minlength):
                 current.append(piece)
         # a closed path may start in the middle of a run
         if (len(runs) > 1 and path.isClosed()
-                and eq(runs[-1][-1].B, runs[0][0].A, EPSV)):
+                and eq(runs[-1][-1].B, runs[0][0].A)):
             runs[-1].extend(runs[0])
             del runs[0]
         result.extend(run for run in runs if run.length() >= minlength)
@@ -425,7 +425,7 @@ def attachGaps(pieces, excursions):
         excursion = ([Segment(Segment.LINE, F, piece[-1].B)] + back
                      + list(piece) + [Segment(Segment.LINE, piece[-1].B, F)])
         inserted.update(id(s) for s in excursion)
-        if second is None and eq(F, path[i].A, EPSV):
+        if second is None and eq(F, path[i].A):
             path[i:i] = excursion  # F at the start of the segment
         elif second is None:
             path[i + 1:i + 1] = excursion  # F at its end
@@ -443,7 +443,7 @@ def _nearestPoint(seg, P):
     CP = Vector(P[0] - seg.C[0], P[1] - seg.C[1])
     if CP.length() > 1e-12:
         Q = seg.C + CP * (seg.radius / CP.length())
-        if seg.distance(Q) < EPSV:
+        if seg.distance(Q) < EPS:
             return Q  # on the arc
     return min((seg.A, seg.B),
                key=lambda X: (X[0] - P[0]) ** 2 + (X[1] - P[1]) ** 2)
@@ -493,7 +493,7 @@ def schedule(pieces):
             i = min(ready, key=lambda i: (pieces[i][0], i))
         else:
             i = min(ready, key=lambda i: (
-                not eq(paths[i][0].A, position, EPSV),
+                not eq(paths[i][0].A, position),
                 (paths[i][0].A[0] - position[0]) ** 2
                 + (paths[i][0].A[1] - position[1]) ** 2, i))
         result.append(paths[i])
@@ -509,7 +509,7 @@ def schedule(pieces):
 def joinPaths(paths):
     result = []
     for path in paths:
-        if result and eq(result[-1][-1].B, path[0].A, EPSV):
+        if result and eq(result[-1][-1].B, path[0].A):
             result[-1].extend(path)
         else:
             result.append(Path(path.name))
