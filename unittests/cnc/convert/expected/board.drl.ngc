@@ -33,9 +33,9 @@ g0 x10 y19.5
 g0 z0
 (entered)
 g1 x15 y19.5 z0 f1000
-g3 x15 y20.5 i0 j0.5 z0 
+g3 x15 y20.5 i0 j0.5 z0
 g1 x10 y20.5 z0
-g3 x10 y19.5 i0 j-0.5 z0 
+g3 x10 y19.5 i0 j-0.5 z0
 (exiting)
 g0 z3
 (Block-name: board T3 D3.2)

@@ -38,7 +38,7 @@ g0 z0
 (entered)
 g1 x0 y30 z0 f1000
 g1 x40 y30 z0
-g2 x50 y20 i0 j-10 z0 
+g2 x50 y20 i0 j-10 z0
 g1 x50 y0 z0
 g1 x0 y0 z0
 (exiting)
@@ -63,7 +63,7 @@ g0 z0
 (entered)
 g1 x25 y15 z0 f1000
 g1 x35 y15 z0
-g2 x35 y5 i-3.75 j-5 z0 
+g2 x35 y5 i-3.75 j-5 z0
 g1 x25 y5 z0
 (exiting)
 g0 z3
@@ -75,7 +75,7 @@ g0 z3
 g0 x14 y10
 g0 z0
 (entered)
-g2 x14 y10 i-4 j0 z0  f1000
+g2 x14 y10 i-4 j0 z0 f1000
 (exiting)
 g0 z3
 (Block-name: frozen)
@@ -86,36 +86,36 @@ g0 z3
 (Block-X: g0 x0 y40)
 (Block-X: g0 z0)
 (Block-X: [entered])
-(Block-X: g1 x1.466886 y41.314155 z0 f1000)
-(Block-X: g1 x2.962975 y42.365479 z0)
-(Block-X: g1 x4.486254 y43.172099 z0)
-(Block-X: g1 x6.034708 y43.75214 z0)
-(Block-X: g1 x7.606324 y44.123729 z0)
-(Block-X: g1 x9.199087 y44.304991 z0)
-(Block-X: g1 x10.810983 y44.314055 z0)
-(Block-X: g1 x12.439999 y44.169044 z0)
-(Block-X: g1 x14.084119 y43.888087 z0)
-(Block-X: g1 x15.741331 y43.489309 z0)
-(Block-X: g1 x17.40962 y42.990836 z0)
-(Block-X: g1 x19.086973 y42.410795 z0)
-(Block-X: g1 x20.771374 y41.767312 z0)
-(Block-X: g1 x22.46081 y41.078514 z0)
-(Block-X: g1 x24.153268 y40.362526 z0)
-(Block-X: g1 x25.846732 y39.637474 z0)
-(Block-X: g1 x27.53919 y38.921486 z0)
-(Block-X: g1 x29.228626 y38.232688 z0)
-(Block-X: g1 x30.913027 y37.589205 z0)
-(Block-X: g1 x32.59038 y37.009164 z0)
-(Block-X: g1 x34.258669 y36.510691 z0)
-(Block-X: g1 x35.915881 y36.111913 z0)
-(Block-X: g1 x37.560001 y35.830956 z0)
-(Block-X: g1 x39.189017 y35.685945 z0)
-(Block-X: g1 x40.800913 y35.695009 z0)
-(Block-X: g1 x42.393676 y35.876271 z0)
-(Block-X: g1 x43.965291 y36.24786 z0)
-(Block-X: g1 x45.513746 y36.827901 z0)
-(Block-X: g1 x47.037025 y37.634521 z0)
-(Block-X: g1 x48.533114 y38.685845 z0)
+(Block-X: g1 x1.466886 y41.3141553 z0 f1000)
+(Block-X: g1 x2.9629754 y42.3654795 z0)
+(Block-X: g1 x4.4862542 y43.172099 z0)
+(Block-X: g1 x6.0347085 y43.7521399 z0)
+(Block-X: g1 x7.6063241 y44.1237286 z0)
+(Block-X: g1 x9.199087 y44.3049914 z0)
+(Block-X: g1 x10.8109832 y44.3140546 z0)
+(Block-X: g1 x12.4399987 y44.1690443 z0)
+(Block-X: g1 x14.0841194 y43.888087 z0)
+(Block-X: g1 x15.7413313 y43.4893089 z0)
+(Block-X: g1 x17.4096204 y42.9908362 z0)
+(Block-X: g1 x19.0869726 y42.4107952 z0)
+(Block-X: g1 x20.7713739 y41.7673123 z0)
+(Block-X: g1 x22.4608103 y41.0785136 z0)
+(Block-X: g1 x24.1532678 y40.3625256 z0)
+(Block-X: g1 x25.8467322 y39.6374744 z0)
+(Block-X: g1 x27.5391897 y38.9214864 z0)
+(Block-X: g1 x29.2286261 y38.2326877 z0)
+(Block-X: g1 x30.9130274 y37.5892048 z0)
+(Block-X: g1 x32.5903796 y37.0091638 z0)
+(Block-X: g1 x34.2586687 y36.5106911 z0)
+(Block-X: g1 x35.9158806 y36.111913 z0)
+(Block-X: g1 x37.5600013 y35.8309557 z0)
+(Block-X: g1 x39.1890168 y35.6859454 z0)
+(Block-X: g1 x40.800913 y35.6950086 z0)
+(Block-X: g1 x42.3936759 y35.8762714 z0)
+(Block-X: g1 x43.9652915 y36.2478601 z0)
+(Block-X: g1 x45.5137458 y36.827901 z0)
+(Block-X: g1 x47.0370246 y37.6345205 z0)
+(Block-X: g1 x48.533114 y38.6858447 z0)
 (Block-X: g1 x50 y40 z0)
 (Block-X: [exiting])
 (Block-X: g0 z3)

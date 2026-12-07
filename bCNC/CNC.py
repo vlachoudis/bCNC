@@ -378,11 +378,9 @@ class CNC:
     def fmt(c, v, d=None):
         if d is None:
             d = CNC.digits
-        # Don't know why, but in some cases floats are not truncated by
-        # format string unless rounded
-        # I guess it's vital idea to round them rather than truncate anyway!
-        v = round(v, d)
-        return (f"{c}{v:>{d}f}").rstrip("0").rstrip(".")
+        v = round(v, d) + 0.0  # + 0.0 turns -0.0 to 0.0
+        s = f"{c}{v:.{d}f}"
+        return s.rstrip("0").rstrip(".") if d > 0 else s
 
     # ----------------------------------------------------------------------
     @staticmethod
@@ -898,6 +896,21 @@ class CNC:
                 return xc, zc
             else:
                 return yc, zc
+
+    # ----------------------------------------------------------------------
+    # Is the arc motion tiny: its ends closer than d, turning less than
+    # half a circle? (The other way around it is a nearly full circle.)
+    # ----------------------------------------------------------------------
+    def motionTinyArc(self, d):
+        u, v = {XY: (0, 1), XZ: (0, 2), YZ: (1, 2)}[self.plane]
+        A = (self.x, self.y, self.z)
+        B = (self.xval, self.yval, self.zval)
+        if (B[u] - A[u]) ** 2 + (B[v] - A[v]) ** 2 >= d * d:
+            return False
+        uc, vc = self.motionCenter()
+        cross = (A[u] - uc) * (B[v] - vc) - (A[v] - vc) * (B[u] - uc)
+        ccw = (self.gcmd == 3) != (self.plane == XZ)  # XZ plane is mirrored
+        return cross > 0.0 if ccw else cross < 0.0
 
     # ----------------------------------------------------------------------
     # Create path for one g command

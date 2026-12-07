@@ -24,7 +24,7 @@ from bmath import (
     Matrix,
     Vector,
 )
-from bpath import Path, Segment
+from bpath import EPS, Path, Segment
 import bcam
 
 from CNC import CNC, ERROR_HANDLING, SKIP, WAIT, XY, XZ, YZ
@@ -34,6 +34,16 @@ OPPAT = re.compile(r"(.*)\[(.*)\]")
 BLOCKPAT = re.compile(r"^\(Block-([A-Za-z]+):\s*(.*)\)")
 
 TOLERANCE = 1e-7
+# decimals of the coordinates bCNC writes, far below EPS: the code is the
+# geometry as it was, not rounded (Round is what rounds it, to CNC.digits)
+DECIMALS = 7
+MOTION = re.compile(r"G0*[0-3]$", re.IGNORECASE)  # G0 G1 G2 G3
+LINENUMBER = re.compile(r"^\s*(N\d+\s*)?", re.IGNORECASE)
+
+
+# the line with the motion G<g> written first (after its number)
+def withMotion(line, g):
+    return LINENUMBER.sub(lambda m: f"{m.group(0)}G{g} ", line, count=1)
 
 
 # -----------------------------------------------------------------------------
@@ -1132,8 +1142,8 @@ class GCode:
                     path.append(Segment(1, start, end))
             elif self.cnc.gcmd in (2, 3):  # arc
                 xc, yc = self.cnc.motionCenter()
-                center = Vector(xc, yc)
-                path.append(Segment(self.cnc.gcmd, start, end, center))
+                path.append(Segment(self.cnc.gcmd, start, end,
+                                    Vector(xc, yc)))
             self.cnc.motionEnd()
             start = end
         if path:
@@ -1216,51 +1226,23 @@ class GCode:
             else:
                 block = Block(path[0].name)
 
-        # Generate g-code for single path segment
-        def addSegment(segment, z=None, cm=""):
-            x, y = segment.B
-
-            # Generate LINE
-            if segment.type == Segment.LINE:
-                x, y = segment.B
-                # rounding problem from #903 was manifesting here. Had to lower
-                # the decimal precision to CNC.digits
-                if z is None:
-                    block.append(
-                        f"g1 {self.fmt('x', x, 7)} {self.fmt('y', y, 7)}" + cm)
-                else:
-                    block.append(
-                        f"g1 {self.fmt('x', x, 7)} {self.fmt('y', y, 7)} "
-                        f"{self.fmt('z', z, 7)}"
-                        + cm
-                    )
-
-            # Generate ARCS
-            elif segment.type in (Segment.CW, Segment.CCW):
+        # Generate g-code for single path segment, ending at end
+        def addSegment(segment, end, z=None):
+            words = [self.fmt("x", end[0], DECIMALS),
+                     self.fmt("y", end[1], DECIMALS)]
+            g = 1
+            # An arc bulging less than EPS from its chord is a line. Its
+            # ends could be written the same, or (on GRBL) its angle be too
+            # small to tell from 0: a controller cuts both as full circles.
+            # (A full circle bulges its diameter.)
+            if segment.sagitta() >= EPS:
+                g = int(segment.type)
                 ij = segment.C - segment.A
-                if abs(ij[0]) < 1e-5:
-                    ij[0] = 0.0
-                if abs(ij[1]) < 1e-5:
-                    ij[1] = 0.0
-                if z is None:
-                    block.append(
-                        f"g{int(segment.type)} "
-                        + f"{self.fmt('x', x, 7)} "
-                        + f"{self.fmt('y', y, 7)} "
-                        + f"{self.fmt('i', ij[0], 7)} "
-                        + f"{self.fmt('j', ij[1], 7)} "
-                        + cm
-                    )
-                else:
-                    block.append(
-                        f"g{int(segment.type)} "
-                        + f"{self.fmt('x', x, 7)} "
-                        + f"{self.fmt('y', y, 7)} "
-                        + f"{self.fmt('i', ij[0], 7)} "
-                        + f"{self.fmt('j', ij[1], 7)} "
-                        + f"{self.fmt('z', z, 7)} "
-                        + cm
-                    )
+                words += [self.fmt("i", ij[0], DECIMALS),
+                          self.fmt("j", ij[1], DECIMALS)]
+            if z is not None:
+                words.append(self.fmt("z", z, DECIMALS))
+            block.append(f"g{g} " + " ".join(words))
 
         # Get island height of segment
         def getSegmentZTab(segment, altz=float("-inf")):
@@ -1284,20 +1266,21 @@ class GCode:
 
             # Retract to zsafe
             if retract:
-                block.append(f"g0 {self.fmt('z', CNC.vars['safe'], 7)}")
+                block.append(f"g0 {self.fmt('z', CNC.vars['safe'], DECIMALS)}")
                 if dwell:
                     block.append(f"g4 {self.fmt('p', float(dwell))}")
 
             # Rapid to beginning of the path
-            block.append(f"g0 {self.fmt('x', x, 7)} {self.fmt('y', y, 7)}")
+            block.append(f"g0 {self.fmt('x', x, DECIMALS)} "
+                         f"{self.fmt('y', y, DECIMALS)}")
 
             # Descend to pass (plunge to the beginning of path)
             if entry or CNC.lasercutter:
                 # if entry feed to Z, in laser mode start the laser
-                block.append(CNC.zenter(max(zh, ztab), 7))
+                block.append(CNC.zenter(max(zh, ztab), DECIMALS))
             else:
                 # without entry just rapid to Z
-                block.append(f"g0 {self.fmt('z', max(zh, ztab), 7)}")
+                block.append(f"g0 {self.fmt('z', max(zh, ztab), DECIMALS)}")
             if dwell and not entry:
                 block.append(f"g4 {self.fmt('p', float(dwell))}")
 
@@ -1305,7 +1288,8 @@ class GCode:
             if comments:
                 block.append("(entered)")
 
-            # Loop over segments
+            # Loop over segments, a closed path ends exactly where it starts
+            closed = path.isClosed()
             setfeed = True
             ztabprev = float("-inf")
             ramping = True
@@ -1336,20 +1320,22 @@ class GCode:
                         if comments:
                             block.append(
                                 "(tab down " + str(max(zhprev, ztab)) + ")")
-                        block.append(CNC.zenter(max(zhprev, ztab), 7))
+                        block.append(CNC.zenter(max(zhprev, ztab), DECIMALS))
                         setfeed = True
                     elif (
                         zh < ztab or zhprev < ztab
                     ):  # if we need to go higher in order to clear the tab
                         if comments:
                             block.append("(tab up " + str(max(zh, ztab)) + ")")
-                        block.append(CNC.zexit(max(zh, ztab), 7))
+                        block.append(CNC.zexit(max(zh, ztab), DECIMALS))
                         setfeed = True
                 ztabprev = ztab
 
                 # Cut next segment of toolpath
                 # Never cut deeper than tabs!
-                addSegment(segment, max(zh, ztab))
+                last = closed and sid == len(path) - 1
+                addSegment(segment, path[0].A if last else segment.B,
+                           max(zh, ztab))
 
                 # Set feed if needed
                 if setfeed:
@@ -1359,7 +1345,7 @@ class GCode:
                 # Truncate
                 if truncate is not None:
                     truncate -= segment.length()
-                    if truncate <= -1e-7:
+                    if truncate <= -EPS:
                         break
 
             # Exit toolpath
@@ -1386,7 +1372,8 @@ class GCode:
         block.enable = enable
         block.color = color
         for x, y in points:
-            block.append(f"g0 {self.fmt('x', x, 7)} {self.fmt('y', y, 7)}")
+            block.append(f"g0 {self.fmt('x', x, DECIMALS)} "
+                         f"{self.fmt('y', y, DECIMALS)}")
             block.append(CNC.zenter(self.cnc["surface"]))
             block.append(CNC.zsafe())
         self.addBlockUndo(None, block)
@@ -1402,7 +1389,7 @@ class GCode:
     # ----------------------------------------------------------------------
     def plungePoints(self, bid):
         points = {}
-        surface = CNC.vars["surface"] + 1e-7
+        surface = CNC.vars["surface"] + EPS
         self.initPath(bid)
         self.cnc.z = self.cnc.zval = 1000.0
         for line in self.blocks[bid]:
@@ -2105,7 +2092,7 @@ class GCode:
     # ----------------------------------------------------------------------
     # Modify the lines according to the supplied function and arguments
     # ----------------------------------------------------------------------
-    def modify(self, items, func, tabFunc, *args):
+    def modify(self, items, func, tabFunc, *args, digits=DECIMALS):
         undoinfo = []
         old = {}  # Motion commands: Last value
         new = {}  # Motion commands: New value
@@ -2138,29 +2125,46 @@ class GCode:
 
                 # Modify values with func
                 if func(new, old, relative, *args):
+                    # Rounding moves the ends of a line up to a step: those
+                    # of a tiny arc onto each other (a full circle for the
+                    # controller) or past (nearly one). It is a line now.
+                    gcmd = self.cnc.gcmd
+                    if gcmd in (2, 3) and not relative and \
+                            self.cnc.motionTinyArc(
+                                2 * 10**-digits * self.cnc.unit):
+                        gcmd = 1
+
                     # Reconstruct new line
                     newcmd = []
                     present = ""
                     for cmd in cmds:
                         c = cmd[0].upper()
                         if c in "XYZIJKR":  # Coordinates
-                            newcmd.append(self.fmt(c, new[c] / self.cnc.unit))
+                            if gcmd == 1 and c in "IJKR":
+                                continue
+                            newcmd.append(
+                                self.fmt(c, new[c] / self.cnc.unit, digits))
                         # Motion
-                        elif c == "G" and float(cmd[1:]) in (0, 1, 2, 3):
-                            newcmd.append(f"G{int(self.cnc.gcmd)}")
+                        elif MOTION.match(cmd):
+                            newcmd.append(f"G{int(gcmd)}")
                         else:  # the rest leave unchanged
                             newcmd.append(cmd)
                         present += c
                     # Append axes added by func, which are missing in line
                     check = "XYZ"
-                    if "I" in new or "J" in new or "K" in new:
+                    if gcmd != 1 and ("I" in new or "J" in new or "K" in new):
                         check += "IJK"
                     for c in check:
                         if c not in present and c in new:
                             newcmd.append(
-                                self.fmt(c, new[c] / self.cnc.unit))
-                    undoinfo.append(
-                        self.setLineUndo(bid, lid, " ".join(newcmd)))
+                                self.fmt(c, new[c] / self.cnc.unit, digits))
+                    line = " ".join(newcmd)
+                    if gcmd != self.cnc.gcmd:
+                        if not any(MOTION.match(cmd) for cmd in cmds):
+                            line = withMotion(line, gcmd)
+                        undoinfo.extend(
+                            self.continueMotion(bid, lid, self.cnc.gcmd))
+                    undoinfo.append(self.setLineUndo(bid, lid, line))
                 self.cnc.motionEnd()
                 # reset arc offsets
                 for i in "IJK":
@@ -2169,6 +2173,21 @@ class GCode:
 
         # FIXME I should add it later, check all functions using it
         self.addUndo(undoinfo)
+
+    # ----------------------------------------------------------------------
+    # Line lid is not an arc any more: the next line continuing its arc
+    # without a motion of its own gets G<g> written
+    # ----------------------------------------------------------------------
+    def continueMotion(self, bid, lid, g):
+        for b in range(bid, len(self.blocks)):
+            block = self.blocks[b]
+            for i in range(lid + 1 if b == bid else 0, len(block)):
+                cmds = CNC.parseLine(block[i]) or []
+                if any(MOTION.match(cmd) for cmd in cmds):
+                    return []
+                if any(cmd[0].upper() in "XYZIJKR" for cmd in cmds):
+                    return [self.setLineUndo(b, i, withMotion(block[i], g))]
+        return []
 
     # ----------------------------------------------------------------------
     # Move position by dx,dy,dz
@@ -2308,9 +2327,7 @@ class GCode:
     # Round all digits with accuracy
     # ----------------------------------------------------------------------
     def roundFunc(self, new, old, relative):
-        for name, value in new.items():
-            new[name] = round(value, CNC.digits)
-        return bool(new)
+        return bool(new)  # written with CNC.digits
 
     # ----------------------------------------------------------------------
     # Round line by the amount of digits
@@ -2318,7 +2335,7 @@ class GCode:
     def roundLines(self, items, acc=None):
         if acc is not None:
             CNC.digits = acc
-        return self.modify(items, self.roundFunc, None)
+        return self.modify(items, self.roundFunc, None, digits=CNC.digits)
 
     # ----------------------------------------------------------------------
     # Remove the line number for lines

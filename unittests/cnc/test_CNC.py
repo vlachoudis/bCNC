@@ -59,6 +59,8 @@ class TestCNCFmt(unittest.TestCase):
     def test_fmt_trims_zeros(self):
         self.assertEqual(CNC.fmt("X", 10.0), "X10")
         self.assertEqual(CNC.fmt("Y", 1.25, 2), "Y1.25")
+        self.assertEqual(CNC.fmt("Z", -0.00001), "Z0")  # not "Z-0"
+        self.assertEqual(CNC.fmt("X", 10.0, 0), "X10")  # not "X1"
 
 
 class TestCNCMotionCenter(unittest.TestCase):
@@ -79,6 +81,34 @@ class TestCNCMotionCenter(unittest.TestCase):
         # on the other side. It was taken as a center at the start point.
         self.assertEqual(self.arc("G2 X8 Y0 R-5"), ([4, 3], 5))
         self.assertEqual(self.arc("G3 X8 Y0 R-5"), ([4, -3], 5))
+
+
+class TestCNCMotionTinyArc(unittest.TestCase):
+    def tiny(self, plane, line, d=10.0):
+        cnc = CNC()
+        for start in (plane, "G0 X0 Y0 Z0"):
+            cnc.motionStart(CNC.parseLine(start))
+            cnc.motionEnd()
+        cnc.motionStart(CNC.parseLine(line))
+        return cnc.motionTinyArc(d)
+
+    def test_planes(self):
+        # A quarter of a circle turns less than half, three quarters (the
+        # other way around) not. The XZ plane is mirrored: G3 is X to Z.
+        for plane, line, g in (("G17", "X5 Y5 I5", "G2"),
+                               ("G18", "X5 Z5 I5", "G3"),
+                               ("G19", "Y5 Z5 J5", "G2")):
+            other = {"G2": "G3", "G3": "G2"}[g]
+            with self.subTest(plane=plane):
+                self.assertTrue(self.tiny(plane, f"{g} {line}"))
+                self.assertFalse(self.tiny(plane, f"{other} {line}"))
+                self.assertFalse(self.tiny(plane, f"{g} {line}", d=7.0))
+
+    def test_nearly_full_circle(self):
+        # Ends 1 nm apart: a tiny arc one way, a full circle the other
+        self.assertTrue(self.tiny("G17", "G2 X0 Y0.000001 I10"))
+        self.assertFalse(self.tiny("G17", "G3 X0 Y0.000001 I10"))
+        self.assertFalse(self.tiny("G17", "G2 X0 Y0 I10"))
 
 
 class TestCNCPathLength(unittest.TestCase):

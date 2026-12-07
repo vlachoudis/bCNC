@@ -7,9 +7,11 @@ There are too much commits, so i've created this brief overview of new features 
   - Several files on the command line: the first is opened, the others imported into it, probe and orient files loaded alongside
   - One geometric tolerance (0.00001) everywhere: offsets (Profile, Pocket, Cut, Tabs) behave the same at any coordinates
   - DXF import joins ends of lines and arcs closer than 0.01 mm into one point, the contours are closed exactly
+  - Move, Rotate and Mirror keep the precision of the code (7 decimals), only Round rounds
 - Bug fixes:
   - The bounding box of an arc was the one of its whole circle: Center, Scaling and Gerber import were off on shapes with arcs
   - Arcs with a negative R (more than half a circle) were drawn, autoleveled and used by CAM as arcs around their start point
+  - A tiny arc could be written, rounded or edited into a full circle, cutting through the part
 - For plugin developers:
   - bpath: `EPS` is 1e-5, an absolute distance, `EPSV` is removed; `eq()` compares the absolute distance; `split2contours()` moves the ends it joins onto each other
 
