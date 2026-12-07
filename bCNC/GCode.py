@@ -1119,11 +1119,15 @@ class GCode:
             line = re.sub(r"\s?z-?[0-9\.]+", "", line)
 
             # break after first depth pass
-            if line == "( ---------- cut-here ---------- )":
+            if line == CUT_HERE:
                 passno = 0
                 if path:
                     paths.append(path)
                     path = Path(block.name())
+            elif line == "(exiting)":
+                # the last pass of a path ends with it, the next path
+                # starts with its first pass (#1016)
+                passno = 0
             if line[:5] == "(pass":
                 passno += 1
             if passno > 1:
@@ -1190,7 +1194,7 @@ class GCode:
                         truncate,
                     )
                 )
-                block.append("( ---------- cut-here ---------- )")
+                block.append(CUT_HERE)
             del block[-1]  # remove trailing cut-here
             return block
 

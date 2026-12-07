@@ -365,6 +365,32 @@ class TestGCodeCAM(unittest.TestCase):
         self.assertGreaterEqual(text.lower().count("z-1"), 1)
         self.assertGreaterEqual(text.lower().count("z-2"), 1)
 
+    def test_recut_keeps_all_paths(self):
+        # #1016: a cut block of separate paths read back (to cut it again)
+        # gave only the first path, the passes of the others were skipped
+        def paths():
+            return [[(tuple(s.A), tuple(s.B)) for s in p]
+                    for p in self.gcode.toPath(0)]
+
+        def lines():
+            block = Block("lines")
+            block.extend(["G0 X0 Y0", "G1 X10 Y0", "G0 X0 Y5", "G1 X10 Y5",
+                          "G0 X0 Y10", "G1 X10 Y10", "G1 X10 Y12"])
+            return block
+
+        self.gcode.blocks[0] = lines()
+        original = paths()
+        self.assertEqual(len(original), 3)
+        cases = {"flat": {}, "helical": {"helix": True},
+                 "helical, no bottom": {"helix": True, "helixBottom": False},
+                 "spring": {"springPass": True}}
+        for name, args in cases.items():
+            with self.subTest(name):
+                self.gcode.blocks[0] = lines()
+                apply_cut(self.gcode, [0], depth=-2.0, stepz=0.5,
+                          inplace=True, **args)
+                self.assertEqual(paths(), original)
+
     def test_cut_island_contour_compensated(self):
         # 10x6 island contour cut with 2 mm tool must run 1 mm around it
         old = CNC.vars["diameter"]
