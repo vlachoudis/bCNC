@@ -436,35 +436,25 @@ setFloat = setStr
 # Add Recent
 # -----------------------------------------------------------------------------
 def addRecent(filename):
-    try:
-        sfn = str(os.path.abspath(filename))
-    except UnicodeEncodeError:
-        sfn = filename
-
-    last = _maxRecent - 1
-    for i in range(_maxRecent):
-        rfn = getRecent(i)
-        if rfn is None:
-            last = i - 1
-            break
-        if rfn == sfn:
-            if i == 0:
-                return
-            last = i - 1
-            break
-
-    # Shift everything by one
-    for i in range(last, -1, -1):
-        config.set("File", f"recent.{i + 1}", getRecent(i))
-    config.set("File", "recent.0", sfn)
+    """Move filename to the top of the recent files."""
+    filename = os.path.abspath(filename)
+    files = [filename] + [f for f in recentFiles() if f != filename]
+    if not config.has_section("File"):
+        config.add_section("File")
+    for i, f in enumerate(files[:_maxRecent]):
+        config.set("File", f"recent.{i}", f)
 
 
 # -----------------------------------------------------------------------------
-def getRecent(recent):
-    try:
-        return config.get("File", f"recent.{int(recent)}")
-    except configparser.NoOptionError:
-        return None
+def recentFiles():
+    """The recent files, most recent first."""
+    files = []
+    for i in range(_maxRecent):
+        try:
+            files.append(config.get("File", f"recent.{i}"))
+        except (configparser.NoSectionError, configparser.NoOptionError):
+            break
+    return files
 
 
 # -----------------------------------------------------------------------------

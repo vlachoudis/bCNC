@@ -97,7 +97,7 @@ def _main():
     try:
         optlist, args = getopt.getopt(
             sys.argv[1:],
-            "?b:cdDfhi:g:rlpPSs:",
+            "?b:cdDfhi:g:rlR:pPSs:",
             [
                 "convert",
                 "help",
@@ -114,6 +114,12 @@ def _main():
     except getopt.GetoptError:
         usage(1)
 
+    # -r and -l read the recent files: load the config, -i first
+    for opt, val in optlist:
+        if opt in ("-i", "--ini"):
+            Utils.iniUser = val
+    Utils.loadConfiguration()
+
     recent = None
     run = False
     conv = False
@@ -122,59 +128,33 @@ def _main():
         if opt in ("-h", "-?", "--help"):
             usage(0)
         elif opt in ("-i", "--ini"):
-            Utils.iniUser = val
-            Utils.loadConfiguration()
+            pass  # loaded above
         elif opt == "-d":
             CNC.developer = True
         elif opt == "-D":
             CNC.developer = False
         elif opt in ("-r", "-R", "--recent", "-l", "--list"):
+            files = Utils.recentFiles()
+            names = [os.path.basename(f) for f in files]
             if opt in ("-r", "--recent"):
                 r = 0
-            elif opt in ("--list", "-l"):
-                r = -1
+            elif opt == "-R":
+                stems = [os.path.splitext(n)[0] for n in names]
+                r = stems.index(val) if val in stems else (
+                    int(val) - 1 if val.isdigit() else None)
             else:
-                try:
-                    r = int(val) - 1
-                except Exception:
-                    # Scan in names
-                    for r in range(Utils._maxRecent):
-                        filename = Utils.getRecent(r)
-                        if filename is None:
-                            break
-                        fn, ext = os.path.splitext(os.path.basename(filename))
-                        if fn == val:
-                            break
-                    else:
-                        r = 0
-            if r < 0:
-                # display list of recent files
-                maxlen = 10
-                for i in range(Utils._maxRecent):
-                    try:
-                        filename = Utils.getRecent(i)
-                    except Exception:
-                        continue
-                    maxlen = max(maxlen, len(os.path.basename(filename)))
-
+                maxlen = max([10] + [len(n) for n in names])
                 sys.stdout.write("Recent files:\n")
-                for i in range(Utils._maxRecent):
-                    filename = Utils.getRecent(i)
-                    if filename is None:
-                        break
-                    d = os.path.dirname(filename)
-                    fn = os.path.basename(filename)
-                    sys.stdout.write(f"  {i + 1:2d}: {fn:<{maxlen}}  {d}\n")
-
+                for i, (f, n) in enumerate(zip(files, names)):
+                    d = os.path.dirname(f)
+                    sys.stdout.write(f"  {i + 1:2d}: {n:<{maxlen}}  {d}\n")
+                sys.stdout.write("Select one: ")
                 try:
-                    sys.stdout.write("Select one: ")
                     r = int(sys.stdin.readline()) - 1
-                except Exception:
-                    pass
-            try:
-                recent = Utils.getRecent(r)
-            except Exception:
-                pass
+                except ValueError:
+                    r = None
+            if r is not None and 0 <= r < len(files):
+                recent = files[r]
 
         elif opt in ("-f", "--fullscreen"):
             fullscreen = True

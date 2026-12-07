@@ -14,6 +14,7 @@ There are too much commits, so i've created this brief overview of new features 
   - Arcs with a negative R (more than half a circle) were drawn, autoleveled and used by CAM as arcs around their start point
   - A tiny arc could be written, rounded or edited into a full circle, cutting through the part
   - Difference plugin failed
+  - `bCNC -l` and `-r` found no recent files, `-l` failed with less than 10 of them, `-R` was refused
 - For plugin developers:
   - bpath: `EPS` is 1e-5, an absolute distance, `EPSV` is removed; `eq()` compares the absolute distance; `split2contours()` moves the ends it joins onto each other
   - bpath: new `Segment.sweep()` and `Segment.sagitta()`; `Path.eulerize()` (broken) and `Path.calcBBox()` are removed, use `split2contours()` and `bbox()`
