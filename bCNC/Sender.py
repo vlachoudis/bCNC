@@ -785,8 +785,12 @@ class Sender:
                         sline.append(tosend)
                         cline.append(len(tosend))
 
-                # Anything to receive?
-                if self.serial.inWaiting() or tosend is None:
+                # Anything to receive? Also wait for it (the timeout of the
+                # port) with the buffer of the controller full, not to loop
+                # at 100% CPU until an ok comes
+                full = (tosend is not None
+                        and sum(cline) - tool.heldBytes >= RX_BUFFER_SIZE)
+                if self.serial.inWaiting() or tosend is None or full:
                     line = str(self.serial.readline().decode("ascii", "ignore")).strip()
 
                     self.parseReceived(line, cline, sline)
