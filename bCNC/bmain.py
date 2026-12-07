@@ -337,17 +337,6 @@ class Application(Tk, Sender):
         self.bind("<<SaveAs>>", self.saveDialog)
         self.bind("<<Reload>>", self.reload)
 
-        self.bind("<<Recent0>>", self._loadRecent0)
-        self.bind("<<Recent1>>", self._loadRecent1)
-        self.bind("<<Recent2>>", self._loadRecent2)
-        self.bind("<<Recent3>>", self._loadRecent3)
-        self.bind("<<Recent4>>", self._loadRecent4)
-        self.bind("<<Recent5>>", self._loadRecent5)
-        self.bind("<<Recent6>>", self._loadRecent6)
-        self.bind("<<Recent7>>", self._loadRecent7)
-        self.bind("<<Recent8>>", self._loadRecent8)
-        self.bind("<<Recent9>>", self._loadRecent9)
-
         self.bind("<<TerminalClear>>", Page.frames["Terminal"].clear)
         self.bind("<<AlarmClear>>", self.alarmClear)
         self.bind("<<Help>>", self.help)
@@ -542,10 +531,7 @@ class Application(Tk, Sender):
             self.openClose()
 
         # Filedialog Load history
-        for i in range(Utils._maxRecent):
-            filename = Utils.getRecent(i)
-            if filename is None:
-                break
+        for filename in Utils.recentFiles():
             bFileDialog.append2History(os.path.dirname(filename))
 
     # -----------------------------------------------------------------------
@@ -2179,6 +2165,7 @@ class Application(Tk, Sender):
             except (fileformats.FormatError, OSError) as e:
                 messagebox.showerror(fmt.name, str(e), parent=self)
                 return
+            Utils.addRecent(filename)
             sel = self.editor.getSelectedBlocks()
             pos = sel[-1] if sel else self.gcode.endBlockPos()
             self.addUndo(self.gcode.insBlocksUndo(pos, gcode.blocks))

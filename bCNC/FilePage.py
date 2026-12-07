@@ -20,6 +20,7 @@ from tkinter import (
     Menu,
 )
 import CNCRibbon
+import fileformats
 import Ribbon
 import tkExtra
 import Utils
@@ -48,27 +49,38 @@ BAUDS = [2400, 4800, 9600, 19200, 38400, 57600, 115200, 230400]
 
 
 class _RecentMenuButton(Ribbon.MenuButton):
+    """Drop down of the recent files passing the accept filter: command is
+    called with the chosen one, dialog when there is none to choose."""
+
+    def __init__(self, master, command, dialog, accept=None, **kw):
+        Ribbon.MenuButton.__init__(self, master, None, **kw)
+        self.command = command
+        self.dialog = dialog
+        self.accept = accept
+
     # ----------------------------------------------------------------------
     def createMenu(self):
+        files = [f for f in Utils.recentFiles()
+                 if self.accept is None or self.accept(f)]
+        if not files:
+            self.dialog()
+            return None
         menu = Menu(self, tearoff=0, activebackground=Ribbon._ACTIVE_COLOR)
-        for i in range(Utils._maxRecent):
-            filename = Utils.getRecent(i)
-            if filename is None:
-                break
-            path = os.path.dirname(filename)
-            fn = os.path.basename(filename)
+        for n, filename in enumerate(files, 1):
             menu.add_command(
-                label="%d %s" % (i + 1, fn),
+                label="%d %s" % (n, os.path.basename(filename)),
                 compound=LEFT,
                 image=Utils.icons["new"],
-                accelerator=path,  # Show as accelerator in order to be aligned
-                command=lambda s=self, i=i: s.event_generate(
-                    "<<Recent%d>>" % (i)),
+                # Show as accelerator in order to be aligned
+                accelerator=os.path.dirname(filename),
+                command=lambda f=filename: self.command(f),
             )
-        if i == 0:  # no entry
-            self.event_generate("<<Open>>")
-            return None
         return menu
+
+
+def _importable(filename):
+    ext = os.path.splitext(filename)[1].lower()
+    return any(ext in f.exts("import") for f in fileformats.formats())
 
 
 # =============================================================================
@@ -110,7 +122,8 @@ class FileGroup(CNCRibbon.ButtonGroup):
         col, row = 1, 2
         b = _RecentMenuButton(
             self.frame,
-            None,
+            app.load,
+            app.loadDialog,
             text=_("Open"),
             image=Utils.icons["triangle_down"],
             compound=RIGHT,
@@ -127,12 +140,25 @@ class FileGroup(CNCRibbon.ButtonGroup):
             self,
             "<<Import>>",
             image=Utils.icons["import32"],
-            text=_("Import"),
-            compound=TOP,
             background=Ribbon._BACKGROUND,
         )
-        b.grid(row=row, column=col, rowspan=3, padx=0, pady=0, sticky=NSEW)
+        b.grid(row=row, column=col, rowspan=2, padx=0, pady=0, sticky=NSEW)
         tkExtra.Balloon.set(b, _("Import gcode/dxf file"))
+        self.addWidget(b)
+
+        col, row = 2, 2
+        b = _RecentMenuButton(
+            self.frame,
+            app.importFile,
+            app.importFile,
+            _importable,
+            text=_("Import"),
+            image=Utils.icons["triangle_down"],
+            compound=RIGHT,
+            background=Ribbon._BACKGROUND,
+        )
+        b.grid(row=row, column=col, padx=0, pady=0, sticky=NSEW)
+        tkExtra.Balloon.set(b, _("Import recent file"))
         self.addWidget(b)
 
         # ---
