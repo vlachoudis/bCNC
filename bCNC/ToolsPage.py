@@ -33,6 +33,7 @@ from tkinter import (
     messagebox,
 )
 
+import bFileDialog
 import CNCRibbon
 import plugins
 import Ribbon
@@ -322,7 +323,8 @@ class _Base:
             edit = tkExtra.InPlaceList(lb, values=choices)
         elif t in ("file", "output"):
             edit = tkExtra.InPlaceFile(
-                lb, save=(t == "output"), **self.fileoptions.get(n, {}))
+                lb, save=(t == "output"), filedialog=bFileDialog,
+                **self.fileoptions.get(n, {}))
         elif t == "color":
             edit = tkExtra.InPlaceColor(lb)
             if edit.value is not None:

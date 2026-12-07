@@ -98,8 +98,8 @@ from tkinter import (
 )
 from tkinter import _setit, _cnfmerge
 from tkinter.colorchooser import askcolor
+import tkinter.filedialog
 
-import bFileDialog
 import Unicode
 
 GLOBAL_CONTROL_BACKGROUND = "White"
@@ -2898,6 +2898,12 @@ class InPlaceText(InPlaceEdit):
 
 # =============================================================================
 class InPlaceFile(InPlaceEdit):
+    """In-place path editor with a browse button.
+
+    filedialog is any module or object providing askopenfilename() and
+    asksaveasfilename() with the tkinter.filedialog arguments.
+    """
+
     # ----------------------------------------------------------------------
     def __init__(
         self,
@@ -2908,8 +2914,10 @@ class InPlaceFile(InPlaceEdit):
         filetypes=None,
         save=True,
         initialdir=None,
+        filedialog=tkinter.filedialog,
         **kw,
     ):
+        self.filedialog = filedialog
         self.title = title
         self.filetypes = filetypes
         self.initialdir = initialdir
@@ -2939,7 +2947,7 @@ class InPlaceFile(InPlaceEdit):
         else:
             filename = self.value
         if self._save:
-            fn = bFileDialog.asksaveasfilename(
+            fn = self.filedialog.asksaveasfilename(
                 master=self.listbox,
                 title=self.title,
                 initialdir=self.initialdir,
@@ -2947,7 +2955,7 @@ class InPlaceFile(InPlaceEdit):
                 filetypes=self.filetypes,
             )
         else:
-            fn = bFileDialog.askopenfilename(
+            fn = self.filedialog.askopenfilename(
                 master=self.listbox,
                 title=self.title,
                 initialdir=self.initialdir,

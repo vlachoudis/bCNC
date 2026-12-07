@@ -18,9 +18,7 @@ SEARCH_PATH = [ROOT, os.path.join(ROOT, "lib")]
 
 # Known cycles, to be fixed later. Each entry is a set of paths relative to
 # bCNC/ forming one strongly connected component.
-KNOWN_CYCLES = [
-    {"lib/bFileDialog.py", "lib/tkExtra.py"},
-]
+KNOWN_CYCLES = []
 
 
 def _is_main_guard(node):
