@@ -6,7 +6,7 @@ import sys
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 import pathfix
 
-from GCode import Block, GCode
+from GCode import CUT_HERE, Block, GCode
 
 
 # Tests for GCode.modify() based editor transformations (move, rotate, ...)
@@ -101,6 +101,66 @@ class TestGCodeModify(unittest.TestCase):
         gcode.rotateLines(self.items, 90)
         self.assertEqual(
             list(gcode.blocks[0]), ["G0 X0 Y10", "G2 X0 Y10 I0 J-10"])
+
+
+
+# Join and Split of the editor (#1083)
+class TestJoinSplit(unittest.TestCase):
+    def gcode(self, *names):
+        gcode = GCode()
+        for name in names:
+            block = Block(name)
+            block.append(f"G0 X{name}")
+            gcode.blocks.append(block)
+        return gcode
+
+    @staticmethod
+    def lines(gcode):
+        return [list(block) for block in gcode.blocks]
+
+    def test_split_keeps_order(self):
+        # the parts are in their order, where the block was
+        gcode = self.gcode("1", "2", "3", "4")
+        undoinfo, bid = gcode.joinBlocksUndo([1, 2, 3])
+        gcode.addUndo(undoinfo)
+        self.assertEqual(bid, 1)
+        self.assertEqual(self.lines(gcode), [
+            ["G0 X1"], ["G0 X2", CUT_HERE, "G0 X3", CUT_HERE, "G0 X4"]])
+        undoinfo, selection = gcode.splitBlocksUndo([1])
+        gcode.addUndo(undoinfo)
+        self.assertEqual(selection, [1, 2, 3])
+        self.assertEqual(self.lines(gcode),
+                         [["G0 X1"], ["G0 X2"], ["G0 X3"], ["G0 X4"]])
+        self.assertEqual([b.name() for b in gcode.blocks],
+                         ["1", "2", "2", "2"])
+
+    def test_split_several_blocks(self):
+        gcode = self.gcode("a", "b", "c", "d", "e")
+        gcode.addUndo(gcode.joinBlocksUndo([3, 4])[0])
+        gcode.addUndo(gcode.joinBlocksUndo([0, 1])[0])
+        self.assertEqual(len(gcode.blocks), 3)
+        undoinfo, selection = gcode.splitBlocksUndo([0, 1, 2])
+        gcode.addUndo(undoinfo)
+        self.assertEqual(selection, [0, 1, 2, 3, 4])
+        self.assertEqual(self.lines(gcode), [
+            ["G0 Xa"], ["G0 Xb"], ["G0 Xc"], ["G0 Xd"], ["G0 Xe"]])
+
+    def test_undo_redo(self):
+        # join and split are undone in one step each
+        gcode = self.gcode("1", "2", "3")
+        gcode.blocks[1].enable = False
+        original = self.lines(gcode)
+        gcode.addUndo(gcode.joinBlocksUndo([1, 2])[0])
+        joined = self.lines(gcode)
+        gcode.addUndo(gcode.splitBlocksUndo([1])[0])
+        self.assertEqual(self.lines(gcode), original)
+        self.assertFalse(gcode.blocks[1].enable)  # kept from the block
+        gcode.undo()
+        self.assertEqual(self.lines(gcode), joined)
+        gcode.undo()
+        self.assertEqual(self.lines(gcode), original)
+        gcode.redo()
+        self.assertEqual(self.lines(gcode), joined)
 
 
 if __name__ == "__main__":

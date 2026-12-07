@@ -746,45 +746,29 @@ class CNCListbox(Listbox):
             self.fill()
 
     # ----------------------------------------------------------------------
-    # splitBlocks
+    # joinBlocks
     # ----------------------------------------------------------------------
     def joinBlocks(self, event=None):
-        if not self._items:
+        blocks = self.getSelectedBlocks()
+        if len(blocks) < 2:
             return
-        sel_items = list(map(int, self.curselection()))
-        change = True
-        bl = Block(self.gcode[sel_items[0]].name())
-        for bid in sel_items:
-            for line in self.gcode[bid]:
-                bl.append(line)
-            bl.append("( ---------- cut-here ---------- )")
-        del bl[-1]
-        self.gcode.addUndo(self.gcode.addBlockUndo(bid + 1, bl))
-        if change:
-            self.fill()
-        self.deleteBlock()
+        undoinfo, bid = self.gcode.joinBlocksUndo(blocks)
+        self.gcode.addUndo(undoinfo, _("Join blocks"))
+        self.fill()
+        self.selectBlocks([bid])
         self.winfo_toplevel().event_generate("<<Modified>>")
 
     # ----------------------------------------------------------------------
     # splitBlocks
     # ----------------------------------------------------------------------
     def splitBlocks(self, event=None):
-        if not self._items:
+        blocks = self.getSelectedBlocks()
+        if not blocks:
             return
-        sel_items = list(map(int, self.curselection()))
-        change = True
-        for bid in sel_items:
-            bl = Block(self.gcode[bid].name())
-            for line in self.gcode[bid]:
-                if line == "( ---------- cut-here ---------- )":
-                    self.gcode.addUndo(self.gcode.addBlockUndo(bid + 1, bl))
-                    bl = Block(self.gcode[bid].name())
-                else:
-                    bl.append(line)
-        self.gcode.addUndo(self.gcode.addBlockUndo(bid + 1, bl))
-        if change:
-            self.fill()
-        self.deleteBlock()
+        undoinfo, selection = self.gcode.splitBlocksUndo(blocks)
+        self.gcode.addUndo(undoinfo, _("Split blocks"))
+        self.fill()
+        self.selectBlocks(selection)
         self.winfo_toplevel().event_generate("<<Modified>>")
 
     # ----------------------------------------------------------------------

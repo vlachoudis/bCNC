@@ -39,6 +39,7 @@ TOLERANCE = 1e-7
 DECIMALS = 7
 MOTION = re.compile(r"G0*[0-3]$", re.IGNORECASE)  # G0 G1 G2 G3
 LINENUMBER = re.compile(r"^\s*(N\d+\s*)?", re.IGNORECASE)
+CUT_HERE = "( ---------- cut-here ---------- )"  # Join/Split marker
 
 
 # the line with the motion G<g> written first (after its number)
@@ -1780,6 +1781,55 @@ class GCode:
         else:
             self.blocks.insert(dst, self.blocks.pop(src))
         return undoinfo
+
+    # ----------------------------------------------------------------------
+    # Join the blocks into one, in their order, at the place of the first,
+    # with a cut-here marker between them (#1083)
+    # @return undoinfo, index of the joined block
+    # ----------------------------------------------------------------------
+    def joinBlocksUndo(self, bids):
+        bids = sorted(bids)
+        first = self.blocks[bids[0]]
+        joined = Block(first.name())
+        joined.enable = first.enable
+        joined.color = first.color
+        for i, bid in enumerate(bids):
+            if i:
+                joined.append(CUT_HERE)
+            joined.extend(self.blocks[bid])
+        undoinfo = [self.delBlockUndo(bid) for bid in reversed(bids)]
+        undoinfo.append(self.addBlockUndo(bids[0], joined))
+        return undoinfo, bids[0]
+
+    # ----------------------------------------------------------------------
+    # Split the blocks at their cut-here markers, the parts in their order
+    # at the place of the block (#1083)
+    # @return undoinfo, indices of the parts
+    # ----------------------------------------------------------------------
+    def splitBlocksUndo(self, bids):
+        undoinfo = []
+        parts = []  # (bid, parts), in reverse block order
+        for bid in sorted(bids, reverse=True):
+            block = self.blocks[bid]
+            pieces = [Block(block.name())]
+            for line in block:
+                if line == CUT_HERE:
+                    pieces.append(Block(block.name()))
+                else:
+                    pieces[-1].append(line)
+            for piece in pieces:
+                piece.enable = block.enable
+                piece.color = block.color
+            undoinfo.append(self.delBlockUndo(bid))
+            undoinfo.append(self.insBlocksUndo(bid, pieces))
+            parts.append((bid, len(pieces)))
+        # indices after all insertions, the earlier blocks are not moved
+        selection = []
+        shift = 0
+        for bid, n in reversed(parts):
+            selection.extend(range(bid + shift, bid + shift + n))
+            shift += n - 1
+        return undoinfo, selection
 
     # ----------------------------------------------------------------------
     # Invert selected blocks
