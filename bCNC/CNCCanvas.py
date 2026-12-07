@@ -2797,7 +2797,12 @@ class CNCCanvas(GLCanvas):
             self._count += 1
         except Exception:
             self._count = 1
-        self.camera.save("camera%02d.png" % (self._count))
+        filename = "camera%02d.png" % (self._count)
+        if self.camera.save(filename):
+            self.status(_("Camera image saved to {}").format(filename))
+        else:
+            self._count -= 1
+            self.status(_("No camera image to save, turn the camera on"))
 
     # ----------------------------------------------------------------------
     # Parse and draw the file from the editor to g-code commands

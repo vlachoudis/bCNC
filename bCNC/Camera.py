@@ -37,6 +37,7 @@ class Camera:
         self.props = self._getCameraProperties(prefix)
         self.camera = None
         self.image = None
+        self.original = None
         self.frozen = None
 
     def _getCameraProperties(self, prefix):
@@ -176,10 +177,10 @@ class Camera:
     # -----------------------------------------------------------------------
     def read(self):
         s, self.image = self.camera.read()
-        if s:
-            self.image = self.rotate90(self.image)
-        else:
+        if not s:
             self.stop()
+            return s
+        self.image = self.rotate90(self.image)
         self.original = self.image
 
         if self.frozen is not None:
@@ -190,7 +191,9 @@ class Camera:
     # Save image to file
     # -----------------------------------------------------------------------
     def save(self, filename):
-        cv.imwrite(filename, self.original)
+        if cv is None or self.original is None:
+            return False
+        return cv.imwrite(filename, self.original)
 
     def jpg(self):
         s, jpg = cv.imencode(".jpg", self.image)
