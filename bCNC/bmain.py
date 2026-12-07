@@ -302,7 +302,7 @@ class Application(Tk, Sender):
             self.ribbon.addPage(self.pages[name], side)
 
         # Before restoring the last page, which already needs them
-        self.bind("<<ChangePage>>", self.updateEditorColumn, add="+")
+        self.bind("<<ChangePage>>", self.pageChanged, add="+")
         self.bind("<<PageReselect>>", self.pageReselect)
 
         # Restore last page
@@ -723,14 +723,21 @@ class Application(Tk, Sender):
                 self.bind(f"<{key}>", lambda e, s=self, c=value: s.execute(c))
 
     # -----------------------------------------------------------------------
-    # G-code editor column (right of the canvas) is toggled by clicking the
-    # Editor tab while it is already active. The Editor page has nothing in
-    # the left pane, so that is hidden there.
+    # G-code editor column (right of the canvas) is shown whenever the
+    # Editor page is entered, and toggled by clicking the Editor tab while
+    # it is already active. The Editor page has nothing in the left pane,
+    # so that is hidden there.
     # -----------------------------------------------------------------------
     def pageReselect(self, event=None):
         if self.ribbon.getActivePage().name == "Editor":
             self._editorColumnOn = not self._editorColumnOn
             self.updateEditorColumn()
+
+    # -----------------------------------------------------------------------
+    def pageChanged(self, event=None):
+        if self.ribbon.getActivePage().name == "Editor":
+            self._editorColumnOn = True
+        self.updateEditorColumn()
 
     # -----------------------------------------------------------------------
     def updateEditorColumn(self, event=None):
