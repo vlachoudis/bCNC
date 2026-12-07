@@ -846,7 +846,7 @@ class CNC:
     # Return center x,y,z,r for arc motions 2,3 and set self.rval
     # ----------------------------------------------------------------------
     def motionCenter(self):
-        if self.rval > 0.0:
+        if self.rval != 0.0:
             if self.plane == XY:
                 x = self.x
                 y = self.y
@@ -868,12 +868,18 @@ class CNC:
             Cx = 0.5 * (x + xv)
             Cy = 0.5 * (y + yv)
             AB = math.sqrt(ABx**2 + ABy**2)
+            # a negative R is an arc of more than half a circle: its
+            # center is on the other side of the chord
+            longarc = self.rval < 0.0
+            self.rval = abs(self.rval)
             try:
                 OC = math.sqrt(self.rval**2 - AB**2 / 4.0)
             except Exception:
                 OC = 0.0
             if self.gcmd == 2:
                 OC = -OC  # CW
+            if longarc:
+                OC = -OC
             if AB != 0.0:
                 return Cx - OC * ABy / AB, Cy + OC * ABx / AB
             else:

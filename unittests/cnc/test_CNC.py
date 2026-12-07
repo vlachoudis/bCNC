@@ -61,6 +61,26 @@ class TestCNCFmt(unittest.TestCase):
         self.assertEqual(CNC.fmt("Y", 1.25, 2), "Y1.25")
 
 
+class TestCNCMotionCenter(unittest.TestCase):
+    def arc(self, line):
+        cnc = CNC()
+        cnc.motionStart(CNC.parseLine("G0 X0 Y0"))
+        cnc.motionEnd()
+        cnc.motionStart(CNC.parseLine(line))
+        return [round(v, 6) for v in cnc.motionCenter()], cnc.rval
+
+    def test_radius(self):
+        # R arc of less than half a circle: center on its side of the chord
+        self.assertEqual(self.arc("G2 X8 Y0 R5"), ([4, -3], 5))
+        self.assertEqual(self.arc("G3 X8 Y0 R5"), ([4, 3], 5))
+
+    def test_negative_radius(self):
+        # A negative R is an arc of more than half a circle, with the center
+        # on the other side. It was taken as a center at the start point.
+        self.assertEqual(self.arc("G2 X8 Y0 R-5"), ([4, 3], 5))
+        self.assertEqual(self.arc("G3 X8 Y0 R-5"), ([4, -3], 5))
+
+
 class TestCNCPathLength(unittest.TestCase):
     def measure(self, lines):
         cnc = CNC()
