@@ -1,5 +1,7 @@
 """Tests for the arcfit plugin: line merging followed by arc fitting."""
+import math
 import os
+import random
 import sys
 import unittest
 
@@ -53,6 +55,89 @@ class TestMergeLines(unittest.TestCase):
         merged = path.mergeLines(0.1)
         self.assertEqual([s.type for s in merged],
                          [Segment.LINE, Segment.CCW])
+
+
+def samples(path, step=0.05):
+    for s in path:
+        n = max(2, int(s.length() / step))
+        for k in range(n + 1):
+            yield s.distPoint(s.length() * k / n)
+
+
+def hausdorff(a, b):
+    """the furthest any point of one path is from the other path"""
+    return max(max(b.distance(p) for p in samples(a)),
+               max(a.distance(p) for p in samples(b)))
+
+
+def arc(C, r, a0, a1, n):
+    return [(C[0] + r * math.cos(a0 + (a1 - a0) * i / n),
+             C[1] + r * math.sin(a0 + (a1 - a0) * i / n)) for i in range(n + 1)]
+
+
+class TestArcFit(unittest.TestCase):
+    def test_within_precision(self):
+        # noisy linearized chains of lines and arcs: the result never
+        # leaves the precision band around the lines and the other way
+        rnd = random.Random(1)
+        for _ in range(10):
+            path = Path("chain")
+            A, heading = Vector(0, 0), 0.0
+            for _ in range(rnd.randint(2, 5)):
+                if rnd.random() < 0.4:
+                    B = A + Vector(math.cos(heading),
+                                   math.sin(heading)) * rnd.uniform(1, 10)
+                    path.append(Segment(Segment.LINE, A, B))
+                else:
+                    r = rnd.uniform(0.5, 20)
+                    d = rnd.choice([1, -1])
+                    sweep = d * rnd.uniform(0.3, 3)
+                    C = A + Vector(-math.sin(heading),
+                                   math.cos(heading)) * (r * d)
+                    a = math.atan2(A[1] - C[1], A[0] - C[0]) + sweep
+                    B = C + Vector(math.cos(a), math.sin(a)) * r
+                    path.append(Segment(Segment.CCW if d > 0 else Segment.CW,
+                                        A, B, C))
+                    heading += sweep
+                A = path[-1].B
+            points = [path[0].A] + [s.B for s in
+                                    path.linearize(rnd.uniform(0.05, 0.5), True)]
+            noisy = polyline([(x + rnd.gauss(0, 0.003), y + rnd.gauss(0, 0.003))
+                              for x, y in points])
+            prec = rnd.choice([0.01, 0.05, 0.2])
+            fitted = noisy.arcFit(prec, 3)
+            self.assertLess(len(fitted), len(noisy))
+            self.assertLessEqual(hausdorff(noisy, fitted), prec * 1.001)
+
+    def test_axis_aligned_lines(self):
+        # part of a 16-gon whose first side is vertical, last horizontal
+        a = math.pi / 16
+        path = polyline(arc((3, 2), 2, -a, 9 * a, 5)).arcFit(0.2, 3)
+        self.assertEqual([s.type for s in path], [Segment.CCW])
+        self.assertAlmostEqual(path[0].C[0], 3)
+        self.assertAlmostEqual(path[0].C[1], 2)
+        self.assertAlmostEqual(path[0].radius, 2)
+
+    def test_gap_is_not_bridged(self):
+        path = polyline(arc((0, 0), 5, 0, 1, 10))
+        path.extend(polyline(arc((0, 0), 5, 1.05, 2, 10)))
+        fitted = path.arcFit(0.01, 3)
+        self.assertEqual([s.type for s in fitted], [Segment.CCW] * 2)
+        self.assertEqual(ends(fitted)[0][1], ends(path)[9][1])
+
+    def test_straight_lines_stay_lines(self):
+        # collinear but rotated: rounding must not make a huge arc
+        d = Vector(math.cos(0.3), math.sin(0.3))
+        path = polyline([tuple(d * (i * 0.7)) for i in range(20)])
+        fitted = path.arcFit(0.1, 3)
+        self.assertTrue(all(s.type == Segment.LINE for s in fitted))
+
+    def test_zigzag_is_no_arc(self):
+        # vertices on a circle, but the lines go back and forth on it
+        points = arc((0, 0), 5, 0, 1, 10)
+        points[4], points[5] = points[5], points[4]
+        fitted = polyline(points).arcFit(0.5, 10)
+        self.assertTrue(all(s.type == Segment.LINE for s in fitted))
 
 
 class TestArcFitPlugin(unittest.TestCase):

@@ -12,6 +12,7 @@ from math import (
     ceil,
     cos,
     degrees,
+    hypot,
     pi,
     sin,
     sqrt
@@ -833,251 +834,97 @@ class Path(list):
         return linearized
 
     # ---------------------------------------------------------------------
-    # Return arcfited path
+    # Replace runs of connected lines by single segments: fit(run) returns
+    # the segment replacing the run, or None when it doesn't fit. A run
+    # starts with minrun lines and grows as long as it still fits.
+    # ---------------------------------------------------------------------
+    def _fitRuns(self, fit, minrun):
+        npath = Path(self.name, self.color)
+        i = 0
+        while i < len(self):
+            fitted, end = self[i], i + 1
+            j = i + 1  # self[i:j] are connected lines
+            while (j < len(self) and self[j - 1].type == Segment.LINE
+                    and self[j].type == Segment.LINE
+                    and eq(self[j - 1].B, self[j].A)):
+                j += 1
+                if j - i >= minrun:
+                    segment = fit(self[i:j])
+                    if segment is None:
+                        break
+                    fitted, end = segment, j
+            npath.append(fitted)
+            i = end
+        return npath
+
+    # ---------------------------------------------------------------------
+    # Return path with runs of at least numseg connected lines replaced by
+    # arcs where no point of the lines is further than prec from the arc
+    # and no point of the arc further than prec from the lines. Arcs go at
+    # most a half circle.
     # ---------------------------------------------------------------------
     def arcFit(self, prec=0.5, numseg=10):
-        def vecdir(TA, TB):
-            if ((TA[0] * TB[1]) - (TA[1] * TB[0])) < 0:
-                return 1
-            return 0
+        def fit(run):
+            A, B = run[0].A, run[-1].B
+            ux, uy = B[0] - A[0], B[1] - A[1]
+            L2 = ux * ux + uy * uy
+            if L2 < EPS2:
+                return None  # closed run, no arc ends there
 
-        def arcsteer(A, B):
-            TA = A.tangentEnd()
-            TB = B.tangentStart()
-            return vecdir(TA, TB)
+            # The center is on the perpendicular bisector of AB, at
+            # C = M + t*(-uy, ux), so the arc starts at A and ends at B.
+            # For an inner vertex P (relative to M) on the circle
+            # |P - C|^2 = |A - C|^2, which is linear in t:
+            #     |P|^2 - L2/4 = 2*t*e      e = (-uy, ux) . P
+            # t is the least squares solution over all inner vertices.
+            Mx, My = (A[0] + B[0]) / 2, (A[1] + B[1]) / 2
+            num = den = 0.0
+            for s in run[:-1]:
+                px, py = s.B[0] - Mx, s.B[1] - My
+                e = py * ux - px * uy
+                num += (px * px + py * py - L2 / 4) * e
+                den += e * e
+            if den < EPS2 * L2:
+                return None  # vertices on the chord: a line, not an arc
+            t = num / (2 * den)
+            C = Vector(Mx - t * uy, My + t * ux)
+            r = sqrt(L2 / 4 + t * t * L2)
 
-        def arcdir(seg, C):
-            CV = C - seg.midPoint()
-            CV.normalize()
-            return vecdir(seg.tangentStart(), CV)
-
-        def pdist(A, B):
-            return sqrt((B[0] - A[0]) ** 2 + (B[1] - A[1]) ** 2)
-
-        def circle3center(A, B, C):
-            try:
-                xDelta_a = B[0] - A[0]
-                yDelta_a = B[1] - A[1]
-                xDelta_b = C[0] - B[0]
-                yDelta_b = C[1] - B[1]
-                center = Vector(0, 0)
-
-                aSlope = yDelta_a / xDelta_a
-                bSlope = yDelta_b / xDelta_b
-                center[0] = (
-                    aSlope * bSlope * (A[1] - C[1])
-                    + bSlope * (A[0] + B[0])
-                    - aSlope * (B[0] + C[0])
-                ) / (2 * (bSlope - aSlope))
-                center[1] = (-1
-                             * (center[0] - (A[0] + B[0]) / 2)
-                             / aSlope + (A[1] + B[1])
-                             / 2)
-
-                return center
-            except Exception:
+            # Within prec of the arc: the distance from C is largest at
+            # the ends of a line and smallest at its point nearest to C.
+            # Every line turns around C the same way, so the lines, seen
+            # from C, cover the arc once.
+            sweep = 0.0
+            for s in run:
+                ax, ay = s.A[0] - C[0], s.A[1] - C[1]
+                bx, by = s.B[0] - C[0], s.B[1] - C[1]
+                if abs(hypot(bx, by) - r) > prec:
+                    return None
+                if r - s.distance(C) > prec:
+                    return None
+                turn = atan2(ax * by - ay * bx, ax * bx + ay * by)
+                if turn * sweep < 0:
+                    return None
+                sweep += turn
+            if abs(sweep) > pi:
                 return None
+            return Segment(Segment.CCW if sweep > 0 else Segment.CW, A, B, C)
 
-        def arcd2seg(arcd):
-            if arcd:
-                return Segment.CW
-            return Segment.CCW
-
-        def testFit(path, prec, C, r, dir_=None):
-            if C is None or r is None:
-                return False
-
-            # Small radiuses need more precision
-            prec = min(prec, r / 4)
-
-            # Check if there are no parts of arc going far away from the
-            # original lines
-            # FIXME: currently only comparing lengths and middle points
-            if len(path) > 1:
-                path._length = None
-                arc = Segment(arcd2seg(arcd), path[0].A, path[-1].B, C)
-                if abs(path.length() - arc.length()) > prec:
-                    return False
-                if (pdist(path.distPoint(path.length() / 2),
-                          arc.midPoint()) > prec):
-                    return False
-
-            # Check if there are no original lines going far away from arc
-            for seg in path:
-                if seg.type != Segment.LINE:
-                    return False
-                if abs(pdist(seg.A, C) - r) > prec:
-                    return False
-                if abs(pdist(seg.B, C) - r) > prec:
-                    return False
-                if abs(pdist(seg.midPoint(), C) - r) > prec:
-                    return False
-
-                # Test direction
-                if arcdir(seg, C) != dir_:
-                    return False
-
-            return True
-
-        # Get circle center(s) given radius and two points
-        def radius2points(A, B, r, arcd=None):
-            q = sqrt((B[0] - A[0]) ** 2 + (B[1] - A[1]) ** 2)
-            x3 = (A[0] + B[0]) / 2
-            y3 = (A[1] + B[1]) / 2
-
-            C = Vector(
-                x3 + sqrt(abs(r**2 - (q / 2) ** 2)) * (A[1] - B[1]) / q,
-                y3 + sqrt(abs(r**2 - (q / 2) ** 2)) * (B[0] - A[0]) / q,
-            )
-
-            D = Vector(
-                x3 - sqrt(abs(r**2 - (q / 2) ** 2)) * (A[1] - B[1]) / q,
-                y3 - sqrt(abs(r**2 - (q / 2) ** 2)) * (B[0] - A[0]) / q,
-            )
-
-            # There are two solutions (C and D), choose which one we need
-            if arcd is not None:
-                if arcd == 0:
-                    return C
-                else:
-                    return D
-            else:
-                return C, D
-
-        def path2arc(tmpath):
-            # Test if all segments are lines
-            for seg in tmpath:
-                if seg.type != Segment.LINE:
-                    return None, None, None
-            # A closed run has no arc: start and end would be one point
-            if pdist(tmpath[0].A, tmpath[-1].B) < EPS:
-                return None, None, None
-
-            # Find center
-            cnt = 0
-            C = Vector(0, 0)
-            for i in range(1, len(tmpath)):
-                Ct = circle3center(tmpath[i - 1].A,
-                                   tmpath[i - 1].B, tmpath[i].B)
-                if Ct is not None:
-                    cnt += 1
-                    C += Ct
-            if cnt < 1:
-                return None, None, None
-            C /= cnt
-
-            # Find direction
-            arcd = arcdir(tmpath[0], C)
-
-            # Find radius
-            r = 0
-            for seg in tmpath:
-                r += pdist(seg.A, C)
-                r += pdist(seg.B, C)
-            r /= len(tmpath) * 2
-
-            # Fix center to match start and end of segment:
-            # (Not sure if this needed)
-            C = radius2points(tmpath[0].A, tmpath[-1].B, r, arcd)
-
-            return C, r, arcd
-
-        def path2gc(path):
-            print("(Block-name: debug)")
-            print(f"g0 x{path[0].A[0]:f} y{path[0].A[1]:f}")
-            for seg in path:
-                print(f"g1 x{seg.B[0]:f} y{seg.B[1]:f}")
-
-        numseg = max(2, numseg)
-        npath = Path(self.name, self.color)
-        i = 0
-        while i < len(self):
-            found = False
-            # FIXME: allow to merge lines with existing arcs when arc fitting
-            if i + numseg <= len(self):
-                tmpath = Path("tmp")
-                tmpath.extend(self[i:i + numseg])
-                C, r, arcd = path2arc(tmpath)
-                # FIXME: define arc in way that would enable us to fit arcs without fitting lines first
-                if testFit(tmpath, prec, C, r, arcd):
-                    j = i + numseg
-                    while j < len(self):
-                        # At most a half circle: past it the chord from
-                        # the start shrinks, a full circle would close
-                        if (pdist(tmpath[0].A, self[j].B)
-                                <= pdist(tmpath[0].A, tmpath[-1].B)):
-                            break
-                        if not testFit([self[j]], prec, C, r, arcd):
-                            break
-                        tmpath.append(self[j])
-                        if not testFit(tmpath, prec, C, r, arcd):
-                            del tmpath[-1]
-                            break
-                        Co, ro, ign = path2arc(tmpath)
-                        if testFit(tmpath, prec, Co, ro, arcd):
-                            C, r = Co, ro
-                        j += 1
-
-                    if len(tmpath) >= numseg:
-                        found = True
-                        npath.append(
-                            Segment(arcd2seg(arcd),
-                                    tmpath[0].A, tmpath[-1].B, C)
-                        )
-                        i = j
-
-            if not found:
-                npath.append(self[i])
-                i += 1
-
-        return npath
+        return self._fitRuns(fit, max(2, numseg))
 
     # ----------------------------------------------------------------------
-    # Return path with merged adjacent lines. It's good to use
-    # before arc fiting
+    # Return path with runs of connected lines replaced by single lines
+    # where no vertex is further than prec from the line. It's good to use
+    # before arc fitting
     # ----------------------------------------------------------------------
     def mergeLines(self, prec=0.5):
-        npath = Path(self.name, self.color)
-        i = 0
-        while i < len(self):
-            found = False
-            if self[i].type == Segment.LINE:
-                tmpath = Path("tmp")
-                tmpath.extend([self[i]])
-                j = i + 1
-                while j < len(self):
-                    # Test if next segment is line
-                    if not self[j].type == Segment.LINE:
-                        break
+        def fit(run):
+            line = Segment(Segment.LINE, run[0].A, run[-1].B)
+            if any(line.distance(s.B) > prec for s in run[:-1]):
+                return None
+            return line
 
-                    # Test if there is continuity between lines
-                    if not eq(tmpath[-1].B, self[j].A):
-                        break
-
-                    # Test if lines are EXACTLY parallel
-                    #   (not a good idea, we want little bit of give)
-                    # if not eq(tmpath[0].tangentEnd(), self[j].tangentEnd()): break
-
-                    # Test if no point diverts too far from proposed fited
-                    # line (within specified precision)
-                    fit = Segment(Segment.LINE, tmpath[0].A, self[j].B)
-                    if any(fit.distance(seg.B) > prec for seg in tmpath):
-                        break
-
-                    tmpath.append(self[j])
-                    j += 1
-
-                if len(tmpath) > 1:
-                    found = True
-                    npath.append(Segment(Segment.LINE,
-                                         tmpath[0].A, tmpath[-1].B))
-                    i = j
-
-            if not found:
-                npath.append(self[i])
-                i += 1
-
-        return npath
+        return self._fitRuns(fit, 2)
 
     # ----------------------------------------------------------------------
     # Return true if point P(x,y) is inside the path
