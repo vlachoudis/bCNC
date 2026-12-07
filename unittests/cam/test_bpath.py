@@ -699,20 +699,33 @@ class TestArcFit(unittest.TestCase):
 
     def test_full_circle(self):
         # a closed round ring: arcs grew until they closed on their start
-        # and divided by zero
-        path = polygonPath(self.circle()).arcFit(0.005, 3)
-        self.assertTrue(path.isClosed())
-        self.assertTrue(all(s.type != Segment.LINE for s in path))
-        self.assertLessEqual(len(path), 3)
-        for segment in path:  # no arc over a half circle
-            self.assertLessEqual(segment.length(), math.pi * 1.0 + 1e-6)
-            self.assertAlmostEqual(segment.radius, 1.0, places=3)
-        self.assertAlmostEqual(path.length(), 2 * math.pi, places=2)
+        # and divided by zero, then stopped at a half circle, which
+        # rounding could make a 64-gon miss (two arcs of 31 lines, two
+        # lines left, as a Gerber pad): two half circles
+        for d, cx, cy in [(1, 3.0, 2.0), (-1, 83.312, -44.704)]:
+            points = [(cx + math.cos(d * math.pi * i / 32),
+                       cy + math.sin(d * math.pi * i / 32))
+                      for i in range(65)]
+            path = polygonPath(points).arcFit(0.005, 3)
+            self.assertTrue(path.isClosed())
+            kind = Segment.CCW if d > 0 else Segment.CW
+            self.assertEqual([s.type for s in path], [kind] * 2)
+            for segment in path:
+                self.assertAlmostEqual(segment.length(), math.pi, places=2)
+                self.assertAlmostEqual(segment.radius, 1.0, places=3)
+                self.assertAlmostEqual(segment.C[0], cx, places=3)
+                self.assertAlmostEqual(segment.C[1], cy, places=3)
+
+    def test_arc_over_half_circle(self):
+        points = self.circle()[:49]  # three quarters
+        path = polygonPath(points).arcFit(0.005, 3)
+        self.assertEqual([s.type for s in path], [Segment.CCW])
+        self.assertAlmostEqual(path[0].length(), 1.5 * math.pi, places=2)
 
     def test_closed_run_is_no_arc(self):
-        # a triangle is as long as the smallest arc, all of it is no arc
+        # the circle through a triangle's corners is 0.35 off its sides
         triangle = [(0, 0), (1, 0), (0.5, 1), (0, 0)]
-        path = polygonPath(triangle).arcFit(0.5, 3)
+        path = polygonPath(triangle).arcFit(0.1, 3)
         self.assertEqual([s.type for s in path], [Segment.LINE] * 3)
 
     def test_half_circle_and_lines(self):

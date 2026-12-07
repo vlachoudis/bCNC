@@ -834,52 +834,60 @@ class Path(list):
         return linearized
 
     # ---------------------------------------------------------------------
-    # Replace runs of connected lines by single segments: fit(run) returns
-    # the segment replacing the run, or None when it doesn't fit. A run
+    # Replace runs of connected lines by fitted segments: fit(run) returns
+    # the segments replacing the run, or None when it doesn't fit. A run
     # starts with minrun lines and grows as long as it still fits.
     # ---------------------------------------------------------------------
     def _fitRuns(self, fit, minrun):
         npath = Path(self.name, self.color)
         i = 0
         while i < len(self):
-            fitted, end = self[i], i + 1
+            fitted, end = [self[i]], i + 1
             j = i + 1  # self[i:j] are connected lines
             while (j < len(self) and self[j - 1].type == Segment.LINE
                     and self[j].type == Segment.LINE
                     and eq(self[j - 1].B, self[j].A)):
                 j += 1
                 if j - i >= minrun:
-                    segment = fit(self[i:j])
-                    if segment is None:
+                    segments = fit(self[i:j])
+                    if segments is None:
                         break
-                    fitted, end = segment, j
-            npath.append(fitted)
+                    fitted, end = segments, j
+            npath.extend(fitted)
             i = end
         return npath
 
     # ---------------------------------------------------------------------
     # Return path with runs of at least numseg connected lines replaced by
     # arcs where no point of the lines is further than prec from the arc
-    # and no point of the arc further than prec from the lines. Arcs go at
-    # most a half circle.
+    # and no point of the arc further than prec from the lines. A closed
+    # run fitting a circle becomes two arcs.
     # ---------------------------------------------------------------------
     def arcFit(self, prec=0.5, numseg=10):
         def fit(run):
-            A, B = run[0].A, run[-1].B
+            # The arc goes from A to B. A full circle (a closed run) has
+            # no end to fit, B is its vertex furthest from A, the circle
+            # is two arcs A -> B -> A.
+            A = run[0].A
+            closed = eq(A, run[-1].B)
+            B = run[-1].B
+            if closed:
+                B = max((s.B for s in run),
+                        key=lambda P: (P[0] - A[0]) ** 2 + (P[1] - A[1]) ** 2)
             ux, uy = B[0] - A[0], B[1] - A[1]
             L2 = ux * ux + uy * uy
             if L2 < EPS2:
-                return None  # closed run, no arc ends there
+                return None  # all of it in one point
 
             # The center is on the perpendicular bisector of AB, at
             # C = M + t*(-uy, ux), so the arc starts at A and ends at B.
-            # For an inner vertex P (relative to M) on the circle
+            # For a vertex P (relative to M) on the circle
             # |P - C|^2 = |A - C|^2, which is linear in t:
             #     |P|^2 - L2/4 = 2*t*e      e = (-uy, ux) . P
-            # t is the least squares solution over all inner vertices.
+            # t is the least squares solution over all vertices.
             Mx, My = (A[0] + B[0]) / 2, (A[1] + B[1]) / 2
             num = den = 0.0
-            for s in run[:-1]:
+            for s in run:
                 px, py = s.B[0] - Mx, s.B[1] - My
                 e = py * ux - px * uy
                 num += (px * px + py * py - L2 / 4) * e
@@ -892,8 +900,8 @@ class Path(list):
 
             # Within prec of the arc: the distance from C is largest at
             # the ends of a line and smallest at its point nearest to C.
-            # Every line turns around C the same way, so the lines, seen
-            # from C, cover the arc once.
+            # Every line turns around C the same way and all of them once
+            # around at most, so the lines, seen from C, cover the arc once.
             sweep = 0.0
             for s in run:
                 ax, ay = s.A[0] - C[0], s.A[1] - C[1]
@@ -906,9 +914,13 @@ class Path(list):
                 if turn * sweep < 0:
                     return None
                 sweep += turn
-            if abs(sweep) > pi:
+            # closed: around once (2pi up to rounding), open: less
+            if abs(sweep) > PI2 + EPS or not closed and abs(sweep) >= PI2:
                 return None
-            return Segment(Segment.CCW if sweep > 0 else Segment.CW, A, B, C)
+            kind = Segment.CCW if sweep > 0 else Segment.CW
+            if closed:
+                return [Segment(kind, A, B, C), Segment(kind, B, A, C)]
+            return [Segment(kind, A, B, C)]
 
         return self._fitRuns(fit, max(2, numseg))
 
@@ -922,7 +934,7 @@ class Path(list):
             line = Segment(Segment.LINE, run[0].A, run[-1].B)
             if any(line.distance(s.B) > prec for s in run[:-1]):
                 return None
-            return line
+            return [line]
 
         return self._fitRuns(fit, 2)
 
