@@ -128,102 +128,33 @@ class Controller(_GenericGRBL):
 
         self.displayState(fields[0])
 
+        pos = None
         for field in fields[1:]:
             word = SPLITPAT.split(field)
-            if word[0] == "MPos":
-                try:
-                    CNC.vars["mx"] = float(word[1])
-                    CNC.vars["my"] = float(word[2])
-                    CNC.vars["mz"] = float(word[3])
-                    CNC.vars["wx"] = round(
-                        CNC.vars["mx"] - CNC.vars["wcox"], CNC.digits
-                    )
-                    CNC.vars["wy"] = round(
-                        CNC.vars["my"] - CNC.vars["wcoy"], CNC.digits
-                    )
-                    CNC.vars["wz"] = round(
-                        CNC.vars["mz"] - CNC.vars["wcoz"], CNC.digits
-                    )
-                    if len(word) > 4:
-                        CNC.vars["ma"] = float(word[4])
-                        CNC.vars["wa"] = round(
-                            CNC.vars["ma"] - CNC.vars["wcoa"], CNC.digits
-                        )
-                    if len(word) > 5:
-                        CNC.vars["mb"] = float(word[5])
-                        CNC.vars["wb"] = round(
-                            CNC.vars["mb"] - CNC.vars["wcob"], CNC.digits
-                        )
-                    if len(word) > 6:
-                        CNC.vars["mc"] = float(word[6])
-                        CNC.vars["wc"] = round(
-                            CNC.vars["mc"] - CNC.vars["wcoc"], CNC.digits
-                        )
-                    self.master._posUpdate = True
-                except (ValueError, IndexError):
-                    CNC.vars["state"] = f"Garbage receive {word[0]}: {line}"
-                    self.master.log.put(
-                        (self.master.MSG_RECEIVE, CNC.vars["state"]))
-                    break
-            elif word[0] == "F":
-                try:
+            try:
+                if word[0] in ("MPos", "WPos"):
+                    # After the loop, a WCO may follow in the same report
+                    pos = word[0], [float(x) for x in word[1:]]
+                elif word[0] == "F":
                     CNC.vars["curfeed"] = float(word[1])
-                except (ValueError, IndexError):
-                    CNC.vars["state"] = f"Garbage receive {word[0]}: {line}"
-                    self.master.log.put(
-                        (self.master.MSG_RECEIVE, CNC.vars["state"]))
-                    break
-            elif word[0] == "FS":
-                try:
+                elif word[0] == "FS":
                     CNC.vars["curfeed"] = float(word[1])
                     CNC.vars["curspindle"] = float(word[2])
-                except (ValueError, IndexError):
-                    CNC.vars["state"] = f"Garbage receive {word[0]}: {line}"
-                    self.master.log.put(
-                        (self.master.MSG_RECEIVE, CNC.vars["state"]))
-                    break
-            elif word[0] == "Bf":
-                try:
+                elif word[0] == "Bf":
                     CNC.vars["planner"] = int(word[1])
                     CNC.vars["rxbytes"] = int(word[2])
                     # Nothing sent waits for its ok: the free bytes are
                     # the size of the buffer (1023 on grblHAL, not 128)
                     if not cline and CNC.vars["rxbytes"] > 0:
                         self.rx_buffer_size = CNC.vars["rxbytes"]
-                except (ValueError, IndexError):
-                    CNC.vars["state"] = f"Garbage receive {word[0]}: {line}"
-                    self.master.log.put(
-                        (self.master.MSG_RECEIVE, CNC.vars["state"]))
-                    break
-            elif word[0] == "Ov":
-                try:
+                elif word[0] == "Ov":
                     CNC.vars["OvFeed"] = int(word[1])
                     CNC.vars["OvRapid"] = int(word[2])
                     CNC.vars["OvSpindle"] = int(word[3])
-                except (ValueError, IndexError):
-                    CNC.vars["state"] = f"Garbage receive {word[0]}: {line}"
-                    self.master.log.put(
-                        (self.master.MSG_RECEIVE, CNC.vars["state"]))
-                    break
-            elif word[0] == "WCO":
-                try:
-                    CNC.vars["wcox"] = float(word[1])
-                    CNC.vars["wcoy"] = float(word[2])
-                    CNC.vars["wcoz"] = float(word[3])
-
-                    if len(word) > 4:
-                        CNC.vars["wcoa"] = float(word[4])
-                    if len(word) > 5:
-                        CNC.vars["wcob"] = float(word[5])
-                    if len(word) > 6:
-                        CNC.vars["wcoc"] = float(word[6])
-                except (ValueError, IndexError):
-                    CNC.vars["state"] = f"Garbage receive {word[0]}: {line}"
-                    self.master.log.put(
-                        (self.master.MSG_RECEIVE, CNC.vars["state"]))
-                    break
-            elif word[0] == "Pn":
-                try:
+                elif word[0] == "WCO":
+                    for axis, value in zip("xyzabc", word[1:]):
+                        CNC.vars["wco" + axis] = float(value)
+                elif word[0] == "Pn":
                     CNC.vars["pins"] = word[1]
                     if "S" in word[1]:
                         if (CNC.vars["state"] == "Idle"
@@ -238,8 +169,25 @@ class Controller(_GenericGRBL):
                                 CNC.vars["state"],
                                 self.master.running,
                             )
-                except (ValueError, IndexError):
-                    break
+            except (ValueError, IndexError):
+                CNC.vars["state"] = f"Garbage receive {word[0]}: {line}"
+                self.master.log.put(
+                    (self.master.MSG_RECEIVE, CNC.vars["state"]))
+                pos = None
+                break
+
+        # The machine position, or the work one with $10=0 or 2 (#1687)
+        if pos:
+            kind, values = pos
+            for axis, value in zip("xyzabc", values):
+                wco = CNC.vars["wco" + axis]
+                if kind == "MPos":
+                    CNC.vars["m" + axis] = value
+                    CNC.vars["w" + axis] = round(value - wco, CNC.digits)
+                else:
+                    CNC.vars["w" + axis] = value
+                    CNC.vars["m" + axis] = round(value + wco, CNC.digits)
+            self.master._posUpdate = True
 
         # grblHAL waits in the Tool state for a manual tool change (#1602).
         # Jogging (or its feed hold) of the user during it reports Jog (Hold),

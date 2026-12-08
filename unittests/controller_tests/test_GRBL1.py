@@ -59,6 +59,23 @@ class TestGRBL1(unittest.TestCase):
         self.assertEqual(CNC.vars["mz"], 3.0)
         self.assertEqual(CNC.vars["pins"], "XYZ")
 
+    def test_status_wpos(self):
+        # $10=0 or 2 reports the work position (#1687)
+        self.sender._posUpdate = False
+        self.controller.parseBracketAngle("<Idle|WPos:1.000,2.000,3.000>", [])
+
+        self.assertEqual(CNC.vars["state"], "Idle")
+        self.assertEqual(CNC.vars["wx"], 1.0)
+        self.assertEqual(CNC.vars["mx"], 41.0)
+        self.assertEqual(CNC.vars["mz"], round(3.0 - 0.041, CNC.digits))
+        self.assertTrue(self.sender._posUpdate)
+
+    def test_status_wco_after_mpos(self):
+        # The new offset of the same report applies to its position
+        self.controller.parseBracketAngle(
+            "<Idle|MPos:10.000,0.000,0.000|WCO:4.000,0.000,0.000>", [])
+        self.assertEqual(CNC.vars["wx"], 6.0)
+
     def test_params_parsing(self):
         params_lines = [
             "[G54:10.000,-7.000,-9.000]",
