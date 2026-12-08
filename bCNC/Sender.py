@@ -170,6 +170,7 @@ class Sender:
         self.pendant = Queue()  # Command queue to be executed from Pendant
         # Commands of the user during a manual tool change (#1602)
         self.toolQueue = Queue()
+        self.sline = []  # lines sent, waiting for their ok (serialIO)
         # Lines of the controller plugin, see sendInternal()
         self.internal = deque()
         self.urgent = deque()
@@ -728,7 +729,7 @@ class Sender:
         self.sio_wait = False
         self.sio_status = False  # waiting for status <...> report
         cline = []  # length of pipeline commands
-        sline = []  # pipeline commands
+        sline = self.sline = []  # pipeline commands, waiting for their ok
         tosend = None  # next string to send
         split = deque()  # next parts of a line split by the controller
         tr = tg = time.time()  # last time a ? or $G was send to grbl

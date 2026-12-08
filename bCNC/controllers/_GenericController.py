@@ -170,6 +170,10 @@ class _GenericController:
         self.master.sendGCode(f"G91{self.units()}G0{direction}")
         self.master.sendGCode("G90")
 
+    # Stop the jogging of a key held down, see Application.jogKey(). None:
+    # no jog cancel, the controller ends the jogs it has planned
+    jogStop = None
+
     # ----------------------------------------------------------------------
     def goto(self, x=None, y=None, z=None, a=None, b=None, c=None):
         cmd = f"G90{self.units()}G0"

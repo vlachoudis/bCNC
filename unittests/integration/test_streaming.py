@@ -18,6 +18,7 @@ import tempfile
 import time
 import tty
 import unittest
+import unittest.mock
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 import pathfix  # noqa: F401,E402
@@ -367,6 +368,27 @@ class EverydaySessionTest(SimulatorTestCase):
                                                     start[1] - 5), 5),
             self.machine_position())
         self.assertTrue(any(ln.startswith("$J=G91") for ln in self.s.sent))
+
+    def test_jog_stop(self):
+        # #1458: a jog key held down (Application.jogKey) repeats the jog
+        # when the lines sent before are planned, released the controller
+        # cancels them: the jogs piled up and ran on
+        start = self.machine_position()[0]
+        with unittest.mock.patch("Utils.getFloat", return_value=60):
+            end = time.time() + 1
+            while time.time() < end:  # key repeat
+                if not self.s.sline:
+                    self.s.mcontrol.jog("X1")  # 10 mm/s in the fake
+                self.s.waitFor(lambda: False, 0.03)
+        self.assertEqual(CNC.vars["state"], "Jog")
+        self.s.mcontrol.jogStop()
+        self.assertTrue(self.s.waitFor(
+            lambda: CNC.vars["state"] == "Idle", 1), CNC.vars["state"])
+        moved = self.machine_position()[0] - start
+        self.s.waitFor(lambda: False, 1)
+        self.assertEqual(self.machine_position()[0] - start, moved)
+        self.assertLess(moved, 12)
+        self.assertEqual(self.s.errors, [])
 
     def test_eeprom_write_waits_for_ok(self):
         # GRBL loses what arrives while it writes the EEPROM: the next

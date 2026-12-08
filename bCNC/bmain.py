@@ -436,50 +436,55 @@ class Application(Tk, Sender):
         self.bind("<<ToolClone>>", tools.clone)
         self.bind("<<ToolRename>>", tools.rename)
 
-        self.bind("<Prior>", self.control.moveZup)
-        self.bind("<Next>", self.control.moveZdown)
+        # A jog key held down repeats the jog, released it stops (#1458)
+        self._jogKey = None  # keysym of the jog key down
+        self._jogRepeat = False  # it repeated
+        self._jogRelease = None  # after() of its release
+        self.bind("<KeyRelease>", self.jogKeyRelease)
+        self.bindJog("<Prior>", self.control.moveZup)
+        self.bindJog("<Next>", self.control.moveZdown)
 
         if self._swapKeyboard == 1:
-            self.bind("<Right>", self.control.moveYup)
-            self.bind("<Left>", self.control.moveYdown)
-            self.bind("<Up>", self.control.moveXdown)
-            self.bind("<Down>", self.control.moveXup)
-            self.bind(".", self.abccontrol.moveAup)
-            self.bind(",", self.abccontrol.moveAdown)
+            self.bindJog("<Right>", self.control.moveYup)
+            self.bindJog("<Left>", self.control.moveYdown)
+            self.bindJog("<Up>", self.control.moveXdown)
+            self.bindJog("<Down>", self.control.moveXup)
+            self.bindJog(".", self.abccontrol.moveAup)
+            self.bindJog(",", self.abccontrol.moveAdown)
         elif self._swapKeyboard == -1:
-            self.bind("<Right>", self.control.moveYdown)
-            self.bind("<Left>", self.control.moveYup)
-            self.bind("<Up>", self.control.moveXup)
-            self.bind("<Down>", self.control.moveXdown)
-            self.bind(",", self.abccontrol.moveAup)
-            self.bind(".", self.abccontrol.moveAdown)
+            self.bindJog("<Right>", self.control.moveYdown)
+            self.bindJog("<Left>", self.control.moveYup)
+            self.bindJog("<Up>", self.control.moveXup)
+            self.bindJog("<Down>", self.control.moveXdown)
+            self.bindJog(",", self.abccontrol.moveAup)
+            self.bindJog(".", self.abccontrol.moveAdown)
         else:
-            self.bind("<Right>", self.control.moveXup)
-            self.bind("<Left>", self.control.moveXdown)
-            self.bind("<Up>", self.control.moveYup)
-            self.bind("<Down>", self.control.moveYdown)
-            self.bind(".", self.abccontrol.moveAup)
-            self.bind(",", self.abccontrol.moveAdown)
+            self.bindJog("<Right>", self.control.moveXup)
+            self.bindJog("<Left>", self.control.moveXdown)
+            self.bindJog("<Up>", self.control.moveYup)
+            self.bindJog("<Down>", self.control.moveYdown)
+            self.bindJog(".", self.abccontrol.moveAup)
+            self.bindJog(",", self.abccontrol.moveAdown)
 
         try:
-            self.bind("<KP_Prior>", self.control.moveZup)
-            self.bind("<KP_Next>", self.control.moveZdown)
+            self.bindJog("<KP_Prior>", self.control.moveZup)
+            self.bindJog("<KP_Next>", self.control.moveZdown)
 
             if self._swapKeyboard == 1:
-                self.bind("<KP_Right>", self.control.moveYup)
-                self.bind("<KP_Left>", self.control.moveYdown)
-                self.bind("<KP_Up>", self.control.moveXdown)
-                self.bind("<KP_Down>", self.control.moveXup)
+                self.bindJog("<KP_Right>", self.control.moveYup)
+                self.bindJog("<KP_Left>", self.control.moveYdown)
+                self.bindJog("<KP_Up>", self.control.moveXdown)
+                self.bindJog("<KP_Down>", self.control.moveXup)
             elif self._swapKeyboard == -1:
-                self.bind("<KP_Right>", self.control.moveYdown)
-                self.bind("<KP_Left>", self.control.moveYup)
-                self.bind("<KP_Up>", self.control.moveXup)
-                self.bind("<KP_Down>", self.control.moveXdown)
+                self.bindJog("<KP_Right>", self.control.moveYdown)
+                self.bindJog("<KP_Left>", self.control.moveYup)
+                self.bindJog("<KP_Up>", self.control.moveXup)
+                self.bindJog("<KP_Down>", self.control.moveXdown)
             else:
-                self.bind("<KP_Right>", self.control.moveXup)
-                self.bind("<KP_Left>", self.control.moveXdown)
-                self.bind("<KP_Up>", self.control.moveYup)
-                self.bind("<KP_Down>", self.control.moveYdown)
+                self.bindJog("<KP_Right>", self.control.moveXup)
+                self.bindJog("<KP_Left>", self.control.moveXdown)
+                self.bindJog("<KP_Up>", self.control.moveYup)
+                self.bindJog("<KP_Down>", self.control.moveYdown)
         except TclError:
             pass
 
@@ -579,6 +584,52 @@ class Application(Tk, Sender):
         self.statusx["text"] = "X: " + x
         self.statusy["text"] = "Y: " + y
         self.statusz["text"] = "Z: " + z
+
+    # ----------------------------------------------------------------------
+    # Jogging with the keys: held down, a key repeats the jog. The jogs
+    # piled up in the queue while the controller was busy and ran on for
+    # long after the key was released (#1458). A repeated jog is sent when
+    # the lines queued and sent before are acknowledged (planned): released,
+    # the controller cancels the planned ones. A controller without a jog
+    # cancel (jogStop) runs all it planned, its keys don't repeat. One
+    # stroke still moves the whole step.
+    # ----------------------------------------------------------------------
+    def bindJog(self, key, move):
+        self.bind(key, lambda event: self.jogKey(event, move))
+
+    def jogKey(self, event, move):
+        if event.keysym == self._jogKey:  # repeated
+            if self._jogRelease is not None:  # X11 repeats key up and down
+                self.after_cancel(self._jogRelease)
+                self._jogRelease = None
+            self._jogRepeat = True
+            if (self.sline or self.queue.qsize()
+                    or self.mcontrol.jogStop is None):
+                return "break"
+        else:
+            self._jogKey, self._jogRepeat = event.keysym, False
+        return move(event)
+
+    def jogKeyRelease(self, event):
+        if event.keysym == self._jogKey and self._jogRelease is None:
+            self._jogRelease = self.after(50, self.jogKeyUp)
+
+    def jogKeyUp(self):
+        self._jogRelease = None
+        if self._jogRepeat and self.mcontrol.jogStop and self.acceptKey():
+            self.emptyQueue()  # the jogs not sent yet
+            self.mcontrol.jogStop()
+            # GRBL 1.1 ignores the cancel while a jog waits for room in its
+            # planner: cancel again once all the jogs sent are planned
+            if self.sline:
+                self.after(50, self.jogStopAgain)
+        self._jogKey = None
+
+    def jogStopAgain(self):
+        if self.sline:
+            self.after(50, self.jogStopAgain)
+        else:
+            self.mcontrol.jogStop()
 
     # ----------------------------------------------------------------------
     # Accept the user key if not editing any text

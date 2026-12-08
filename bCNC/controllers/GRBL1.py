@@ -28,6 +28,7 @@ OV_SPINDLE_STOP = chr(0x9E)
 OV_FLOOD_TOGGLE = chr(0xA0)
 OV_MIST_TOGGLE = chr(0xA1)
 
+JOG_CANCEL = b"\x85"
 TOOL_ACK = b"\xa3"  # grblHAL: tool change acknowledged (realtime command)
 
 
@@ -48,6 +49,10 @@ class Controller(_GenericGRBL):
         feed = Utils.getFloat("Control", "jograte", 100000)
         self.master.sendGCode(
             f"$J=G91 {self.units()} {direction} {CNC.fmt('F', feed)}")
+
+    # The jog moving is cancelled, with the ones planned
+    def jogStop(self):
+        self.master.serial_write(JOG_CANCEL)
 
     def toolChangeAck(self):
         # grblHAL puts aside the lines after M6 and accepts commands of the
