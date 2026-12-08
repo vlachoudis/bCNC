@@ -42,6 +42,7 @@ WIKI = "https://github.com/vlachoudis/bCNC/wiki"
 SERIAL_POLL = 0.125  # s
 SERIAL_TIMEOUT = 0.10  # s
 G_POLL = 10  # s
+NO_REPLY = 5  # s without anything received to a status poll
 
 GPAT = re.compile(r"[A-Za-z]\s*[-+]?\d+.*")
 FEEDPAT = re.compile(r"^(.*)[fF](\d+\.?\d+)(.*)$")
@@ -709,6 +710,7 @@ class Sender:
         tool = ToolChange(self)
         sync = False  # wait for the ok of the line written last
         rx = b""  # received, not ended by a newline yet
+        lastrx = time.time()  # last time anything was received
 
         def canSend():
             # Bytes written, not acknowledged yet (tosend is counted)
@@ -868,11 +870,19 @@ class Sender:
                 if self.serial.inWaiting() or tosend is None or full:
                     # The timeout can end the read in the middle of a line,
                     # e.g. "o" and "k": parse it once complete (#710)
-                    rx += self.serial.readline()
+                    data = self.serial.readline()
+                    if data:
+                        lastrx = t
+                    rx += data
                     if rx.endswith(b"\n"):
                         line = rx.decode("ascii", "ignore").strip()
                         rx = b""
                         self.parseReceived(line, cline, sline)
+
+                # Polled but silent: a dead link without a port error (#710)
+                if self.sio_status and t - lastrx > NO_REPLY:
+                    lastrx = t  # again after NO_REPLY
+                    self.log.put((Sender.MSG_ERROR, _("Controller not responding")))
 
                 # Received external message to stop
                 if self._stop:

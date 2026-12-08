@@ -3,6 +3,7 @@ import sys
 import threading
 import time
 import unittest
+from unittest import mock
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 import pathfix  # noqa: F401,E402
@@ -111,3 +112,20 @@ class TestSerialIOSplitReply(unittest.TestCase):
         sender.thread = None
         thread.join()
         self.assertEqual(received, ["ok"])
+
+
+# Sender.serialIO(): the status polls get no reply at all (#710)
+class TestSerialIONoReply(unittest.TestCase):
+    def test_silent_controller_reported(self):
+        sender = Sender()
+        sender.controllerSet("GRBL1")
+        sender.serial = TestSerialIOSplitReply.FakeSerial([])
+        sender.thread = True
+        thread = threading.Thread(target=sender.serialIO)
+        with mock.patch("Sender.NO_REPLY", 0.1):
+            thread.start()
+            time.sleep(0.15)
+            sender.thread = None
+            thread.join()
+        self.assertIn((Sender.MSG_ERROR, "Controller not responding"),
+                      list(sender.log.queue))
