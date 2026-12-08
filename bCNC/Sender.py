@@ -639,6 +639,9 @@ class Sender:
     def stopRun(self, event=None):
         self.feedHold()
         self._stop = True
+        # The stop purges the controller now: no second purge (feed hold
+        # and soft reset again) by jobDone() when it reports Idle
+        self.cleanAfter = False
         # if we are in the process of submitting do not do anything
         if self._runLines != sys.maxsize:
             self.purgeController()

@@ -409,6 +409,21 @@ class EverydaySessionTest(SimulatorTestCase):
         self.wait_idle_after_run()
         self.assertEqual(self.s.errors, [])
 
+    def test_stop_purges_once(self):
+        # The stop purges the controller, jobDone() must not purge it
+        # again once Idle (a second reset wiping what was sent meanwhile)
+        self.open_program()
+        self.s.runProgram()
+        self.assertTrue(self.s.waitFor(lambda: self.s._gcount > 20, 10))
+        purges = []
+        purge = self.s.purgeController
+        self.s.purgeController = lambda: (purges.append(1), purge())
+        self.s.stopRun()
+        self.assertTrue(self.s.waitFor(
+            lambda: CNC.vars["state"] == "Idle", 5), CNC.vars["state"])
+        self.s.waitFor(lambda: False, 3)
+        self.assertEqual(len(purges), 1)
+
 
 # grblHAL manual tool change (#1602): on M6 the controller waits in the
 # Tool state, bCNC acknowledges it (0xA3), holds the program and lets the
