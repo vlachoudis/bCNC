@@ -69,6 +69,16 @@ class TestCNCCompileLine(unittest.TestCase):
              for r in result],
             ["G1X", 5, "F", 300.0])
 
+    def test_negative_parameter_word_value(self):
+        result = CNC.compileLine("G1 X-#104")
+        self.assertEqual(result[0], "G1X")
+        self.assertEqual(eval(result[1], {}, {"_104": 5}), -5)
+
+    def test_assignment_with_brackets(self):
+        namespace = {"_1": 5}
+        exec(CNC.compileLine("#2=[#1+1]*2"), {}, namespace)
+        self.assertEqual(namespace["_2"], 12)
+
 
 class TestCNCFmt(unittest.TestCase):
     def test_fmt_trims_zeros(self):

@@ -10,7 +10,7 @@ import re
 PARENPAT = re.compile(r"(\(.*?\))")
 SEMIPAT = re.compile(r"(;.*)")
 CMDPAT = re.compile(r"([A-Za-z]+)")
-PARAMPAT = re.compile(r"([A-Za-z])\s*(#\w+)")  # word value given as #nnn
+PARAMPAT = re.compile(r"([A-Za-z])\s*(-?#\w+)")  # word value given as #nnn
 AUXPAT = re.compile(r"^(%[A-Za-z0-9]+)\b *(.*)$")
 
 STOP = 0
@@ -547,7 +547,7 @@ class CNC:
         if line[0] == "$":
             return line
 
-        # X#nnn is shorthand for X[#nnn]
+        # X#nnn is shorthand for X[#nnn], X-#nnn for X[-#nnn]
         line = PARAMPAT.sub(r"\1[\2]", line)
         # to accept #nnn variables as _nnn internally
         line = line.replace("#", "_")
@@ -585,6 +585,8 @@ class CNC:
         # most probably an assignment like  #nnn = expr
         if line[0] == "_":
             line = SEMIPAT.sub("", PARENPAT.sub("", line))
+            # [] are G-code brackets here, not python lists
+            line = line.replace("[", "(").replace("]", ")")
             try:
                 return compile(line, "", "exec")
             except Exception as e:
