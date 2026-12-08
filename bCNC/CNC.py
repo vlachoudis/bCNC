@@ -1265,7 +1265,10 @@ class CNC:
         # restore state
         lines.append("g90")  # restore mode
         lines.append("g0 x[_x] y[_y]")  # ... x,y position
-        lines.append("g0 z[_z]")  # ... z position
+        # ... z position, but not above the tool change height: with the
+        # work offset of a longer tool it can be beyond the travel (#1029)
+        lines.append("%wait")
+        lines.append("g0 z[min(_z,wz)]")
         lines.append("f[feed] [spindle]")  # ... feed and spindle
         lines.append("g4 p5")  # wait 5s for spindle to speed up
 
