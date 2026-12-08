@@ -94,7 +94,7 @@ VIEW_ISO4 = 6
 VIEW_FRONT = 7
 VIEWS = ["X-Y", "X-Z", "Y-Z", "ISO1", "ISO2", "ISO3", "ISO4", "Front"]
 
-DRAW_TIME = 5  # Maximum draw time permitted
+DRAW_TIME = 60  # Maximum draw time permitted
 
 # Customizable colors
 GANTRY_COLOR = DEFAULT_GANTRY_COLOR ="Red"
@@ -3994,7 +3994,13 @@ class CNCCanvas(GLCanvas):
                             start = False
                 block.endPath(self.cnc.x, self.cnc.y, self.cnc.z)
         except AlarmException:
-            self.status("Rendering takes TOO Long. Interrupted...")
+            # Only the preview, the whole program is still sent (#1726).
+            # When idle, else the "loaded" status of a file hides it
+            self.after_idle(
+                self.status,
+                _("Preview incomplete: drawing stopped at block {} of {} "
+                  "after {:g} s, increase the Timeout").format(
+                    i + 1, len(self.gcode.blocks), DRAW_TIME))
 
         # Arc centers as arrays, for snapping
         arcs = self.pathArcs
