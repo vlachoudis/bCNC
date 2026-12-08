@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Fake Marlin (or RepRapFirmware with --rrf) on stdin/stdout for the
-integration tests of the MARLIN and RRF controllers.
+integration tests of the MARLIN and RepRapFW controllers.
 
 Simple, with the behaviors of the protocol that matter for a sender:
 - every line is answered with "ok" when executed, a move when it is
@@ -16,8 +16,13 @@ Simple, with the behaviors of the protocol that matter for a sender:
 - Marlin: emergency parser, acting when the line is received: M410 drops
   the planned moves (and the ones planned in the next second), P000 and
   R000 pause and resume the steppers; "start" at power on
-- RRF: no ok before M555 P2 (an empty line instead), M409 K"state.status",
-  M112 halts at once, M999 resets (the program exits)
+- RRF: starts in its own mode (as if config.g had M555 P1, the default is
+  Marlin): no ok before M555 P2, an empty line instead. Several commands
+  per line, one ok. M409 K"state.status" (a blank line before the ok),
+  then the object model with the live machine position every 2 s while a
+  line waits. An unknown command is a warning. M3/M4/M5 act when received:
+  a warning tells when moves are still queued. M112 halts at once, M999
+  resets (the program exits)
 """
 import json
 import os
@@ -45,6 +50,8 @@ drop_until = 0.0  # M410: moves dropped until then
 lines = deque()  # received lines not executed
 marlin_ok = not RRF  # RRF answers ok only after M555 P2
 halted = False
+done = [0.0, 0.0, 0.0]  # machine position of the last move done (live)
+om_report = None  # RRF: time of the last object model report, after M409
 dwell_until = 0.0  # G4
 
 
@@ -65,10 +72,11 @@ def step():
     while planner:
         if started is None:
             started = now
-        _target, seconds = planner[0]
+        target, seconds = planner[0]
         if now - started < seconds:
             return
         planner.popleft()
+        done[:] = target
         started += seconds
     started = None
 
@@ -153,7 +161,7 @@ def execute(line):
 
 def command(cmd, params, code):
     """Execute a command, False if the planner is full, answers but no ok"""
-    global absolute, feed, marlin_ok, dwell_until
+    global absolute, feed, marlin_ok, dwell_until, om_report
     if time.time() < dwell_until:
         return False
     if "F" in params:
@@ -173,7 +181,8 @@ def command(cmd, params, code):
             plan(t, feed)
             if cmd == "G38.2":
                 error("Failed to reach target" if not RRF
-                      else "G38.2: Probe was not triggered during probing")
+                      else "G38.2: Probe was not triggered during probing "
+                      "move")
     elif cmd == "G4":
         if planner:
             return False  # after the moves, like Marlin
@@ -188,6 +197,9 @@ def command(cmd, params, code):
                 offset[i] = pos[i] - float(params[axis])
     elif cmd == "G28":
         plan([0.0, 0.0, 0.0], RAPID)
+    elif cmd in ("M3", "M4", "M5") and RRF:
+        if planner:  # RRF over USB: acts now, not after the moves
+            out(f"Warning: fake: {cmd} with moves queued")
     elif cmd in ("G17", "G21", "G54", "G94", "M3", "M5", "M220", "M999"):
         pass
     elif cmd == "M114":
@@ -209,17 +221,36 @@ def command(cmd, params, code):
         if params.get("P") == "2":
             marlin_ok = True
     elif cmd == "M409" and RRF:
-        status = ("halted" if halted else "busy" if planner else "idle")
         out(json.dumps({"key": "state.status", "flags": "",
-                        "result": status}))
+                        "result": status()}))
+        if marlin_ok:
+            out("")  # the JSON ends with a newline, then "\nok"
+        om_report = time.time()
     elif cmd == "M112" and RRF:
         pass  # done when received
     else:
         if RRF:
-            error(f"Unsupported command: {code}")
+            out(f"Warning: {cmd}: Command is not supported")
         else:
             out(f'echo:Unknown command: "{code}"')
     return True
+
+
+def status():
+    return "halted" if halted else "busy" if planner else "idle"
+
+
+def object_model():
+    """RRF: report of the whole object model while a line waits"""
+    global om_report
+    if om_report is None or time.time() - om_report < 2.0:
+        return
+    om_report = time.time()
+    axes = [{"machinePosition": round(p, 3), "userPosition": 0.0}
+            for p in done]
+    out(json.dumps({"key": "", "flags": "d99fi", "result": {
+        "move": {"axes": axes}, "state": {"status": status()}}},
+        separators=(",", ":")))
 
 
 def main():
@@ -245,6 +276,8 @@ def main():
                     lines.append(line)
         while lines and not halted:
             if not execute(lines[0]):
+                if RRF:
+                    object_model()
                 break  # planner full: read nothing more
             lines.popleft()
         if halted:

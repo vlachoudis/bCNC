@@ -1,4 +1,4 @@
-"""End-to-end tests of the MARLIN controller: headless Sender <->
+"""End-to-end tests of the MARLIN and RepRapFW controllers: headless Sender <->
 tests/fake-marlin.py over a pty (see test_streaming.py).
 
 The fake executes one command per line like Marlin, so the lines bCNC
@@ -221,6 +221,74 @@ class MarlinTest(OkProtocolTests, SimulatorTestCase):
         self.assertLessEqual(x, 20.0)
         self.assertEqual(self.work_position()[:2], (x, y), "moved after")
         self.assertEqual(self.s.errors, [])
+
+
+@unittest.skipUnless(hasattr(os, "openpty"), "pty not available")
+class RRFTest(OkProtocolTests, SimulatorTestCase):
+    CONTROLLER = "RepRapFW"
+    FIRMWARE = "RepRapFirmware"
+    ARGS = " --rrf"
+
+    def test_machine_position(self):
+        self.connect()
+        self.s.sendGCode("G0 X10 Y20")
+        self.s.sendGCode("G10 L20 P1 X0 Y0")
+        self.assertTrue(self.s.waitFor(
+            lambda: (CNC.vars["mx"], CNC.vars["wx"], CNC.vars["wcoy"])
+            == (10.0, 0.0, 20.0), 5),
+            (CNC.vars["mx"], CNC.vars["wx"], CNC.vars["wcoy"]))
+
+    def test_spindle_after_the_moves(self):
+        # M3/M5 act when received over USB: M400 before them
+        self.connect()
+        self.s.runLines(["G21", "M3 S1000"] + self.program(3) + ["M5"])
+        self.wait_run()
+        self.assertEqual(self.s.errors, [])
+        self.assertFalse([x for x in self.s.received if "queued" in x],
+                         self.s.received)
+
+    def test_live_position_while_streaming(self):
+        # The object model every 2 s while a line waits, not logged
+        self.connect()
+        reports = []
+        parse = self.s.mcontrol.objectModel
+
+        def objectModel(model, sline):
+            parse(model, sline)
+            reports.append((model["move"]["axes"][0]["machinePosition"],
+                            CNC.vars["mx"]))
+
+        self.s.mcontrol.objectModel = objectModel
+        # 0.2 s a move (the fake is 10 times faster): 8 s
+        self.s.runLines(["G21", "G90", "G1 X0 Y0 F300"]
+                        + [f"G1 X{10 * (i % 2)} Y{i}" for i in range(40)])
+        self.wait_run()
+        self.assertGreater(len(reports), 2)
+        # The live machine position shown
+        self.assertTrue(all(r == m for r, m in reports), reports)
+        self.assertFalse([x for x in self.s.received if x.startswith("{")])
+
+    def test_work_offset_g59(self):
+        self.connect()
+        self.s.sendGCode("G59")
+        self.s.sendGCode("G0 X10 Y20")
+        CNC.vars["WCS"] = "G59"
+        self.s.event_generate = lambda *args, **kwargs: None
+        self.s.mcontrol._wcsSet(1, 2, None)
+        self.assertTrue(self.s.waitFor(
+            lambda: (CNC.vars["wx"], CNC.vars["wy"], CNC.vars["mx"])
+            == (1.0, 2.0, 10.0), 5),
+            (CNC.vars["wx"], CNC.vars["wy"], CNC.vars["mx"]))
+
+    def test_stop_is_emergency_stop(self):
+        self.connect()
+        self.s.runLines(self.program(20))
+        self.assertTrue(self.s.waitFor(lambda: self.s._gcount > 20, 10))
+        self.s.stopRun()
+        self.assertFalse(self.s.running)
+        # M112 + M999: the board resets and the port is gone
+        self.assertTrue(self.s.waitFor(lambda: self.s.serial is None, 10),
+                        "still connected")
 
 
 if __name__ == "__main__":
