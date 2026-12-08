@@ -247,7 +247,7 @@ class Surfacer():
 		for seg in segList :
 			if seg.A[0]>seg.B[0]:
 				seg.invert()
-			if not seg in newPath:
+			if seg not in newPath:
 				newPath.append(seg)
 		newPath.sort(key=xA)
 		return newPath
@@ -291,9 +291,9 @@ class Surfacer():
 			for seg in path:
 				xA = seg.A[0]
 				xB = seg.B[0]
-				if not xA in listx:
+				if xA not in listx:
 					listx.append(xA)
-				if not xB in listx:
+				if xB not in listx:
 					listx.append(xB)
 		listx.sort()
 		for x in listx:
@@ -303,7 +303,7 @@ class Surfacer():
 			matchingSegs = []
 			for path in pathlist:
 				for seg in path :
-					if seg.minx<=x and seg.maxx > x and not seg in matchingSegs:
+					if seg.minx<=x and seg.maxx > x and seg not in matchingSegs:
 						matchingSegs.append(seg)
 			for seg in matchingSegs:
 				P1,P2 = linex.intersect(seg)
@@ -312,7 +312,7 @@ class Surfacer():
 					if z > maxz and seg.length()>0 :
 						maxz = z
 						maxSeg = seg
-			if not maxSeg in newPath:
+			if maxSeg not in newPath:
 				newPath.append(maxSeg)
 		if postClean : result = self.postClean(newPath)
 		else : result = newPath

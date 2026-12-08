@@ -271,7 +271,7 @@ class TruetypeInfo:
                     return value
         if type(platform) == str:
             platform = self._platform_id_lookup[platform]
-        if not (platform, name) in names:
+        if (platform, name) not in names:
             return None
 
         if platform == 3:  # setup for microsoft
@@ -315,7 +315,7 @@ class TruetypeInfo:
         gmap = self.get_glyph_map()
         self._character_advances = {}
         for i in range(len(ga)):
-            if i in gmap and not gmap[i] in self._character_advances:
+            if i in gmap and gmap[i] not in self._character_advances:
                 self._character_advances[gmap[i]] = ga[i]
         return self._character_advances
 

@@ -73,7 +73,7 @@ class Tool(Plugin):
         allBlocks = app.gcode.blocks
         for bid in blocks:
             block = allBlocks[bid]
-            if not block.name() in ("Header", "Footer"):
+            if block.name() not in ("Header", "Footer"):
                 block.enable = False
         app.refresh()
         app.setStatus(_("Tiled selected blocks"))

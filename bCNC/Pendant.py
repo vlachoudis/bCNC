@@ -199,9 +199,9 @@ class Pendant(httpserver.BaseHTTPRequestHandler):
         line = self.rfile.readline()
         remainbytes -= len(line)
         if (str_ok):
-            b_tmp = not boundary in line
+            b_tmp = boundary not in line
         else:
-            b_tmp = not boundary.encode() in line
+            b_tmp = boundary.encode() not in line
         if b_tmp:
                 return (False, "Content NOT begin with boundary")
         line = self.rfile.readline()
