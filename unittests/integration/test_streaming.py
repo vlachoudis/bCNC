@@ -383,6 +383,16 @@ class EverydaySessionTest(SimulatorTestCase):
             self.machine_position())
         self.assertEqual(self.s.errors, [])
 
+    def test_line_longer_than_buffer(self):
+        # Would never fit in the 128 bytes of the buffer: sent alone instead
+        # of blocking the sender (GRBL doesn't count its comment)
+        self.s.sendGCode("G90 G0 X5 Y1 ;" + "x" * 140)
+        self.s.sendGCode("G0 X6")
+        self.assertTrue(self.s.waitFor(
+            lambda: self.machine_position()[:2] == (6.0, 1.0), 10),
+            self.machine_position())
+        self.assertEqual(self.s.errors, [])
+
     def test_stop_and_run_again(self):
         self.open_program()
         self.s.runProgram()

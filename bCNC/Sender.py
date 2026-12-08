@@ -702,9 +702,12 @@ class Sender:
         def canSend():
             # Bytes written, not acknowledged yet (tosend is counted)
             pending = sum(cline) - tool.heldBytes - len(tosend)
-            if sync and pending > 0:
-                return False
-            return pending + len(tosend) < self.mcontrol.rx_buffer_size
+            if pending <= 0:
+                # Also a line longer than the buffer, else it never fits
+                # and blocks the sender (GRBL skips its comment reading it)
+                return True
+            return (not sync
+                    and pending + len(tosend) < self.mcontrol.rx_buffer_size)
 
         while self.thread:
             t = time.time()
