@@ -707,6 +707,7 @@ class Sender:
         tr = tg = time.time()  # last time a ? or $G was send to grbl
         tool = ToolChange(self)
         sync = False  # wait for the ok of the line written last
+        rx = b""  # received, not ended by a newline yet
 
         def canSend():
             # Bytes written, not acknowledged yet (tosend is counted)
@@ -856,9 +857,13 @@ class Sender:
                 # at 100% CPU until an ok comes
                 full = tosend is not None and not canSend()
                 if self.serial.inWaiting() or tosend is None or full:
-                    line = str(self.serial.readline().decode("ascii", "ignore")).strip()
-
-                    self.parseReceived(line, cline, sline)
+                    # The timeout can end the read in the middle of a line,
+                    # e.g. "o" and "k": parse it once complete (#710)
+                    rx += self.serial.readline()
+                    if rx.endswith(b"\n"):
+                        line = rx.decode("ascii", "ignore").strip()
+                        rx = b""
+                        self.parseReceived(line, cline, sline)
 
                 # Received external message to stop
                 if self._stop:

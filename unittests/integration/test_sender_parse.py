@@ -1,5 +1,7 @@
 import os
 import sys
+import threading
+import time
 import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
@@ -73,3 +75,39 @@ class TestTrackModes(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+# Sender.serialIO(): a reply split by the read timeout (#710)
+class TestSerialIOSplitReply(unittest.TestCase):
+    class FakeSerial:
+        def __init__(self, chunks):
+            self.chunks = list(chunks)
+            self.written = []
+
+        def inWaiting(self):
+            return 0
+
+        def readline(self):
+            if self.chunks:
+                return self.chunks.pop(0)
+            time.sleep(0.01)  # the read timeout
+            return b""
+
+        def write(self, data):
+            self.written.append(data)
+            return len(data)
+
+    def test_ok_split_in_two_reads(self):
+        sender = Sender()
+        sender.controllerSet("GRBL1")
+        sender.serial = self.FakeSerial([b"o", b"k\r\n"])
+        received = []
+        sender.parseReceived = lambda line, c, s: (
+            received.append(line), Sender.parseReceived(sender, line, c, s))
+        sender.thread = True
+        thread = threading.Thread(target=sender.serialIO)
+        thread.start()
+        time.sleep(0.2)
+        sender.thread = None
+        thread.join()
+        self.assertEqual(received, ["ok"])
