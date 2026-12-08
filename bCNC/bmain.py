@@ -2294,10 +2294,12 @@ class Application(Tk, Sender):
                 _("Serial Error"), _("Serial is not connected"), parent=self
             )
             return
+        # Hold or tool change: Start is the cycle start, also when no
+        # program runs (a feed hold in Idle, #1654)
+        if self._pause:
+            self.resume()
+            return
         if self.running:
-            if self._pause:
-                self.resume()
-                return
             messagebox.showerror(
                 _("Already running"), _("Please stop before"), parent=self
             )
