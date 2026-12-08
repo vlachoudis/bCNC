@@ -458,18 +458,6 @@ def recentFiles():
 
 
 # -----------------------------------------------------------------------------
-def recentFiles():
-    """The recent files, most recent first."""
-    files = []
-    for i in range(_maxRecent):
-        try:
-            files.append(config.get("File", f"recent.{i}"))
-        except (configparser.NoSectionError, configparser.NoOptionError):
-            break
-    return files
-
-
-# -----------------------------------------------------------------------------
 # Return all comports when serial.tools.list_ports is not available!
 # -----------------------------------------------------------------------------
 def comports(include_links=True):
