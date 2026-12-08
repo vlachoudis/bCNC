@@ -126,6 +126,7 @@ class _GenericController:
         if self.master.serial:
             try:
                 self.master.serial_write(b"\030")
+                self.master._reset = True
             except Exception:
                 pass
         self.master.stopProbe()

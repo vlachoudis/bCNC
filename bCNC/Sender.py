@@ -188,6 +188,7 @@ class Sender:
         self._runLines = 0
         self._quit = 0  # Quit counter to exit program
         self._stop = False  # Raise to stop current run
+        self._reset = False  # Raise after a reset: nothing waits for an ok
         self._pause = False  # machine is on Hold
         # Controller is in the grblHAL Tool state of a manual tool change
         self._toolChange = False
@@ -730,6 +731,14 @@ class Sender:
                     # If Override change, attach feed
                     if CNC.vars["_OvChanged"]:
                         self.mcontrol.overrideSet()
+
+                # The controller dropped the lines not executed yet. Not
+                # all print a banner clearing the counters (Smoothie): stale,
+                # they blocked the sending until reconnected (#710)
+                if self._reset:
+                    self._reset = False
+                    del cline[:]
+                    del sline[:]
 
                 # Manual tool change of grblHAL (Tool state, #1602)
                 if self._toolChange and not tool.active:
