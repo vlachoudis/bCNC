@@ -188,6 +188,23 @@ isolation path, as that needs a chosen end mill.
     - moving, rotating, mirroring the g-code
 - Web pendant to be used via smart phones
 
+# Tested controllers
+
+Firmwares tested on real hardware against the bCNC sender (streaming, feed
+hold/resume, stop, errors, overrides, check mode, reconnect).
+
+| Tier | Firmware | Version | MCU | Controller plugin | bCNC commit | Limitations |
+|---|---|---|---|---|---|---|
+| 🥇 | grblHAL | 1.1f (build 20261204) | ESP32 | GRBL1 | b161ca2 | Wrong errline, override overshoot |
+| 🥇 | GRBL | 1.1h (20190825) | ATmega328P (Arduino Nano) | GRBL1 | b161ca2 | Lines garbled after G10/$x= |
+| 🥈 | Grbl_Esp32 | 1.3a (20211103) | ESP32 | GRBL1 | b161ca2 | Tested with radio off |
+| 🥉 | GRBL | 0.9 | ATmega328P (Arduino Nano) | GRBL0 | todo |  |
+| 🥉 | FluidNC | 4.1.1 | ESP32 | GRBL1 | b161ca2 | Feed override oscillates, WiFi off |
+| 🥉 | MKS DLC32 (Grbl_Esp32 fork) | V2.1.0_H24_20220511 | ESP32 | GRBL1 | b161ca2 | Ignores input ~3s after reset |
+| 🥉 | Smoothieware | ? | ? | SMOOTHIE | todo | |
+| 🥉 | G2Core | ? | ? | G2Core | todo | |
+| ❓ | RepRapFW | ? | ? | RepRapFW | todo | never tested at all |
+
 # Debugging
 You can log serial communication by changing the port to something like:
 
