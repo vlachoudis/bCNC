@@ -99,6 +99,10 @@ class Controller(_GenericMarlin):
             return state
         return super().currentState(sline)
 
+    # Moving: the object model tells the live position
+    def livePosition(self):
+        return self._busy
+
     def machinePosition(self, line):
         m = MACHINEPAT.search(line)
         if not m:

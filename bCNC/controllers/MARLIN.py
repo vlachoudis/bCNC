@@ -14,7 +14,8 @@
 #   AUTO_REPORT_POSITION        the position every second while moving
 #   AUTO_REPORT_REAL_POSITION   (M154): M114 is answered only after the
 #                               lines sent before it, and tells the end of
-#                               the moves planned, not where the tool is
+#                               the moves planned, not where the tool is.
+#                               With M154 only its position is shown.
 # The position shown is the work position, the machine position is not
 # reported.
 #

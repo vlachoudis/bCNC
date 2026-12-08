@@ -71,8 +71,9 @@ class OkProtocolTests:
             TIMEOUT), CNC.vars["state"])
 
     def work_position(self):
-        """After a fresh status report"""
-        self.s.waitFor(lambda: False, 1)
+        """After a fresh position report (every second from Marlin with
+        AUTO_REPORT_POSITION)"""
+        self.s.waitFor(lambda: False, 1.5)
         return CNC.vars["wx"], CNC.vars["wy"], CNC.vars["wz"]
 
     def test_connect(self):
@@ -86,6 +87,31 @@ class OkProtocolTests:
         self.assertEqual(self.s.errors, [])
         self.wait_idle()
         self.assertEqual(self.work_position(), (0.0, 0.0, 6.0))
+
+    def test_position_does_not_jump_back_while_streaming(self):
+        # M114 tells the end of the moves planned, the live report (M154
+        # of Marlin, the object model of RRF) where the tool is: showing
+        # both made the position jump back and forth
+        self.connect()
+        shown = []
+        control = self.s.mcontrol
+        for name in ("position", "objectModel"):
+            parse = getattr(control, name, None)
+            if parse is None:
+                continue
+
+            def wrapper(*args, parse=parse):
+                parse(*args)
+                shown.append(CNC.vars["wy"])
+
+            setattr(control, name, wrapper)
+        # Y only goes up, 0.2 s a move (the fake is 10 times faster): 8 s
+        self.s.runLines(["G21", "G90", "G1 X0 Y0 F300"]
+                        + [f"G1 X{10 * (i % 2)} Y{i}" for i in range(40)])
+        self.wait_run()
+        self.assertEqual(self.s.errors, [])
+        self.assertGreater(len(shown), 2)
+        self.assertEqual(shown, sorted(shown))
 
     def test_jog(self):
         self.connect()

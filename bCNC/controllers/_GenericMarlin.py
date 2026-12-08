@@ -43,6 +43,7 @@ class _GenericMarlin(_GenericController):
         self._probeFailed = False
         self._busy = False  # moving according to the controller (RRF)
         self.autoPosition = False  # the controller reports the position
+        self._held = None  # position report, maybe the reply of M114
 
     # ----------------------------------------------------------------------
     # Lines to send at the connection, before any other
@@ -234,7 +235,43 @@ class _GenericMarlin(_GenericController):
     def machinePosition(self, line):
         return None
 
+    # The controller reports the live position on its own (Marlin M154,
+    # the object model of RRF): the M114 of the status poll tells the end
+    # of the moves planned, not where the tool is. Showing both made the
+    # position jump back and forth while moving.
+    def livePosition(self):
+        return self.autoPosition
+
+    # A report coming while the M114 of the status waits for its reply can
+    # be either: the reply is the one right before its ok (Marlin sends
+    # nothing between them), known with the next line (heldPosition)
     def position(self, line, sline):
+        entry = sline[0] if sline else None
+        if (isinstance(entry, InternalLine) and entry.tag == "status"
+                and self.livePosition()):
+            self.heldPosition(None, sline)  # the one before: a live one
+            self._held = line
+            return
+        self.showPosition(line, sline)
+
+    # Decide on the held position report with the line after it
+    def heldPosition(self, line, sline):
+        held, self._held = self._held, None
+        if held is None:
+            return
+        entry = sline[0] if sline else None
+        if (line is not None and (line == "ok" or line.startswith("ok "))
+                and isinstance(entry, InternalLine)
+                and entry.tag == "status"):
+            # The reply of the M114: only the work offset (both planned),
+            # then the work position from the live one
+            self.workOffset(held)
+            self.setState(sline)
+        else:
+            self.showPosition(held, sline)
+
+    def showPosition(self, line, sline):
+        entry = sline[0] if sline else None
         work = dict(AXISPAT.findall(line.split("Count")[0]))
         for axis in "xyzabc":
             value = work.get(axis.upper())
@@ -251,7 +288,6 @@ class _GenericMarlin(_GenericController):
             CNC.vars[f"wco{axis}"] = CNC.vars[f"m{axis}"] - w
         self.master._posUpdate = True
 
-        entry = sline[0] if sline else None
         if isinstance(entry, InternalLine) and entry.tag == "probe":
             self.probed()
         elif not (isinstance(entry, InternalLine) and entry.tag == "status"):
@@ -259,6 +295,20 @@ class _GenericMarlin(_GenericController):
                 self.master.log.put((self.master.MSG_RECEIVE, line))
         else:
             self.setState(sline)
+
+    def workOffset(self, line):
+        machine = self.machinePosition(line)
+        if machine is None:
+            return  # Marlin: no machine position, no work offset known
+        work = dict(AXISPAT.findall(line.split("Count")[0]))
+        for axis in "xyz":
+            value = work.get(axis.upper())
+            if value is None:
+                continue
+            CNC.vars[f"wco{axis}"] = machine[axis] - float(value)
+            CNC.vars[f"w{axis}"] = (CNC.vars[f"m{axis}"]
+                                    - CNC.vars[f"wco{axis}"])
+        self.master._posUpdate = True
 
     def probed(self):
         if self._probeFailed:
@@ -291,6 +341,8 @@ class _GenericMarlin(_GenericController):
     def parseLine(self, line, cline, sline):
         if not line:
             return True
+        if self._held is not None:
+            self.heldPosition(line, sline)
         if line == "ok" or line.startswith("ok "):
             self.ack(line, cline, sline)
         elif self.isError(line):

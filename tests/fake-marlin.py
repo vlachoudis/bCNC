@@ -15,7 +15,8 @@ Simple, with the behaviors of the protocol that matter for a sender:
 - G4 P<ms> dwells: nothing executed meanwhile
 - Marlin: emergency parser, acting when the line is received: M410 drops
   the planned moves (and the ones planned in the next second), P000 and
-  R000 pause and resume the steppers; "start" at power on
+  R000 pause and resume the steppers; "start" at power on; M154 S<s>:
+  the live work position every s seconds (AUTO_REPORT_REAL_POSITION)
 - RRF: starts in its own mode (as if config.g had M555 P1, the default is
   Marlin): no ok before M555 P2, an empty line instead. Several commands
   per line, one ok. M409 K"state.status" (a blank line before the ok),
@@ -53,6 +54,8 @@ halted = False
 done = [0.0, 0.0, 0.0]  # machine position of the last move done (live)
 om_report = None  # RRF: time of the last object model report, after M409
 dwell_until = 0.0  # G4
+auto_report = 0.0  # Marlin M154: seconds between the reports, 0 off
+auto_next = 0.0
 
 
 def out(text):
@@ -89,8 +92,8 @@ def plan(target, rate):
     pos[:] = target
 
 
-def report():
-    work = [p - o for p, o in zip(pos, offset)]
+def report(machine=pos):
+    work = [p - o for p, o in zip(machine, offset)]
     if RRF:
         out("X:{:.3f} Y:{:.3f} Z:{:.3f} E:0.000 Count 0 0 0 "
             "Machine {:.3f} {:.3f} {:.3f} Bed comp 0.000".format(*work, *pos))
@@ -125,6 +128,7 @@ def emergency(line):
     if code == "M410":
         planner.clear()
         started = None
+        pos[:] = done  # Marlin: the position from the steppers
         drop_until = time.time() + 1.0
     elif code == "P000" and paused is None:
         paused = time.time()
@@ -162,6 +166,7 @@ def execute(line):
 def command(cmd, params, code):
     """Execute a command, False if the planner is full, answers but no ok"""
     global absolute, feed, marlin_ok, dwell_until, om_report
+    global auto_report, auto_next
     if time.time() < dwell_until:
         return False
     if "F" in params:
@@ -217,6 +222,10 @@ def command(cmd, params, code):
             out("FIRMWARE_NAME:Marlin bugfix-2.1.x (fake) "
                 "SOURCE_CODE_URL:github.com/MarlinFirmware/Marlin")
             out("Cap:EMERGENCY_PARSER:1")
+            out("Cap:AUTOREPORT_POS:1")
+    elif cmd == "M154" and not RRF:
+        auto_report = float(params.get("S", 0))
+        auto_next = time.time() + auto_report
     elif cmd == "M555" and RRF:
         if params.get("P") == "2":
             marlin_ok = True
@@ -234,6 +243,15 @@ def command(cmd, params, code):
         else:
             out(f'echo:Unknown command: "{code}"')
     return True
+
+
+def auto_position():
+    """Marlin: the live position every M154 S seconds"""
+    global auto_next
+    if auto_report <= 0 or time.time() < auto_next:
+        return
+    auto_next = time.time() + auto_report
+    report(done)
 
 
 def status():
@@ -260,6 +278,7 @@ def main():
     partial = b""
     while True:
         step()
+        auto_position()
         r, _w, _x = select.select([0], [], [], 0.01)
         if r:
             data = os.read(0, 1024)
