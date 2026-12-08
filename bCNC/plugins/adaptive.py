@@ -77,7 +77,7 @@ def adaptive(selectedblocks, engagement, climb, finish, ignoreIslands,
         status = _("Adaptive clearing") + f" - {block.name()}"
         app.setStatus(status, True)
         clearing = Clearing(region, diameter, engagement, climb, linking)
-        paths = clearing.run(block.name(), lambda done: app.setStatus(
+        paths = clearing.run(block.name(), lambda done, status=status: app.setStatus(
             f"{status} {done:.0%}", True))
         if finish:
             paths.extend(clearing.finishing(block.name()))
