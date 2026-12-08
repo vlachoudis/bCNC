@@ -217,7 +217,16 @@ class TestGRBL1(unittest.TestCase):
 
     def test_jog(self):
         self.controller.jog("X10")
-        self.assertEqual(self.sender.written, ["$J=G91 X10 F100000"])
+        self.assertEqual(self.sender.written, ["$J=G91 G21 X10 F100000"])
+
+    def test_moves_in_bcnc_units(self):
+        # #1812: the controller can be in G20 of a program or startup block
+        self.addCleanup(setattr, CNC, "inch", CNC.inch)
+        CNC.inch = True
+        self.controller.jog("X1")
+        self.controller.goto(1, 2)
+        self.assertEqual(self.sender.written,
+                         ["$J=G91 G20 X1 F100000", "G90G20G0X1Y2"])
 
     def test_jog_rate(self):
         # Jog feed rate from the configuration (#1491)
@@ -227,7 +236,7 @@ class TestGRBL1(unittest.TestCase):
             self.controller.jog("Y-1")
         finally:
             Utils.config.remove_option("Control", "jograte")
-        self.assertEqual(self.sender.written, ["$J=G91 Y-1 F1500.5"])
+        self.assertEqual(self.sender.written, ["$J=G91 G21 Y-1 F1500.5"])
 
     def test_failed_probe_ignored(self):
         # Stale position of a failed probe, e.g. from $# after an alarm,

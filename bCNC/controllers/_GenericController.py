@@ -159,13 +159,20 @@ class _GenericController:
         self.master.sendGCode("$G")
 
     # ----------------------------------------------------------------------
+    # The units of bCNC for the moves of the user: the controller may be in
+    # the other ones, of a program or a startup block (#1812)
+    @staticmethod
+    def units():
+        return "G20" if CNC.inch else "G21"
+
+    # ----------------------------------------------------------------------
     def jog(self, direction):
-        self.master.sendGCode(f"G91G0{direction}")
+        self.master.sendGCode(f"G91{self.units()}G0{direction}")
         self.master.sendGCode("G90")
 
     # ----------------------------------------------------------------------
     def goto(self, x=None, y=None, z=None, a=None, b=None, c=None):
-        cmd = "G90G0"
+        cmd = f"G90{self.units()}G0"
         if x is not None:
             cmd += f"X{x:g}"
         if y is not None:

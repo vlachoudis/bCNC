@@ -46,7 +46,8 @@ class Controller(_GenericGRBL):
     def jog(self, direction):
         # GRBL limits the feed to the max rate of each axis
         feed = Utils.getFloat("Control", "jograte", 100000)
-        self.master.sendGCode(f"$J=G91 {direction} {CNC.fmt('F', feed)}")
+        self.master.sendGCode(
+            f"$J=G91 {self.units()} {direction} {CNC.fmt('F', feed)}")
 
     def toolChangeAck(self):
         # grblHAL puts aside the lines after M6 and accepts commands of the
