@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """Launch bCNC, wait until it is fully loaded, save a screenshot and quit.
 
-Usage: python tests/screenshot.py OUTPUT.png [bCNC arguments...]
+Usage: python unittests/screenshot/screenshot.py OUTPUT.png [bCNC arguments...]
+
+Not a unittest.TestCase — keep the name without a test_ prefix so
+``unittest discover`` does not pick it up.
 
 bCNC loads files given on the command line before entering the Tk mainloop,
 so we hook mainloop(): once it runs, loading is done.  We then give the

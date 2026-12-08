@@ -3,10 +3,22 @@ name: Screenshot
 on:
   push:
     branches: [master]
-    paths-ignore: ['**.md', 'flatpak/**', 'unittests/**']
+    paths:
+      - 'bCNC/**'
+      - 'bCNC.py'
+      - 'setup.py'
+      - 'requirements.txt'
+      - 'unittests/screenshot/**'
+      - '.github/workflows/screenshot.yml'
   pull_request:
     branches: [master]
-    paths-ignore: ['**.md', 'flatpak/**', 'unittests/**']
+    paths:
+      - 'bCNC/**'
+      - 'bCNC.py'
+      - 'setup.py'
+      - 'requirements.txt'
+      - 'unittests/screenshot/**'
+      - '.github/workflows/screenshot.yml'
   workflow_dispatch:
 
 # Don't waste runner time on superseded commits
@@ -62,14 +74,15 @@ jobs:
           EOF
 
       - name: Launch bCNC and take screenshot
-        # tests/screenshot.py hooks Tk mainloop (entered only after the file
-        # is loaded), waits for deferred redraws, grabs the window and quits.
+        # unittests/screenshot/screenshot.py hooks Tk mainloop (entered only
+        # after the file is loaded), waits for deferred redraws, grabs the
+        # window and quits. Not discovered by unittest (no test_ prefix).
         run: |
           mkdir -p screenshots
           Xvfb :99 -screen 0 1280x800x24 +extension GLX +render -nolisten tcp &
           for i in $(seq 50); do python -c "from PIL import ImageGrab; ImageGrab.grab(xdisplay=':99')" 2>/dev/null && break; sleep 0.1; done
-          timeout 120 python tests/screenshot.py screenshots/bCNC.png \
-            "$PWD/tests/static/sample.gcode" 2>&1 | tee screenshots/bCNC.log
+          timeout 120 python unittests/screenshot/screenshot.py screenshots/bCNC.png \
+            "$PWD/unittests/screenshot/sample.gcode" 2>&1 | tee screenshots/bCNC.log
           test -f screenshots/bCNC.png
 
       - name: Upload screenshot
