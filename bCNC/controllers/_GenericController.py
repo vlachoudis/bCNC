@@ -294,13 +294,21 @@ class _GenericController:
         time.sleep(1)
         G = self.restoreModes()  # remember $G
         TLO = CNC.vars["TLO"]
+        # The reset clears G92: set again the work position it gave
+        g92 = any(float(v) for v in CNC.vars.get("G92") or ())
+        w = CNC.vars["wx"], CNC.vars["wy"], CNC.vars["wz"]
         self.softReset(False)  # reset controller
         self.purgeControllerExtra()
         self.master.runEnded()
         self.master.stopProbe()
         if G:
             self.master.sendGCode(G)  # restore $G
-        self.master.sendGCode(f"G43.1Z{TLO}")  # restore TLO
+        # TLO and position as reported, in mm, not in the units of $G
+        self.master.sendGCode(f"G21G43.1Z{TLO}")  # restore TLO
+        if g92:
+            self.master.sendGCode("G21G92X%gY%gZ%g" % w)
+        if G:
+            self.master.sendGCode(G)  # its units again
         self.viewState()
         self.viewParameters()
 

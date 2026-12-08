@@ -264,7 +264,9 @@ class TestGRBL1(unittest.TestCase):
         # fails with error:22 and loses the WCS and units too (#1208)
         self.controller.parseBracketSquare(
             "[GC:G38.2 G55 G18 G20 G91 G94 M5 M9 T0 F0 S0]")
+        self.controller.parseBracketSquare("[G92:10.000,0.000,0.000]")
         CNC.vars["TLO"] = 1.5
+        CNC.vars["wx"], CNC.vars["wy"], CNC.vars["wz"] = 5, 6, -1
 
         class Serial:
             def flush(self):
@@ -276,8 +278,10 @@ class TestGRBL1(unittest.TestCase):
         self.sender.unlock = lambda clearAlarm=True: None
         with mock.patch("time.sleep"):
             self.controller.purgeController()
-        self.assertIn("G55 G18 G20 G91 G94", self.sender.written)
-        self.assertIn("G43.1Z1.5", self.sender.written)
+        # The reset clears G92; TLO and G92 are in mm, as reported, and
+        # the units of the program come back after them
+        self.assertEqual(self.sender.written[-5:-2], [
+            "G21G43.1Z1.5", "G21G92X5Y6Z-1", "G55 G18 G20 G91 G94"])
         for line in self.sender.written:
             self.assertNotIn("G38", str(line))
 
