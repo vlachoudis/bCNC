@@ -337,6 +337,13 @@ class _GenericController:
             if not self.parseBracketSquare(line):
                 CNC.vars["state"] = f"Garbage receive: {line}"
 
+        elif line[0] == ">":
+            # A startup block ($N) run after a reset, ">G20:ok": its ok
+            # answers no line that bCNC sent
+            self.master.log.put((
+                self.master.MSG_ERROR if "error:" in line
+                else self.master.MSG_RECEIVE, line))
+
         elif "error:" in line or "ALARM:" in line:
             self.master.log.put((self.master.MSG_ERROR, line))
             self.master._gcount += 1

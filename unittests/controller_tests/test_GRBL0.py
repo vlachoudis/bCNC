@@ -30,6 +30,16 @@ class TestGRBL0(unittest.TestCase):
         # Status reports are polled, they must not flood the log (#1250)
         self.assertTrue(self.sender.log.empty())
 
+    def test_startup_block_is_not_an_ack(self):
+        # #1809: Grbl 0.9 echoes the startup block without the ">" of 1.1
+        cline, sline = [5], ["G0X1"]
+        for line in ("G20ok", "G4P-1error: Invalid gcode ID:24"):
+            self.controller.parseLine(line, cline, sline)
+        self.assertEqual((cline, sline), ([5], ["G0X1"]))
+        self.assertEqual(self.sender._gcount, 0)
+        self.controller.parseLine("ok", cline, sline)
+        self.assertEqual((cline, sline), ([], []))
+
     def test_status_without_wpos(self):
         # #1438: $10=1 reports only MPos, the offset is the one of $# and $G
         saved = {k: CNC.vars.get(k) for k in ("WCS", "G55", "G92", "TLO")}

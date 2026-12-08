@@ -141,6 +141,15 @@ class TestGRBL1(unittest.TestCase):
         self.assertEqual(
             self.parseBanner("Grbl for ARM32 V1.1f.20170801", "GRBL1"), [])
 
+    def test_startup_block_is_not_an_ack(self):
+        # #1809: ">G20:ok" after the banner acknowledges no line of bCNC
+        cline, sline = [5], ["G0X1"]
+        for line in (">G20:ok", ">G4P-1:error:3"):
+            self.controller.parseLine(line, cline, sline)
+        self.assertEqual((cline, sline), ([5], ["G0X1"]))
+        self.assertEqual(self.sender._gcount, 0)
+        self.assertFalse(self.sender._alarm)
+
     def test_override_set_feed_100(self):
         CNC.vars["_OvFeed"] = 100
         CNC.vars["OvFeed"] = 90

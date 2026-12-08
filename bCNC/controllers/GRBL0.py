@@ -1,8 +1,13 @@
 # GRBL <=0.9 motion controller plugin
 
+import re
+
 from ._GenericController import DOLLARPAT, POSPAT, STATUSPAT, TLOPAT
 from ._GenericGRBL import _GenericGRBL
 from CNC import CNC
+
+# A startup block ($N) run after a reset is echoed "G20ok", by 1.1 ">G20:ok"
+STARTUPPAT = re.compile(r"^([A-Z].*?)(ok|error:.*)$")
 
 
 class Controller(_GenericGRBL):
@@ -10,6 +15,12 @@ class Controller(_GenericGRBL):
         self.gcode_case = 0
         self.has_override = False
         self.master = master
+
+    def parseLine(self, line, cline, sline):
+        pat = STARTUPPAT.match(line)
+        if pat:  # its ok answers no line that bCNC sent (#1809)
+            line = f">{pat.group(1)}:{pat.group(2)}"
+        return super().parseLine(line, cline, sline)
 
     def parseBracketAngle(self, line, cline):
         self.master.sio_status = False
