@@ -330,7 +330,12 @@ class _GenericController:
             if cline:
                 del cline[0]
             if sline:
-                CNC.vars["errline"] = sline.pop(0)
+                failed = sline.pop(0)
+                # grblHAL rejects the lines after an error with the same
+                # error (until an empty line, $ or reset): keep the first
+                # failed line of the run, not the last one in its buffer
+                if not (self.master.running and CNC.vars["errline"]):
+                    CNC.vars["errline"] = failed
             if not self.master._alarm:
                 self.master._posUpdate = True
             self.master._alarm = True

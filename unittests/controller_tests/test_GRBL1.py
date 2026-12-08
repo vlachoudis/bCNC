@@ -279,6 +279,21 @@ class TestGRBL1(unittest.TestCase):
         self.controller.parseLine("error:20", [5], ["M100\n"])
         self.assertTrue(self.sender._stop)
 
+    def test_errline_is_first_error_of_run(self):
+        # grblHAL answers the lines in its buffer after an error with the
+        # same error: the failed line is the first one
+        self.sender.running = True
+        CNC.vars["errline"] = ""  # cleared when the run starts
+        sline = ["G1 X1 Q5\n", "G1 X2\n", "G1 X3\n"]
+        cline = [len(s) for s in sline]
+        for _ in range(3):
+            self.controller.parseLine("error:36", cline, sline)
+        self.assertEqual(CNC.vars["errline"], "G1 X1 Q5\n")
+        # outside of a run the last error is shown
+        self.sender.running = False
+        self.controller.parseLine("error:20", [5], ["M100\n"])
+        self.assertEqual(CNC.vars["errline"], "M100\n")
+
     def test_pause_button_resumes_tool_change(self):
         # Pause/resume button: cycle start (~) in the Tool state, the
         # feed hold (!) of a running program otherwise
