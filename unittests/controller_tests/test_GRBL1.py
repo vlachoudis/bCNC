@@ -181,6 +181,23 @@ class TestGRBL1(unittest.TestCase):
             self.controller.overrideSet()
         self.assertEqual(len(self.sender.written), 2)
 
+    def test_rx_buffer_size_from_status(self):
+        # grblHAL has a buffer of 1024 bytes, reported free when empty
+        status = "<Idle|MPos:0.000,0.000,0.000|Bf:100,1023>"
+        self.controller.parseBracketAngle(status, [20])  # line in flight
+        self.assertEqual(self.controller.rx_buffer_size, 128)
+        self.controller.parseBracketAngle(status, [])
+        self.assertEqual(self.controller.rx_buffer_size, 1023)
+        # GRBL on AVR: 128
+        self.controller.parseBracketAngle(
+            "<Idle|MPos:0.000,0.000,0.000|Bf:15,128>", [])
+        self.assertEqual(self.controller.rx_buffer_size, 128)
+        # back to the default when connecting (maybe another board)
+        self.controller.parseBracketAngle(status, [])
+        with mock.patch("Utils.getStr", return_value=""):
+            self.controller.initController()
+        self.assertEqual(self.controller.rx_buffer_size, 128)
+
     def test_jog(self):
         self.controller.jog("X10")
         self.assertEqual(self.sender.written, ["$J=G91 X10 F100000"])

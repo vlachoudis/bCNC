@@ -38,6 +38,11 @@ class Controller(_GenericGRBL):
         self.master = master
         self._ovWait = (None, 0)  # Ov reported when stepping, until when
 
+    def initController(self):
+        # Until a status report (Bf) tells the size of its buffer
+        self.rx_buffer_size = type(self).rx_buffer_size
+        super().initController()
+
     def jog(self, direction):
         # GRBL limits the feed to the max rate of each axis
         feed = Utils.getFloat("Control", "jograte", 100000)
@@ -181,6 +186,10 @@ class Controller(_GenericGRBL):
                 try:
                     CNC.vars["planner"] = int(word[1])
                     CNC.vars["rxbytes"] = int(word[2])
+                    # Nothing sent waits for its ok: the free bytes are
+                    # the size of the buffer (1023 on grblHAL, not 128)
+                    if not cline and CNC.vars["rxbytes"] > 0:
+                        self.rx_buffer_size = CNC.vars["rxbytes"]
                 except (ValueError, IndexError):
                     CNC.vars["state"] = f"Garbage receive {word[0]}: {line}"
                     self.master.log.put(
