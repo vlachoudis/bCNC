@@ -335,6 +335,7 @@ class CNC:
         self.arcabsolute = False  # G90.1/G91.1 absolute/relative arc
         self.retractz = True  # G98/G99     retract to Z or R
         self.gcmd = None
+        self.g53 = False  # block in machine coordinates
         self.plane = XY
         self.feed = 0  # Actual gcode feed rate (not to confuse with cutfeed
         self.totalLength = 0.0
@@ -711,6 +712,9 @@ class CNC:
     # ----------------------------------------------------------------------
     def motionStart(self, cmds):
         self.mval = 0  # reset m command
+        # G53: machine coordinates in this block only, the work ones are
+        # machine - WCO (unknown offline, then 0) #1485
+        self.g53 = "G53" in (c.upper() for c in cmds)
         for cmd in cmds:
             c = cmd[0].upper()
             try:
@@ -720,19 +724,25 @@ class CNC:
 
             if c == "X":
                 self.xval = value * self.unit
-                if not self.absolute:
+                if self.g53:
+                    self.xval -= CNC.vars["wcox"]
+                elif not self.absolute:
                     self.xval += self.x
                 self.dx = self.xval - self.x
 
             elif c == "Y":
                 self.yval = value * self.unit
-                if not self.absolute:
+                if self.g53:
+                    self.yval -= CNC.vars["wcoy"]
+                elif not self.absolute:
                     self.yval += self.y
                 self.dy = self.yval - self.y
 
             elif c == "Z":
                 self.zval = value * self.unit
-                if not self.absolute:
+                if self.g53:
+                    self.zval -= CNC.vars["wcoz"]
+                elif not self.absolute:
                     self.zval += self.z
                 self.dz = self.zval - self.z
 
@@ -747,7 +757,7 @@ class CNC:
                 decimal = int(round((value - gcode) * 10))
 
                 # Execute immediately
-                if gcode in (4, 10, 53):
+                if gcode in (4, 10, 53, 54, 55, 56, 57, 58, 59):
                     pass  # do nothing but don't record to motion
                 elif gcode == 17:
                     self.plane = XY

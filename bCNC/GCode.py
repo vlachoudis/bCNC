@@ -1967,7 +1967,7 @@ class GCode:
     def autolevelLines(self, cmds):
         # G53 moves are in machine coordinates, never autolevel them
         if (self.cnc.gcmd not in (0, 1, 2, 3) or self.cnc.mval != 0
-                or "G53" in [c.upper() for c in cmds]):
+                or self.cnc.g53):
             return None
         xyz = self.cnc.motionPath()
         if not xyz:

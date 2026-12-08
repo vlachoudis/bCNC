@@ -157,3 +157,39 @@ class TestCNCPathLength(unittest.TestCase):
         self.assertAlmostEqual(block.rapid, 200 ** 0.5)
         self.assertAlmostEqual(
             block.time, 20.0 / 100 + block.rapid / CNC().feedmax_x)
+
+
+class TestCNCMachineCoordinates(unittest.TestCase):
+    def track(self, lines):
+        cnc = CNC()
+        ends = []
+        for line in lines:
+            cnc.motionStart(CNC.breakLine(CNC.compileLine(line)))
+            cnc.motionEnd()
+            ends.append((cnc.x, cnc.y, cnc.z))
+        return ends
+
+    def setUp(self):
+        self.wco = [CNC.vars[f"wco{a}"] for a in "xyz"]
+        for a, v in zip("xyz", (-290.0, -175.0, -30.0)):
+            CNC.vars[f"wco{a}"] = v
+
+    def tearDown(self):
+        for a, v in zip("xyz", self.wco):
+            CNC.vars[f"wco{a}"] = v
+
+    def test_g53_is_machine_position(self):
+        # #1485: work = machine - WCO, only in the G53 block
+        ends = self.track(["G0 X0 Y0 Z0", "G53 G0 Z-1",
+                           "G0 X-300 Y-180 G53", "G1 X5"])
+        self.assertEqual(ends[1], (0.0, 0.0, 29.0))
+        self.assertEqual(ends[2], (-10.0, -5.0, 29.0))
+        self.assertEqual(ends[3], (5.0, -5.0, 29.0))
+
+    def test_g53_ignores_incremental(self):
+        ends = self.track(["G91", "G0 X1", "G53 G0 X-280"])
+        self.assertEqual(ends[2][0], 10.0)
+
+    def test_wcs_select_keeps_motion_mode(self):
+        ends = self.track(["G1 X1 F100", "G54", "X7"])
+        self.assertEqual(ends[2][0], 7.0)
