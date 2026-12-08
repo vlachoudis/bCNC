@@ -2323,7 +2323,9 @@ class Application(Tk, Sender):
                 os.system(self._onStart)
 
         if lines is None:
-            self.statusbar.setLimits(0, 9999)
+            # Estimate until compiled, a big file takes long (#1562)
+            self.statusbar.setLimits(
+                0, sum(len(b) for b in self.gcode.blocks if b.enable) + 1)
             self.statusbar.setProgress(0, 0)
             self._paths = self.gcode.compile(self.queue, self.checkStop)
             if self._paths is None:
@@ -2358,7 +2360,10 @@ class Application(Tk, Sender):
         self.queue.put((WAIT,))  # wait at the end to become idle
 
         self.setStatus(_("Running..."))
+        t0 = self.statusbar.t0
         self.statusbar.setLimits(0, self._runLines)
+        if lines is None:  # the job started while compiling
+            self.statusbar.setStartTime(t0)
         self.statusbar.configText(fill="White")
         self.statusbar.config(background="DarkGray")
 
@@ -2546,9 +2551,11 @@ class Application(Tk, Sender):
             self.jobDone()
 
         if self.running:
-            self.statusbar.setProgress(
-                self._runLines - self.queue.qsize(), self._gcount
-            )
+            if self._runLines == sys.maxsize:  # still compiling
+                sent = self._gcount
+            else:
+                sent = self._runLines - self.queue.qsize()
+            self.statusbar.setProgress(sent, self._gcount)
             CNC.vars["msg"] = self.statusbar.msg
             self.bufferbar.setProgress(Sender.getBufferFill(self))
             self.bufferbar.setText(f"{Sender.getBufferFill(self):3.0f}%")
