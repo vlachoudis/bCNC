@@ -75,7 +75,7 @@ class _GenericController:
             self.master.serial_write(text)
 
     def setTLO(self, tlo):
-        self.master.sendGCode(f"G43.1Z{tlo}")    
+        self.master.sendGCode(f"{self.units()}G43.1Z{tlo}")
 
     def executeCommand(self, oline, line, cmd):
         return False
@@ -195,7 +195,7 @@ class _GenericController:
     def _wcsSet(self, x, y, z, a=None, b=None, c=None):
         p = WCS.index(CNC.vars["WCS"])
         if p < 6:
-            cmd = "G10L20P%d" % (p + 1)
+            cmd = f"{self.units()}G10L20P{p + 1}"
         elif p == 6:
             cmd = "G28.1"
         elif p == 7:

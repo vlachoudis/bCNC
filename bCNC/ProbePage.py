@@ -391,7 +391,7 @@ class ProbeCommonFrame(CNCRibbon.PageFrame):
     def tloSet(self, event=None):
         try:
             CNC.vars["TLO"] = float(ProbeCommonFrame.tlo.get())
-            cmd = f"G43.1Z{ProbeCommonFrame.tlo.get()}"
+            cmd = f"{self.app.mcontrol.units()}G43.1Z{ProbeCommonFrame.tlo.get()}"
             self.sendGCode(cmd)
         except Exception:
             pass
@@ -926,7 +926,7 @@ class ProbeFrame(CNCRibbon.PageFrame):
             return
         self.warnMessage()
 
-        cmd = str(CNC.vars["prbcmd"])
+        cmd = self.app.mcontrol.units() + str(CNC.vars["prbcmd"])
         ok = False
 
         v = self.probeXdir.get()
@@ -961,7 +961,7 @@ class ProbeFrame(CNCRibbon.PageFrame):
     # -----------------------------------------------------------------------
     def goto2Probe(self, event=None):
         try:
-            cmd = "G53 G0 X{:g} Y{:g} Z{:g}\n".format(
+            cmd = "G21 G53 G0 X{:g} Y{:g} Z{:g}\n".format(
                 CNC.vars["prbx"],
                 CNC.vars["prby"],
                 CNC.vars["prbz"],

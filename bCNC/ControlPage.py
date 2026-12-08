@@ -1417,8 +1417,7 @@ class ControlFrame(CNCRibbon.PageExLabelFrame):
         self.app.mcontrol.jog(f"Z-{self.getStep('z')}")
 
     def go2origin(self, event=None):
-        self.sendGCode("G90")
-        self.sendGCode("G0Z%d" % (CNC.vars["safe"]))
+        self.sendGCode(f"G90{self.app.mcontrol.units()}G0Z{CNC.vars['safe']:g}")
         self.sendGCode("G0X0Y0")
         self.sendGCode("G0Z0")
 
