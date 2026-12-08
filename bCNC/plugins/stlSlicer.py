@@ -11,9 +11,7 @@ from copy import deepcopy
 # from math import pi, sqrt, sin, cos, asin, acos, atan2, hypot, degrees, radians, copysign, fmod
 import math
 import os.path
-import re
 from struct import unpack
-import sys
 import tkinter.messagebox as messagebox
 
 from CNC import CNC

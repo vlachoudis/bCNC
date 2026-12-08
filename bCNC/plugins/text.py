@@ -7,7 +7,6 @@ from CNC import CNC
 from GCode import Block
 from ToolsPage import Plugin
 from Utils import N_, fontDirectory
-from PIL.FontFile import FontFile
 from shxparser.shxparser import ShxFont,ShxPath
 from svgelements import Arc
 

@@ -6,7 +6,7 @@
 
 
 # from bmath import Vector
-from CNC import CNC, CW
+from CNC import CNC
 from GCode import Block
 from ToolsPage import Plugin
 from builtins import isinstance
@@ -17,7 +17,7 @@ __name__ = _("involuteGear")
 
 
 
-from math import acos,sqrt,atan2,pi,cos,sin
+from math import sqrt,atan2,pi,cos,sin
 from operator import sub
 
 import involute
