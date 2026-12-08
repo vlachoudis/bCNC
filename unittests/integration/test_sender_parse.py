@@ -129,3 +129,37 @@ class TestSerialIONoReply(unittest.TestCase):
             thread.join()
         self.assertIn((Sender.MSG_ERROR, "Controller not responding"),
                       list(sender.log.queue))
+
+
+# Sender.overrideFeed(): feed override of the controllers without one
+class TestSenderOverrideFeed(unittest.TestCase):
+    def setUp(self):
+        self.sender = Sender()
+        self.saved = CNC.vars["_OvFeed"], CNC.vars["_OvChanged"]
+        CNC.vars["_OvChanged"] = False
+
+    def tearDown(self):
+        CNC.vars["_OvFeed"], CNC.vars["_OvChanged"] = self.saved
+
+    def send(self, *lines):
+        return [self.sender.overrideFeed(line) for line in lines]
+
+    def test_scales_each_feed(self):
+        CNC.vars["_OvFeed"] = 50
+        self.assertEqual(self.send("G1X1F1000", "G1X2F5", "G1 X3 F.5"),
+                         ["G1X1F500", "G1X2F2.5", "G1 X3 F0.25"])
+
+    def test_change_sets_modal_feed(self):
+        self.send("G1X1F1000")
+        CNC.vars["_OvFeed"], CNC.vars["_OvChanged"] = 150, True
+        self.assertEqual(self.send("X2", "X3", "$H"),
+                         ["F1500X2", "X3", "$H"])
+
+    def test_probe_keeps_its_feed(self):
+        # #466: the probe hit at the speed of the cut
+        CNC.vars["_OvFeed"] = 200
+        self.assertEqual(
+            self.send("G1X1F1000", "G38.2Z-10F50", "G0Z5", "G38.2Z-10",
+                      "G1X2"),
+            ["G1X1F2000", "G38.2Z-10F50", "F100G0Z5", "F50G38.2Z-10",
+             "F100G1X2"])

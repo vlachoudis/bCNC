@@ -45,7 +45,7 @@ G_POLL = 10  # s
 NO_REPLY = 5  # s without anything received to a status poll
 
 GPAT = re.compile(r"[A-Za-z]\s*[-+]?\d+.*")
-FEEDPAT = re.compile(r"^(.*)[fF](\d+\.?\d+)(.*)$")
+FEEDPAT = re.compile(r"[fF]\s*(\d+\.?\d*|\.\d+)")
 MODEPAT = re.compile(r"([GgMm])0*(\d+(?:\.\d+)?)")  # G01 -> G1
 
 CONNECTED = "Connected"
@@ -196,8 +196,7 @@ class Sender:
         self._alarm = True  # Display alarm message if true
         self._msg = None
         self._sumcline = 0
-        self._lastFeed = 0
-        self._newFeed = 0
+        self._lastFeed = 0  # F of the program, without the override
 
         self._onStart = ""
         self._onStop = ""
@@ -696,6 +695,32 @@ class Sender:
         self.log.put((Sender.MSG_RECEIVE, line))
 
     # ----------------------------------------------------------------------
+    # Feed override for the controllers without one: the F words scaled and,
+    # when the override changes, the modal feed. Not the feed of the probes
+    # (#466), the probe would hit at the speed of the cut.
+    # ----------------------------------------------------------------------
+    def overrideFeed(self, line):
+        if not GPAT.match(line):  # $ settings, console commands...
+            return line
+        ov = CNC.vars["_OvFeed"] / 100.0
+        pat = FEEDPAT.search(line)
+        if pat:
+            self._lastFeed = float(pat.group(1))
+        if "G38" in line.upper():
+            if ov != 1.0:
+                if not pat and self._lastFeed:
+                    line = f"F{self._lastFeed:g}{line}"
+                CNC.vars["_OvChanged"] = True  # scale the next moves again
+            return line
+        if pat and ov != 1.0:
+            line = f"{line[:pat.start(1)]}{self._lastFeed * ov:g}" \
+                f"{line[pat.end(1):]}"
+        elif CNC.vars["_OvChanged"] and self._lastFeed and not pat:
+            line = f"F{self._lastFeed * ov:g}{line}"
+        CNC.vars["_OvChanged"] = False
+        return line
+
+    # ----------------------------------------------------------------------
     # thread performing I/O on serial line
     # ----------------------------------------------------------------------
     def serialIO(self):
@@ -821,38 +846,8 @@ class Sender:
                         # Strip inline (parentheses) comments
                         tosend = PARENPAT.sub("", tosend).strip() + "\n"
 
-                        # Keep track of last feed
-                        pat = FEEDPAT.match(tosend)
-                        if pat is not None:
-                            self._lastFeed = pat.group(2)
-
-                        # Modify sent g-code to reflect overridden feed for
-                        # controllers without override support
                         if not self.mcontrol.has_override:
-                            if CNC.vars["_OvChanged"]:
-                                CNC.vars["_OvChanged"] = False
-                                self._newFeed = (
-                                    float(self._lastFeed) * CNC.vars["_OvFeed"] / 100.0
-                                )
-                                if (
-                                    pat is None
-                                    and self._newFeed != 0
-                                    and not tosend.startswith("$")
-                                ):
-                                    tosend = f"f{self._newFeed:g}{tosend}"
-
-                            # Apply override Feed
-                            if CNC.vars["_OvFeed"] != 100 and self._newFeed != 0:
-                                pat = FEEDPAT.match(tosend)
-                                if pat is not None:
-                                    try:
-                                        tosend = "{}f{:g}{}\n".format(
-                                            pat.group(1),
-                                            self._newFeed,
-                                            pat.group(3),
-                                        )
-                                    except Exception:
-                                        pass
+                            tosend = self.overrideFeed(tosend)
 
                         # Lines to send for it, see splitLine()
                         parts = self.mcontrol.splitLine(tosend)
