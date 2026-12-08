@@ -2525,16 +2525,21 @@ class GCode:
                         and self.cnc.gcmd in (81, 82, 83, 85, 86, 89)):
                     expand = self.cnc.macroGroupG8X()
                 # Tool change
-                elif self.cnc.mval == 6:
+                elif self.cnc.m6:
                     if CNC.toolPolicy == 0:
                         # send to grbl, then wait till the tool change is
                         # done (grblHAL Tool state, #1602): the next lines
                         # can depend on it, like %python reading wz
                         wait = True
-                    elif CNC.toolPolicy == 1:
-                        skip = True  # skip whole line
-                    elif CNC.toolPolicy >= 2:
-                        expand = CNC.compile(self.cnc.toolChange())
+                    else:
+                        # Ignored (policy 1) or the tool change of bCNC,
+                        # then the other words of the line (S12000 M3)
+                        if CNC.toolPolicy >= 2:
+                            for x in CNC.compile(self.cnc.toolChange()):
+                                add(x, None)
+                        cmds = [c for c in cmds if c[0].upper() != "T"
+                                and c.upper() not in ("M6", "M06")]
+                        skip = not cmds
                 self.cnc.motionEnd()
 
                 if expand is not None:

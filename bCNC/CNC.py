@@ -327,6 +327,7 @@ class CNC:
         self.qval = 0.0
         self.unit = 1.0
         self.mval = 0
+        self.m6 = False
         self.lval = 1
         self.tool = 0
         self._lastTool = None
@@ -715,6 +716,8 @@ class CNC:
         # G53: machine coordinates in this block only, the work ones are
         # machine - WCO (unknown offline, then 0) #1485
         self.g53 = "G53" in (c.upper() for c in cmds)
+        # M6 anywhere in the block, mval is the last M (T2 M6 S12000 M3)
+        self.m6 = any(c.upper() in ("M6", "M06") for c in cmds)
         for cmd in cmds:
             c = cmd[0].upper()
             try:

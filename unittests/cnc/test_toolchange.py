@@ -51,6 +51,18 @@ class TestToolChangeCompile(unittest.TestCase):
         out = self.compile(["G0 X1", "M6 T2", "G0 X2"])
         self.assertEqual(out, ["G0X1", "G0X2"])
 
+    def test_words_after_m6_kept(self):
+        # #1393: M6 not the last M of the line was not a tool change (sent,
+        # GRBL error:20), the spindle words of the line were dropped
+        CNC.toolPolicy = 1
+        self.assertEqual(self.compile(["T2 M6 S12000 M3", "G0 X2"]),
+                         ["S12000M3", "G0X2"])
+        CNC.toolPolicy = 4  # the tool change of bCNC, then the words
+        out = self.compile(["T2 M6 S12000 M3", "G0 X2"])
+        self.assertIn((WAIT,), out)
+        self.assertEqual(out[-2:], ["S12000M3", "G0X2"])
+        self.assertNotIn("T2M6S12000M3", out)
+
     def test_m6x_codes_no_wait(self):
         # M60, M61... are not a tool change
         CNC.toolPolicy = 0
