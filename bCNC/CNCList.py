@@ -852,8 +852,7 @@ class CNCListbox(Listbox):
                 y = self._blockPos[bid] + 1 + lid
 
             else:
-                raise
-                # continue
+                continue
 
             if y is None:
                 continue
