@@ -1,5 +1,7 @@
 # GRBL 1.0+ motion controller plugin
 
+import time
+
 from ._GenericController import SPLITPAT
 from ._GenericGRBL import _GenericGRBL
 from CNC import CNC
@@ -34,6 +36,7 @@ class Controller(_GenericGRBL):
         self.gcode_case = 0
         self.has_override = True
         self.master = master
+        self._ovWait = (None, 0)  # Ov reported when stepping, until when
 
     def jog(self, direction):
         # GRBL limits the feed to the max rate of each axis
@@ -46,7 +49,13 @@ class Controller(_GenericGRBL):
         self.master.serial_write(TOOL_ACK)
 
     def overrideSet(self):
-        CNC.vars["_OvChanged"] = False  # Temporary
+        # The Ov of the status report lags the steps written: the next step
+        # waits for it to change (5 s at most, FluidNC reports it rarely),
+        # a step decided from a stale value overshot (160% instead of 150%)
+        reported = (CNC.vars["OvFeed"], CNC.vars["OvRapid"],
+                    CNC.vars["OvSpindle"])
+        if reported == self._ovWait[0] and time.time() < self._ovWait[1]:
+            return
         # Check feed
         diff = CNC.vars["_OvFeed"] - CNC.vars["OvFeed"]
         if diff == 0:
@@ -55,16 +64,12 @@ class Controller(_GenericGRBL):
             self.master.serial_write(OV_FEED_100)
         elif diff >= 10:
             self.master.serial_write(OV_FEED_i10)
-            CNC.vars["_OvChanged"] = diff > 10
         elif diff <= -10:
             self.master.serial_write(OV_FEED_d10)
-            CNC.vars["_OvChanged"] = diff < -10
         elif diff >= 1:
             self.master.serial_write(OV_FEED_i1)
-            CNC.vars["_OvChanged"] = diff > 1
         elif diff <= -1:
             self.master.serial_write(OV_FEED_d1)
-            CNC.vars["_OvChanged"] = diff < -1
         # Check rapid
         target = CNC.vars["_OvRapid"]
         current = CNC.vars["OvRapid"]
@@ -89,16 +94,19 @@ class Controller(_GenericGRBL):
             self.master.serial_write(OV_SPINDLE_100)
         elif diff >= 10:
             self.master.serial_write(OV_SPINDLE_i10)
-            CNC.vars["_OvChanged"] = diff > 10
         elif diff <= -10:
             self.master.serial_write(OV_SPINDLE_d10)
-            CNC.vars["_OvChanged"] = diff < -10
         elif diff >= 1:
             self.master.serial_write(OV_SPINDLE_i1)
-            CNC.vars["_OvChanged"] = diff > 1
         elif diff <= -1:
             self.master.serial_write(OV_SPINDLE_d1)
-            CNC.vars["_OvChanged"] = diff < -1
+        # Again after the next report until feed and spindle are reached
+        # (rapid has a single step, its 75% is never reached)
+        CNC.vars["_OvChanged"] = (
+            CNC.vars["_OvFeed"] != CNC.vars["OvFeed"]
+            or CNC.vars["_OvSpindle"] != CNC.vars["OvSpindle"])
+        self._ovWait = (reported if CNC.vars["_OvChanged"] else None,
+                        time.time() + 5.0)
 
     def parseBracketAngle(self, line, cline):
         self.master.sio_status = False

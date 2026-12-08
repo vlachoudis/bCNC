@@ -149,6 +149,38 @@ class TestGRBL1(unittest.TestCase):
             with self.subTest(line=line):
                 self.assertFalse(self.controller.blocksReceive(line))
 
+    def test_override_waits_for_report(self):
+        # The next step only once the status report shows the last one:
+        # from a stale Ov it was sent twice, 160% instead of 150%
+        CNC.vars.update(_OvFeed=150, OvFeed=100, _OvRapid=100, OvRapid=100,
+                        _OvSpindle=100, OvSpindle=100)
+        self.controller.overrideSet()
+        self.controller.overrideSet()  # Ov not reported yet
+        self.assertEqual(self.sender.written, [GRBL1.OV_FEED_i10])
+        self.assertTrue(CNC.vars["_OvChanged"])  # still to be reached
+        for ov in range(110, 160, 10):
+            CNC.vars["OvFeed"] = ov
+            self.controller.overrideSet()
+        self.assertEqual(self.sender.written, [GRBL1.OV_FEED_i10] * 5)
+        self.assertFalse(CNC.vars["_OvChanged"])  # 150% reached
+        # a new target is applied at once, without waiting for a report
+        CNC.vars["_OvFeed"] = 160
+        self.controller.overrideSet()
+        self.assertEqual(self.sender.written, [GRBL1.OV_FEED_i10] * 6)
+
+    def test_override_retried_without_report(self):
+        # A firmware reporting Ov rarely (FluidNC): next step after 5s
+        CNC.vars.update(_OvFeed=120, OvFeed=100, _OvRapid=100, OvRapid=100,
+                        _OvSpindle=100, OvSpindle=100)
+        with mock.patch("time.time", return_value=1000.0):
+            self.controller.overrideSet()
+        with mock.patch("time.time", return_value=1004.0):
+            self.controller.overrideSet()
+        self.assertEqual(len(self.sender.written), 1)
+        with mock.patch("time.time", return_value=1006.0):
+            self.controller.overrideSet()
+        self.assertEqual(len(self.sender.written), 2)
+
     def test_jog(self):
         self.controller.jog("X10")
         self.assertEqual(self.sender.written, ["$J=G91 X10 F100000"])
