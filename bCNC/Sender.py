@@ -6,6 +6,7 @@
 
 import os
 import re
+import socket
 import sys
 import threading
 import time
@@ -398,6 +399,11 @@ class Sender:
             xonxoff=False,
             rtscts=False,
         )
+        # socket:// or rfc2217://: send the short lines at once, without
+        # waiting for the ack of the previous one (Nagle) #1629
+        sock = getattr(self.serial, "_socket", None)
+        if sock is not None:
+            sock.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
         # Toggle DTR to reset Arduino
         try:
             self.serial.setDTR(0)
