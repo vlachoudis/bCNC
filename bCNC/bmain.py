@@ -526,6 +526,7 @@ class Application(Tk, Sender):
         self._insertCount = (0)
         self._selectI = 0
         self.lastProcessedPath = 0
+        self._monitorTime = time.time()  # of the last monitorSerial()
         self.monitorSerial()
         self.canvasFrame.toggleDrawFlag()
 
@@ -2462,6 +2463,7 @@ class Application(Tk, Sender):
     def _monitorSerial(self):
         # Check serial output
         t = time.time()
+        last, self._monitorTime = self._monitorTime, t
 
         # dump in the terminal what ever you can in less than 0.1s
         inserted = False
@@ -2608,6 +2610,8 @@ class Application(Tk, Sender):
                 sent = self._gcount
             else:
                 sent = self._runLines - self.queue.qsize()
+            if self._pause:  # the time on hold is not the time of the job
+                self.statusbar.t0 += t - last  # (#1043)
             self.statusbar.setProgress(sent, self._gcount)
             CNC.vars["msg"] = self.statusbar.msg
             self.bufferbar.setProgress(Sender.getBufferFill(self))
