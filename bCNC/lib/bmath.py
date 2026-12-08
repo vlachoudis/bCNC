@@ -718,7 +718,7 @@ class Matrix(list):
             self.rows = rows
             self.cols = cols
             self += [[]] * rows
-            if type == 1:
+            if type_ == 1:
                 self.unary()
             else:
                 self.zero()
