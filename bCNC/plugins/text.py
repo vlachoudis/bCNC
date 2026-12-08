@@ -104,7 +104,7 @@ class Tool(Plugin):
                 paths = ShxPath()
                 shx.render(paths, textToWrite, font_size=fontSize)
                 self.shxtoGcode(paths.path,block,depth,app)
-            except Exception as exc :
+            except Exception:  # as exc: future: include str(exc) in the status message
                 app.setStatus(_("Text abort: That's embarrassing, "+ "I can't read this font file!"))
                 return
         else :
@@ -146,8 +146,8 @@ class Tool(Plugin):
                 arc = Arc(start=(x0, y0), control=(x1, y1), end=(x2, y2))
                 step = 1./10.
                 t = 0
-                for i in range(10):
-                    p1 = arc.point(t)
+                for _ in range(10):
+                    # p1 = arc.point(t)  # future: G2/G3 arc or adaptive chord length
                     p2 = arc.point(t+step)
                     t += step
                     block.append(CNC.gline(p2[0],p2[1]))

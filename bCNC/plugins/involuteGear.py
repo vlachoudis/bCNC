@@ -142,7 +142,7 @@ class PathBuilder(object):
     def line(self, p):
         """Add a segment between self.pos and p"""
         p = rotate(p, self.theta)
-        start = self.pos
+        # start = self.pos  # future: pass explicit A/B to LineSegment like Arc does
         end = p
         self.wire.append(LineSegment(self.pos, end))
         self.pos = end

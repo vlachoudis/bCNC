@@ -38,7 +38,7 @@ class stlImporter():
 		self.scale = scale
 		self.triangles = []
 		f=open(filename,"rb")
-		header = f.read(HEADER_SIZE)
+		header = f.read(HEADER_SIZE)  # noqa: F841  # future: parse STL header/metadata
 		facet_count = unpack("<I",f.read(COUNT_SIZE))[0]
 		print(facet_count)
 		self.parse(f,facet_count)
@@ -255,10 +255,10 @@ class Surfacer():
 	def postClean(self,path):
 		if len(path)<1:
 			return path
-		newpath = Path("PostCleaned")
+		# newpath = Path("PostCleaned")  # future: return cleaned path under this name
 		tmppath = Path("tmpPath")
 		lastpos = path[0].A
-		zlimit = self.zend+self.diameter/2.
+		# zlimit = self.zend+self.diameter/2.  # future: filter segs below z (see condition below)
 		for seg in path:
 			newpos =seg.A
 			if (lastpos-newpos).length()>EPS :#and seg.B[1]>=zlimit and seg.A[1] >= zlimit: #and  :#and lastpos[1]>zlimit :#new A <> last B=>move from last B to A, then new A to B
@@ -268,7 +268,7 @@ class Surfacer():
 				if seg.B[0]> lastpos[0] :
 					tmppath.append(Segment(Segment.LINE,lastpos,seg.B))
 					lastpos = seg.B
-		lastSeg=tmppath[0]
+		# lastSeg=tmppath[0]  # future: validate / post-process from first segment
 		return tmppath
 # 
 
@@ -504,7 +504,7 @@ class Surfacer():
 			else :
 				block.append(CNC.gline(x=currentposdir2,z=self.zend,f=self.finishfeed))
 			blocks.append(block)
-			delta = currentposdir2-dir2end
+			# delta = currentposdir2-dir2end  # future: remaining distance / progress along dir2
 			if abs(currentposdir2 -dir2end)<EPS:
 				break
 			rotatingBufferSlicesPathList = rotatingBufferSlicesPathList[1:] #+ rotatingBufferSlicesPathList[:1]#rotate buffer left
@@ -811,7 +811,7 @@ NB : This plugin does not work for flat surfaces, please use Offset, Profile, Cu
 		if RoughRemovalOperation and stlObj is not None:
 			RoughSurfacer = Surfacer(stlObj,xstart,xend,ystart,yend,
 					toolStep,direction,AdditionalOffsetRadius,diameter,zend,finishfeed)
-			slices = RoughSurfacer.getAllSlicesWithOfssetAlongDir(app)
+			slices = RoughSurfacer.getAllSlicesWithOfssetAlongDir(app)  # noqa: F841  # future: use return; call fills .allSlices
 			z = zstart
 			while z > zend:
 				app.setStatus("step 2/2 : progress %.2f "%(z/zend*100.)+"%",True)

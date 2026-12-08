@@ -441,7 +441,7 @@ Read file LaserCut.py for more documentation.
 		
 		# Get the IDs of the selected blocks from editor.
 		Selected_Blocks = app.editor.getSelectedBlocks()
-		Active_Blocks = app.editor.getActive()
+		# Active_Blocks = app.editor.getActive()  # future: fall back to active block when none selected
 		# Keep the valid blocks.
 		Valid_Block_IDs = []
 		for Block_ID in Selected_Blocks:

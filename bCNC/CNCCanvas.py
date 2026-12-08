@@ -3802,7 +3802,7 @@ class CNCCanvas(GLCanvas):
         probe = self.gcode.probe
         for x in bmath.frange(probe.xmin, probe.xmax + 0.00001, probe.xstep()):
             xyz = [(x, probe.ymin, 0.0), (x, probe.ymax, 0.0)]
-            item = self.create_line(
+            item = self.create_line(  # noqa: F841  # future: selective probe-grid update/hide
                 self.probeDict,
                 xyz,
                 self.rgb8('Yellow'),
@@ -3810,7 +3810,7 @@ class CNCCanvas(GLCanvas):
 
         for y in bmath.frange(probe.ymin, probe.ymax + 0.00001, probe.ystep()):
             xyz = [(probe.xmin, y, 0.0), (probe.xmax, y, 0.0)]
-            item = self.create_line(
+            item = self.create_line(  # noqa: F841  # future: selective probe-grid update/hide
                 self.probeDict,
                 xyz,
                 self.rgb8('Yellow'),
@@ -3833,7 +3833,7 @@ class CNCCanvas(GLCanvas):
         if probe.matrix:
             self.probeText = {}
             for i, location in enumerate(probe.points):
-                item = self.create_text(
+                item = self.create_text(  # noqa: F841  # future: selective probe-text update/hide
                     self.probeText,
                     vec3(location[0], location[1], location[2] * self.probeMapHeightScale),
                     f"{probe.points[i][2]:.{CNC.digits}f}",

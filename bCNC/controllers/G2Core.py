@@ -142,8 +142,8 @@ class Controller(_GenericController):
         self.master._update = True
 
     def processErrorReport(self, er):
-        fb = er["fb"]
-        st = er["st"]
+        # fb = er["fb"]  # future: log file/buffer context with the error
+        # st = er["st"]  # future: map status code to a clearer message
         msg = er["msg"]
         self.master.log.put((self.master.MSG_ERROR, msg))
 
