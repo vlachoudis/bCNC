@@ -30,6 +30,24 @@ class TestGRBL0(unittest.TestCase):
         # Status reports are polled, they must not flood the log (#1250)
         self.assertTrue(self.sender.log.empty())
 
+    def test_status_without_wpos(self):
+        # #1438: $10=1 reports only MPos, the offset is the one of $# and $G
+        saved = {k: CNC.vars.get(k) for k in ("WCS", "G55", "G92", "TLO")}
+        self.addCleanup(CNC.vars.update, saved)
+        CNC.vars.update(WCS="G55", G55=[10.0, 20.0, -30.0],
+                        G92=[1.0, 0.0, 0.0], TLO="0.5")
+        self.sender.sio_wait = True
+        self.controller.parseBracketAngle(
+            "<Idle,MPos:18.275,18.100,-5.000>", [])
+        self.assertEqual(CNC.vars["state"], "Idle")
+        self.assertEqual(CNC.vars["mz"], -5.0)
+        self.assertEqual((CNC.vars["wx"], CNC.vars["wy"], CNC.vars["wz"]),
+                         (7.275, -1.9, 24.5))
+        self.assertFalse(self.sender.sio_wait)  # %wait ends
+        # $10=2: only WPos
+        self.controller.parseBracketAngle("<Idle,WPos:7.275,-1.900,24.500>", [])
+        self.assertEqual((CNC.vars["mx"], CNC.vars["mz"]), (18.275, -5.0))
+
     def test_params_parsing(self):
         params_lines = [
             "[G54:10.000,-7.000,-9.000]",

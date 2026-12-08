@@ -17,15 +17,22 @@ class Controller(_GenericGRBL):
         if pat:
             if not self.master._alarm:
                 CNC.vars["state"] = pat.group(1)
-            CNC.vars["mx"] = float(pat.group(2))
-            CNC.vars["my"] = float(pat.group(3))
-            CNC.vars["mz"] = float(pat.group(4))
-            CNC.vars["wx"] = float(pat.group(5))
-            CNC.vars["wy"] = float(pat.group(6))
-            CNC.vars["wz"] = float(pat.group(7))
-            CNC.vars["wcox"] = CNC.vars["mx"] - CNC.vars["wx"]
-            CNC.vars["wcoy"] = CNC.vars["my"] - CNC.vars["wy"]
-            CNC.vars["wcoz"] = CNC.vars["mz"] - CNC.vars["wz"]
+            m = [float(v) for v in pat.group(2, 3, 4) if v is not None]
+            w = [float(v) for v in pat.group(5, 6, 7) if v is not None]
+            if m and w:
+                wco = [a - b for a, b in zip(m, w)]
+            else:
+                # $10=1 or 2 reports only one: the work offset is the one of
+                # the coordinate system, G92 and TLO (of $# and $G)
+                wco = [a + b for a, b in zip(
+                    CNC.vars.get(CNC.vars["WCS"], (0, 0, 0)),
+                    CNC.vars.get("G92", (0, 0, 0)))]
+                wco[2] += float(CNC.vars.get("TLO") or 0)
+                m = m or [a + b for a, b in zip(w, wco)]
+            for axis, mpos, offset in zip("xyz", m, wco):
+                CNC.vars["m" + axis] = mpos
+                CNC.vars["w" + axis] = round(mpos - offset, CNC.digits)
+                CNC.vars["wco" + axis] = offset
             self.master._posUpdate = True
             if pat.group(1)[:4] != "Hold" and self.master._msg:
                 self.master._msg = None
