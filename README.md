@@ -200,6 +200,8 @@ hold/resume, stop, errors, overrides, check mode, reconnect).
 | 🥈 | Grbl_Esp32 | 1.3a (20211103) | ESP32 | GRBL1 | b161ca2 | Tested with radio off |
 | 🥉 | GRBL | 0.9 | ATmega328P (Arduino Nano) | GRBL0 | todo |  |
 | 🥉 | FluidNC | 4.1.1 | ESP32 | GRBL1 | b161ca2 | Feed override oscillates, WiFi off |
+| 🥉 | RabbitGRBL | ? | ESP32 | GRBL1 | todo |  |
+| 🥉 | µCNC | ? | ESP32 | GRBL1 | todo |  |
 | 🥉 | MKS DLC32 (Grbl_Esp32 fork) | V2.1.0_H24_20220511 | ESP32 | GRBL1 | b161ca2 | Ignores input ~3s after reset |
 | 🥉 | Smoothieware | ? | ? | SMOOTHIE | todo | |
 | 🥉 | G2Core | ? | ? | G2Core | todo | |
