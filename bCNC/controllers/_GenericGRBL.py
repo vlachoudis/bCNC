@@ -1,9 +1,15 @@
 # Generic GRBL motion controller definition
 # All GRBL versions inherit features from this one
 
+import re
 import time
 
 from ._GenericController import _GenericController
+
+# Lines writing the EEPROM: $x=, $Nx=, $I=, $RST=, G10 L2/L20, G28.1, G30.1.
+# The AVR turns off the interrupts writing it, the bytes received meanwhile
+# are lost and the next lines reach GRBL garbled (error:2, 20, 26...)
+EEPROMPAT = re.compile(r"^\$(N?\d+|I|RST)=|G0*(10|28\.1|30\.1)(?![\d.])", re.I)
 
 # From https://github.com/grbl/grbl/wiki/Interfacing-with-Grbl
 # and  https://github.com/terjeio/grblHAL
@@ -250,6 +256,9 @@ class _GenericGRBL(_GenericController):
 
     def grblRestoreAll(self):
         self.master.sendGCode("$RST=#")
+
+    def blocksReceive(self, line):
+        return EEPROMPAT.search(line) is not None
 
     def purgeControllerExtra(self):
         time.sleep(1)

@@ -368,6 +368,21 @@ class EverydaySessionTest(SimulatorTestCase):
             self.machine_position())
         self.assertTrue(any(ln.startswith("$J=G91") for ln in self.s.sent))
 
+    def test_eeprom_write_waits_for_ok(self):
+        # GRBL loses what arrives while it writes the EEPROM: the next
+        # line only after the ok of G10 or $x= (garbled lines otherwise)
+        for i in range(5):
+            self.s.sendGCode("G10 L20 P1 X0 Y0 Z0")
+            self.s.sendGCode("$#")
+            self.s.sendGCode("G10 L2 P1 X0 Y0 Z0")
+            self.s.sendGCode(f"G90 G0 X{i + 1} Y2 Z0")
+            self.s.sendGCode("$120=500")
+            self.s.sendGCode(f"G90 G0 X{i + 2} Y3 Z0")
+        self.assertTrue(self.s.waitFor(
+            lambda: self.machine_position() == (6.0, 3.0, 0.0), 10),
+            self.machine_position())
+        self.assertEqual(self.s.errors, [])
+
     def test_stop_and_run_again(self):
         self.open_program()
         self.s.runProgram()

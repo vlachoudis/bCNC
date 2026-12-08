@@ -59,6 +59,11 @@ class _GenericController:
     def splitLine(self, line):
         return [line]
 
+    # The controller can't receive while it executes the line: nothing
+    # more is sent until its ok (GRBL writing the EEPROM)
+    def blocksReceive(self, line):
+        return False
+
     def initController(self):
         text = Utils.getStr("CNC","init")
         if text:

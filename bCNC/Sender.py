@@ -697,6 +697,14 @@ class Sender:
         split = deque()  # next parts of a line split by the controller
         tr = tg = time.time()  # last time a ? or $G was send to grbl
         tool = ToolChange(self)
+        sync = False  # wait for the ok of the line written last
+
+        def canSend():
+            # Bytes written, not acknowledged yet (tosend is counted)
+            pending = sum(cline) - tool.heldBytes - len(tosend)
+            if sync and pending > 0:
+                return False
+            return pending + len(tosend) < self.mcontrol.rx_buffer_size
 
         while self.thread:
             t = time.time()
@@ -834,9 +842,7 @@ class Sender:
                 # Anything to receive? Also wait for it (the timeout of the
                 # port) with the buffer of the controller full, not to loop
                 # at 100% CPU until an ok comes
-                full = (tosend is not None
-                        and sum(cline) - tool.heldBytes
-                        >= self.mcontrol.rx_buffer_size)
+                full = tosend is not None and not canSend()
                 if self.serial.inWaiting() or tosend is None or full:
                     line = str(self.serial.readline().decode("ascii", "ignore")).strip()
 
@@ -866,12 +872,11 @@ class Sender:
                         # more to execute, so the main loop ends it (#642)
                         self._runLines = 0
 
-                if (tosend is not None
-                        and sum(cline) - tool.heldBytes
-                        < self.mcontrol.rx_buffer_size):
+                if tosend is not None and canSend():
                     self._sumcline = sum(cline)
                     # A line of the plugin is sent as it is
                     internal = isinstance(tosend, InternalLine)
+                    sync = self.mcontrol.blocksReceive(tosend)
                     if self.mcontrol.gcode_case > 0 and not internal:
                         tosend = tosend.upper()
                     if self.mcontrol.gcode_case < 0 and not internal:

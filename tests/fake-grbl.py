@@ -21,6 +21,8 @@ state. Not a real simulator (see GRBL_SIM in the tests for that):
   acknowledges it: the received lines are put aside and new ones are
   accepted (motion, except jogging, answers error:40); ~ restores the
   lines put aside and continues
+- EEPROM writes ($x=, G10) take EEPROM_WRITE seconds, then ok. Like GRBL
+  on AVR with the interrupts off, what arrives meanwhile is lost
 """
 import math
 import os
@@ -34,8 +36,10 @@ SPEEDUP = 10.0  # moves are this many times faster than the feed says
 RAPID = 3000.0  # mm/min of G0 and G53 moves
 PLANNER = 15  # planner blocks, including the one executing
 TRAVEL = 1000.0  # mm, soft limits of every axis in machine coordinates
+EEPROM_WRITE = 0.05  # s
 WORDPAT = re.compile(r"([A-Z])([-+]?[\d.]+)")
 M6PAT = re.compile(r"M0*6(?![\d.])")
+EEPROMPAT = re.compile(r"^\$N?\d+=|G0*10(?![\d.])")
 
 pos = [0.0, 0.0, 0.0]  # machine position
 offsets = {p: [0.0, 0.0, 0.0] for p in range(54, 60)}
@@ -359,7 +363,14 @@ def main():
             if (tool_change_mode and M6PAT.search(rx[0])
                     and (planner or current)):
                 break  # M6 waits for the moves to finish
-            response = execute_line(rx.popleft())
+            received = rx.popleft()
+            response = execute_line(received)
+            if EEPROMPAT.search(received):
+                time.sleep(EEPROM_WRITE)
+                while select.select([0], [], [], 0)[0] and os.read(0, 256):
+                    pass  # what arrived meanwhile is lost
+                rx.clear()
+                line = b""
             if response is not None:
                 say(response)
         now = time.monotonic()

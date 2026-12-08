@@ -136,6 +136,19 @@ class TestGRBL1(unittest.TestCase):
 
         self.assertEqual(self.sender.written, [GRBL1.OV_FEED_100])
 
+    def test_blocks_receive_eeprom_writes(self):
+        # GRBL can't receive while it writes the EEPROM
+        for line in ("G10 L2 P1 X0\n", "g10l20p1z0\n", "G90 G10 L20 P2 X1\n",
+                     "G28.1\n", "G30.1\n", "$120=500\n", "$N0=G21\n",
+                     "$I=my machine\n", "$RST=#\n"):
+            with self.subTest(line=line):
+                self.assertTrue(self.controller.blocksReceive(line))
+        for line in ("G1 X10\n", "G28\n", "G30\n", "G100\n", "G10.1\n",
+                     "$G\n", "$#\n", "$$\n", "$X\n", "$I\n",
+                     "$J=G91 X1 F100\n", "G1 X1 F10\n"):
+            with self.subTest(line=line):
+                self.assertFalse(self.controller.blocksReceive(line))
+
     def test_jog(self):
         self.controller.jog("X10")
         self.assertEqual(self.sender.written, ["$J=G91 X10 F100000"])
