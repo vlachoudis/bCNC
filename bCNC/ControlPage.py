@@ -2249,6 +2249,7 @@ class StateFrame(CNCRibbon.PageExLabelFrame):
             to_=200,
             resolution=1,
         )
+        self._trough = self.overrideScale.cget("troughcolor")
         self.overrideScale.bind("<Double-1>", self.resetOverride)
         self.overrideScale.bind("<Button-3>", self.resetOverride)
         self.overrideScale.grid(
@@ -2354,6 +2355,9 @@ class StateFrame(CNCRibbon.PageExLabelFrame):
         c = self.override.get()
         CNC.vars["_Ov" + n] = c
         CNC.vars["_OvChanged"] = True
+        # An override in force, maybe not the one shown (#1599)
+        self.overrideScale.config(troughcolor="OrangeRed" if any(
+            CNC.vars["_Ov" + o] != 100 for o in OVERRIDES) else self._trough)
 
     # ----------------------------------------------------------------------
     def resetOverride(self, event=None):
