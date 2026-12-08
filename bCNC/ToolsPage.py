@@ -1020,18 +1020,22 @@ class Controller(_Base):
         self.buttons.append("exe")
 
     # ----------------------------------------------------------------------
+    @staticmethod
+    def _grblValue(t, value):
+        """Convert a $$ setting value to the tool's type. Some firmwares
+        report integer settings with decimals, e.g. $26=250.000"""
+        value = float(value)
+        return value if t == "float" else int(value)
+
+    # ----------------------------------------------------------------------
     def execute(self, app):
         lines = []
         for n, t, d, _c in self.variables:
             v = self[n]
             try:
-                if t == "float":
-                    if v == float(CNC.vars[n]):
-                        continue
-                else:
-                    if v == int(CNC.vars[n]):
-                        continue
-            except Exception:
+                if v == self._grblValue(t, CNC.vars[n]):
+                    continue
+            except (KeyError, ValueError):
                 continue
             lines.append(f"${n[5:]}={str(v)}")
             lines.append("%wait")
@@ -1048,11 +1052,8 @@ class Controller(_Base):
         for var in self.variables:
             n, t, d, lp = var[:4]
             try:
-                if t == "float":
-                    self.values[n] = float(CNC.vars[n])
-                else:
-                    self.values[n] = int(CNC.vars[n])
-            except KeyError:
+                self.values[n] = self._grblValue(t, CNC.vars[n])
+            except (KeyError, ValueError):
                 pass
         _Base.populate(self)
 
