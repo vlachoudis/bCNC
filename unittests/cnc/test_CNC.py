@@ -54,6 +54,21 @@ class TestCNCCompileLine(unittest.TestCase):
         exec(code, {}, namespace)
         self.assertEqual(namespace["_100"], 3)
 
+    def test_assignment_with_comment(self):
+        namespace = {}
+        exec(CNC.compileLine("#103=300.0 (feed)"), {}, namespace)
+        exec(CNC.compileLine("#104=5 ; depth"), {}, namespace)
+        self.assertEqual(namespace, {"_103": 300.0, "_104": 5})
+
+    def test_parameter_word_value(self):
+        # G1 X#104 F#103 is equivalent to G1 X[#104] F[#103]
+        result = CNC.compileLine("G1 X#104 F #103")
+        namespace = {"_103": 300.0, "_104": 5}
+        self.assertEqual(
+            [r if isinstance(r, str) else eval(r, {}, namespace)
+             for r in result],
+            ["G1X", 5, "F", 300.0])
+
 
 class TestCNCFmt(unittest.TestCase):
     def test_fmt_trims_zeros(self):
