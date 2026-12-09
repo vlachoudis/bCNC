@@ -548,8 +548,6 @@ class CNCCanvas(GLCanvas):
         if self._gl_initialized_cnc == True:
             return
         
-        self._gl_initialized_cnc = True
-
         # Create all the OpenGL shader programs
 
         # ----- BACKGROUND PROGRAM ------
@@ -796,7 +794,11 @@ class CNCCanvas(GLCanvas):
         glBindBuffer(GL_ARRAY_BUFFER, 0)
 
         glClearColor(0., 0., 0., 1.0)
-    
+
+        # Only now: a shader that failed above lets the caller retry with
+        # another GLSL version
+        self._gl_initialized_cnc = True
+
     def initGL_sim(self):
         if self._gl_initialized_sim == True:
             return
