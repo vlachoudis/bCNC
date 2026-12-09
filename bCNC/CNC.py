@@ -1183,6 +1183,34 @@ class CNC:
         return lines
 
     # ----------------------------------------------------------------------
+    # code to probe the tool on the tool setter, from the tool change height
+    # ----------------------------------------------------------------------
+    @staticmethod
+    def toolProbe():
+        lines = [
+            "g53 g0 x[toolprobex] y[toolprobey]",
+            "g53 g0 z[toolprobez]",
+        ]
+        feed = CNC.vars["fastprbfeed"]
+        if feed:
+            # G38.2/3 <-> G38.4/5 backs off until the probe opens
+            cmd = CNC.vars["prbcmd"]
+            reverse = cmd[:-1] + {"2": "4", "3": "5",
+                                  "4": "2", "5": "3"}[cmd[-1]]
+            while feed > CNC.vars["prbfeed"]:
+                lines.append("%wait")
+                lines.append(
+                    f"g91 [prbcmd] {CNC.fmt('f', feed)} "
+                    "z[toolprobez-mz-tooldistance]")
+                lines.append("%wait")
+                lines.append(
+                    f"{reverse} {CNC.fmt('f', feed)} z[toolprobez-mz]")
+                feed /= 10
+        lines.append("%wait")
+        lines.append("g91 [prbcmd] f[prbfeed] z[toolprobez-mz-tooldistance]")
+        return lines
+
+    # ----------------------------------------------------------------------
     # code to change manually tool
     # ----------------------------------------------------------------------
     def toolChange(self, tool=None):
@@ -1217,32 +1245,7 @@ class CNC:
         lines.append("m0")  # feed hold
 
         if CNC.toolPolicy < 4:
-            lines.append("g53 g0 x[toolprobex] y[toolprobey]")
-            lines.append("g53 g0 z[toolprobez]")
-
-            # fixed WCS
-            if CNC.vars["fastprbfeed"]:
-                prb_reverse = {"2": "4", "3": "5", "4": "2", "5": "3"}
-                CNC.vars["prbcmdreverse"] = (
-                    CNC.vars["prbcmd"][:-1]
-                    + prb_reverse[CNC.vars["prbcmd"][-1]]
-                )
-                currentFeedrate = CNC.vars["fastprbfeed"]
-                while currentFeedrate > CNC.vars["prbfeed"]:
-                    lines.append("%wait")
-                    lines.append(
-                        f"g91 [prbcmd] {CNC.fmt('f', currentFeedrate)} "
-                        f"z[toolprobez-mz-tooldistance]"
-                    )
-                    lines.append("%wait")
-                    lines.append(
-                        f"[prbcmdreverse] {CNC.fmt('f', currentFeedrate)} "
-                        f"z[toolprobez-mz]"
-                    )
-                    currentFeedrate /= 10
-            lines.append("%wait")
-            lines.append(
-                "g91 [prbcmd] f[prbfeed] z[toolprobez-mz-tooldistance]")
+            lines.extend(CNC.toolProbe())
 
             if CNC.toolPolicy == 2:
                 # Adjust the current WCS to fit to the tool

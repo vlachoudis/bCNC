@@ -1990,109 +1990,49 @@ class ToolFrame(CNCRibbon.PageFrame):
         col = 0
         Label(lframe, text=_("Change:")).grid(row=row, column=col, sticky=E)
         col += 1
-        self.changeX = tkExtra.FloatEntry(
-            lframe, background=tkExtra.GLOBAL_CONTROL_BACKGROUND, width=5
-        )
-        self.changeX.grid(row=row, column=col, sticky=EW)
-        tkExtra.Balloon.set(
-            self.changeX, _("Manual tool change Machine X location"))
-        self.addWidget(self.changeX)
-        self.changeX.bind("<KeyRelease>", self.setProbeParams)
-        self.changeX.bind("<FocusOut>", self.setProbeParams)
-
+        self.changeX = self._entry(
+            lframe, row, col, _("Manual tool change Machine X location"))
         col += 1
-        self.changeY = tkExtra.FloatEntry(
-            lframe, background=tkExtra.GLOBAL_CONTROL_BACKGROUND, width=5
-        )
-        self.changeY.grid(row=row, column=col, sticky=EW)
-        tkExtra.Balloon.set(
-            self.changeY, _("Manual tool change Machine Y location"))
-        self.addWidget(self.changeY)
-        self.changeY.bind("<KeyRelease>", self.setProbeParams)
-        self.changeY.bind("<FocusOut>", self.setProbeParams)
-
+        self.changeY = self._entry(
+            lframe, row, col, _("Manual tool change Machine Y location"))
         col += 1
-        self.changeZ = tkExtra.FloatEntry(
-            lframe, background=tkExtra.GLOBAL_CONTROL_BACKGROUND, width=5
-        )
-        self.changeZ.grid(row=row, column=col, sticky=EW)
-        tkExtra.Balloon.set(
-            self.changeZ, _("Manual tool change Machine Z location"))
-        self.addWidget(self.changeZ)
-        self.changeZ.bind("<KeyRelease>", self.setProbeParams)
-        self.changeZ.bind("<FocusOut>", self.setProbeParams)
-
+        self.changeZ = self._entry(
+            lframe, row, col, _("Manual tool change Machine Z location"))
         col += 1
-        b = Button(
-            lframe, text=_("get"), command=self.getChange, padx=2, pady=1)
-        b.grid(row=row, column=col, sticky=EW)
-        tkExtra.Balloon.set(
-            b, _("Get current gantry position as machine tool change location")
-        )
-        self.addWidget(b)
+        self._button(
+            lframe, row, col, _("get"),
+            lambda: self._getPosition(self.changeX, self.changeY,
+                                      self.changeZ),
+            _("Get current gantry position as machine tool change location"))
 
         # --- Tool Probe position ---
         row += 1
         col = 0
         Label(lframe, text=_("Probe:")).grid(row=row, column=col, sticky=E)
         col += 1
-        self.probeX = tkExtra.FloatEntry(
-            lframe, background=tkExtra.GLOBAL_CONTROL_BACKGROUND, width=5
-        )
-        self.probeX.grid(row=row, column=col, sticky=EW)
-        tkExtra.Balloon.set(
-            self.probeX, _("Manual tool change Probing MX location"))
-        self.addWidget(self.probeX)
-        self.probeX.bind("<KeyRelease>", self.setProbeParams)
-        self.probeX.bind("<FocusOut>", self.setProbeParams)
-
+        self.probeX = self._entry(
+            lframe, row, col, _("Manual tool change Probing MX location"))
         col += 1
-        self.probeY = tkExtra.FloatEntry(
-            lframe, background=tkExtra.GLOBAL_CONTROL_BACKGROUND, width=5
-        )
-        self.probeY.grid(row=row, column=col, sticky=EW)
-        tkExtra.Balloon.set(
-            self.probeY, _("Manual tool change Probing MY location"))
-        self.addWidget(self.probeY)
-        self.probeY.bind("<KeyRelease>", self.setProbeParams)
-        self.probeY.bind("<FocusOut>", self.setProbeParams)
-
+        self.probeY = self._entry(
+            lframe, row, col, _("Manual tool change Probing MY location"))
         col += 1
-        self.probeZ = tkExtra.FloatEntry(
-            lframe, background=tkExtra.GLOBAL_CONTROL_BACKGROUND, width=5
-        )
-        self.probeZ.grid(row=row, column=col, sticky=EW)
-        tkExtra.Balloon.set(
-            self.probeZ, _("Manual tool change Probing MZ location"))
-        self.addWidget(self.probeZ)
-        self.probeZ.bind("<KeyRelease>", self.setProbeParams)
-        self.probeZ.bind("<FocusOut>", self.setProbeParams)
-
+        self.probeZ = self._entry(
+            lframe, row, col, _("Manual tool change Probing MZ location"))
         col += 1
-        b = Button(lframe, text=_("get"),
-                   command=self.getProbe, padx=2, pady=1)
-        b.grid(row=row, column=col, sticky=EW)
-        tkExtra.Balloon.set(
-            b, _("Get current gantry position as machine tool probe location")
-        )
-        self.addWidget(b)
+        self._button(
+            lframe, row, col, _("get"),
+            lambda: self._getPosition(self.probeX, self.probeY,
+                                      self.probeZ),
+            _("Get current gantry position as machine tool probe location"))
 
         # --- Probe Distance ---
         row += 1
         col = 0
         Label(lframe, text=_("Distance:")).grid(row=row, column=col, sticky=E)
         col += 1
-        self.probeDistance = tkExtra.FloatEntry(
-            lframe, background=tkExtra.GLOBAL_CONTROL_BACKGROUND, width=5
-        )
-        self.probeDistance.grid(row=row, column=col, sticky=EW)
-        tkExtra.Balloon.set(
-            self.probeDistance,
-            _("After a tool change distance to scan starting from ProbeZ"),
-        )
-        self.addWidget(self.probeDistance)
-        self.probeDistance.bind("<KeyRelease>", self.setProbeParams)
-        self.probeDistance.bind("<FocusOut>", self.setProbeParams)
+        self.probeDistance = self._entry(
+            lframe, row, col,
+            _("After a tool change distance to scan starting from ProbeZ"))
 
         # --- Calibration ---
         row += 1
@@ -2100,21 +2040,22 @@ class ToolFrame(CNCRibbon.PageFrame):
         Label(lframe,
               text=_("Calibration:")).grid(row=row, column=col, sticky=E)
         col += 1
-        self.toolHeight = tkExtra.FloatEntry(
-            lframe, background=tkExtra.GLOBAL_CONTROL_BACKGROUND, width=5
-        )
-        self.toolHeight.grid(row=row, column=col, sticky=EW)
-        tkExtra.Balloon.set(self.toolHeight, _("Tool probe height"))
-        self.addWidget(self.toolHeight)
-
+        self.toolHeight = self._entry(
+            lframe, row, col,
+            _("Tool probe height in work coordinates (used by WCS policy)"))
         col += 1
-        b = Button(lframe,
-                   text=_("Calibrate"), command=self.calibrate, padx=2, pady=1)
-        b.grid(row=row, column=col, sticky=EW)
-        tkExtra.Balloon.set(
-            b, _("Perform a calibration probing to determine the height")
-        )
-        self.addWidget(b)
+        self._button(
+            lframe, row, col, _("Calibrate"), self.calibrate,
+            _("Perform a calibration probing to determine the height"))
+
+        row += 1
+        col = 0
+        Label(lframe,
+              text=_("Calibration MZ:")).grid(row=row, column=col, sticky=E)
+        col += 1
+        self.toolMZ = self._entry(
+            lframe, row, col,
+            _("Tool probe height in machine coordinates (used by TLO policy)"))
 
         lframe.grid_columnconfigure(1, weight=1)
         lframe.grid_columnconfigure(2, weight=1)
@@ -2123,199 +2064,133 @@ class ToolFrame(CNCRibbon.PageFrame):
         self.loadConfig()
 
     # -----------------------------------------------------------------------
+    def _entry(self, lframe, row, col, tooltip):
+        """Number field, copied to CNC.vars as it is typed"""
+        entry = tkExtra.FloatEntry(
+            lframe, background=tkExtra.GLOBAL_CONTROL_BACKGROUND, width=5
+        )
+        entry.grid(row=row, column=col, sticky=EW)
+        tkExtra.Balloon.set(entry, tooltip)
+        self.addWidget(entry)
+        entry.bind("<KeyRelease>", self.readFields)
+        entry.bind("<FocusOut>", self.readFields)
+        return entry
+
+    # -----------------------------------------------------------------------
+    def _button(self, lframe, row, col, text, command, tooltip):
+        b = Button(lframe, text=text, command=command, padx=2, pady=1)
+        b.grid(row=row, column=col, sticky=EW)
+        tkExtra.Balloon.set(b, tooltip)
+        self.addWidget(b)
+
+    # -----------------------------------------------------------------------
+    def _fields(self):
+        """(CNC.vars and [Probe] config name, entry, error) of each field"""
+        return (
+            ("toolchangex", self.changeX, _("Invalid tool change position")),
+            ("toolchangey", self.changeY, _("Invalid tool change position")),
+            ("toolchangez", self.changeZ, _("Invalid tool change position")),
+            ("toolprobex", self.probeX, _("Invalid tool probe location")),
+            ("toolprobey", self.probeY, _("Invalid tool probe location")),
+            ("toolprobez", self.probeZ, _("Invalid tool probe location")),
+            ("tooldistance", self.probeDistance,
+             _("Invalid tool scanning distance entered")),
+            ("toolheight", self.toolHeight,
+             _("Invalid tool height or not calibrated")),
+            ("toolmz", self.toolMZ,
+             _("Invalid tool height or not calibrated")),
+        )
+
+    # -----------------------------------------------------------------------
+    def readFields(self, event=None, silent=True):
+        """Copy the fields to CNC.vars, so that M6 in a running program
+        uses them. Silent mode skips fields which do not parse (yet),
+        e.g. a "-" while typing; otherwise report the first one and
+        return False."""
+        for var, entry, error in self._fields():
+            try:
+                value = float(entry.get())
+                if var == "tooldistance":
+                    value = abs(value)
+                    if value == 0.0:
+                        raise ValueError
+            except ValueError:
+                if silent:
+                    continue
+                messagebox.showerror(
+                    _("Probe Tool Change Error"), error,
+                    parent=self.winfo_toplevel(),
+                )
+                return False
+            CNC.vars[var] = value
+        return True
+
+    # -----------------------------------------------------------------------
     def saveConfig(self):
-        Utils.setInt(
-            "Probe", "toolpolicy",
-            TOOL_POLICY.index(self.toolPolicy.get())
-        )
-        Utils.setInt(
-            "Probe", "toolwait",
-            TOOL_WAIT.index(self.toolWait.get())
-        )
-
-        Utils.setFloat("Probe", "toolchangex", self.changeX.get())
-        Utils.setFloat("Probe", "toolchangey", self.changeY.get())
-        Utils.setFloat("Probe", "toolchangez", self.changeZ.get())
-
-        Utils.setFloat("Probe", "toolprobex", self.probeX.get())
-        Utils.setFloat("Probe", "toolprobey", self.probeY.get())
-        Utils.setFloat("Probe", "toolprobez", self.probeZ.get())
-
-        Utils.setFloat("Probe", "tooldistance", self.probeDistance.get())
-        Utils.setFloat("Probe", "toolheight", self.toolHeight.get())
-        Utils.setFloat("Probe", "toolmz", CNC.vars.get("toolmz", 0.0))
+        Utils.setInt("Probe", "toolpolicy", CNC.toolPolicy)
+        Utils.setInt("Probe", "toolwait", CNC.toolWaitAfterProbe)
+        for var, entry, _error in self._fields():
+            Utils.setFloat("Probe", var, entry.get())
 
     # -----------------------------------------------------------------------
     def loadConfig(self):
-        self.changeX.set(Utils.getFloat("Probe", "toolchangex"))
-        self.changeY.set(Utils.getFloat("Probe", "toolchangey"))
-        self.changeZ.set(Utils.getFloat("Probe", "toolchangez"))
-
-        self.probeX.set(Utils.getFloat("Probe", "toolprobex"))
-        self.probeY.set(Utils.getFloat("Probe", "toolprobey"))
-        self.probeZ.set(Utils.getFloat("Probe", "toolprobez"))
-
-        self.probeDistance.set(Utils.getFloat("Probe", "tooldistance"))
-        self.toolHeight.set(Utils.getFloat("Probe", "toolheight"))
+        for var, entry, _error in self._fields():
+            entry.set(Utils.getFloat("Probe", var))
         self.toolPolicy.set(
             TOOL_POLICY[Utils.getInt("Probe", "toolpolicy", 0)])
         self.toolWait.set(TOOL_WAIT[Utils.getInt("Probe", "toolwait", 1)])
-        CNC.vars["toolmz"] = Utils.getFloat("Probe", "toolmz")
-        self.set()
-
-    # -----------------------------------------------------------------------
-    def set(self):
-        self.policyChange()
-        self.waitChange()
-        try:
-            CNC.vars["toolchangex"] = float(self.changeX.get())
-            CNC.vars["toolchangey"] = float(self.changeY.get())
-            CNC.vars["toolchangez"] = float(self.changeZ.get())
-        except Exception:
-            messagebox.showerror(
-                _("Probe Tool Change Error"),
-                _("Invalid tool change position"),
-                parent=self.winfo_toplevel(),
-            )
-            return
-
-        try:
-            CNC.vars["toolprobex"] = float(self.probeX.get())
-            CNC.vars["toolprobey"] = float(self.probeY.get())
-            CNC.vars["toolprobez"] = float(self.probeZ.get())
-        except Exception:
-            messagebox.showerror(
-                _("Probe Tool Change Error"),
-                _("Invalid tool probe location"),
-                parent=self.winfo_toplevel(),
-            )
-            return
-
-        try:
-            CNC.vars["tooldistance"] = abs(float(self.probeDistance.get()))
-        except Exception:
-            messagebox.showerror(
-                _("Probe Tool Change Error"),
-                _("Invalid tool scanning distance entered"),
-                parent=self.winfo_toplevel(),
-            )
-            return
-
-        try:
-            CNC.vars["toolheight"] = float(self.toolHeight.get())
-        except Exception:
-            messagebox.showerror(
-                _("Probe Tool Change Error"),
-                _("Invalid tool height or not calibrated"),
-                parent=self.winfo_toplevel(),
-            )
-            return
-
-    # -----------------------------------------------------------------------
-    def check4Errors(self):
-        if CNC.vars["tooldistance"] <= 0.0:
-            messagebox.showerror(
-                _("Probe Tool Change Error"),
-                _("Invalid tool scanning distance entered"),
-                parent=self.winfo_toplevel(),
-            )
-            return True
-        return False
+        self.readFields()
 
     # -----------------------------------------------------------------------
     def policyChange(self):
-        b = self.toolPolicy.get()
-        CNC.toolPolicy = int(TOOL_POLICY.index(b))
+        CNC.toolPolicy = TOOL_POLICY.index(self.toolPolicy.get())
 
     # -----------------------------------------------------------------------
     def waitChange(self):
-        b = self.toolWait.get()
-        CNC.toolWaitAfterProbe = int(TOOL_WAIT.index(b))
+        CNC.toolWaitAfterProbe = TOOL_WAIT.index(self.toolWait.get())
 
     # -----------------------------------------------------------------------
-    def setProbeParams(self, dummy=None):
-        try:
-            CNC.vars["toolchangex"] = float(self.changeX.get())
-            CNC.vars["toolchangey"] = float(self.changeY.get())
-            CNC.vars["toolchangez"] = float(self.changeZ.get())
-            CNC.vars["toolprobex"] = float(self.probeX.get())
-            CNC.vars["toolprobey"] = float(self.probeY.get())
-            CNC.vars["toolprobez"] = float(self.probeZ.get())
-            CNC.vars["tooldistance"] = float(self.probeDistance.get())
-        except ValueError:
-            # Incomplete number while typing (e.g. "-" or "")
-            return
+    def _getPosition(self, x, y, z):
+        """Set the x, y, z fields to the current machine position"""
+        x.set(CNC.vars["mx"])
+        y.set(CNC.vars["my"])
+        z.set(CNC.vars["mz"])
+        self.readFields()
 
     # -----------------------------------------------------------------------
-    def getChange(self):
-        self.changeX.set(CNC.vars["mx"])
-        self.changeY.set(CNC.vars["my"])
-        self.changeZ.set(CNC.vars["mz"])
-        self.setProbeParams()
-
-    # -----------------------------------------------------------------------
-    def getProbe(self):
-        self.probeX.set(CNC.vars["mx"])
-        self.probeY.set(CNC.vars["my"])
-        self.probeZ.set(CNC.vars["mz"])
-        self.setProbeParams()
-
+    # Show the result of calibrate()
     # -----------------------------------------------------------------------
     def updateTool(self):
-        state = self.toolHeight.cget("state")
-        self.toolHeight.config(state=NORMAL)
-        self.toolHeight.set(CNC.vars["toolheight"])
-        self.toolHeight.config(state=state)
+        for entry, var in ((self.toolHeight, "toolheight"),
+                           (self.toolMZ, "toolmz")):
+            state = entry.cget("state")
+            entry.config(state=NORMAL)
+            entry.set(CNC.vars[var])
+            entry.config(state=state)
 
     # -----------------------------------------------------------------------
     def calibrate(self, event=None):
-        self.set()
-        if self.check4Errors():
+        if not self.readFields(silent=False):
             return
-        lines = []
-        lines.append("g53 g0 z[toolchangez]")
-        lines.append("g53 g0 x[toolchangex] y[toolchangey]")
-        lines.append("g53 g0 x[toolprobex] y[toolprobey]")
-        lines.append("g53 g0 z[toolprobez]")
-        if CNC.vars["fastprbfeed"]:
-            prb_reverse = {"2": "4", "3": "5", "4": "2", "5": "3"}
-            CNC.vars["prbcmdreverse"] = (
-                CNC.vars["prbcmd"][:-1] + prb_reverse[CNC.vars["prbcmd"][-1]]
-            )
-            currentFeedrate = CNC.vars["fastprbfeed"]
-            while currentFeedrate > CNC.vars["prbfeed"]:
-                lines.append("%wait")
-                lines.append(
-                    f"g91 [prbcmd] {CNC.fmt('f', currentFeedrate)} "
-                    + "z[toolprobez-mz-tooldistance]"
-                )
-                lines.append("%wait")
-                lines.append(
-                    f"[prbcmdreverse] {CNC.fmt('f', currentFeedrate)} "
-                    + "z[toolprobez-mz]"
-                )
-                currentFeedrate /= 10
-        lines.append("%wait")
-        lines.append("g91 [prbcmd] f[prbfeed] z[toolprobez-mz-tooldistance]")
-        lines.append("g4 p1")  # wait a sec
-        lines.append("%wait")
-        lines.append("%global toolheight; toolheight=wz")
-        lines.append("%global toolmz; toolmz=prbz")
-        lines.append("%update toolheight")
-        lines.append("g53 g0 z[toolchangez]")
-        lines.append("g53 g0 x[toolchangex] y[toolchangey]")
-        lines.append("g90")
-        self.app.run(lines=lines)
+        self.app.run(lines=[
+            "g53 g0 z[toolchangez]",
+            "g53 g0 x[toolchangex] y[toolchangey]",
+            *CNC.toolProbe(),
+            "g4 p1",  # wait a sec
+            "%wait",
+            "%global toolheight; toolheight=wz",
+            "%global toolmz; toolmz=prbz",
+            "%update toolheight",
+            "g53 g0 z[toolchangez]",
+            "g53 g0 x[toolchangex] y[toolchangey]",
+            "g90",
+        ])
 
     # -----------------------------------------------------------------------
-    # FIXME: Should be replaced with CNC.toolChange()
-    # -----------------------------------------------------------------------
     def change(self, event=None):
-        self.set()
-        if self.check4Errors():
+        if not self.readFields(silent=False):
             return
-        lines = self.app.cnc.toolChange(0)
-        self.app.run(lines=lines)
+        self.app.run(lines=self.app.cnc.toolChange(0))
 
 
 # =============================================================================
