@@ -603,10 +603,10 @@ class Application(Tk, Sender):
             if self._jogRelease is not None:  # X11 repeats key up and down
                 self.after_cancel(self._jogRelease)
                 self._jogRelease = None
-            self._jogRepeat = True
             if (self.sline or self.queue.qsize()
                     or self.mcontrol.jogStop is None):
                 return "break"
+            self._jogRepeat = True
         else:
             self._jogKey, self._jogRepeat = event.keysym, False
         return move(event)
@@ -617,17 +617,15 @@ class Application(Tk, Sender):
 
     def jogKeyUp(self):
         self._jogRelease = None
-        if self._jogRepeat and self.mcontrol.jogStop and self.acceptKey():
-            self.emptyQueue()  # the jogs not sent yet
+        if self._jogRepeat and self.acceptKey():
             self.mcontrol.jogStop()
             # GRBL 1.1 ignores the cancel while a jog waits for room in its
-            # planner: cancel again once all the jogs sent are planned
-            if self.sline:
-                self.after(50, self.jogStopAgain)
+            # planner: cancel again once the jogs queued and sent are planned
+            self.jogStopAgain()
         self._jogKey = None
 
     def jogStopAgain(self):
-        if self.sline:
+        if self.sline or self.queue.qsize():
             self.after(50, self.jogStopAgain)
         else:
             self.mcontrol.jogStop()
