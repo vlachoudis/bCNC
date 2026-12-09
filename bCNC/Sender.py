@@ -708,10 +708,11 @@ class Sender:
         if pat:
             self._lastFeed = float(pat.group(1))
         if "G38" in line.upper():
-            if ov != 1.0:
-                if not pat and self._lastFeed:
-                    line = f"F{self._lastFeed:g}{line}"
-                CNC.vars["_OvChanged"] = True  # scale the next moves again
+            # the modal F may be a scaled one
+            if (not pat and self._lastFeed
+                    and (ov != 1.0 or CNC.vars["_OvChanged"])):
+                line = f"F{self._lastFeed:g}{line}"
+            CNC.vars["_OvChanged"] = ov != 1.0  # scale the next moves again
             return line
         if pat and ov != 1.0:
             line = f"{line[:pat.start(1)]}{self._lastFeed * ov:g}" \

@@ -163,3 +163,7 @@ class TestSenderOverrideFeed(unittest.TestCase):
                       "G1X2"),
             ["G1X1F2000", "G38.2Z-10F50", "F100G0Z5", "F50G38.2Z-10",
              "F100G1X2"])
+        # back to 100%: the modal F was the scaled one
+        CNC.vars["_OvFeed"], CNC.vars["_OvChanged"] = 100, True
+        self.assertEqual(self.send("G38.2Z-10", "G1X3"),
+                         ["F50G38.2Z-10", "G1X3"])
