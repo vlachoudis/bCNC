@@ -2364,6 +2364,26 @@ class StateFrame(CNCRibbon.PageExLabelFrame):
         self.overrideChange()
 
     # ----------------------------------------------------------------------
+    # OVERRIDE command: name Feed/Rapid/Spindle, value "+10", "-10" or "120"
+    # ----------------------------------------------------------------------
+    def overrideCommand(self, name, value="100"):
+        name = name.title()
+        if name not in OVERRIDES:
+            return False
+        try:
+            v = int(value)
+        except ValueError:
+            return False
+        self.overrideCombo.set(name)
+        self.overrideComboChange()  # slider limits and current value
+        if value[0] in "+-":
+            v += self.override.get()
+        self.override.set(v)  # the slider clamps it to its range
+        self.override.set(self.overrideScale.get())  # and its resolution
+        self.overrideChange()
+        return True
+
+    # ----------------------------------------------------------------------
     def overrideComboChange(self):
         n = self.overrideCombo.get()
         if n == "Rapid":

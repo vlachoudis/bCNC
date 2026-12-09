@@ -1564,6 +1564,7 @@ class Application(Tk, Sender):
         R("ORDER", A.cmdOrder, 2)
         R("MOVE", A.cmdMove, 2)
         R("OPTIMIZE", A.cmdOptimize, 3)
+        R("OVERRIDE", A.cmdOverride, 2)
         R("ORIENT", A.cmdOrient, 4)
         R("ORIGIN", A.cmdOrigin, 3)
         R("ROTATE", A.cmdRotate, 3)
@@ -1834,6 +1835,11 @@ class Application(Tk, Sender):
     def cmdStep(self, args, oline=None):
         with contextlib.suppress(Exception):
             self.control.setStep(float(args[1]))
+
+    def cmdOverride(self, args, oline=None):
+        # OVERRIDE [FEED|RAPID|SPINDLE] [+n|-n|n], alone resets feed to 100
+        if not self.gstate.overrideCommand(*args[1:3] or ["Feed"]):
+            self.setStatus(_("OVERRIDE [FEED|RAPID|SPINDLE] [+n|-n|n]"))
 
     def cmdSpindle(self, args, oline=None):
         if len(args) > 1:
