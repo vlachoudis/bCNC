@@ -391,8 +391,7 @@ class ProbeCommonFrame(CNCRibbon.PageFrame):
     def tloSet(self, event=None):
         try:
             CNC.vars["TLO"] = float(ProbeCommonFrame.tlo.get())
-            cmd = f"{self.app.mcontrol.units()}G43.1Z{ProbeCommonFrame.tlo.get()}"
-            self.sendGCode(cmd)
+            self.app.mcontrol.setTLO(ProbeCommonFrame.tlo.get())
         except Exception:
             pass
         self.app.mcontrol.viewParameters()
@@ -976,7 +975,8 @@ class ProbeFrame(CNCRibbon.PageFrame):
     def probeCenter(self, event=None):
         self.warnMessage()
 
-        cmd = f"G91 {CNC.vars['prbcmd']} F{CNC.vars['prbfeed']}"
+        cmd = (f"G91{self.app.mcontrol.units()} {CNC.vars['prbcmd']} "
+               f"F{CNC.vars['prbfeed']}")
         try:
             diameter = abs(float(self.diameter.get()))
         except Exception:
