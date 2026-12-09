@@ -79,7 +79,7 @@ below and with the last results, then read the `.wire` log.
 
 ## Tested so far
 
-The last full runs were made on 2026-12-09 with bCNC 1c5ecaf. The README
+The last full runs were made on 2026-12-09 with bCNC 4794bc3. The README
 table "Tested controllers" lists the firmware quirks found.
 
 | Board | Port here | Firmware | Notes |

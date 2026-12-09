@@ -1,4 +1,4 @@
-# ESP32, grblHAL 3 axes, bCNC 1c5ecaf, earlier ESP32 harness (not in the repo)
+# ESP32, grblHAL 3 axes, bCNC 4794bc3, earlier ESP32 harness (not in the repo)
 [PASS] connect state=Idle version=1.1f in 3.7s rxbuf=1023
 [PASS] rx buffer size from Bf rx_buffer_size=1023 rxbytes=1023 planner=100
 [PASS] soft reset -> Idle state=Idle alarm=False

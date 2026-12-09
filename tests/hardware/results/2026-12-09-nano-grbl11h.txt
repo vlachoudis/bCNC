@@ -1,4 +1,4 @@
-# Nano, GRBL 1.1h, bCNC 1c5ecaf, this harness (run.sh default set)
+# Nano, GRBL 1.1h, bCNC 4794bc3, this harness (run.sh default set)
 ### t_conn
 PASS  autoselect GRBL0->GRBL1  ctl=GRBL1 mcontrol=controllers.GRBL1
 PASS  state Idle after autoselect  Idle

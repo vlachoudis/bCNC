@@ -1,4 +1,4 @@
-# Mega, Grbl 0.9j, bCNC 1c5ecaf, earlier Mega harness (not in the repo)
+# Mega, Grbl 0.9j, bCNC 4794bc3, earlier Mega harness (not in the repo)
 [PASS] open state=Idle version=0.9j controller=GRBL0 4.1s
 [PASS] auto-select GRBL0 controller=GRBL0
 [PASS] state after connect is Idle state='Idle' _alarm=True
