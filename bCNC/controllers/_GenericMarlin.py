@@ -26,8 +26,6 @@ STATUS_POLL = 0.25  # s, between two status queries
 
 
 class _GenericMarlin(_GenericController):
-    ok_every_line = True
-
     def __init__(self, master):
         self.gcode_case = 1
         self.has_override = True  # M220

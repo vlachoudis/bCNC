@@ -887,7 +887,7 @@ class Sender:
                             and not tosend.program):
                         pass  # a line of the plugin, still sent
                     elif tosend is not None:
-                        if self.mcontrol.ok_every_line:
+                        if sline and sline[-1] is tosend:
                             # Fetched, not written: no ok will come for it
                             del cline[-1]
                             del sline[-1]

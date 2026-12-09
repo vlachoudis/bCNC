@@ -44,11 +44,6 @@ class _GenericController:
     # Bytes of lines sent and not acknowledged the controller can hold
     rx_buffer_size = 128
 
-    # The controller answers every line with ok, even after an error, and
-    # no reset banner clears the bookkeeping of the Sender (Marlin, RRF).
-    # A line fetched and not sent when stopping is then dropped from it.
-    ok_every_line = False
-
     # Class attributes, not set in __init__: the plugins don't call it
 
     def test(self):
