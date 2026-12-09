@@ -337,6 +337,7 @@ class CNC:
         self.retractz = True  # G98/G99     retract to Z or R
         self.gcmd = None
         self.g53 = False  # block in machine coordinates
+        self.g53z = False  # Z last set by a G53 block
         self.plane = XY
         self.feed = 0  # Actual gcode feed rate (not to confuse with cutfeed
         self.totalLength = 0.0
@@ -743,6 +744,7 @@ class CNC:
 
             elif c == "Z":
                 self.zval = value * self.unit
+                self.g53z = self.g53
                 if self.g53:
                     self.zval -= CNC.vars["wcoz"]
                 elif not self.absolute:

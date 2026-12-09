@@ -77,6 +77,35 @@ class TestAutolevel(unittest.TestCase):
         self.assertIn("G53 G0 Z-2", block)  # machine coordinates unchanged
         self.assertIn("(comment)", block)
 
+    def test_relative_moves(self):
+        # G91 moves are sent as absolute points in G90, then back (#1475)
+        out = self.compile(self.gcode(), [
+            "G90 G0 X10 Y0 Z1", "G91 G1 X4 Z-2 F100", "G1 Y1"])
+        # tilt 0.5 at X14: Z-1 + 7
+        self.assertEqual(out[-6:], ["G90", "G1X14Y0Z6F100", "G91",
+                                    "G90", "G1X14Y1Z6", "G91"])
+
+    def test_relative_from_uncorrected(self):
+        # The correction applies from a position not autoleveled (#1475)
+        out = self.compile(self.gcode(), [
+            "G53 G0 Z-1", "G0 X10 Y0", "G91 G1 Z-6 F100"])
+        # Z-1 - 6 + 5 at X10 (no work offset: G53 Z-1 is Z-1)
+        self.assertEqual(out[-3:], ["G90", "G1X10Y0Z-2F100", "G91"])
+
+    def test_modal_words_kept(self):
+        # The modal words of a line are kept, only the motion is replaced
+        out = self.compile(self.gcode(), ["G0 X0 Y0 Z1", "G54 G21 G0 X1"])
+        self.assertIn("G0X1Y0Z1.5G54G21", out)
+
+    def test_z_of_g53_kept(self):
+        # A move keeping the Z of a G53 move is not autoleveled (#1475)
+        lines = ["G0 X15 Y0 Z1", "G53 G0 Z-5", "G0 X5 Y0", "G0 Z1"]
+        gcode = self.gcode()
+        gcode.initPath()
+        block = gcode.autolevelBlock(lines)
+        self.assertEqual(block[-3:], ["G53 G0 Z-5", "G0 X5 Y0",
+                                      "G0X5Y0Z3.5"])  # autoleveled again
+
 
 if __name__ == "__main__":
     unittest.main()

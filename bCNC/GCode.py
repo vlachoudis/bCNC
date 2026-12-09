@@ -1967,9 +1967,10 @@ class GCode:
     # the probe map. None when the motion is not autoleveled.
     # ----------------------------------------------------------------------
     def autolevelLines(self, cmds):
-        # G53 moves are in machine coordinates, never autolevel them
+        # G53 moves are in machine coordinates, never autolevel them, nor
+        # the moves keeping their Z (G53 Z-5 then X0 Y0) (#1475)
         if (self.cnc.gcmd not in (0, 1, 2, 3) or self.cnc.mval != 0
-                or self.cnc.g53):
+                or self.cnc.g53 or self.cnc.g53z):
             return None
         xyz = self.cnc.motionPath()
         if not xyz:
@@ -1978,10 +1979,15 @@ class GCode:
             # and would plunge to the raw depth.
             words = "".join(c for c in cmds if c[0].upper() not in "XYZIJKR")
             return [words] if words else []
-        # words other than the motion and the axes go on the first line
-        extra = "".join(c for c in cmds if c[0].upper() not in "GXYZIJKR")
+        # The points are absolute, in G91 they are sent in G90 (#1475)
+        relative = not self.cnc.absolute
+        # words other than the motion and the axes (G21, G54, F, ...) go
+        # on the first line
+        extra = "".join(c for c in cmds if c[0].upper() not in "XYZIJKR"
+                        and not MOTION.match(c)
+                        and not (relative and c.upper() == "G91"))
         g = 0 if self.cnc.gcmd == 0 else 1
-        lines = []
+        lines = ["G90"] if relative else []
         x1, y1, z1 = xyz[0]
         for x2, y2, z2 in xyz[1:]:
             for x, y, z in self.probe.splitLine(x1, y1, z1, x2, y2, z2):
@@ -1990,6 +1996,8 @@ class GCode:
                              f"{self.fmt('Z', z / self.cnc.unit)}{extra}")
                 extra = ""
             x1, y1, z1 = x2, y2, z2
+        if relative:
+            lines.append("G91")
         return lines
 
     # ----------------------------------------------------------------------
