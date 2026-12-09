@@ -50,6 +50,7 @@ MODEPAT = re.compile(r"([GgMm])0*(\d+(?:\.\d+)?)")  # G01 -> G1
 
 CONNECTED = "Connected"
 NOT_CONNECTED = "Not connected"
+NOT_RESPONDING = "Not responding"  # shown instead of the state (#710)
 
 STATECOLORDEF = "LightYellow"  # Default color for unknown types?
 STATECOLOR = {
@@ -72,6 +73,7 @@ STATECOLOR = {
     "Door:3": "OrangeRed",
     CONNECTED: "Yellow",
     NOT_CONNECTED: "OrangeRed",
+    NOT_RESPONDING: "OrangeRed",
 }
 
 
@@ -178,6 +180,7 @@ class Sender:
         self.thread = None
 
         self._posUpdate = False  # Update position
+        self._noReply = False  # status polled, nothing received (#710)
         self._probeUpdate = False  # Update probe
         self._gUpdate = False  # Update $G
         self._update = None  # Generic update
@@ -451,6 +454,7 @@ class Sender:
         self.serial = None
         self.internal.clear()
         self.urgent.clear()
+        self._noReply = False
         CNC.vars["state"] = NOT_CONNECTED
         CNC.vars["color"] = STATECOLOR[CNC.vars["state"]]
 
@@ -870,6 +874,9 @@ class Sender:
                     data = self.serial.readline()
                     if data:
                         lastrx = t
+                        if self._noReply:
+                            self._noReply = False
+                            self._posUpdate = True
                     rx += data
                     if rx.endswith(b"\n"):
                         line = rx.decode("ascii", "ignore").strip()
@@ -880,6 +887,9 @@ class Sender:
                 if self.sio_status and t - lastrx > NO_REPLY:
                     lastrx = t  # again after NO_REPLY
                     self.log.put((Sender.MSG_ERROR, _("Controller not responding")))
+                    # Also in the status box: the last state looks alive
+                    self._noReply = True
+                    self._posUpdate = True
 
                 # Received external message to stop
                 if self._stop:

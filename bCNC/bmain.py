@@ -81,7 +81,7 @@ from ControlPage import ControlPage
 from EditorPage import EditorFrame, EditorPage
 from FilePage import FilePage
 from ProbePage import ProbePage
-from Sender import NOT_CONNECTED, STATECOLOR, STATECOLORDEF, Sender
+from Sender import NOT_CONNECTED, NOT_RESPONDING, STATECOLOR, STATECOLORDEF, Sender
 from TerminalPage import TerminalPage
 from ToolsPage import Tools, ToolsPage
 
@@ -2557,7 +2557,8 @@ class Application(Tk, Sender):
         if self._posUpdate:
             state = CNC.vars["state"]
             try:
-                CNC.vars["color"] = STATECOLOR[state]
+                CNC.vars["color"] = STATECOLOR[
+                    NOT_RESPONDING if self._noReply else state]
             except KeyError:
                 if self._alarm:
                     CNC.vars["color"] = STATECOLOR["Alarm"]

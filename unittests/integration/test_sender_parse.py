@@ -130,6 +130,25 @@ class TestSerialIONoReply(unittest.TestCase):
         self.assertIn((Sender.MSG_ERROR, "Controller not responding"),
                       list(sender.log.queue))
 
+    def test_status_box_until_a_reply(self):
+        sender = Sender()
+        sender.controllerSet("GRBL1")
+        serial = sender.serial = TestSerialIOSplitReply.FakeSerial([])
+        sender.thread = True
+        thread = threading.Thread(target=sender.serialIO)
+        with mock.patch("Sender.NO_REPLY", 0.1):
+            thread.start()
+            time.sleep(0.15)
+            self.assertTrue(sender._noReply)
+            self.assertTrue(sender._posUpdate)
+            sender._posUpdate = False
+            serial.chunks.append(b"<Idle|MPos:0.000,0.000,0.000>\r\n")
+            time.sleep(0.05)
+            sender.thread = None
+            thread.join()
+        self.assertFalse(sender._noReply)
+        self.assertTrue(sender._posUpdate)
+
 
 # Sender.overrideFeed(): feed override of the controllers without one
 class TestSenderOverrideFeed(unittest.TestCase):
