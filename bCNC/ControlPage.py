@@ -1033,7 +1033,7 @@ class abcDROFrame(CNCRibbon.PageExLabelFrame):
 
     # ----------------------------------------------------------------------
     def setBC0(self, event=None):
-        self.app.mcontrol._wcsSet(None, None, None, "0", "0", None)
+        self.app.mcontrol._wcsSet(None, None, None, None, "0", "0")
 
     # ----------------------------------------------------------------------
     def setABC0(self, event=None):
@@ -1878,12 +1878,12 @@ class abcControlFrame(CNCRibbon.PageExLabelFrame):
     def moveAup(self, event=None):
         if event is not None and not self.acceptKey():
             return
-        self.app.mcontrol.jog(f"A{self.getStep('z')}")
+        self.app.mcontrol.jog(f"A{self.getStep()}")
 
     def moveAdown(self, event=None):
         if event is not None and not self.acceptKey():
             return
-        self.app.mcontrol.jog(f"A-{self.getStep('z')}")
+        self.app.mcontrol.jog(f"A-{self.getStep()}")
 
     def go2abcorigin(self, event=None):
         self.sendGCode("G90")
