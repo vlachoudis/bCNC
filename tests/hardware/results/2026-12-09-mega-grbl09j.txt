@@ -1,0 +1,84 @@
+# Mega, Grbl 0.9j, bCNC 1c5ecaf, earlier Mega harness (not in the repo)
+[PASS] open state=Idle version=0.9j controller=GRBL0 4.1s
+[PASS] auto-select GRBL0 controller=GRBL0
+[PASS] state after connect is Idle state='Idle' _alarm=True
+[PASS] spindle button after connect sends M3 sent='M3 S1000\n' state='Idle'
+[PASS] flood button after connect sends M8 sent='M8\n'
+[PASS] pause button toggles hold/resume (no unlock) state before='Run' hold='Hold' _pause=True realtime sent='!~' x: 7.696->7.696->14.492
+[PASS] soft reset -> Idle state='Idle'
+[PASS] unlock -> Idle state='Idle'
+[PASS] hard reset (reopen+DTR) -> Idle state='Idle' term=["Grbl 0.9j ['$' for help]", "Grbl 0.9j ['$' for help]", 'ok', 'ok', 'ok']
+[PASS] closed Not connected
+[PASS] reopen auto GRBL0 GRBL0 state='Idle'
+[PASS] move after reopen (1.0, 1.0, 0.0) state='Idle'
+[PASS] open state=Idle version=0.9j controller=GRBL0 4.1s
+[PASS] $10=3 G54 offset w=(1.0, 1.0, 0.0) m=(11.0, -4.0, 2.0)
+[PASS] $10=3 MDI G92 X0 -> wx=0 w=(0.0, 1.0, 0.0) m=(11.0, -4.0, 2.0) G92=[1.0, 0.0, 0.0]
+[PASS] $10=3 MDI G43.1 Z1.5 -> wz=-1.5 w=(1.0, 1.0, -1.5) m=(11.0, -4.0, 2.0) TLO=1.500
+[PASS] $10=3 MDI G55 w=(14.0, -8.0, 1.0) m=(11.0, -4.0, 2.0) WCS=G55
+[FAIL] $10=3 DRO while running after G10L20 in program state=Run w=(1.672, 1.672, 0.0) m=(11.672, -3.328, 2.0)
+[PASS] $10=3 after program G54 back w=(1.0, 1.0, 0.0) m=(11.0, -4.0, 2.0)
+[PASS] $10=1 G54 offset w=(1.0, 1.0, 0.0) m=(11.0, -4.0, 2.0)
+[PASS] $10=1 MDI G92 X0 -> wx=0 w=(0.0, 1.0, 0.0) m=(11.0, -4.0, 2.0) G92=[1.0, 0.0, 0.0]
+[PASS] $10=1 MDI G43.1 Z1.5 -> wz=-1.5 w=(1.0, 1.0, -1.5) m=(11.0, -4.0, 2.0) TLO=1.500
+[PASS] $10=1 MDI G55 w=(14.0, -8.0, 1.0) m=(11.0, -4.0, 2.0) WCS=G55
+[FAIL] $10=1 DRO while running after G10L20 in program state=Run w=(3.064, 3.064, 0.0) m=(13.064, -1.936, 2.0)
+[PASS] $10=1 after program G54 back w=(1.0, 1.0, 0.0) m=(11.0, -4.0, 2.0)
+[PASS] $10=2 G54 offset w=(1.0, 1.0, 0.0) m=(11.0, -4.0, 2.0)
+[PASS] $10=2 MDI G92 X0 -> wx=0 w=(0.0, 1.0, 0.0) m=(11.0, -4.0, 2.0) G92=[1.0, 0.0, 0.0]
+[PASS] $10=2 MDI G43.1 Z1.5 -> wz=-1.5 w=(1.0, 1.0, -1.5) m=(11.0, -4.0, 2.0) TLO=1.500
+[PASS] $10=2 MDI G55 w=(14.0, -8.0, 1.0) m=(11.0, -4.0, 2.0) WCS=G55
+[FAIL] $10=2 DRO while running after G10L20 in program state=Run w=(3.16, 3.16, 0.0) m=(13.16, -1.8399999999999999, 2.0)
+[PASS] $10=2 after program G54 back w=(1.0, 1.0, 0.0) m=(11.0, -4.0, 2.0)
+[PASS] $13=1, bCNC mm: DRO w=(1.0, 0.5, 0.0) m=(1.0, 0.5, 0.0) (controller reports inches)
+[PASS] open state=Idle version=0.9j controller=GRBL0 4.1s
+[PASS] run 400 lines + arcs 27.0s gcount=411 pos=(1.0, 2.0, 5.0) errs=[] state=Idle
+[PASS] pause button holds (run) state=Hold _pause=True
+[PASS] pause button resumes (run) state=Run
+[PASS] Start resumes a hold state=Run
+[PASS] hold run completes (1.0, 2.0, 5.0) []
+[PASS] stop: modes G55 G20 G91 restored G=['G0', 'G55', 'G17', 'G20', 'G91', 'G94', 'M0', 'M5', 'M9', 'T0', 'F254.', 'S0.']
+[PASS] stop: no alarm/error state=Idle []
+[PASS] stop: queues empty q=0 sline=[]
+[PASS] run after stop (1.0, 2.0, 5.0) []
+[PASS] error stops run state=Idle errs=['error: Unsupported command']
+[PASS] errline is the bad line errline='G1X1Q5\n'
+[PASS] rerun after error: state shown / pause toggles state after error='Idle' running='Run' after pause='Hold' _pause=True after 2nd pause='Run'
+[PASS] rerun after error completes (1.0, 2.0, 5.0) []
+[PASS] enter check mode state=Check
+[PASS] check mode run 1509 lines 6.7s errs=[] state=Check
+[PASS] exit check mode state=Idle
+[PASS] long lines errs=[] sent long=[]
+[PASS] EEPROM lines mid-program errs=[] gcount=47
+[PASS] software feed override F lines sent=['F2000G90', 'G1X1F400', 'F600G1X0Y1.7', 'G2X0Y0I1J0F450', 'G38.3Z-1F100', 'F150G1Z0', 'G1X3F750', 'F500G38.3Z-1', 'F750G0Z0']
+[PASS] open state=Idle version=0.9j controller=GRBL0 4.1s
+[PASS] jog buttons X+ Y+ Z- (2.0, 2.0, -2.0)
+[PASS] jog diagonal X-Y- (0.0, 0.0, -2.0)
+[PASS] arrow Right + PgUp (2.0, 0.0, 2.0) sent=['G91G21G0X2\n', 'G90\n', 'G91G21G0Z2\n', 'G90\n', '$G\n']
+[PASS] held key on GRBL0: one step x 2.0->0.0 jogs=['G91G21G0X-2\n']
+[PASS] jog during run refused sent=[] q=81
+[PASS] jog during hold (run) refused sent=[]
+[PASS] jog during hold of a manual move sent while hold=[] end pos=(10.0, 2.0, 0.0)
+[PASS] zero XY w=(0.0, 0.0, -1.0) G54=[3.0, 4.0, 0.0]
+[PASS] zero Z w=(0.0, 0.0, 0.0)
+[PASS] set WPOS X=5 w=(5.0, 0.0, 0.0) G54=[-2.0, 4.0, -1.0]
+[PASS] select G55 WCS=G55 w=(3.0, 4.0, -1.0)
+[PASS] zero XYZ in G55 w=(0.0, 0.0, 0.0) G55=[3.0, 4.0, -1.0]
+[PASS] go to origin w=(0.0, 0.0, 0.0)
+[PASS] move to (goto) w=(2.5, -1.5, 0.0)
+[PASS] TLO 1.5 via state frame w=(2.5, -1.5, -1.5) TLO=1.500
+[PASS] controller in G20 after reset G=['G0', 'G54', 'G17', 'G20', 'G90', 'G94', 'M0', 'M5', 'M9', 'T0', 'F0.', 'S0.'] state=Idle
+[PASS] units: jog 1 mm m (0.0, 0.0, 0.0)->(1.0, 0.0, 0.0)
+[PASS] units: set WPOS X=5 (bCNC mm, controller G20) w=(5.0, 0.0, 0.0) m=(1.0, 0.0, 0.0) G54=[-4.0, 0.0, 0.0]
+[PASS] units: TLO 1 (bCNC mm, controller G20) TLO=1.000 w=(5.0, 0.0, -1.0)
+[PASS] units: go to origin safe Z 3 mm (controller G20) max machine Z seen 2.856 final w=(0.0, 0.0, 0.0)
+[PASS] stop in G20 program keeps TLO 2 mm TLO=2.000 G=['G0', 'G54', 'G17', 'G20', 'G91', 'G94', 'M0', 'M5', 'M9', 'T0', 'F254.', 'S0.']
+[PASS] open state=Idle version=0.9j controller=GRBL0 4.1s
+[PASS] error run ended state='Idle' sline=[] errline='G1X1Q5\n' q=0
+[PASS] after error: sline empty once idle sline=[] state='Idle' _alarm=True
+[PASS] rerun after error ends running=False sline=[] gcount=41 runLines=0 sio_wait=False
+[PASS] open state=Idle version=0.9j controller=GRBL0 4.0s
+[PASS] M0 after connect: resume with pause/Start state at M0='Hold' after pause='Idle' now='Hold' running=False _pause before 2nd=False realtime sent=['~', '!'] w=(0.0, 1.0, 0.0)
+[PASS] open state=Idle version=0.9j controller=GRBL0 4.1s
+[PASS] G92 survives job end G92=[5.0, 3.0, -1.0] w=(1.0, 2.0, 5.0) m=(6.0, 5.0, 4.0) errs=[]
+[PASS] G92 restored after Stop (G20 program) w at stop~(20.128, 0.0, 0.0) w now=(21.04, 0.0, 0.0) m=(26.04, 3.0, -1.0) G92=[5.0, 3.0, -1.0] G=['G0', 'G54', 'G17', 'G20', 'G91', 'G94', 'M0', 'M5', 'M9', 'T0', 'F254.', 'S0.'] state=Idle errs=[]

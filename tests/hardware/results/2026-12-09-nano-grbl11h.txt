@@ -1,0 +1,234 @@
+# Nano, GRBL 1.1h, bCNC 1c5ecaf, this harness (run.sh default set)
+### t_conn
+PASS  autoselect GRBL0->GRBL1  ctl=GRBL1 mcontrol=controllers.GRBL1
+PASS  state Idle after autoselect  Idle
+PASS  move after autoselect  (3.0, 0.0, 0.0)
+PASS  hard reset -> Idle  Idle pos=(0.0, 0.0, 0.0)
+PASS  soft reset idle  Idle
+PASS  moving  Run
+PASS  ALARM:3 shown  ALARM:3 ['ALARM:3']
+PASS  unlock after ALARM:3  Idle color=Yellow
+PASS  move after unlock  (0.0, 0.0, 0.0)
+PASS  closed state  Not connected
+PASS  reopen  Idle
+PASS  move after reopen  (0.0, 1.0, 0.0)
+### t_status
+PASS  $10=0 G54 g92=None tlo=0  m=(20.0, 30.0, -10.0) w=(10.0, 10.0, -5.0) exp w=(10, 10, -5)
+PASS  $10=0 G54 g92=(1, 2, 3) tlo=0  m=(20.0, 30.0, -10.0) w=(11.0, 12.0, -2.0) exp w=(11, 12, -2)
+PASS  $10=0 G54 g92=None tlo=2.5  m=(20.0, 30.0, -10.0) w=(10.0, 10.0, -7.5) exp w=(10, 10, -7.5)
+PASS  $10=0 G54 g92=(1, 2, 3) tlo=2.5  m=(20.0, 30.0, -10.0) w=(11.0, 12.0, -4.5) exp w=(11, 12, -4.5)
+PASS  $10=0 G55 g92=None tlo=0  m=(20.0, 30.0, -10.0) w=(27.0, 27.0, -11.0) exp w=(27, 27, -11)
+PASS  $10=0 G55 g92=(1, 2, 3) tlo=0  m=(20.0, 30.0, -10.0) w=(28.0, 29.0, -8.0) exp w=(28, 29, -8)
+PASS  $10=0 G55 g92=None tlo=2.5  m=(20.0, 30.0, -10.0) w=(27.0, 27.0, -13.5) exp w=(27, 27, -13.5)
+PASS  $10=0 G55 g92=(1, 2, 3) tlo=2.5  m=(20.0, 30.0, -10.0) w=(28.0, 29.0, -10.5) exp w=(28, 29, -10.5)
+PASS  $10=0 run dwell1  m=(15.0, 26.0, -6.0) w=(5.0, 6.0, -1.0)
+PASS  $10=0 run dwell2 after G92  m=(15.0, 26.0, -6.0) w=(0.0, 0.0, 0.0)
+PASS  $10=0 run dwell3  m=(16.0, 27.0, -5.0) w=(1.0, 1.0, 1.0)
+PASS  $10=0 after run  m=(10.0, 20.0, -5.0) w=(0.0, 0.0, 0.0)
+PASS  $10=1 G54 g92=None tlo=0  m=(20.0, 30.0, -10.0) w=(10.0, 10.0, -5.0) exp w=(10, 10, -5)
+PASS  $10=1 G54 g92=(1, 2, 3) tlo=0  m=(20.0, 30.0, -10.0) w=(11.0, 12.0, -2.0) exp w=(11, 12, -2)
+PASS  $10=1 G54 g92=None tlo=2.5  m=(20.0, 30.0, -10.0) w=(10.0, 10.0, -7.5) exp w=(10, 10, -7.5)
+PASS  $10=1 G54 g92=(1, 2, 3) tlo=2.5  m=(20.0, 30.0, -10.0) w=(11.0, 12.0, -4.5) exp w=(11, 12, -4.5)
+PASS  $10=1 G55 g92=None tlo=0  m=(20.0, 30.0, -10.0) w=(27.0, 27.0, -11.0) exp w=(27, 27, -11)
+PASS  $10=1 G55 g92=(1, 2, 3) tlo=0  m=(20.0, 30.0, -10.0) w=(28.0, 29.0, -8.0) exp w=(28, 29, -8)
+PASS  $10=1 G55 g92=None tlo=2.5  m=(20.0, 30.0, -10.0) w=(27.0, 27.0, -13.5) exp w=(27, 27, -13.5)
+PASS  $10=1 G55 g92=(1, 2, 3) tlo=2.5  m=(20.0, 30.0, -10.0) w=(28.0, 29.0, -10.5) exp w=(28, 29, -10.5)
+PASS  $10=1 run dwell1  m=(15.0, 26.0, -6.0) w=(5.0, 6.0, -1.0)
+PASS  $10=1 run dwell2 after G92  m=(15.0, 26.0, -6.0) w=(0.0, 0.0, 0.0)
+PASS  $10=1 run dwell3  m=(16.0, 27.0, -5.0) w=(1.0, 1.0, 1.0)
+PASS  $10=1 after run  m=(10.0, 20.0, -5.0) w=(0.0, 0.0, 0.0)
+PASS  $10=2 G54 g92=None tlo=0  m=(20.0, 30.0, -10.0) w=(10.0, 10.0, -5.0) exp w=(10, 10, -5)
+PASS  $10=2 G54 g92=(1, 2, 3) tlo=0  m=(20.0, 30.0, -10.0) w=(11.0, 12.0, -2.0) exp w=(11, 12, -2)
+PASS  $10=2 G54 g92=None tlo=2.5  m=(20.0, 30.0, -10.0) w=(10.0, 10.0, -7.5) exp w=(10, 10, -7.5)
+PASS  $10=2 G54 g92=(1, 2, 3) tlo=2.5  m=(20.0, 30.0, -10.0) w=(11.0, 12.0, -4.5) exp w=(11, 12, -4.5)
+PASS  $10=2 G55 g92=None tlo=0  m=(20.0, 30.0, -10.0) w=(27.0, 27.0, -11.0) exp w=(27, 27, -11)
+PASS  $10=2 G55 g92=(1, 2, 3) tlo=0  m=(20.0, 30.0, -10.0) w=(28.0, 29.0, -8.0) exp w=(28, 29, -8)
+PASS  $10=2 G55 g92=None tlo=2.5  m=(20.0, 30.0, -10.0) w=(27.0, 27.0, -13.5) exp w=(27, 27, -13.5)
+PASS  $10=2 G55 g92=(1, 2, 3) tlo=2.5  m=(20.0, 30.0, -10.0) w=(28.0, 29.0, -10.5) exp w=(28, 29, -10.5)
+PASS  $10=2 run dwell1  m=(15.0, 26.0, -6.0) w=(5.0, 6.0, -1.0)
+PASS  $10=2 run dwell2 after G92  m=(15.0, 26.0, -6.0) w=(0.0, 0.0, 0.0)
+PASS  $10=2 run dwell3  m=(16.0, 27.0, -5.0) w=(1.0, 1.0, 1.0)
+PASS  $10=2 after run  m=(10.0, 20.0, -5.0) w=(0.0, 0.0, 0.0)
+PASS  $10=3 G54 g92=None tlo=0  m=(20.0, 30.0, -10.0) w=(10.0, 10.0, -5.0) exp w=(10, 10, -5)
+PASS  $10=3 G54 g92=(1, 2, 3) tlo=0  m=(20.0, 30.0, -10.0) w=(11.0, 12.0, -2.0) exp w=(11, 12, -2)
+PASS  $10=3 G54 g92=None tlo=2.5  m=(20.0, 30.0, -10.0) w=(10.0, 10.0, -7.5) exp w=(10, 10, -7.5)
+PASS  $10=3 G54 g92=(1, 2, 3) tlo=2.5  m=(20.0, 30.0, -10.0) w=(11.0, 12.0, -4.5) exp w=(11, 12, -4.5)
+PASS  $10=3 G55 g92=None tlo=0  m=(20.0, 30.0, -10.0) w=(27.0, 27.0, -11.0) exp w=(27, 27, -11)
+PASS  $10=3 G55 g92=(1, 2, 3) tlo=0  m=(20.0, 30.0, -10.0) w=(28.0, 29.0, -8.0) exp w=(28, 29, -8)
+PASS  $10=3 G55 g92=None tlo=2.5  m=(20.0, 30.0, -10.0) w=(27.0, 27.0, -13.5) exp w=(27, 27, -13.5)
+PASS  $10=3 G55 g92=(1, 2, 3) tlo=2.5  m=(20.0, 30.0, -10.0) w=(28.0, 29.0, -10.5) exp w=(28, 29, -10.5)
+PASS  $10=3 run dwell1  m=(15.0, 26.0, -6.0) w=(5.0, 6.0, -1.0)
+PASS  $10=3 run dwell2 after G92  m=(15.0, 26.0, -6.0) w=(0.0, 0.0, 0.0)
+PASS  $10=3 run dwell3  m=(16.0, 27.0, -5.0) w=(1.0, 1.0, 1.0)
+PASS  $10=3 after run  m=(10.0, 20.0, -5.0) w=(0.0, 0.0, 0.0)
+### t_inch
+PASS  $13=1 bCNC inch=False jog 1 unit  w=(0.0394, 0.0, 0.0) expected 0.0394
+PASS  $13=1 bCNC inch=False goto X2  w=(0.0787, 0.0, 0.0)
+PASS  $13=1 bCNC inch=False set wpos X5  w=(0.1968, 0.0, 0.0) m=(1.0787, 0.0, 0.0)
+PASS  $13=1 bCNC inch=True jog 1 unit  w=(1.0, 0.0, 0.0) expected 1.0000
+PASS  $13=1 bCNC inch=True goto X2  w=(2.0, 0.0, 0.0)
+PASS  $13=1 bCNC inch=True set wpos X5  w=(5.0, 0.0, 0.0) m=(3.0, 0.0, 0.0)
+PASS  $13=0 bCNC inch=False jog 1 unit  w=(1.0, 0.0, 0.0) expected 1.0000
+PASS  $13=0 bCNC inch=False goto X2  w=(2.0, 0.0, 0.0)
+PASS  $13=0 bCNC inch=False set wpos X5  w=(5.0, 0.0, 0.0) m=(647.16, 0.0, 0.0)
+PASS  $13=0 bCNC inch=True jog 1 unit  w=(25.4, 0.0, 0.0) expected 25.4000
+PASS  $13=0 bCNC inch=True goto X2  w=(50.8, 0.0, 0.0)
+PASS  $13=0 bCNC inch=True set wpos X5  w=(127.0, 0.0, 0.0) m=(76.2, 0.0, 0.0)
+### t_stream
+PASS  run 400+arcs  20.8s pos=(1.0, 2.0, 5.0) errs=[] gcount=419/0
+PASS  check mode on  Check
+PASS  check mode run  2008 lines 8.0s 252 l/s errs=[] state=Check
+PASS  check mode off  Idle
+PASS  error stops run  run=False state=Idle errs=['error:20']
+PASS  errline  'G1X1Q5\n'
+PASS  Idle after error stop  Idle
+PASS  rerun after error  pos=(1.0, 2.0, 5.0) errs=[]
+PASS  long lines  pos=(0.0, 0.0, 5.0) errs=[] errline='' state=Idle
+PASS  eeprom lines mid program  pos=(1.0, 2.0, 5.0) errs=[] gcount=143/0
+### t_hold
+PASS  pause button holds  Hold:0 (0.16, -12.5, -1.02) (0.16, -12.5, -1.02)
+PASS  Start in Hold resumes  Run
+PASS  pause button resumes  Run
+PASS  held run completes  (1.0, 2.0, 5.0) []
+PASS  stop G20 G91 G55: no alarm, Idle  Idle errs=[]
+PASS  stop G20 G91 G55: modes restored  G=['G0', 'G55', 'G17', 'G20', 'G90', 'G94', 'M5', 'M9', 'T0', 'F0', 'S0']
+PASS  stop G20 G91 G55: queues empty  q=0 sline=[] buf=0
+PASS  run after stop G20 G91 G55  (1.0, 2.0, 5.0) [] G=['G0', 'G55', 'G17', 'G21', 'G90', 'G94', 'M5', 'M9', 'T0', 'F0', 'S0']
+PASS  stop G21 G90 G54: no alarm, Idle  Idle errs=[]
+PASS  stop G21 G90 G54: modes restored  G=['G0', 'G54', 'G17', 'G21', 'G90', 'G94', 'M5', 'M9', 'T0', 'F0', 'S0']
+PASS  stop G21 G90 G54: queues empty  q=0 sline=[] buf=0
+PASS  run after stop G21 G90 G54  (1.0, 2.0, 5.0) [] G=['G0', 'G54', 'G17', 'G21', 'G90', 'G94', 'M5', 'M9', 'T0', 'F0', 'S0']
+PASS  stop while decelerating >1s: no ALARM  state=Idle errs=[]
+PASS  hold at idle -> start -> move  Idle (1.0, 2.0, 5.0)
+### t_purge
+PASS  job end (G21 prog) keeps G92  w=(0.0, 0.0, -1.0) m=(10.0, 10.0, 0.0) G92=['10.000', '10.000', '0.000']
+PASS  job end (G21 prog) keeps TLO=1  TLO=1.000
+PASS  job end (G20 prog) keeps G92  w=(0.0, 0.0, 0.0) m=(20.0, 20.0, 1.0) G92=['20.000', '20.000', '0.000']
+PASS  job end (G20 prog) keeps TLO=1  TLO=1.000
+### t_ov
+PASS  idle Feed -> 150  reported=150 in 2.03s seq=[110, 120, 130, 140, 150]
+PASS  idle Feed -> 37  reported=37 in 6.08s seq=[140, 130, 120, 110, 100, 90, 80, 70, 60, 50, 40, 39, 38, 37]
+PASS  idle Feed -> 200  reported=200 in 8.17s seq=[47, 57, 67, 77, 87, 97, 107, 117, 127, 137, 147, 157, 167, 177, 187, 197, 198, 199, 200]
+PASS  idle Feed -> 25  reported=25 in 9.51s seq=[190, 180, 170, 160, 150, 140, 130, 120, 110, 100, 90, 80, 70, 60, 50, 40, 30, 29, 28, 27, 26, 25]
+PASS  idle Feed -> 113  reported=113 in 6.83s seq=[35, 45, 55, 65, 75, 85, 95, 105, 106, 107, 108, 109, 110, 111, 112, 113]
+PASS  idle Feed reset  100
+PASS  idle Rapid -> 25  reported=25 in 0.45s seq=[25]
+PASS  idle Rapid -> 50  reported=50 in 0.35s seq=[50]
+PASS  idle (FIXME 75->50) Rapid -> 75  reported=50 in 0.00s seq=[]
+PASS  idle Rapid -> 100  reported=100 in 0.35s seq=[100]
+PASS  idle Spindle -> 150  reported=150 in 2.06s seq=[110, 120, 130, 140, 150]
+PASS  idle Spindle -> 50  reported=50 in 4.32s seq=[140, 130, 120, 110, 100, 90, 80, 70, 60, 50]
+PASS  idle Spindle -> 25  reported=25 in 3.07s seq=[40, 30, 29, 28, 27, 26, 25]
+PASS  idle Spindle -> 100  reported=100 in 0.40s seq=[100]
+PASS  run Feed -> 150  reported=150 in 1.41s seq=[110, 120, 130, 140, 150]
+PASS  run Feed -> 37  reported=37 in 4.09s seq=[140, 130, 120, 110, 100, 90, 80, 70, 60, 50, 40, 39, 38, 37]
+PASS  run Feed -> 200  reported=200 in 5.43s seq=[47, 57, 67, 77, 87, 97, 107, 117, 127, 137, 147, 157, 167, 177, 187, 197, 198, 199, 200]
+PASS  run Feed -> 25  reported=25 in 6.30s seq=[190, 180, 170, 160, 150, 140, 130, 120, 110, 100, 90, 80, 70, 60, 50, 40, 30, 29, 28, 27, 26, 25]
+PASS  run Feed -> 113  reported=113 in 4.67s seq=[35, 45, 55, 65, 75, 85, 95, 105, 106, 107, 108, 109, 110, 111, 112, 113]
+PASS  run Feed reset  100
+PASS  run Rapid -> 25  reported=25 in 0.25s seq=[25]
+PASS  run Rapid -> 50  reported=50 in 0.30s seq=[50]
+PASS  run (FIXME 75->50) Rapid -> 75  reported=50 in 0.00s seq=[]
+PASS  run Rapid -> 100  reported=100 in 0.20s seq=[100]
+PASS  run Spindle -> 150  reported=150 in 1.36s seq=[110, 120, 130, 140, 150]
+PASS  run Spindle -> 50  reported=50 in 2.97s seq=[140, 130, 120, 110, 100, 90, 80, 70, 60, 50]
+PASS  run Spindle -> 25  reported=25 in 2.07s seq=[40, 30, 29, 28, 27, 26, 25]
+PASS  run Spindle -> 100  reported=100 in 0.25s seq=[100]
+### t_spindle
+PASS  GUI spindle on  G=['G0', 'G54', 'G17', 'G21', 'G90', 'G94', 'M3', 'M9', 'T0', 'F0', 'S500'] FS=0.0,500.0 checkbox=True speed=500
+PASS  GUI spindle off  G=['G0', 'G54', 'G17', 'G21', 'G90', 'G94', 'M5', 'M9', 'T0', 'F0', 'S500'] FS=0.0 checkbox=False
+PASS  program M3/M4/M5 FS  spindle values seen [0.0, 300.0, 800.0]
+PASS  laser run ok  
+### t_jog
+PASS  jog btn moveXup step 1  w=(1.0, 0.0, 0.0) exp=(1, 0, 0)
+PASS  jog btn moveYdown step 0.1  w=(1.0, -0.1, 0.0) exp=(1, -0.1, 0)
+PASS  jog btn moveXupYup step 5  w=(6.0, 4.9, 0.0) exp=(6, 4.9, 0)
+PASS  jog btn moveXdownYdown step 2  w=(4.0, 2.9, 0.0) exp=(4, 2.9, 0)
+PASS  jog btn moveZup step 0.5  w=(4.0, 2.9, 0.5) exp=(4, 2.9, 0.5)
+PASS  jog btn moveZdown step 0.5  w=(4.0, 2.9, 0.0) exp=(4, 2.9, 0)
+PASS  held key: stops promptly after release  x at release 170.068, final 180.0, stop took 0.46s, held 2.1s
+PASS  jog during run refused  [] []
+PASS  jog during Hold of run refused  []
+PASS  jog 1mm while controller G20  dx=1.0
+PASS  controller still G20 after jog  ['G0', 'G54', 'G17', 'G20', 'G90', 'G94', 'M5', 'M9', 'T0', 'F0', 'S0']
+PASS  jog beyond soft limit -> error:15, no alarm  ['error:15'] state=Idle color=Yellow
+PASS  jog inside after error  m=(-5.0, -8.648, -1.04) []
+PASS  G0 beyond soft limit -> ALARM:2  ['ALARM:2'] ALARM:2
+PASS  recover from ALARM:2  Idle
+PASS  run with soft limit: stops  run=False ['ALARM:2'] ALARM:2 m=(-44.988, -8.648, -1.04)
+PASS  recover after run ALARM:2  Idle
+### t_keys
+PASS  held key rep0  x ~release 111.732, final 132.0, stop took 0.41s, held 1.5s
+PASS  held key rep1  x ~release 139.388, final 151.648, stop took 0.46s, held 1.7s
+PASS  held key rep2  x ~release 159.98, final 180.0, stop took 0.35s, held 1.9s
+PASS  held key rep3  x ~release 199.632, final 210.0, stop took 0.35s, held 2.2s
+PASS  held key rep4  x ~release 198.412, final 230.0, stop took 0.38s, held 2.5s
+PASS  held key rep5  x ~release 226.808, final 248.948, stop took 0.35s, held 2.7s
+### t_wcs
+PASS  setX0  w=(0.0, 20.0, -3.0)
+PASS  setY0  w=(10.0, 0.0, -3.0)
+PASS  setZ0  w=(10.0, 20.0, 0.0)
+PASS  setXY0  w=(0.0, 0.0, -3.0)
+PASS  setXYZ0  w=(0.0, 0.0, 0.0)
+PASS  set WPOS X5 Y-2.5  w=(5.0, -2.5, 0.0) m=(10.0, 20.0, -3.0)
+PASS  WCS button G54  w=(100.0, 50.0, 0.0) WCS=G54
+PASS  WCS button G55  w=(90.0, 49.0, 0.0) WCS=G55
+PASS  WCS button G56  w=(80.0, 48.0, 0.0) WCS=G56
+PASS  WCS button G57  w=(70.0, 47.0, 0.0) WCS=G57
+PASS  WCS button G58  w=(60.0, 46.0, 0.0) WCS=G58
+PASS  WCS button G59  w=(50.0, 45.0, 0.0) WCS=G59
+PASS  zero X in G55 writes G55  G54=['0.000', '0.000', '0.000'] G55=['100.000', '1.000', '0.000']
+PASS  go to origin (safe 3.5)  w=(0.0, 0.0, 0.0) max z 3.5
+PASS  canvas Move to  w=(12.5, -7.0, 0.0)
+PASS  TLO set from control  TLO=1.500 w=(12.5, -7.0, -1.5)
+PASS  G20 startup: Move to X10 (mm)  w=(10.0, 0.0, 0.0)
+PASS  G20 startup: set WPOS X=5 (mm)  w=(5.0, 0.0, 0.0) m=(10.0, 0.0, 0.0)
+PASS  G20 startup: go to origin safe Z 3 mm  max Z machine=3.0
+PASS  G20 startup: TLO 1 mm  TLO=1.000
+PASS  G20 startup: goto probe pos (machine mm)  m=(5.0, 6.0, -1.0)
+### t_probeunits
+PASS  probe cmd carries G21 (bCNC mm, $N0=G20)  sent=['G21G38.2Z-2F300']
+PASS  probe travel 2 mm -> ALARM:5 at Z-2  m=(10.0, 0.0, -2.0) errs=['ALARM:5']
+PASS  probe feed 300 mm/min  feeds seen=[0.0, 300.0]
+PASS  probe cmd carries G20 (bCNC inch)  sent=['G20G38.2Z-0.1F10']
+PASS  probe inch travel 0.1in = 2.54 mm  m=(10.0, 0.0, -2.54)
+PASS  probe inch feed 10 in/min = 254 mm/min  feeds=[254.0]
+### t_probe
+PASS  G38.2 no contact -> ALARM:5  state=ALARM:5 errs=['ALARM:5'] prb=(0.0, 0.0, 0.0) color=Red
+PASS  recover after ALARM:5  Idle
+PASS  G38.3 no contact: no error  [] w=(0.0, 0.0, -8.0)
+PASS  G38.2 probe already triggered -> ALARM:4  state=ALARM:4 errs=['ALARM:4']
+PASS  probe center: ALARM stops the run  run=False state=ALARM:5 errs=['ALARM:5'] q=0
+PASS  probe center fail: G90 restored  G=['G0', 'G54', 'G17', 'G21', 'G90', 'G94', 'M5', 'M9', 'T0', 'F0', 'S0']
+PASS  program probe fail stops run  ['ALARM:5', 'error:9', 'error:9'] state=ALARM:5
+PASS  motion after recover  (0.0, 0.0, 0.0) []
+### t_alarm
+PASS  connect with homing lock -> Alarm  state=Alarm color=Red msgs=["[MSG:'$H'|'$X' to unlock]"]
+PASS  $H without switches -> ALARM:9  after 1.0s state=ALARM:9 errs=[] queue=0 sline=[]
+PASS  $X after ALARM:9 -> Idle  Idle ['[MSG:Caution: Unlocked]', '$X', 'ok', '[G54:10.000,0.000,0.000]', '[G55:0.000,0.000,0.000]', '[G56:0.000,0.000,0.000]', '[G57:0.000,0.000,0.000]', '[G58:0.000,0.000,0.000]', '[G59:0.000,0.000,0.000]', '[G28:-15.000,0.000,-1.000]', '[G30:-11.667,0.000,-1.200]', '[G92:0.000,0.000,0.000]', '[TLO:0.000]', '[PRB:0.000,0.000,0.000:0]', '$#', 'ok', '[GC:G0 G54 G17 G21 G90 G94 M5 M9 T0 F0 S0]', '$G', 'ok']
+PASS  move after homing alarm  [] Idle
+### t_tool
+PASS  tool policy 0  state=Idle errs=['error:20'] w=(2.0, 1.0, 0.0) holds=0 errline='T2M6\n'
+PASS  tool policy 1  state=Idle errs=[] w=(0.0, 0.0, 0.0) holds=0 errline=''
+PASS  tool policy 4  state=Idle errs=[] w=(0.0, 0.0, -1.0) holds=2 errline=''
+PASS  tool policy 2  state=ALARM:5 errs=['ALARM:5', 'error:9'] w=(10.0, 20.0, -7.0) holds=1 errline='g91G38.2f300z-5.0\n'
+PASS  tool policy 3  state=ALARM:5 errs=['ALARM:5', 'error:9'] w=(10.0, 20.0, -7.0) holds=1 errline='g91G38.2f300z-5.0\n'
+### t_misc
+PASS  run while ALARM: stops at first error  run=False errs=['error:9', 'error:9', 'error:9', 'error:9', 'error:9', 'error:9', 'error:9', 'error:9'] state=ALARM:3 q=0
+PASS  M0 -> Hold, running, pause flag  Hold:0 run=True pause=True
+PASS  M0 resumed by Start, M1 ignored, M30 end  (7.0, 0.0, 0.0) [] Idle
+PASS  short program ['G0 X1']  run=False state=Idle w=(1.0, 0.0, 0.0) errs=[]
+PASS  short program ['(only comment)']  run=False state=Idle w=(1.0, 0.0, 0.0) errs=[]
+PASS  short program ['G0 X0', '%wait', 'G0 X2', '%wait']  run=False state=Idle w=(2.0, 0.0, 0.0) errs=[]
+PASS  check mode error stops, stays in check  ['error:20'] state=Check errline='G1X1Q5\n'
+PASS  close during run  run=False state=Not connected
+PASS  run after close/reopen  (1.0, 2.0, 5.0) []
+### t_buf
+PASS  line of 126 bytes incl. newline  w=(1.0, 0.0, 0.0) errs=[] sline=0
+PASS  line of 127 bytes incl. newline  w=(2.0, 0.0, 0.0) errs=[] sline=0
+PASS  line of 128 bytes incl. newline  w=(3.0, 0.0, 0.0) errs=[] sline=0
+PASS  line of 129 bytes incl. newline  w=(4.0, 0.0, 0.0) errs=[] sline=0
+PASS  line of 200 bytes incl. newline  w=(5.0, 0.0, 0.0) errs=[] sline=0
+PASS  line of 300 bytes incl. newline  w=(6.0, 0.0, 0.0) errs=[] sline=0
+PASS  sender alive after error:11  (0.0, 0.0, 0.0)
+DONE

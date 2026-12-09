@@ -1,0 +1,119 @@
+# ESP32, grblHAL 3 axes, bCNC 1c5ecaf, earlier ESP32 harness (not in the repo)
+[PASS] connect state=Idle version=1.1f in 3.7s rxbuf=1023
+[PASS] rx buffer size from Bf rx_buffer_size=1023 rxbytes=1023 planner=100
+[PASS] soft reset -> Idle state=Idle alarm=False
+[PASS] $10=0 DRO idle w=(1.5, 2.5, -3.5) m=(-8.5, -7.5, -18.5)
+[PASS] $10=0 DRO moving state=Run w=(10.588, 11.272, -3.5) m=(0.588, 1.272, -18.5)
+[PASS] $10=1 DRO idle w=(1.5, 2.5, -3.5) m=(-8.5, -7.5, -18.5)
+[PASS] $10=1 DRO moving state=Run w=(10.456, 11.14, -3.5) m=(0.456, 1.14, -18.5)
+[PASS] $10=2 DRO idle w=(1.5, 2.5, -3.5) m=(-8.5, -7.5, -18.5)
+[PASS] $10=2 DRO moving state=Run w=(10.528, 11.212, -3.5) m=(0.528, 1.212, -18.5)
+[PASS] $10=3 DRO idle w=(1.5, 2.5, -3.5) m=(-8.5, -7.5, -18.5)
+[PASS] $10=3 DRO moving state=Run w=(10.524, 11.208, -3.5) m=(0.524, 1.208, -18.5)
+[PASS] $10=511 DRO idle w=(1.5, 2.5, -3.5) m=(-8.5, -7.5, -18.5)
+[PASS] $10=511 DRO moving state=Run w=(10.54, 11.224, -3.5) m=(0.54, 1.224, -18.5)
+[PASS] G55 DRO w=(0.0, 0.0, 0.0) m=(5.0, 6.0, 7.0) WCS=G55
+[PASS] G92 DRO w=(100.0, 100.0, 100.0) m=(5.0, 6.0, 7.0) G92=['0.000', '0.000', '0.000']
+[FAIL] TLO DRO w=(0.0, 0.0, -2.0) TLO=0.000
+[PASS] run program 409 lines 14.1s pos=(1.0, 2.0, 5.0) errs=[]
+[PASS] check mode run 2009 lines 5.4s (372/s) errs=[]
+[PASS] exit check mode state=Idle
+[PASS] error stops run state=Idle errs=['error:36', 'error:36', 'error:36', 'error:36'] n=24
+[PASS] errline is the bad line errline='G1X1Q5\n'
+[PASS] recover after error state=Idle w=(0.0, 0.0, 0.0)
+[PASS] rerun after error w=(1.0, 2.0, 5.0) errs=[]
+[PASS] long lines (~170 chars) len=158 w=(1.0, 2.0, 5.0) errs=[]
+[PASS] EEPROM lines mid program w=(1.0, 2.0, 5.0) errs=[]
+[PASS] feed hold state=Hold:0
+[PASS] pause button resumes state=Run
+[PASS] pause button holds state=Hold:1
+[PASS] Start resumes hold state=Run
+[PASS] hold run completes w=(1.0, 2.0, 5.0) errs=[]
+[PASS] stop: idle state=Idle
+[PASS] stop: no alarm/error []
+[PASS] stop: modes G20 G91 G55 kept [GC:G0 G55 G17 G20 G91 G94 G40 G43.1 G98 G50 M5 M9 T0 F0 S0.]
+[PASS] stop: queue+buffer empty q=0 buf=0 sline=[]
+[PASS] run after stop w=(1.0, 2.0, 5.0) errs=[]
+[PASS] stop during hold state=Idle errs=[] pause=False
+[PASS] move after stop-in-hold w=(0.0, 0.0, 0.0) state=Idle
+[PASS] reopen state=Idle version=1.1f
+[PASS] ov idle Feed 150 seq=[100, 110, 120, 130, 140, 150] final=150 state=Idle
+[PASS] ov idle Feed 37 seq=[150, 140, 130, 120, 110, 100, 90, 80, 70, 60, 50, 40, 39, 38, 37] final=37 state=Idle
+[PASS] ov idle Feed 200 seq=[37, 47, 57, 67, 77, 87, 97, 107, 117, 127, 137, 147, 157, 167, 177, 187, 197, 198, 199, 200] final=200 state=Idle
+[PASS] ov idle Feed 100 seq=[200, 100] final=100 state=Idle
+[PASS] ov idle Spindle 130 seq=[100, 110, 120, 130] final=130 state=Idle
+[PASS] ov idle Spindle 50 seq=[130, 120, 110, 100, 90, 80, 70, 60, 50] final=50 state=Idle
+[PASS] ov idle Spindle 100 seq=[50, 100] final=100 state=Idle
+[PASS] ov idle Rapid 25 seq=[100, 25] final=25 state=Idle
+[PASS] ov idle Rapid 50 seq=[25, 50] final=50 state=Idle
+[PASS] ov idle Rapid 75 seq=[50] final=50 state=Idle
+[PASS] ov idle Rapid 100 seq=[50, 100] final=100 state=Idle
+[PASS] ov run Feed 150 seq=[100, 110, 120, 130, 140, 150] final=150 state=Run
+[PASS] ov run Feed 37 seq=[150, 140, 130, 120, 110, 100, 90, 80, 70, 60, 50, 40, 39, 38, 37] final=37 state=Run
+[PASS] ov run Feed 200 seq=[37, 47, 57, 67, 77, 87, 97, 107, 117, 127, 137, 147, 157, 167, 177, 187, 197, 198, 199, 200] final=200 state=Run
+[PASS] ov run Feed 100 seq=[200, 100] final=100 state=Run
+[PASS] ov run Spindle 130 seq=[100, 110, 120, 130] final=130 state=Run
+[PASS] ov run Spindle 50 seq=[130, 120, 110, 100, 90, 80, 70, 60, 50] final=50 state=Run
+[PASS] ov run Spindle 100 seq=[50, 100] final=100 state=Run
+[PASS] ov run Rapid 25 seq=[100, 25] final=25 state=Run
+[PASS] ov run Rapid 50 seq=[25, 50] final=50 state=Run
+[PASS] ov run Rapid 75 seq=[50] final=50 state=Run
+[PASS] ov run Rapid 100 seq=[50, 100] final=100 state=Run
+[PASS] GUI spindle on FS spindle=800.0 G spindle=M3 rpm=800.0
+[PASS] GUI spindle off FS spindle=0.0
+[PASS] M4 shown in GUI spindle var=M4 checkbox=False FS=600.0
+[PASS] spindle ov 150 -> FS Ov=150 FS=900.0
+[PASS] laser mode program errs=[]
+[PASS] jog X+5 button w=(5.0, 0.0, 0.0)
+[PASS] jog diagonal w=(10.0, 5.0, 0.0)
+[PASS] jog Z- w=(10.0, 5.0, -5.0) zstep=5
+[PASS] jog mm while controller G20 w=(1.0, 0.0, 0.0)
+[PASS] held key jog stops on release x at release=118.66 final=120.0 idle after 0.25s q=0
+[PASS] jog in bCNC inch mode w=(2.54, 0.0, 0.0)
+[PASS] jog refused during run/hold jogs=[] errs=[]
+[PASS] zero XYZ button w=(0.0, 0.0, 0.0) m=(-7.0, -6.0, -16.0)
+[PASS] set X WPOS entry w=(12.5, 0.0, 0.0)
+[PASS] select G55 WCS=G55 w=(-7.0, -6.0, -16.0) m=(-7.0, -6.0, -16.0)
+[PASS] zero XY in G55 w=(0.0, 0.0, -16.0)
+[PASS] go to origin w=(0.0, 0.0, 0.0)
+[PASS] Move to (goto) w=(5.0, 6.0, 0.0)
+[PASS] set TLO TLO=1.500 w=(5.0, 6.0, -1.5)
+[PASS] set X=10 with controller G20 (bCNC mm) w=(10.0, 0.0, 0.0) m=(-10.0, -10.0, -15.0)
+[PASS] go to origin safe Z with controller G20 max Z=2.988 safe=3.0 final w=(0.0, 0.0, 0.0)
+[PASS] probe fail -> alarm shown state=ALARM:5 errs=['ALARM:5'] color=Red
+[PASS] recover after probe fail state=Idle
+[PASS] probe fail in program stops run state=ALARM:5 w=(0.0, 0.0, -2.0) errs=['ALARM:5', 'error:9', 'error:9']
+[FAIL] G38.3 no contact no alarm state=Idle errs=['error:33']
+[PASS] reset in motion -> ALARM shown state=ALARM:3 errs=['ALARM:3']
+[PASS] unlock after reset alarm state=Idle
+[PASS] soft reset during run ends run running=False state=ALARM:3 q=0 sline=0
+[PASS] move after reset-in-run w=(0.0, 0.0, 0.0) state=Idle
+[PASS] $H without switches -> alarm state=ALARM:9 errs=['ALARM:9']
+[FAIL] soft limit alarm shown state=Idle errs=[]
+[FAIL] jog beyond soft limit refused (error:15) state=Idle errs=[]
+[PASS] soft limit in program stops run state=Idle errs=[] errline=''
+[PASS] M6 -> Tool state state=Tool msg=Výměna nástroje: změřte délku, pak Start
+[PASS] jog during tool change w=(2.0, 1.0, 3.0) state=Tool errs=[]
+[PASS] tool change program completes w=(1.0, 2.0, 5.0) state=Idle errs=['error:40']
+[PASS] stop during tool change state=Idle tc=False errs=[]
+[PASS] move after stop in tool change w=(0.0, 0.0, 0.0)
+[PASS] toolPolicy 1 program w=(1.0, 2.0, 5.0) errs=[]
+[PASS] toolPolicy 4 program w=(1.0, 2.0, 5.0) errs=[]
+[PASS] $13=1 DRO in inch w=(1.0, 2.0, 0.0) m=(0.6063, 1.6063, -0.5906)
+[PASS] $13=1 inch jog w=(1.5, 2.0, 0.0)
+[PASS] $13=1 zero XY w=(0.0, 0.0, 0.0)
+[PASS] $13=1 set X=1 (inch) w=(1.0, 0.0, 0.0)
+[PASS] $13=1 goto 0,0 w=(0.0, 0.0, 0.0)
+[PASS] $13=1 inch program w=(0.5, 0.2499, 0.1)
+[FAIL] ABC DRO idle w=(0.0, 0.0, 0.0, 0.0, 0.0, 0.0) m=(-10.0, -10.0, -15.0, 0.0, 0.0, 0.0)
+[FAIL] ABC DRO moving $10=0 w=(0.0, 0.0, 0.0, 0.0, 0.0, 0.0) m=(-10.0, -10.0, -15.0, 0.0, 0.0, 0.0)
+[FAIL] ABC DRO moving $10=1 w=(0.0, 0.0, 0.0, 0.0, 0.0, 0.0) m=(-10.0, -10.0, -15.0, 0.0, 0.0, 0.0)
+[PASS] zero ABC button w=(0.0, 0.0, 0.0, 0.0, 0.0, 0.0)
+[FAIL] set A=90 entry w=(0.0, 0.0, 0.0, 0.0, 0.0, 0.0)
+[FAIL] jog B+ C- w0=(0.0, 0.0, 0.0, 0.0, 0.0, 0.0) w1=(0.0, 0.0, 0.0, 0.0, 0.0, 0.0)
+[FAIL] jog A uses the A step (astep=1, step=5) moved A by 0.0
+[FAIL] A jog key '.' w0=(0.0, 0.0, 0.0, 0.0, 0.0, 0.0) w=(0.0, 0.0, 0.0, 0.0, 0.0, 0.0)
+[PASS] go to ABC origin w=(0.0, 0.0, 0.0, 0.0, 0.0, 0.0)
+[FAIL] G92 ABC parsed G92=['0.000', '0.000', '0.000'] G92ABC=(None, None, None) w=(0.0, 0.0, 0.0, 0.0, 0.0, 0.0)
+[FAIL] ABC program w=(0.0, 0.0, 0.0, 0.0, 0.0, 0.0) errs=['error:36', 'error:36', 'error:36', 'error:36']
+[FAIL] TLO kept after stop ['[TLO:0.000,0.000,0.000]'] TLO var=0.000

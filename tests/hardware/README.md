@@ -1,0 +1,108 @@
+# Tests on real controllers
+
+These scripts drive the real bCNC GUI (`harness.py` starts bCNC from this
+repository and runs a test inside its Tk main loop) against a controller on a
+serial port. They check what the user sees: DRO, states, alarms and errors,
+and what goes over the wire. They complement the simulator tests in
+`unittests/integration`, which cannot show firmware quirks.
+
+The boards have no motors, switches or probe attached, so homing fails
+(ALARM:9), probes find no contact (ALARM:5), and the probe and limit inputs
+are never triggered. Do not run the tests on a real machine: they move all the
+axes hundreds of mm and change settings.
+
+## Running
+
+```sh
+DEV=/dev/ttyUSB1 tests/hardware/run.sh              # default set, about 30 min
+DEV=/dev/ttyUSB2 tests/hardware/run.sh t_basic t_abc
+```
+
+- `DEV` (required): the serial port of the controller.
+- `CTL`: the bCNC controller plugin to use. The default is `GRBL1`; use
+  `GRBL0` for Grbl 0.9.
+- `TMO`: a time limit per test, in seconds.
+- `ONLY`: run only the named checks, for the tests that support it.
+
+`run.sh` uses the bCNC of this repository, not a system install. It also uses
+a temporary `$HOME`, so it never touches your `~/.bCNC`.
+
+Each run writes `logs/<date>/`, which git ignores:
+- `summary.txt`: the PASS and FAIL lines of every test.
+- `<test>.out`: the test's own output.
+- `<test>.py.wire`: every byte sent and received, with timestamps.
+
+Before testing, save the controller's settings (`$$`, `$#`, `$N`) and restore
+them afterwards. The tests change `$10`, `$13`, `$22`, the work offsets and
+the startup blocks, and the soft limits.
+
+To check the harness itself without a board, connect it to the simulator
+`tests/fake-grbl.py` through a pseudo terminal:
+
+```sh
+socat PTY,link=/tmp/fakegrbl,raw,echo=0 EXEC:"python tests/fake-grbl.py" &
+DEV=/tmp/fakegrbl tests/hardware/run.sh t_basic t_purge
+```
+
+The simulator does not report the TLO, so the TLO checks of `t_purge` fail.
+
+## Tests
+
+Each test file defines `tests(T)`, a generator that yields the seconds to
+wait. `T` gives it helpers: `send`, `idle`, `settle`, `wait`, `runfile`,
+`check`, `wpos`/`mpos(n)` and `errs`. See `harness.py`.
+
+| Test | What it covers |
+|---|---|
+| t_basic | Connect and one move: a smoke test |
+| t_conn | Controller autoselect, hard and soft reset, ALARM:3 and unlock, close and reopen |
+| t_status | DRO with `$10`=0..3, G54/G55, G92 and TLO, also while running |
+| t_inch | Jog, go to and set WPOS with `$13`=0/1 and bCNC in mm or inch (#1812) |
+| t_stream | A 400-line job with arcs, check mode, an error stops the job (error line, rerun), EEPROM writes and long lines in a job |
+| t_hold | Pause and resume, Start during a hold, Stop (modes restored, no alarm, also while decelerating) |
+| t_purge | G92 and TLO kept after a job ends (the reset clears them) |
+| t_ov | Feed, rapid and spindle overrides set from the GUI, idle and while running, the values reported |
+| t_spindle | Spindle buttons, M3/M4/M5 in a job, laser mode |
+| t_jog | Jog buttons and steps, jog while the controller is in G20, jog refused while running, soft limits (ALARM:2, error:15) |
+| t_keys | Arrow key held down: stops within 1 s of release (#1458) |
+| t_wcs | Zero and set WPOS buttons, WCS buttons, go to origin, Move to, TLO, all with a G20 startup block (#1812) |
+| t_probeunits | Probe command in bCNC's units, travel and feed (#1812) |
+| t_probe | G38.2 and G38.3 without contact, probe already triggered, probe center failure |
+| t_alarm | Homing lock at connect, `$H` without switches (ALARM:9), `$X` |
+| t_tool | M6 with tool policies 0 to 4 (`POL=0,1` limits the policies tested) |
+| t_misc | Job started in ALARM, M0/M1/M30, short programs, close during a job and reconnect, an error in check mode |
+| t_buf | Lines longer than the 128-byte receive buffer |
+| t_abc | 6 axes: A/B/C DRO, buttons, jog keys, G92, a job. Not in the default set |
+
+A FAIL is not always a bCNC bug. Compare it with the expected differences
+below and with the last results, then read the `.wire` log.
+
+## Tested so far
+
+The last full runs were made on 2026-12-09 with bCNC 1c5ecaf. The README
+table "Tested controllers" lists the firmware quirks found.
+
+| Board | Port here | Firmware | Notes |
+|---|---|---|---|
+| Arduino Nano | ttyUSB1 | GRBL 1.1h | Stock firmware; settings in `firmware/nano-grbl11h-settings.txt`. The default set of this harness passes: 215 checks, 0 FAIL (`results/`) |
+| Arduino Mega | ttyUSB0 | Grbl 0.9j | Built from the last 0.9 commit with `CPU_MAP_ATMEGA2560`; use `CTL=GRBL0` |
+| Arduino Mega (RAMPS) | ttyUSB0 | µCNC 1.17.3 | 3 and 6 axes; reports itself as "Grbl 1.1f". Writing `$N0=` corrupts its EEPROM; a resume waits about 5 s |
+| ESP32 | ttyUSB2 | grblHAL 1.1f | Prebuilt 3 axes; settings in `firmware/esp32-grblhal-settings.txt`. 6 axes need `N_AXIS=6` added to the compile definitions in CMakeLists, plus A/B/C pins in the generic map |
+| ESP32 | ttyUSB2 | Grbl_Esp32 1.3a | 6 axes with `test_drive6.h`, radio off; no `Bf:` report |
+| ESP32 | ttyUSB2 | FluidNC 4.1.1 | 6 axes, `firmware/fluidnc-6axis.yaml`, WiFi off; reports Ov and WCO late (1 to 4 s) |
+| ESP32 | ttyUSB2 | RabbitGRBL 1.6.2 | 4 axes. Builds only with the Arduino ESP32 core 2.0.0 and a missing include added; its version is not detected |
+
+The Mega and ESP32 results in `results/` come from earlier harnesses that are
+not kept here. Their checks match the tests above (`t_abc` comes from the
+ESP32 one). Expected differences from GRBL 1.1h:
+
+- Grbl 0.9j: no realtime overrides and no `$J` jog cancel. The work position
+  comes from `$#`, so the DRO while running a program that changes G10 is
+  stale until the job ends.
+- grblHAL: soft limits are enforced only after homing. G38.3 to the current
+  position is error:33.
+- The 6-axis checks fail on a firmware built with 3 axes.
+
+Not tested, because there is no hardware: Smoothieware, g2core,
+RepRapFirmware, Marlin (only `tests/build-marlin-*.sh` and the simulator),
+µCNC on the ESP32, and MKS DLC32.

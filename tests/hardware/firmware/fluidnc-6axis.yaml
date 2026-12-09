@@ -1,0 +1,86 @@
+name: bCNC test 6 axis
+board: None
+stepping:
+  engine: RMT
+  idle_ms: 255
+  pulse_us: 4
+  dir_delay_us: 0
+  disable_delay_us: 0
+axes:
+  shared_stepper_disable_pin: NO_PIN
+  x:
+    steps_per_mm: 250
+    max_rate_mm_per_min: 6000
+    acceleration_mm_per_sec2: 1000
+    max_travel_mm: 1000
+    soft_limits: false
+    motor0:
+      stepstick:
+        step_pin: gpio.12
+        direction_pin: gpio.26
+  y:
+    steps_per_mm: 250
+    max_rate_mm_per_min: 6000
+    acceleration_mm_per_sec2: 1000
+    max_travel_mm: 1000
+    soft_limits: false
+    motor0:
+      stepstick:
+        step_pin: gpio.14
+        direction_pin: gpio.25
+  z:
+    steps_per_mm: 250
+    max_rate_mm_per_min: 6000
+    acceleration_mm_per_sec2: 1000
+    max_travel_mm: 1000
+    soft_limits: false
+    motor0:
+      stepstick:
+        step_pin: gpio.27
+        direction_pin: gpio.33
+  a:
+    steps_per_mm: 100
+    max_rate_mm_per_min: 6000
+    acceleration_mm_per_sec2: 1000
+    max_travel_mm: 1000
+    soft_limits: false
+    motor0:
+      stepstick:
+        step_pin: gpio.19
+        direction_pin: gpio.22
+  b:
+    steps_per_mm: 100
+    max_rate_mm_per_min: 6000
+    acceleration_mm_per_sec2: 1000
+    max_travel_mm: 1000
+    soft_limits: false
+    motor0:
+      stepstick:
+        step_pin: gpio.23
+        direction_pin: gpio.5
+  c:
+    steps_per_mm: 100
+    max_rate_mm_per_min: 6000
+    acceleration_mm_per_sec2: 1000
+    max_travel_mm: 1000
+    soft_limits: false
+    motor0:
+      stepstick:
+        step_pin: gpio.21
+        direction_pin: gpio.4
+probe:
+  pin: gpio.32:pu:low
+  check_mode_start: true
+PWM:
+  pwm_hz: 5000
+  output_pin: gpio.2
+  enable_pin: NO_PIN
+  direction_pin: NO_PIN
+  disable_with_s0: false
+  s0_with_disable: true
+  spinup_ms: 0
+  spindown_ms: 0
+  tool_num: 0
+  speed_map: 0=0.000% 1000=100.000%
+start:
+  must_home: false
