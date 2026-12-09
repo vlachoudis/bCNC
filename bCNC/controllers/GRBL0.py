@@ -8,6 +8,9 @@ from CNC import CNC
 
 # A startup block ($N) run after a reset is echoed "G20ok", by 1.1 ">G20:ok"
 STARTUPPAT = re.compile(r"^([A-Z].*?)(ok|error:.*)$")
+# Lines changing the offsets of $#: with $10=1 or 2 the work position is
+# derived from them (#1438)
+OFFSETPAT = re.compile(r"G0*(10|43|49|92)(?!\d)", re.I)
 
 
 class Controller(_GenericGRBL):
@@ -20,6 +23,8 @@ class Controller(_GenericGRBL):
         pat = STARTUPPAT.match(line)
         if pat:  # its ok answers no line that bCNC sent (#1809)
             line = f">{pat.group(1)}:{pat.group(2)}"
+        elif line == "ok" and sline and OFFSETPAT.search(sline[0]):
+            self.viewParameters()
         return super().parseLine(line, cline, sline)
 
     def parseBracketAngle(self, line, cline):

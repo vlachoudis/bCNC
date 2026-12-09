@@ -40,6 +40,21 @@ class TestGRBL0(unittest.TestCase):
         self.controller.parseLine("ok", cline, sline)
         self.assertEqual((cline, sline), ([], []))
 
+    def test_state_after_error(self):
+        # The state was kept after connecting or an error (bCNC assumes an
+        # alarm): Hold was never shown, pause never resumed
+        self.sender._alarm = True
+        self.controller.parseBracketAngle(
+            "<Hold,MPos:0.000,0.000,0.000,WPos:0.000,0.000,0.000>", [])
+        self.assertEqual(CNC.vars["state"], "Hold")
+
+    def test_offset_change_reads_params(self):
+        # $10=1 derives the work position from $#: read it again (#1438)
+        self.controller.parseLine("ok", [5], ["G92X0\n"])
+        self.assertEqual(self.sender.written, ["$#"])
+        self.controller.parseLine("ok", [5], ["G1X10\n"])
+        self.assertEqual(self.sender.written, ["$#"])
+
     def test_status_without_wpos(self):
         # #1438: $10=1 reports only MPos, the offset is the one of $# and $G
         saved = {k: CNC.vars.get(k) for k in ("WCS", "G55", "G92", "TLO")}
