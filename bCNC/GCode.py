@@ -38,6 +38,8 @@ TOLERANCE = 1e-7
 # geometry as it was, not rounded (Round is what rounds it, to CNC.digits)
 DECIMALS = 7
 MOTION = re.compile(r"G0*[0-3]$", re.IGNORECASE)  # G0 G1 G2 G3
+PLANE = re.compile(r"G0*1[7-9]$", re.IGNORECASE)  # G17 G18 G19
+PLANE_WORD = {XY: "G17", XZ: "G18", YZ: "G19"}
 LINENUMBER = re.compile(r"^\s*(N\d+\s*)?", re.IGNORECASE)
 CUT_HERE = "( ---------- cut-here ---------- )"  # Join/Split marker
 
@@ -2177,8 +2179,17 @@ class GCode:
                     except Exception:
                         new[c] = old[c] = 0.0
 
-                # Modify values with func
-                if func(new, old, relative, *args):
+                # Modify values with func, which may change the plane of
+                # the line: its plane word is replaced. A ValueError of it
+                # is the error of the operation, the code is left as it was
+                plane = self.cnc.plane
+                try:
+                    changed = func(new, old, relative, *args)
+                except ValueError as error:
+                    for undo, *undoargs in reversed(undoinfo):
+                        undo(*undoargs)
+                    return str(error)
+                if changed:
                     # Rounding moves the ends of a line up to a step: those
                     # of a tiny arc onto each other (a full circle for the
                     # controller) or past (nearly one). It is a line now.
@@ -2194,13 +2205,15 @@ class GCode:
                     for cmd in cmds:
                         c = cmd[0].upper()
                         if c in "XYZIJKR":  # Coordinates
-                            if gcmd == 1 and c in "IJKR":
+                            if gcmd == 1 and c in "IJKR" or c not in new:
                                 continue
                             newcmd.append(
                                 self.fmt(c, new[c] / self.cnc.unit, digits))
                         # Motion
                         elif MOTION.match(cmd):
                             newcmd.append(f"G{int(gcmd)}")
+                        elif PLANE.match(cmd):
+                            newcmd.append(PLANE_WORD[self.cnc.plane])
                         else:  # the rest leave unchanged
                             newcmd.append(cmd)
                         present += c
@@ -2219,6 +2232,7 @@ class GCode:
                         undoinfo.extend(
                             self.continueMotion(bid, lid, self.cnc.gcmd))
                     undoinfo.append(self.setLineUndo(bid, lid, line))
+                self.cnc.plane = plane
                 self.cnc.motionEnd()
                 # reset arc offsets
                 for i in "IJK":
@@ -2271,41 +2285,48 @@ class GCode:
     # Rotate position by c(osine), s(ine) of an angle around center (x0,y0)
     # ----------------------------------------------------------------------
     def rotateFunc(self, new, old, relative, c, s, x0, y0):
-        if "X" not in new and "Y" not in new:
-            return False
-        x = getValue("X", new, old)
-        y = getValue("Y", new, old)
-        new["X"] = c * (x - x0) - s * (y - y0) + x0
-        new["Y"] = s * (x - x0) + c * (y - y0) + y0
-
-        if "I" in new or "J" in new:
-            i = getValue("I", new, old)
-            j = getValue("J", new, old)
-            if self.cnc.plane in (XY, XZ):
-                new["I"] = c * i - s * j
-            if self.cnc.plane in (XY, YZ):
-                new["J"] = s * i + c * j
-        return True
+        return self.transformFunc(new, old, relative, c, s,
+                                  x0 - c * x0 + s * y0, y0 - s * x0 - c * y0)
 
     # ----------------------------------------------------------------------
     # Transform (rototranslate) position with the following function:
     #   xn = c*x - s*y + xo
     #   yn = s*x + c*y + yo
-    # it is like the rotate but the rotation center is not defined
+    # it is like the rotate but the rotation center is not defined.
+    # An arc in the XZ/YZ plane rotated by a right angle is in the YZ/XZ
+    # one, or the same seen from the other side (G2<->G3); by another angle
+    # in a tilted one, no G code for it
     # ----------------------------------------------------------------------
     def transformFunc(self, new, old, relative, c, s, xo, yo):
-        if "X" not in new and "Y" not in new:
-            return False
-        x = getValue("X", new, old)
-        y = getValue("Y", new, old)
-        new["X"] = c * x - s * y + xo
-        new["Y"] = s * x + c * y + yo
+        changed = False
+        if self.cnc.plane != XY and min(abs(c), abs(s)) < TOLERANCE:
+            # rotated normal of the plane, the side its arcs are seen from
+            nx, ny = (c, s) if self.cnc.plane == YZ else (-s, c)
+            plane = YZ if abs(nx) > 0.5 else XZ
+            changed = plane != self.cnc.plane
+            self.cnc.plane = plane
+            if nx + ny < 0.0 and self.cnc.gcmd in (2, 3):
+                self.cnc.gcmd = 5 - self.cnc.gcmd
+                changed = True
+        elif self.cnc.plane != XY and self.cnc.gcmd in (2, 3):
+            raise ValueError(_("Arcs in the XZ or YZ plane (G18/G19) can be "
+                               "rotated only by a multiple of 90 degrees"))
 
         if "I" in new or "J" in new:
             i = getValue("I", new, old)
             j = getValue("J", new, old)
             new["I"] = c * i - s * j
             new["J"] = s * i + c * j
+            # the offset along the normal is not a word of the plane
+            new.pop({XZ: "J", YZ: "I"}.get(self.cnc.plane), None)
+            changed = True
+
+        if "X" not in new and "Y" not in new:
+            return changed
+        x = getValue("X", new, old)
+        y = getValue("Y", new, old)
+        new["X"] = c * x - s * y + xo
+        new["Y"] = s * x + c * y + yo
         return True
 
     # ----------------------------------------------------------------------

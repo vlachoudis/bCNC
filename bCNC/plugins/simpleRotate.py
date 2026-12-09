@@ -60,7 +60,12 @@ class Tool(Plugin):
                 newblocks.append((pos, None))
                 pos += 1
             app.addUndo(undoinfo)
-            app.gcode.rotateLines(newblocks, alpha_current, xcenter, ycenter)
+            error = app.gcode.rotateLines(
+                newblocks, alpha_current, xcenter, ycenter)
+            if error:
+                app.undo()  # the copies
+                messagebox.showerror(_("Rotate error"), error)
+                return
             alpha_current += alpha
         if not keep:
             app.editor.deleteBlock()
