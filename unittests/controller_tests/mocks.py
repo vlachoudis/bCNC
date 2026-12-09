@@ -26,6 +26,7 @@ class MockSender:
         self.log = queue.Queue()
         self.gcode = MockGCode()
         self.running = False
+        self.cleanAfter = False
         self.runningPrev = False
         self._posUpdate = False
         self._probeUpdate = False

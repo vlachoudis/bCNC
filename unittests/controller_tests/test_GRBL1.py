@@ -114,10 +114,14 @@ class TestGRBL1(unittest.TestCase):
         self.assertEqual(CNC.vars["TLO"], "1.500")
 
     def test_tlo_grblhal_xyz(self):
-        # grblHAL reports TLO for all axes, Z is the last one (#1753)
+        # grblHAL reports TLO for all axes (#1753)
         self.assertTrue(
             self.controller.parseBracketSquare("[TLO:0.100,0.200,1.500]"))
         self.assertEqual(CNC.vars["TLO"], "1.500")
+        # more axes: Z is the third one, not the last
+        self.controller.parseBracketSquare(
+            "[TLO:0.000,0.000,2.500,0.000,0.000,0.000]")
+        self.assertEqual(CNC.vars["TLO"], "2.500")
 
     # Startup banner, controller autodetection between GRBL0 and GRBL1
     def parseBanner(self, banner, controller):
@@ -369,8 +373,9 @@ class TestGRBL1(unittest.TestCase):
 
     def test_errline_is_first_error_of_run(self):
         # grblHAL answers the lines in its buffer after an error with the
-        # same error: the failed line is the first one
-        self.sender.running = True
+        # same error: the failed line is the first one, also for the errors
+        # arriving after the run ended, until the purge of the job (cleanAfter)
+        self.sender.cleanAfter = True
         CNC.vars["errline"] = ""  # cleared when the run starts
         sline = ["G1 X1 Q5\n", "G1 X2\n", "G1 X3\n"]
         cline = [len(s) for s in sline]
@@ -378,7 +383,7 @@ class TestGRBL1(unittest.TestCase):
             self.controller.parseLine("error:36", cline, sline)
         self.assertEqual(CNC.vars["errline"], "G1 X1 Q5\n")
         # outside of a run the last error is shown
-        self.sender.running = False
+        self.sender.cleanAfter = False
         self.controller.parseLine("error:20", [5], ["M100\n"])
         self.assertEqual(CNC.vars["errline"], "M100\n")
 
