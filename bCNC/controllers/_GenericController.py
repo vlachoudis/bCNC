@@ -287,6 +287,12 @@ class _GenericController:
         self.master.serial_write(b"!")
         self.master.serial.flush()
         time.sleep(1)
+        # A reset before the hold has stopped the motion is ALARM:3, the
+        # modes restored below are then refused (error:9)
+        t = time.time()
+        while (CNC.vars["state"] in ("Run", "Jog", "Hold:1")
+               and time.time() - t < 10):
+            time.sleep(0.1)
         G = self.restoreModes()  # remember $G
         TLO = CNC.vars["TLO"]
         # The reset clears G92: set again the work position it gave
