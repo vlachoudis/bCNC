@@ -26,8 +26,7 @@ class Controller(_GenericGRBL):
         self.master.sio_status = False
         pat = STATUSPAT.match(line)
         if pat:
-            if not self.master._alarm:
-                CNC.vars["state"] = pat.group(1)
+            self.displayState(pat.group(1))
             m = [float(v) for v in pat.group(2, 3, 4) if v is not None]
             w = [float(v) for v in pat.group(5, 6, 7) if v is not None]
             if m and w:
