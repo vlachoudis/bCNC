@@ -300,6 +300,9 @@ class Application(Tk, Sender):
             else:
                 side = LEFT
             self.ribbon.addPage(self.pages[name], side)
+            if name == "Editor":
+                self.pages[name]._tab.bind("<Button-3>",
+                                           self.toggleEditorColumn)
 
         # Before restoring the last page, which already needs them
         self.bind("<<ChangePage>>", self.pageChanged, add="+")
@@ -775,13 +778,17 @@ class Application(Tk, Sender):
     # -----------------------------------------------------------------------
     # G-code editor column (right of the canvas) is shown whenever the
     # Editor page is entered, and toggled by clicking the Editor tab while
-    # it is already active. The Editor page has nothing in the left pane,
-    # so that is hidden there.
+    # it is already active, or by right-clicking it from any page.
+    # The Editor page has nothing in the left pane, so that is hidden there.
     # -----------------------------------------------------------------------
     def pageReselect(self, event=None):
         if self.ribbon.getActivePage().name == "Editor":
-            self._editorColumnOn = not self._editorColumnOn
-            self.updateEditorColumn()
+            self.toggleEditorColumn()
+
+    # -----------------------------------------------------------------------
+    def toggleEditorColumn(self, event=None):
+        self._editorColumnOn = not self._editorColumnOn
+        self.updateEditorColumn()
 
     # -----------------------------------------------------------------------
     def pageChanged(self, event=None):
