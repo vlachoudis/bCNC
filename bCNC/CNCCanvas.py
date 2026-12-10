@@ -395,8 +395,7 @@ class CNCCanvas(GLCanvas):
         # Print OpenGL version info
         print("================================ OpenGL ========================================")
         Utils.openglInfo = (
-            f"Tk version     : {TkVersion}\n"
-            f"Tcl version    : {TclVersion}\n"
+            f"Tcl/Tk version : {TclVersion} / {TkVersion}\n"
             f"OpenGL version : {glGetString(GL_VERSION).decode()}\n"
             f"OpenGL renderer: {glGetString(GL_RENDERER).decode()}\n"
             f"GLSL version   : {glGetString(GL_SHADING_LANGUAGE_VERSION).decode()}"
