@@ -7,6 +7,7 @@ import getopt
 PRGPATH = os.path.abspath(os.path.dirname(__file__))
 sys.path.append(PRGPATH)
 sys.path.append(os.path.join(PRGPATH, "lib"))
+#os.environ["LIBGL_ALWAYS_SOFTWARE"] = "1" #Uncomment this for SW rendering on Linux
 
 # -----------------------------------------------------------------------------
 def usage(rc):
