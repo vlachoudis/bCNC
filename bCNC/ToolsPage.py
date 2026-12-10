@@ -734,6 +734,24 @@ class Camera(_Base):
 
 
 # =============================================================================
+# Web pendant, in [Connection], taken when the pendant starts
+# =============================================================================
+class PendantConfig(_Base):
+    def __init__(self, master):
+        _Base.__init__(self, master, "Connection")
+        self.variables = [
+            ("", "sep", "", _("Restart pendant to apply")),
+            ("pendantport", "int", 8080, _("Pendant port")),
+            ("pendantlocal", "bool", 1, _("Pendant localhost only")),
+        ]
+
+    # ----------------------------------------------------------------------
+    def update(self):
+        self.save()  # into the config now, so a pendant restart takes it
+        return False
+
+
+# =============================================================================
 # CNC machine configuration
 # =============================================================================
 class Config(_Base):
@@ -1077,6 +1095,7 @@ class Tools:
         for cls in [
             Camera,
             Config,
+            PendantConfig,
             Font,
             Color,
             Controller,
@@ -1567,6 +1586,13 @@ class ConfigGroup(CNCRibbon.ButtonMenuGroup):
             compound=LEFT,
             variable=self.app.tools.active,
             value="Events",
+        )
+        menu.add_radiobutton(
+            label=_("Pendant"),
+            image=Utils.icons["start_pendant"],
+            compound=LEFT,
+            variable=self.app.tools.active,
+            value="Connection",
         )
         menu.add_radiobutton(
             label=_("Canvas colors"),

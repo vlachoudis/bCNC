@@ -10,6 +10,7 @@ import threading
 import io
 
 import Camera
+import Utils
 from CNC import CNC
 from Utils import prgpath
 
@@ -24,7 +25,7 @@ except ImportError:
 __author__ = "Vasilis Vlachoudis"
 __email__ = "Vasilis.Vlachoudis@cern.ch"
 
-HOSTNAME = "localhost"
+host = "localhost"
 port = 8080
 
 httpd = None
@@ -132,7 +133,7 @@ class Pendant(httpserver.BaseHTTPRequestHandler):
         elif page == "/icon":
             if arg is None:
                 return
-            filename = os.path.join(iconpath, arg["name"] + ".gif")
+            filename = os.path.join(iconpath, os.path.basename(arg["name"]) + ".gif")
             try:
                 f = open(filename,"rb")
                 self.do_HEAD(200, content="image/gif", cl=self.get_file_size(f))
@@ -217,9 +218,9 @@ class Pendant(httpserver.BaseHTTPRequestHandler):
         if not os.path.exists(path):
             os.makedirs(path)
         if (str_ok):
-            fn = os.path.join(path, fn[0])
+            fn = os.path.join(path, os.path.basename(fn[0]))
         else:
-            fn = os.path.join(path.encode(), fn[0])
+            fn = os.path.join(path.encode(), os.path.basename(fn[0]))
         line = self.rfile.readline()
         remainbytes -= len(line)
         line = self.rfile.readline()
@@ -290,7 +291,7 @@ class Pendant(httpserver.BaseHTTPRequestHandler):
         if page == "":
             page = "index.html"
         try:
-            f = open(os.path.join(webpath, page), "rb")
+            f = open(os.path.join(webpath, os.path.basename(page)), "rb")
             self.wfile.write(f.read())
             f.close()
         except OSError:
@@ -314,7 +315,7 @@ def _server(app):
     global httpd
     server_class = httpserver.HTTPServer
     try:
-        httpd = server_class(("", port), Pendant)
+        httpd = server_class((host, port), Pendant)
         httpd.app = app
         httpd.serve_forever()
     except Exception:
@@ -323,10 +324,13 @@ def _server(app):
 
 # -----------------------------------------------------------------------------
 def start(app):
-    global httpd
+    global httpd, host, port
 
     if httpd is not None:
         return False
+    local = Utils.getBool("Connection", "pendantlocal", True)
+    host = "localhost" if local else ""
+    port = Utils.getInt("Connection", "pendantport", port)
     thread = threading.Thread(target=_server, args=(app,))
     thread.start()
     return True
