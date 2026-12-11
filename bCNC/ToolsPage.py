@@ -627,6 +627,10 @@ class Color(_Base):
             (key, "color", getattr(CNCCanvas, "DEFAULT_" + info["color"]),
              _(info["description"]))
             for key, info in CNCCanvas.customColors.items()
+        ] + [
+            (key, "float", getattr(CNCCanvas, "DEFAULT_" + info["size"]),
+             _(info["description"]))
+            for key, info in CNCCanvas.customSizes.items()
         ]
         self.buttons.append("exe")
 
@@ -642,6 +646,8 @@ class Color(_Base):
                 value = getattr(self._cc, "DEFAULT_" + info["color"])
                 self[key] = value
             setattr(self._cc, info["color"], value)
+        for key, info in self._cc.customSizes.items():
+            setattr(self._cc, info["size"], float(self[key] or 0))
         if app is None and self.master.listbox is not None:
             app = self.master.listbox.winfo_toplevel()
         if app is not None and getattr(app, "canvasFrame", None) is not None:
@@ -656,6 +662,8 @@ class Color(_Base):
     def execute(self, app):
         for key, info in self._cc.customColors.items():
             self[key] = getattr(self._cc, "DEFAULT_" + info["color"])
+        for key, info in self._cc.customSizes.items():
+            self[key] = getattr(self._cc, "DEFAULT_" + info["size"])
         self.populate()
         self._apply(app)
         self.save()

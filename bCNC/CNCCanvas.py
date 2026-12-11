@@ -138,6 +138,18 @@ customColors = {
     "canvas.stockcut": {"color": "STOCK_CUT_COLOR", "description": "Simulator Stock Cut", "canBeBlank": False},
     }
 
+# Toolpath line/vertex thickness [pixels]
+PATH_LINE_WIDTH = DEFAULT_PATH_LINE_WIDTH = 2.0
+PATH_POINT_SIZE = DEFAULT_PATH_POINT_SIZE = 2.0
+RAPID_LINE_WIDTH = DEFAULT_RAPID_LINE_WIDTH = 2.0
+RAPID_POINT_SIZE = DEFAULT_RAPID_POINT_SIZE = 2.0
+customSizes = {
+    "canvas.pathline": {"size": "PATH_LINE_WIDTH", "description": "Path Line Width [px]"},
+    "canvas.pathpoint": {"size": "PATH_POINT_SIZE", "description": "Path Vertex Size [px]"},
+    "canvas.rapidline": {"size": "RAPID_LINE_WIDTH", "description": "Rapid Line Width [px]"},
+    "canvas.rapidpoint": {"size": "RAPID_POINT_SIZE", "description": "Rapid Vertex Size [px]"},
+    }
+
 # Fixed colors
 WORK_COLOR = "Orange"
 INFO_COLOR = "Gold"
@@ -2865,7 +2877,7 @@ class CNCCanvas(GLCanvas):
         # Draw paths
         glClear(GL_DEPTH_BUFFER_BIT)
         if self.pathVertices.size > 0:
-            self.drawPaths(self.pathVBO, 2)
+            self.drawPaths(self.pathVBO)
         
         # Draw arrows
         if len(self.pathArrows) > 0:
@@ -3167,7 +3179,7 @@ class CNCCanvas(GLCanvas):
         glDrawArrays(GL_LINES, 0, size // PARAMETERS_PER_VERTEX)
         glBindBuffer(GL_ARRAY_BUFFER, 0)
     
-    def drawPaths(self, vbo, lineWidth):
+    def drawPaths(self, vbo):
         if not (self.draw_paths or self.draw_rapid):
             return
 
@@ -3215,13 +3227,22 @@ class CNCCanvas(GLCanvas):
         lastProcessedPath_loc = glGetUniformLocation(program=self.toolPathProgram, name="lastProcessedPath")
         glUniform1f(lastProcessedPath_loc, self.app.lastProcessedPath)
 
-        glUniform1f(glGetUniformLocation(self.toolPathProgram, "showPaths"), 1.0 if self.draw_paths else 0.0)
-        glUniform1f(glGetUniformLocation(self.toolPathProgram, "showRapids"), 1.0 if self.draw_rapid else 0.0)
-        glUniform1f(glGetUniformLocation(self.toolPathProgram, "pointSize"), float(lineWidth))
-
-        glLineWidth(lineWidth)
+        showPaths_loc = glGetUniformLocation(self.toolPathProgram, "showPaths")
+        showRapids_loc = glGetUniformLocation(self.toolPathProgram, "showRapids")
+        glUniform1f(glGetUniformLocation(self.toolPathProgram, "pointSize"), PATH_POINT_SIZE)
+        glUniform1f(glGetUniformLocation(self.toolPathProgram, "rapidPointSize"), RAPID_POINT_SIZE)
         size = glGetBufferParameteriv(GL_ARRAY_BUFFER, GL_BUFFER_SIZE) // 4
+
+        # Cutting paths and rapids in separate passes, each with its line width
+        glUniform1f(showPaths_loc, 1.0 if self.draw_paths else 0.0)
+        glUniform1f(showRapids_loc, 0.0)
+        glLineWidth(PATH_LINE_WIDTH)
         glDrawArrays(GL_LINES, 0, size // PARAMETERS_PER_VERTEX)
+        glUniform1f(showPaths_loc, 0.0)
+        glUniform1f(showRapids_loc, 1.0 if self.draw_rapid else 0.0)
+        glLineWidth(RAPID_LINE_WIDTH)
+        glDrawArrays(GL_LINES, 0, size // PARAMETERS_PER_VERTEX)
+        glUniform1f(showPaths_loc, 1.0 if self.draw_paths else 0.0)
 
         # Every vertex again as a dot of the line width. A line seen end-on
         # (a drill plunge from the top) rasterizes to nothing, its dot stays
@@ -4827,6 +4848,10 @@ class CanvasFrame(Frame):
             if value == "" and not info.get("canBeBlank"):
                 value = default
             globals()[info["color"]] = value
+
+        for key, info in customSizes.items():
+            globals()[info["size"]] = Utils.getFloat(
+                "Color", key, globals()["DEFAULT_" + info["size"]])
 
     def loadMillConfig(self):
         self.stockXmin.set(Utils.getFloat("Simulation", "xmin", STOCK_MIN_X))
