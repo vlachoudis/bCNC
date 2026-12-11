@@ -1003,10 +1003,21 @@ class GCode:
             return
 
         self.cnc.motionStart(cmds)
+        if self.cnc.gcmd in (1, 2, 3):
+            self._cutting = True
 
         # rapid move up = end of block
         if self._blocksExist:
             self.blocks[-1].append(line)
+        elif not self._cutting and any(
+            cmd.upper() in ("M03", "M3", "M04", "M4", "G04", "G4")
+            for cmd in cmds
+        ):
+            # startup spindle/dwell belongs to Header, not the first cut block
+            for block in self.blocks[1:]:
+                self.blocks[0].extend(block)
+            del self.blocks[1:]
+            self.blocks[0].append(line)
         elif self.cnc.gcmd == 0 and self.cnc.dz > 0.0:
             self.blocks[-1].append(line)
             self.blocks.append(Block())
@@ -1034,6 +1045,7 @@ class GCode:
         self.cnc.initPath()
         self.cnc.resetAllMargins()
         self._blocksExist = False
+        self._cutting = False
         for line in f:
             self._addLine(line[:-1].replace("\x0d", ""))
         self._trim()
@@ -1537,6 +1549,7 @@ class GCode:
         del self.blocks[:]
         self.cnc.initPath()
         self._blocksExist = False
+        self._cutting = False
         for line in lines:
             self._addLine(line)
         self._trim()
