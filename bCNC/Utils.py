@@ -57,7 +57,6 @@ from tkinter import (
     messagebox,
 )
 import tkinter.font as tkfont
-from sortedcontainers import SortedDict
 import re
 import configparser
 
@@ -109,10 +108,17 @@ LANGUAGES = {
 
 icons = {}
 images = {}
-def natural_key(text: str) -> tuple:
-  parts = [int(chunk) if chunk.isdigit() else chunk.lower() for chunk in re.split(r"(\d+)", text)]
-  return tuple(parts)
-config = configparser.ConfigParser(interpolation=None, dict_type=lambda: SortedDict(natural_key))
+
+_NAT_SPLIT = re.compile(r"(\d+)").split
+def _natural_key(text): return tuple(int(p) if p.isdigit() else p.lower() for p in _NAT_SPLIT(str(text)))
+class NatDict(dict):
+    def __iter__(self): return iter(sorted(dict.keys(self), key=_natural_key));
+    def keys(self): return list(self);
+    def items(self): return [(k, self[k]) for k in self];
+    def values(self): return [self[k] for k in self];
+
+
+config = configparser.ConfigParser(interpolation=None, dict_type=NatDict)
 print(
     "new-config", __prg__, config
 )  # This is here to debug the fact that config is sometimes instantiated twice
@@ -220,7 +226,7 @@ def saveConfiguration():
 def cleanConfiguration():
     global config
     newconfig = config  # Remember config
-    config = configparser.ConfigParser(interpolation=None, dict_type=lambda: SortedDict(natural_key))
+    config = configparser.ConfigParser(interpolation=None, dict_type=NatDict)
 
     loadConfiguration(True)
 
