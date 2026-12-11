@@ -109,13 +109,13 @@ LANGUAGES = {
 icons = {}
 images = {}
 
-_NAT_SPLIT = re.compile(r"(\d+)").split
-def _natural_key(text): return tuple(int(p) if p.isdigit() else p.lower() for p in _NAT_SPLIT(str(text)))
 class NatDict(dict):
-    def __iter__(self): return iter(sorted(dict.keys(self), key=_natural_key));
-    def keys(self): return list(self);
-    def items(self): return [(k, self[k]) for k in self];
-    def values(self): return [self[k] for k in self];
+    _split = re.compile(r"(\d+)").split
+    _key = lambda text: tuple(int(p) if p.isdigit() else p.lower() for p in NatDict._split(str(text)))
+    def __iter__(self): return iter(sorted(dict.keys(self), key=NatDict._key))
+    def keys(self): return list(self)
+    def items(self): return [(k, self[k]) for k in self]
+    def values(self): return [self[k] for k in self]
 
 
 config = configparser.ConfigParser(interpolation=None, dict_type=NatDict)
