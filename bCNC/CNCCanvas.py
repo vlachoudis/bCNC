@@ -249,7 +249,8 @@ class CNCCanvas(GLCanvas):
 
     def __init__(self, master, app):
         super().__init__(master)
-        
+        self.make_current()
+
         self.parentFrame : Frame = master
 
         # Global variables
@@ -546,6 +547,7 @@ class CNCCanvas(GLCanvas):
         return id
 
     def initGL(self):
+        self.make_current()
         # Let the tool path shader set gl_PointSize (vertex dots).
         # Desktop GL needs this; GLES has it always on and rejects the enum
         try:
@@ -2825,6 +2827,7 @@ class CNCCanvas(GLCanvas):
     # Parse and draw the file from the editor to g-code commands
     # ----------------------------------------------------------------------
     def draw(self, before_swap=None):
+        self.make_current()
         width, height = self.winfo_width(), self.winfo_height()
 
         # Check readiness of the buffer. Do not re-queueDraw() here: that
