@@ -189,9 +189,11 @@ def _main():
                     _glplatform.PLATFORM.GL = mesa
                     # Drop the cached wglGetCurrentContext from system32
                     # and re-export platform helpers bound to Mesa.
-                    _glplatform.PLATFORM.__dict__.pop("GetCurrentContext", None)
+                    # (CurrentContextIsValid caches the same function.)
+                    for k in ("GetCurrentContext", "CurrentContextIsValid"):
+                        _glplatform.PLATFORM.__dict__.pop(k, None)
                     _glplatform.PLATFORM.install(vars(_glplatform))
-                except (OSError, AttributeError) as e:
+                except (OSError, AttributeError, ImportError) as e:
                     print(f"WARNING: could not load software {PRGPATH}\\opengl32.dll: {e}\n"
                         "You can download MESA build, for example https://github.com/pal1000/mesa-dist-win/releases")
 
