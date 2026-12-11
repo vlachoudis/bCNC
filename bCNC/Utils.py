@@ -111,7 +111,7 @@ images = {}
 
 class NatDict(dict):
     _split = re.compile(r"(\d+)").split
-    _key = lambda text: tuple(int(p) if p.isdigit() else p.lower() for p in NatDict._split(str(text)))
+    _key = lambda text: tuple(int(p) if p.isdigit() else p.lower() for p in reversed(NatDict._split(str(text))))
     def __iter__(self): return iter(sorted(dict.keys(self), key=NatDict._key))
     def keys(self): return list(self)
     def items(self): return [(k, self[k]) for k in self]
