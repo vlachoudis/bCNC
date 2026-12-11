@@ -57,6 +57,7 @@ from tkinter import (
     messagebox,
 )
 import tkinter.font as tkfont
+from sortedcontainers import SortedDict
 import configparser
 
 import tkExtra
@@ -107,7 +108,7 @@ LANGUAGES = {
 
 icons = {}
 images = {}
-config = configparser.ConfigParser(interpolation=None)
+config = configparser.ConfigParser(interpolation=None, dict_type=SortedDict)
 print(
     "new-config", __prg__, config
 )  # This is here to debug the fact that config is sometimes instantiated twice
@@ -215,7 +216,7 @@ def saveConfiguration():
 def cleanConfiguration():
     global config
     newconfig = config  # Remember config
-    config = configparser.ConfigParser(interpolation=None)
+    config = configparser.ConfigParser(interpolation=None, dict_type=SortedDict)
 
     loadConfiguration(True)
 
