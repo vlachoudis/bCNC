@@ -183,7 +183,8 @@ def _main():
                     import ctypes
                     ctypes.WinDLL(os.path.join(PRGPATH, "opengl32.dll"))
                 except (OSError, AttributeError) as e:
-                    print(f"WARNING: could not load software {PRGPATH}\\opengl32.dll: {e}")
+                    print(f"WARNING: could not load software {PRGPATH}\\opengl32.dll: {e}\n"
+                        "You can download MESA build, for example https://github.com/pal1000/mesa-dist-win/releases")
 
     if conv:
         sys.exit(convert(args))
