@@ -7,7 +7,6 @@ import getopt
 PRGPATH = os.path.abspath(os.path.dirname(__file__))
 sys.path.append(PRGPATH)
 sys.path.append(os.path.join(PRGPATH, "lib"))
-#os.environ["LIBGL_ALWAYS_SOFTWARE"] = "1" #Uncomment this for SW rendering on Linux
 
 # -----------------------------------------------------------------------------
 def usage(rc):
@@ -40,6 +39,7 @@ def usage(rc):
     wrt("\t-s # | --serial #\tOpen serial port specified\n")
     wrt("\t-S\t\t\tDo not open serial port\n")
     wrt("\t--run\t\t\tDirectly run the file once loaded\n")
+    wrt("\t--swrender\t\tUse software OpenGL rendering\n")
     wrt("\n")
     sys.exit(rc)
 
@@ -110,6 +110,7 @@ def _main():
                 "serial=",
                 "baud=",
                 "run",
+                "swrender",
             ],
         )
     except getopt.GetoptError:
@@ -174,6 +175,15 @@ def _main():
 
         elif opt in ("-c", "--convert"):
             conv = True
+
+        elif opt == "--swrender":
+            os.environ["LIBGL_ALWAYS_SOFTWARE"] = "1"
+            if sys.platform == "win32":
+                try:
+                    import ctypes
+                    ctypes.WinDLL(os.path.join(PRGPATH, "opengl32.dll"))
+                except (OSError, AttributeError) as e:
+                    print(f"WARNING: could not load software {PRGPATH}\\opengl32.dll: {e}")
 
     if conv:
         sys.exit(convert(args))
