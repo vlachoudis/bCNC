@@ -257,7 +257,7 @@ class Application(Tk, Sender):
                 last = n[-1]
                 if ((n == "abcDRO" or n == "abcControl")
                         and CNC.enable6axisopt is False):
-                    sys.stdout.write("Not Loading 6 axis displays\n")
+                    sys.stdout.write(f"Not loading 6 axis frame {n}\n")
 
                 else:
                     try:
