@@ -58,6 +58,7 @@ from tkinter import (
 )
 import tkinter.font as tkfont
 from sortedcontainers import SortedDict
+import re
 import configparser
 
 import tkExtra
@@ -108,7 +109,10 @@ LANGUAGES = {
 
 icons = {}
 images = {}
-config = configparser.ConfigParser(interpolation=None, dict_type=SortedDict)
+def natural_key(text: str) -> tuple:
+  parts = [int(chunk) if chunk.isdigit() else chunk.lower() for chunk in re.split(r"(\d+)", text)]
+  return tuple(parts)
+config = configparser.ConfigParser(interpolation=None, dict_type=lambda: SortedDict(natural_key))
 print(
     "new-config", __prg__, config
 )  # This is here to debug the fact that config is sometimes instantiated twice
@@ -216,7 +220,7 @@ def saveConfiguration():
 def cleanConfiguration():
     global config
     newconfig = config  # Remember config
-    config = configparser.ConfigParser(interpolation=None, dict_type=SortedDict)
+    config = configparser.ConfigParser(interpolation=None, dict_type=lambda: SortedDict(natural_key))
 
     loadConfiguration(True)
 
