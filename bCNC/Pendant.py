@@ -328,8 +328,8 @@ def start(app):
 
     if httpd is not None:
         return False
-    local = Utils.getBool("Connection", "pendantlocal", True)
-    host = "localhost" if local else ""
+    remote = Utils.getBool("Connection", "pendantremote", False)
+    host = "" if remote else "localhost"
     port = Utils.getInt("Connection", "pendantport", port)
     thread = threading.Thread(target=_server, args=(app,))
     thread.start()

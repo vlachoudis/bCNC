@@ -750,7 +750,7 @@ class PendantConfig(_Base):
         self.variables = [
             ("", "sep", "", _("Restart pendant to apply")),
             ("pendantport", "int", 8080, _("Pendant port")),
-            ("pendantlocal", "bool", 1, _("Pendant localhost only")),
+            ("pendantremote", "bool", 0, _("Pendant allow remote")),
         ]
 
     # ----------------------------------------------------------------------
