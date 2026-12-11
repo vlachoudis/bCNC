@@ -181,7 +181,16 @@ def _main():
             if sys.platform == "win32":
                 try:
                     import ctypes
-                    ctypes.WinDLL(os.path.join(PRGPATH, "opengl32.dll"))
+                    mesa = ctypes.WinDLL(os.path.join(PRGPATH, "opengl32.dll"), mode=ctypes.RTLD_GLOBAL)
+                    # PyOpenGL loads "opengl32" by name, which resolves to
+                    # system32 and would not see the Mesa context created by
+                    # Tkgl. Point it to the Mesa DLL before OpenGL.GL import.
+                    from OpenGL import platform as _glplatform
+                    _glplatform.PLATFORM.GL = mesa
+                    # Drop the cached wglGetCurrentContext from system32
+                    # and re-export platform helpers bound to Mesa.
+                    _glplatform.PLATFORM.__dict__.pop("GetCurrentContext", None)
+                    _glplatform.PLATFORM.install(vars(_glplatform))
                 except (OSError, AttributeError) as e:
                     print(f"WARNING: could not load software {PRGPATH}\\opengl32.dll: {e}\n"
                         "You can download MESA build, for example https://github.com/pal1000/mesa-dist-win/releases")
