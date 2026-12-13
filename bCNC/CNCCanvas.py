@@ -4443,7 +4443,8 @@ class CNCCanvas(GLCanvas):
 
     def _millAlong(self, d0, d1, params):
         """Mill the prepared toolpath from path length d0 to d1, splitting
-        the segments at both ends. A long run shows its progress."""
+        the segments at both ends. A long run shows its progress and can be
+        cancelled with Escape."""
         if d1 <= d0 or self.simTotal <= 0.0:
             return
 
@@ -4454,35 +4455,40 @@ class CNCCanvas(GLCanvas):
         i0 = int(numpy.searchsorted(cum, d0, side='right'))
         i1 = min(int(numpy.searchsorted(cum, d1, side='left')), len(cum) - 1)
 
-        sb = self.app.statusbar
+        app = self.app
+        sb = app.statusbar
         refresh = time.monotonic() + 0.5
         progress = False
-
         b = None
-        for i in range(i0, i1 + 1):
-            if time.monotonic() >= refresh:
-                if not progress:
-                    sb.setLimits(0, 100)
-                    progress = True
-                sb.setProgress((i - i0) / (i1 + 1 - i0) * 100)
-                self.queueDraw()
-                self.app.update_idletasks()
-                refresh += 0.5
 
-            start = cum[i] - length[i]
-            if length[i] > 0.0:
-                ta = max(0.0, (d0 - start) / length[i])
-                tb = min(1.0, (d1 - start) / length[i])
-            else:
-                ta, tb = 0.0, 1.0
-            a = p1[i] + (p2[i] - p1[i]) * ta
-            b = p1[i] + (p2[i] - p1[i]) * tb
-            self.millSegment(vec3(a), vec3(b), *params, updateParams=(i == i0))
+        app.setCancellable(True)
+        try:
+            for i in range(i0, i1 + 1):
+                if time.monotonic() >= refresh:
+                    if app.cancelled():
+                        break
+                    if not progress:
+                        sb.setLimits(0, 100)
+                        progress = True
+                    sb.setProgress((i - i0) / (i1 + 1 - i0) * 100)
+                    self.queueDraw()
+                    refresh += 0.5
 
-        if progress:
-            sb.clear()
+                start = cum[i] - length[i]
+                if length[i] > 0.0:
+                    ta = max(0.0, (d0 - start) / length[i])
+                    tb = min(1.0, (d1 - start) / length[i])
+                else:
+                    ta, tb = 0.0, 1.0
+                a = p1[i] + (p2[i] - p1[i]) * ta
+                b = p1[i] + (p2[i] - p1[i]) * tb
+                self.millSegment(vec3(a), vec3(b), *params, updateParams=(i == i0))
+                self.simDistance = start + length[i] * tb
+        finally:
+            if progress:
+                sb.clear()
+            app.setCancellable(False)
 
-        self.simDistance = d1
         if b is not None:
             self.updateGantry(float(b[0]), float(b[1]), float(b[2]))
         self.queueDraw()
@@ -4697,7 +4703,9 @@ class CanvasFrame(Frame):
     def runSimulation(self):
         self.stopAnimation()
         self.canvas.runSimulation()
-        self.simPos.set(100.0)
+        total = self.canvas.simTotal
+        self.simPos.set(
+            100.0 * self.canvas.simDistance / total if total > 0.0 else 0.0)
 
     def onSimSeek(self, value=None):
         # The slider fires on every pixel of a drag: mill once, when idle
