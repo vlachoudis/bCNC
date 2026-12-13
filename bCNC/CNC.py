@@ -339,6 +339,7 @@ class CNC:
         self.gcmd = None
         self.g53 = False  # block in machine coordinates
         self.g53z = False  # Z last set by a G53 block
+        self.g92 = False  # G92 coordinate set, not a motion
         self.plane = XY
         self.feed = 0  # Actual gcode feed rate (not to confuse with cutfeed
         self.totalLength = 0.0
@@ -718,6 +719,10 @@ class CNC:
         # G53: machine coordinates in this block only, the work ones are
         # machine - WCO (unknown offline, then 0) #1485
         self.g53 = "G53" in (c.upper() for c in cmds)
+        self.g92 = False  # G92 is a coordinate set, not a motion
+        # M201 X500 / M84 X Y: axis letters are M parameters, not a move
+        ignore_axes = (any(c[0].upper() == "M" for c in cmds)
+                       and not any(c[0].upper() == "G" for c in cmds))
         # M6 anywhere in the block, mval is the last M (T2 M6 S12000 M3)
         self.m6 = any(c.upper() in ("M6", "M06") for c in cmds)
         for cmd in cmds:
@@ -726,6 +731,9 @@ class CNC:
                 value = float(cmd[1:])
             except Exception:
                 value = 0
+
+            if ignore_axes and c in "XYZABC":
+                continue
 
             if c == "X":
                 self.xval = value * self.unit
@@ -763,7 +771,11 @@ class CNC:
                 decimal = int(round((value - gcode) * 10))
 
                 # Execute immediately
-                if gcode in (4, 10, 53, 54, 55, 56, 57, 58, 59):
+                if gcode in (4, 10, 53, 54, 55, 56, 57, 58, 59, 92):
+                    # G92 is a coordinate set, not a move (unlike the old
+                    # motionEnd that reset XYZ to 0 for any G92)
+                    if gcode == 92:
+                        self.g92 = True
                     pass  # do nothing but don't record to motion
                 elif gcode == 17:
                     self.plane = XY
@@ -939,6 +951,10 @@ class CNC:
     def motionPath(self):
         xyz = []
 
+        # G92 only relabels the current point; do not draw a move
+        if self.g92:
+            return xyz
+
         # Execute g-code
         if self.gcmd in (0, 1):  # fast move or line
             if (
@@ -1044,7 +1060,8 @@ class CNC:
     # move to end position
     # ----------------------------------------------------------------------
     def motionEnd(self):
-        if self.gcmd in (0, 1, 2, 3):
+        # G0-3 and G92 (named axes only): adopt xval/yval/zval
+        if self.gcmd in (0, 1, 2, 3) or self.g92:
             self.x = self.xval
             self.y = self.yval
             self.z = self.zval
@@ -1052,13 +1069,13 @@ class CNC:
             self.dy = 0
             self.dz = 0
 
-            if self.gcmd >= 2:  # reset at the end
+            if not self.g92 and self.gcmd >= 2:  # reset at the end
                 self.rval = self.ival = self.jval = self.kval = 0.0
 
-        elif self.gcmd in (28, 30, 92):
-            self.x = 0.0
-            self.y = 0.0
-            self.z = 0.0
+        elif self.gcmd in (28, 30):
+            self.x = self.xval = 0.0
+            self.y = self.yval = 0.0
+            self.z = self.zval = 0.0
             self.dx = 0
             self.dy = 0
             self.dz = 0

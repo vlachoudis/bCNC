@@ -3979,7 +3979,7 @@ class CNCCanvas(GLCanvas):
         # when hidden: draw_paths and draw_rapid only hide them in drawPaths()
         try:
             n = 1
-            startTime = before = time.time()
+            startTime = time.time()
             self.cnc.resetAllMargins()
             for i, block in enumerate(self.gcode.blocks):
                 start = True  # start location found
@@ -3991,10 +3991,9 @@ class CNCCanvas(GLCanvas):
                     if n == 0:
                         if time.time() - startTime > DRAW_TIME:
                             raise AlarmException()
-                        # Force a periodic update since this loop can take time
-                        if time.time() - before > 1.0:
-                            self.update()
-                            before = time.time()
+                        # Do not call update() here. It runs events, which
+                        # can start another preview and reset the parser
+                        # halfway through this file.
                         n = 1000
                     try:
                         cmd = self.gcode.evaluate(

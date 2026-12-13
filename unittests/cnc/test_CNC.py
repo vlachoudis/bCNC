@@ -193,3 +193,49 @@ class TestCNCMachineCoordinates(unittest.TestCase):
     def test_wcs_select_keeps_motion_mode(self):
         ends = self.track(["G1 X1 F100", "G54", "X7"])
         self.assertEqual(ends[2][0], 7.0)
+
+
+class TestCNCG92AndExtraAxes(unittest.TestCase):
+    def run_lines(self, lines):
+        cnc = CNC()
+        cnc.initPath(0.0, 0.0, 0.0)
+        paths = []
+        for line in lines:
+            cmds = CNC.parseLine(line)
+            if cmds is None:
+                continue
+            cnc.motionStart(cmds)
+            xyz = cnc.motionPath()
+            cnc.motionEnd()
+            if xyz:
+                paths.append(xyz)
+        return cnc, paths
+
+    def test_g92_without_xyz_keeps_position(self):
+        # G92 E0 (or any G92 without XYZ) must not jump the preview to 0
+        cnc, paths = self.run_lines([
+            "G0 X10 Y20 Z1",
+            "G92 E0",
+            "G1 X12 Y20 E5 F1200",
+        ])
+        self.assertEqual((cnc.x, cnc.y, cnc.z), (12.0, 20.0, 1.0))
+        self.assertEqual(paths[1], [(10.0, 20.0, 1.0), (12.0, 20.0, 1.0)])
+
+    def test_g92_xy_sets_preview_origin(self):
+        cnc, paths = self.run_lines([
+            "G0 X10 Y20 Z1",
+            "G92 X0 Y0",
+            "G1 X1 Y0",
+        ])
+        self.assertEqual((cnc.x, cnc.y, cnc.z), (1.0, 0.0, 1.0))
+        self.assertEqual(paths[-1], [(0.0, 0.0, 1.0), (1.0, 0.0, 1.0)])
+
+    def test_m_code_xyz_is_not_a_position(self):
+        # M205 X8 Y8 used to become the target of the next G1 Z50
+        cnc, paths = self.run_lines([
+            "M205 X8.00 Y8.00 Z0.40 E5.00",
+            "G28",
+            "G1 Z50 F240",
+        ])
+        self.assertEqual(paths[-1], [(0.0, 0.0, 0.0), (0.0, 0.0, 50.0)])
+        self.assertEqual((cnc.x, cnc.y, cnc.z), (0.0, 0.0, 50.0))

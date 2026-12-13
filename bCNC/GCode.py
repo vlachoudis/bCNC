@@ -1140,17 +1140,18 @@ class GCode:
                 continue
             self.cnc.motionStart(cmds)
             end = Vector(self.cnc.xval, self.cnc.yval)
-            if self.cnc.gcmd == 0:  # rapid move (new block)
-                if path:
-                    paths.append(path)
-                    path = Path(block.name())
-            elif self.cnc.gcmd == 1:  # line
-                if self.cnc.dx != 0.0 or self.cnc.dy != 0.0:
-                    path.append(Segment(1, start, end))
-            elif self.cnc.gcmd in (2, 3):  # arc
-                xc, yc = self.cnc.motionCenter()
-                path.append(Segment(self.cnc.gcmd, start, end,
-                                    Vector(xc, yc)))
+            if not self.cnc.g92:
+                if self.cnc.gcmd == 0:  # rapid move (new block)
+                    if path:
+                        paths.append(path)
+                        path = Path(block.name())
+                elif self.cnc.gcmd == 1:  # line
+                    if self.cnc.dx != 0.0 or self.cnc.dy != 0.0:
+                        path.append(Segment(1, start, end))
+                elif self.cnc.gcmd in (2, 3):  # arc
+                    xc, yc = self.cnc.motionCenter()
+                    path.append(Segment(self.cnc.gcmd, start, end,
+                                        Vector(xc, yc)))
             self.cnc.motionEnd()
             start = end
         if path:
@@ -1405,7 +1406,8 @@ class GCode:
                 continue
             self.cnc.motionStart(cmds)
             entry = (self.cnc.x, self.cnc.y)
-            enters = self.cnc.z > surface >= self.cnc.zval
+            enters = (not self.cnc.g92
+                      and self.cnc.z > surface >= self.cnc.zval)
             laser = CNC.lasercutter and self.cnc.mval in (3, 4)
             if enters or laser:
                 points.setdefault((round(entry[0], 6), round(entry[1], 6)),
