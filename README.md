@@ -151,7 +151,7 @@ isolation path, as that needs a chosen end mill.
 # Features:
 - simple and intuitive interface for small screens
 - 3-axis and 6-axis GUI modes
-- import/export **g-code**, **dxf**, **svg**, **gerber** and **excellon** files
+- import/export **g-code**, **bgcode**, **dxf**, **svg**, **gerber** and **excellon** files
 - converting files from the command line, without the GUI
 - 3D mesh slicing **stl** and **ply** files
 - Voronoi based isolation routing for PCB copper layer

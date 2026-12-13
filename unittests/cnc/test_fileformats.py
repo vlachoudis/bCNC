@@ -1,4 +1,5 @@
 import os
+import re
 import shutil
 import sys
 import tempfile
@@ -25,6 +26,7 @@ class TestDispatch(unittest.TestCase):
             "a.ngc": "GCode", "a.NC": "GCode", "a.tap": "GCode",
             "a.gcode": "GCode", "a.cnc": "GCode", "a.unknown": "GCode",
             "noext": "GCode", "a.txt": "Clean",
+            "a.bgcode": "Bgcode",
             "a.dxf": "Dxf", "a.DXF": "Dxf", "a.svg": "Svg",
             "a.gtl": "Gerber", "a.gbr": "Gerber", "a.gm1": "Gerber",
             "a.probe": "Probe", "a.orient": "Orient",
@@ -38,6 +40,7 @@ class TestDispatch(unittest.TestCase):
     def test_save(self):
         expected = {
             "a.ngc": "GCode", "a.unknown": "GCode", "a.txt": "Clean",
+            "a.bgcode": "Bgcode",
             "a.dxf": "Dxf", "a.svg": "Svg", "a.probe": "Probe",
             "a.xyz": "Probe", "a.orient": "Orient", "a.stl": "Stl",
             # cannot be saved, written as G-code as before
@@ -58,13 +61,14 @@ class TestDispatch(unittest.TestCase):
             return set(rows[0][1])
 
         load, save, imp = (patterns(m) for m in ("load", "save", "import"))
-        self.assertTrue({"*.ngc", "*.dxf", "*.svg", "*.gtl", "*.probe",
-                         "*.orient", "*.stl"} <= load)
+        self.assertTrue({"*.ngc", "*.bgcode", "*.dxf", "*.svg", "*.gtl",
+                         "*.probe", "*.orient", "*.stl"} <= load)
         self.assertNotIn("*.xyz", load)
-        self.assertTrue({"*.ngc", "*.txt", "*.dxf", "*.svg", "*.probe",
-                         "*.xyz", "*.orient", "*.stl"} <= save)
+        self.assertTrue({"*.ngc", "*.txt", "*.bgcode", "*.dxf", "*.svg",
+                         "*.probe", "*.xyz", "*.orient", "*.stl"} <= save)
         self.assertNotIn("*.gtl", save)
-        self.assertTrue({"*.ngc", "*.dxf", "*.svg", "*.gtl", "*.drl"} <= imp)
+        self.assertTrue({"*.ngc", "*.bgcode", "*.dxf", "*.svg", "*.gtl",
+                         "*.drl"} <= imp)
         self.assertFalse({"*.probe", "*.orient", "*.stl"} & imp)
 
     def test_every_module_registers(self):
@@ -236,6 +240,22 @@ class TestFormats(unittest.TestCase):
         self.assertEqual(back.filename, filename)
         self.assertEqual([list(b) for b in back.blocks],
                          [list(b) for b in gcode.blocks])
+
+    def test_bgcode_roundtrip(self):
+        gcode = self.square()
+        filename = self.file("square.bgcode")
+        self.assertTrue(fileformats.find(filename, "save").save(gcode, filename))
+        with open(filename, "rb") as f:
+            data = f.read()
+        self.assertEqual(data[:4], b"GCDE")
+        self.assertNotIn(b"G1 X", data)  # MeatPack+Heatshrink, not plain text
+        back = GCode()
+        fileformats.find(filename).load(back, filename)
+        self.assertEqual(back.filename, "")
+        # MeatPack no-spaces drops gaps; commands stay equivalent.
+        def norm(blocks):
+            return [[re.sub(r"\s+", "", ln) for ln in b] for b in blocks]
+        self.assertEqual(norm(back.blocks), norm(gcode.blocks))
 
     def test_probe_stl_xyz(self):
         gcode = GCode()
