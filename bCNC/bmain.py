@@ -1190,6 +1190,7 @@ class Application(Tk, Sender):
     # -----------------------------------------------------------------------
     def alarmClear(self, event=None):
         self._alarm = False
+        self.clearError()
 
     # -----------------------------------------------------------------------
     # Display information on selected blocks
@@ -2370,7 +2371,7 @@ class Application(Tk, Sender):
 
         self.editor.selectClear()
         self.selectionChange()
-        CNC.vars["errline"] = ""
+        self.clearError()
 
         # the buffer of the machine should be empty?
         self.initRun()
@@ -2394,8 +2395,7 @@ class Application(Tk, Sender):
             self.statusbar.setProgress(0, 0)
             self._paths = self.gcode.compile(self.queue, self.checkStop)
             if self._paths is None:
-                self.emptyQueue()
-                self.purgeController()
+                self.compileAborted()
                 return
             elif not self._paths:
                 self.runEnded()
@@ -2563,11 +2563,11 @@ class Application(Tk, Sender):
         # Update position if needed
         if self._posUpdate:
             state = CNC.vars["state"]
+            shown = self.statusText()
             try:
-                CNC.vars["color"] = STATECOLOR[
-                    NOT_RESPONDING if self._noReply else state]
+                CNC.vars["color"] = STATECOLOR[shown]
             except KeyError:
-                if self._alarm:
+                if self._alarm or str(shown).startswith("error:"):
                     CNC.vars["color"] = STATECOLOR["Alarm"]
                 else:
                     CNC.vars["color"] = STATECOLORDEF

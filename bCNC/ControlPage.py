@@ -674,8 +674,7 @@ class DROFrame(CNCRibbon.PageFrame):
 
     # ----------------------------------------------------------------------
     def updateState(self):
-        msg = (Sender.NOT_RESPONDING if self.app._noReply
-               else self.app._msg or CNC.vars["state"])
+        msg = self.app.statusText()
         if CNC.vars["pins"] is not None and CNC.vars["pins"] != "":
             msg += " [" + CNC.vars["pins"] + "]"
         self.state.config(text=msg, background=CNC.vars["color"])
@@ -773,7 +772,7 @@ class DROFrame(CNCRibbon.PageFrame):
         else:
             msg = ""
 
-        state = CNC.vars["state"]
+        state = self.app.statusText()
         msg += ERROR_CODES.get(
             state, _("No info available.\nPlease contact the author.")
         )

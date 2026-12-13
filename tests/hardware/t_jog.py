@@ -71,7 +71,7 @@ def tests(T):
         c.step.set(5); c.moveXup(); yield 1.5
         T.check("jog beyond soft limit -> error:15, no alarm", any("error:15" in l for l in T.errs(n0)) and not any("ALARM" in l for l in T.errs(n0)), f"{T.errs(n0)} state={T.state()} color={CNC.vars['color']}")
         yield from T.wait(lambda: T.state() == "Idle", 5)
-        T.log("state after error:15", T.state(), "alarm flag", app._alarm, "color", CNC.vars["color"])
+        T.log("state after error:15", T.state(), "dro", T.dro(), "alarm flag", app._alarm, "color", CNC.vars["color"])
         n0 = T.mark()
         c.moveXdown(); yield from T.idle(); yield 0.3
         T.check("jog inside after error", abs(T.mpos()[0] + 5) < 0.01 and not T.errs(n0), f"m={T.mpos()} {T.errs(n0)}")

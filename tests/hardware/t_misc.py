@@ -33,11 +33,18 @@ def tests(T):
     if T.want("checkerr"):
         yield from T.send("$C")
         n0 = T.mark()
-        T.runfile(P("mc.nc"), gen(100, bad=30))
+        # Many lines after an early error so compile is still running when
+        # GRBL answers (check mode is instant); a purge would reset to Idle
+        T.runfile(P("mc.nc"), gen(2000, bad=5))
         r = yield from T.wait(lambda: not app.running, 30)
         yield 3
-        T.check("check mode error stops, stays in check", r and T.errs(n0)[:1] in (["error:20"], ["error:36"]), f"{T.errs(n0)} state={T.state()} errline={CNC.vars['errline']!r}")
-        T.log("after check err state", T.state())
+        e = T.errs(n0)
+        T.check("check mode error stops, stays in check",
+                r and e[:1] in (["error:20"], ["error:36"])
+                and T.state() == "Check" and T.dro().startswith("error:")
+                and "G1X1Q5" in (CNC.vars["errline"] or "").replace(" ", ""),
+                f"{e} state={T.state()} dro={T.dro()} errline={CNC.vars['errline']!r}")
+        T.log("after check err", T.state(), T.dro())
         if T.state() == "Check":
             yield from T.send("$C")
         yield from T.wait(lambda: T.state() == "Idle", 10)

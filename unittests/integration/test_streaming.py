@@ -63,11 +63,11 @@ class HeadlessSender(Sender):
         pass
 
     def checkStop(self):
-        return False
+        return self._stop
 
     def _startRun(self):
         self.cleanAfter = True
-        CNC.vars["errline"] = ""
+        self.clearError()
         self.initRun()
         self._runLines = sys.maxsize
         self._gcount = 0
@@ -78,6 +78,9 @@ class HeadlessSender(Sender):
     def runProgram(self):
         self._startRun()
         self._paths = self.gcode.compile(self.queue, self.checkStop)
+        if self._paths is None:
+            self.compileAborted()
+            return
         self._runLines = len(self._paths) + 1  # plus the wait
         self.queue.put((WAIT,))
 
@@ -249,6 +252,35 @@ class RunErrorTest(SimulatorTestCase):
     def test_error_ends_run(self):
         self.assertTrue(self.start(["G21", "M100"]), "run did not end")
         self.assertEqual(self.s.errors[0], "error:20")
+        self.s.mcontrol.viewStatusReport()
+        self.assertTrue(
+            self.s.waitFor(lambda: CNC.vars["state"] == "Idle", 5),
+            CNC.vars["state"])
+        self.assertEqual(self.s.statusText(), "error:20")
+        self.s.clearError()
+        self.assertEqual(self.s.statusText(), "Idle")
+
+    def test_check_mode_error_stays_in_check(self):
+        # Error while compiling a job in $C: a purge/reset would drop GRBL
+        # to Idle with no error on the DRO
+        self.connect()
+        self.s.sendGCode("$C")
+        self.assertTrue(
+            self.s.waitFor(lambda: CNC.vars["state"] == "Check", 5),
+            CNC.vars["state"])
+        self.load_program(
+            ["G21 G90", "G0 X0", "M100"]
+            + [f"G0 X{i}" for i in range(1, 400)])
+        self.s.runProgram()
+        self.assertTrue(self.s.waitFor(lambda: not self.s.running, 10),
+                        "run did not end")
+        self.assertTrue(
+            self.s.errors and self.s.errors[0] == "error:20", self.s.errors)
+        self.assertEqual(CNC.vars["state"], "Check")
+        self.assertEqual(self.s.statusText(), "error:20")
+        self.assertFalse(
+            any("Grbl 1.1h" in ln for ln in self.s.received[1:]),
+            self.s.received[-8:])
 
     def test_m6_unsupported(self):
         # GRBL 1.1 has no tool change: with the tool policy "Send M6

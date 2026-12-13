@@ -109,7 +109,8 @@ class CNC:
         "prbz": 0.0,
         "prbcmd": "G38.2",
         "prbfeed": 10.0,
-        "errline": "",
+        "errline": "",  # G-code line that failed
+        "errcode": "",  # controller reply, e.g. "error:20"
         "wx": 0.0,
         "wy": 0.0,
         "wz": 0.0,

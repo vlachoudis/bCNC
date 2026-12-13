@@ -502,9 +502,13 @@ class Sender:
         self.mcontrol.hardReset()
 
     def softReset(self, clearAlarm=True):
+        if clearAlarm:
+            self.clearError()
         self.mcontrol.softReset(clearAlarm)
 
     def unlock(self, clearAlarm=True):
+        if clearAlarm:
+            self.clearError()
         self.mcontrol.unlock(clearAlarm)
 
     def home(self, event=None):
@@ -615,9 +619,28 @@ class Sender:
         return self._sumcline * 100.0 / self.mcontrol.rx_buffer_size
 
     # ----------------------------------------------------------------------
+    def statusText(self):
+        # DRO label. Idle/Check plus a pending parse error would look like
+        # success; show the errcode instead until clearError().
+        if self._noReply:
+            return NOT_RESPONDING
+        if self._msg:
+            return self._msg
+        err = CNC.vars.get("errcode")
+        hw = (CNC.vars.get("state") or "").split(":")[0]
+        if err and hw in ("Idle", "Check"):
+            return err
+        return CNC.vars["state"]
+
+    def clearError(self):
+        CNC.vars["errline"] = ""
+        CNC.vars["errcode"] = ""
+        self._posUpdate = True
+
     def initRun(self):
         self._quit = 0
         self._pause = False
+        self._stop = False
         self._paths = None
         self.running = True
         self.disable()
@@ -629,7 +652,12 @@ class Sender:
     # ----------------------------------------------------------------------
     def runEnded(self):
         if self.running:
-            self.log.put((Sender.MSG_RUNEND, _("Run ended")))
+            err = (CNC.vars.get("errline") or "").strip()
+            if err:
+                self.log.put((Sender.MSG_RUNEND,
+                              _("Run aborted: {}").format(err)))
+            else:
+                self.log.put((Sender.MSG_RUNEND, _("Run ended")))
             self.log.put((Sender.MSG_RUNEND, str(datetime.now())))
             self.log.put((Sender.MSG_RUNEND, str(CNC.vars["msg"])))
             if self._onStop:
@@ -644,6 +672,21 @@ class Sender:
         self.running = False
         self.lastProcessedPath = 0
         CNC.vars["running"] = False
+
+    def compileAborted(self):
+        # Compile stopped because Stop was pressed, or because the
+        # controller already rejected a line that had been streamed.
+        # Reset only if something is still moving: a reset in $C leaves
+        # check mode, and in Idle it hides the error behind a fresh start.
+        self.emptyQueue()
+        hw = (CNC.vars.get("state") or "").split(":")[0]
+        if CNC.vars.get("errline") and hw not in ("Run", "Jog", "Hold"):
+            self.cleanAfter = False
+            self._runLines = 0
+            self._stop = False
+            self.runEnded()
+        else:
+            self.purgeController()
 
     # ----------------------------------------------------------------------
     # Stop the current run

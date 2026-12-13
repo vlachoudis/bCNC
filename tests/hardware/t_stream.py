@@ -42,8 +42,9 @@ def tests(T):
         e = T.errs(n0)
         T.check("error stops run", r and e and "error:" in e[0], f"run={app.running} state={T.state()} errs={e}")
         T.check("errline", CNC.vars["errline"].strip() == "G1X1Q5", repr(CNC.vars["errline"]))
-        T.log("state after error", T.state(), "alarm", app._alarm, "pos", T.wpos(), "queue", app.queue.qsize(), "sline", app.sline)
-        yield from T.wait(lambda: T.state() in ("Idle",), 10)
+        T.log("state after error", T.state(), "dro", T.dro(), "alarm", app._alarm, "pos", T.wpos(), "queue", app.queue.qsize(), "sline", app.sline)
+        yield from T.wait(lambda: T.state() == "Idle", 10)
+        T.check("error stays on DRO", T.dro().startswith("error:"), T.dro())
         T.check("Idle after error stop", T.state() == "Idle", T.state())
         # rerun right away
         n0 = T.mark()

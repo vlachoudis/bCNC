@@ -59,6 +59,7 @@ def start(app):
         return _ins(index, *elements)
     app.terminal.insert = ins
     T.state = lambda: CNC.vars["state"]
+    T.dro = lambda: app.statusText()
     def wait(cond, timeout, poll=0.05):
         t0 = time.time()
         while time.time() - t0 < timeout:

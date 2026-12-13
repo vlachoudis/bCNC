@@ -224,6 +224,7 @@ class _GenericMarlin(_GenericController):
                 self._probeFailed = True
             CNC.vars["errline"] = entry.strip()
         self.master._alarm = True
+        CNC.vars["errcode"] = line
         self.displayState(line)
         self.master._posUpdate = True
         if self.master.running and not self.master._toolChange:

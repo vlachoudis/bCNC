@@ -366,10 +366,13 @@ class _GenericController:
                 # also answered after the run ended, until the purge
                 if not (self.master.cleanAfter and CNC.vars["errline"]):
                     CNC.vars["errline"] = failed
-            if not self.master._alarm:
-                self.master._posUpdate = True
+            if "error:" in line:
+                # Not displayState(): a status report would overwrite it.
+                CNC.vars["errcode"] = line
+            else:
+                self.displayState(line)
             self.master._alarm = True
-            self.displayState(line)
+            self.master._posUpdate = True
             # An error of a command of the user during a tool change (a jog
             # beyond the limits...) does not stop the program, it waits
             if self.master.running and not (

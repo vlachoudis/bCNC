@@ -10,7 +10,7 @@ state. Not a real simulator (see GRBL_SIM in the tests for that):
 - states Idle, Run, Hold:0, Jog, Alarm; realtime ? ! ~ Ctrl-X and 0x85
 - reset while moving gives ALARM:3 like GRBL, and resets the parser
   state to G0 G54 G17 G21 G90 G94
-- $G, $#, $J=, $X, $H; G10 L2/L20 sets work offsets, G43.1 is accepted
+- $G, $#, $C, $J=, $X, $H; G10 L2/L20 sets work offsets, G43.1 is accepted
 - G38.x fails with ALARM:5 (probe fail), M100 answers error:20
 - soft limits at +-TRAVEL mm: a move beyond gives ALARM:2, a critical
   alarm (nothing but a reset is accepted, then $X), a jog error:15
@@ -125,7 +125,7 @@ def plan(move, rate):
 
 def execute_line(line):
     """Plan one line, return the response"""
-    global alarm, state, next_tool, tool_change, tool_change_mode
+    global alarm, state, next_tool, tool_change, tool_change_mode, current
     if not line:
         return "ok"
     if line == "$X":
@@ -158,6 +158,22 @@ def execute_line(line):
             return "error:15"  # jog target exceeds machine travel
         plan(move, words.get("F", RAPID))
         state = "Jog"
+        return "ok"
+    if line == "$C":
+        if state == "Check":
+            say("[MSG:Disabled]")
+            planner.clear()
+            current = None
+            reset_modes()
+            state = "Idle"
+            say("ok")
+            say("")
+            say("Grbl 1.1h ['$' for help]")
+            return None
+        if state != "Idle":
+            return "error:8"
+        state = "Check"
+        say("[MSG:Enabled]")
         return "ok"
     if line == "$H":
         pos[:] = [0.0, 0.0, 0.0]
@@ -244,6 +260,13 @@ def execute_line(line):
                     offsets[wcs][i] = end_of_planner()[i] - v
                 else:
                     offsets[wcs][i] = v
+        return "ok"
+    if state == "Check":
+        # Parse only, like GRBL $C: no motion, stay in Check after errors
+        if any(a in words for a in "XYZ"):
+            rapid = modes["motion"] == 0 or machine
+            if not rapid and modes["f"] == 0:
+                return "error:22"
         return "ok"
     if dwell:
         planner.append([None, words.get("P", 0.0) / SPEEDUP])

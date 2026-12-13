@@ -371,6 +371,20 @@ class TestGRBL1(unittest.TestCase):
         self.controller.parseLine("error:20", [5], ["M100\n"])
         self.assertTrue(self.sender._stop)
 
+    def test_parse_error_does_not_replace_hw_state(self):
+        # error:N is stored for the DRO; status reports still set state
+        for hw in ("Idle", "Check", "Run"):
+            CNC.vars["errline"] = ""
+            CNC.vars["errcode"] = ""
+            self.controller.displayState(hw)
+            self.controller.parseLine("error:20", [5], ["M100\n"])
+            self.assertEqual(CNC.vars["errcode"], "error:20")
+            self.assertEqual(CNC.vars["errline"], "M100\n")
+            self.assertEqual(CNC.vars["state"], hw)
+            self.controller.parseBracketAngle(
+                f"<{hw}|MPos:0.000,0.000,0.000|FS:0,0>", [])
+            self.assertEqual(CNC.vars["state"], hw)
+
     def test_errline_is_first_error_of_run(self):
         # grblHAL answers the lines in its buffer after an error with the
         # same error: the failed line is the first one, also for the errors
