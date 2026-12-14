@@ -26,3 +26,32 @@ needed it.
   for the hold) on the GUI thread, and calls `master.runEnded()` and
   `master.stopProbe()` itself.
 - `MARLIN.purgeController` reads `master.running` to choose a message.
+- The reset banner (`_GenericController.parseLine` "Grbl ...", `MARLIN.parseOther`
+  "start") still sets `master._stop = True` itself, next to `master.abort()`:
+  the pump must drop its queue after a reset even with no program executing.
+  One `master.controllerReset()` would say it.
+- `master.running` means "a job runs"; plugins read it for their own
+  decisions (`GRBL1.parseBracketAngle` cycle start pin,
+  `_GenericMarlin.currentState`, `RepRapFW`, `MARLIN.purgeController`).
+  Programs of the terminal/macros are not jobs, plugins can't see them.
+- grblHAL tool change: the plugin sets `master._toolChange` from the Tool
+  state, the Sender sends the ack (`mcontrol.toolChangeAck()` from
+  `Sender.ToolChange.start`) and keeps `toolQueue` and held bytes. With the
+  executor's `%wait` after M6 no program line is in the controller during
+  the change in a job, so the ack could be the plugin's (at the Tool state)
+  and the user lines could use the normal queue: SENDERPLAN step 5, not
+  done, not verified on grblHAL (the ESP32 grblHAL at hand hangs as soon as
+  `$341=1` is set, no simulator built).
+- `GRBL1.parseBracketAngle` prints "Stream requested by CYCLE START machine
+  button" on every status report while the pin reads active (a floating
+  input on a bare ESP32 board): a print in a parser, every 125 ms.
+- `_GenericGRBL.purgeControllerExtra` sends `$X` with `sendGCode` before the
+  purge calls `runEnded()`: while running it is dropped (as it was before
+  the rewrite). The order of the purge steps is plugin internals the
+  Sender depends on.
+- `executeCommand(oline, line, cmd)` (`_GenericController`, `G2Core` with a
+  debug print, `SMOOTHIE`): the fallback of the command registry; it decides
+  and executes in one call, so `check()` can't tell beforehand if a
+  controller command exists.
+- `G2Core.parseValues` set `master._update = True`, which did nothing
+  (`_update` only knew "toolheight"/"TLO"); removed with `_update`.

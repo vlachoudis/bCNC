@@ -45,6 +45,7 @@ from tkinter import (
 
 from CNC import CNC
 import CNCRibbon
+from Interpreter import evaluate
 import Ribbon
 import Sender
 import tkExtra
@@ -738,7 +739,7 @@ class DROFrame(CNCRibbon.PageFrame):
         if self.app.running and not self.app._toolChange:
             return
         try:
-            value = round(eval(self.xwork.get(), None, CNC.vars), 3)
+            value = round(evaluate(self.xwork.get()), 3)
             self.app.mcontrol._wcsSet(value, None, None, None, None, None)
         except Exception:
             pass
@@ -748,7 +749,7 @@ class DROFrame(CNCRibbon.PageFrame):
         if self.app.running and not self.app._toolChange:
             return
         try:
-            value = round(eval(self.ywork.get(), None, CNC.vars), 3)
+            value = round(evaluate(self.ywork.get()), 3)
             self.app.mcontrol._wcsSet(None, value, None, None, None, None)
         except Exception:
             pass
@@ -758,7 +759,7 @@ class DROFrame(CNCRibbon.PageFrame):
         if self.app.running and not self.app._toolChange:
             return
         try:
-            value = round(eval(self.zwork.get(), None, CNC.vars), 3)
+            value = round(evaluate(self.zwork.get()), 3)
             self.app.mcontrol._wcsSet(None, None, value, None, None, None)
         except Exception:
             pass
@@ -1043,7 +1044,7 @@ class abcDROFrame(CNCRibbon.PageExLabelFrame):
         if self.app.running and not self.app._toolChange:
             return
         try:
-            value = round(eval(self.awork.get(), None, CNC.vars), 3)
+            value = round(evaluate(self.awork.get()), 3)
             self.app.mcontrol._wcsSet(None, None, None, value, None, None)
         except Exception:
             pass
@@ -1053,7 +1054,7 @@ class abcDROFrame(CNCRibbon.PageExLabelFrame):
         if self.app.running and not self.app._toolChange:
             return
         try:
-            value = round(eval(self.bwork.get(), None, CNC.vars), 3)
+            value = round(evaluate(self.bwork.get()), 3)
             self.app.mcontrol._wcsSet(None, None, None, None, value, None)
         except Exception:
             pass
@@ -1063,7 +1064,7 @@ class abcDROFrame(CNCRibbon.PageExLabelFrame):
         if self.app.running and not self.app._toolChange:
             return
         try:
-            value = round(eval(self.cwork.get(), None, CNC.vars), 3)
+            value = round(evaluate(self.cwork.get()), 3)
             self.app.mcontrol._wcsSet(None, None, None, None, None, value)
         except Exception:
             pass

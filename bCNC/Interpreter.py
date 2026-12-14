@@ -105,6 +105,11 @@ def _io(app):
     return dict(FUNCS, entry=entry, print=print_)
 
 
+def evaluate(expr, scope=CNC.vars):
+    """Value of an expression in the sandbox, e.g. typed in the DRO"""
+    return eval(safeCompile(expr, "eval"), FUNCS, scope)
+
+
 def _format(value):
     if isinstance(value, float):
         value = round(value, CNC.digits)
@@ -130,9 +135,10 @@ def _gcode(line, scope):
             if depth:
                 expr += {"[": "(", "]": ")"}.get(ch, ch)
                 continue
-            code = safeCompile(expr, "eval")
-            if scope is not None:
-                out.append(_format(eval(code, FUNCS, scope)))
+            if scope is None:
+                safeCompile(expr, "eval")
+            else:
+                out.append(_format(evaluate(expr, scope)))
             expr = ""
         elif paren:
             paren += {"(": 1, ")": -1}.get(ch, 0)
