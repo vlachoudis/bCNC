@@ -292,6 +292,23 @@ class FileDialog(Toplevel):
         self.dirframe.grid_columnconfigure(98, weight=1)
         self.buttons = []
 
+        # Windows drive selector. os.listdrives() is available from Python 3.12.
+        self.drives = []
+        try:
+            self.drives = [
+                drive for drive in os.listdrives()
+                if os.path.isdir(drive)
+            ]
+        except (AttributeError, OSError):
+            pass
+
+        if self.drives:
+            Label(self.dirframe, text=_("Drive:")).grid(row=1, column=0, sticky=E)
+            self.driveCombo = tkExtra.Combobox(self.dirframe, command=self.driveChange)
+            self.driveCombo.grid(row=1, column=1, columnspan=97, sticky=EW)
+            for drive in self.drives:
+                self.driveCombo.insert(END, drive)
+
         self.multiple = multiple
         if multiple:
             selectmode = EXTENDED
@@ -399,6 +416,7 @@ class FileDialog(Toplevel):
             self.geometry(f"{int(FileDialog.width)}x{int(FileDialog.height)}")
 
         self.buttonPath(self.path)
+        self._syncDrive(self.path)
         self.typeCombo.set(self.typeCombo.get(0))  # will fill the files
         try:
             self.lift()
@@ -411,6 +429,27 @@ class FileDialog(Toplevel):
         except TclError:
             pass
         return self.selFile
+
+    # ----------------------------------------------------------------------
+    def _syncDrive(self, path):
+        if not self.drives:
+            return
+        drive = os.path.splitdrive(path)[0] + os.sep
+        if drive in self.drives:
+            self._driveSync = True
+            try:
+                self.driveCombo.set(drive)
+            finally:
+                self._driveSync = False
+
+    # ----------------------------------------------------------------------
+    def driveChange(self, event=None):
+        if not self.drives or getattr(self, "_driveSync", False):
+            return
+        drive = self.driveCombo.get()
+        if drive and drive in self.drives:
+            self.fileList.focus_set()
+            self.changePath(drive)
 
     # ----------------------------------------------------------------------
     def _restoreSash(self):
@@ -577,6 +616,7 @@ class FileDialog(Toplevel):
             return
         self.buttonPath(path)
         self.path = path
+        self._syncDrive(path)
         self.fill()
         append2History(self.path)
 
