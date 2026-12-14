@@ -3981,6 +3981,7 @@ class CNCCanvas(GLCanvas):
             n = 1
             startTime = time.time()
             self.cnc.resetAllMargins()
+            scope = self.gcode.previewScope()
             for i, block in enumerate(self.gcode.blocks):
                 start = True  # start location found
                 block.resetPath()
@@ -3996,12 +3997,7 @@ class CNCCanvas(GLCanvas):
                         # halfway through this file.
                         n = 1000
                     try:
-                        cmd = self.gcode.evaluate(
-                            CNC.compileLine(line), self.app)
-                        if isinstance(cmd, tuple):
-                            cmd = None
-                        else:
-                            cmd = CNC.breakLine(cmd)
+                        cmd = self.gcode.previewLine(line, scope)
                     except AlarmException:
                         raise
                     except Exception:

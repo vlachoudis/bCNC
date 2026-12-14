@@ -11,8 +11,10 @@ import math
 import os
 import re
 import types
+from collections import ChainMap
 from contextlib import contextmanager
 
+import Interpreter
 import undo
 import Unicode
 from bmath import (
@@ -886,6 +888,7 @@ class GCode:
         self.probe = Probe()
         self.orient = Orient()
         self.vars = {}  # local variables
+        self._previewVars = {}
         self.init()
 
     # ----------------------------------------------------------------------
@@ -954,6 +957,26 @@ class GCode:
 
         else:
             return line
+
+    # ----------------------------------------------------------------------
+    # Variables of a preview: its own layer on the session (SENDERPLAN 6),
+    # new for each drawing, kept for extractSegments() like the paths
+    # ----------------------------------------------------------------------
+    def previewScope(self, new=True):
+        if new:
+            self._previewVars = {}
+        return ChainMap(self._previewVars, self.vars, CNC.vars)
+
+    # ----------------------------------------------------------------------
+    # Words of a line to draw, None if none. Only #x= and [expr] are
+    # evaluated, in the sandbox; python and commands are skipped (#2013).
+    # ----------------------------------------------------------------------
+    def previewLine(self, line, scope):
+        try:
+            text = Interpreter.interpret(line, scope)
+        except Interpreter.Refused:
+            return None
+        return CNC.breakLine(text) if isinstance(text, str) else None
 
     # ----------------------------------------------------------------------
     # add new line to list create block if necessary
@@ -2063,6 +2086,7 @@ class GCode:
     # ----------------------------------------------------------------------
     def extractSegments(self, bids, exclude_rapid=True, disable=False):
         allSegments = []
+        scope = self.previewScope(False)
         for bid in bids:
             bidSegments = []
             block = self.blocks[bid]
@@ -2071,9 +2095,7 @@ class GCode:
             self.initPath(bid)
             for line in block:
                 try:
-                    cmd = self.cnc.breakLine(
-                        self.evaluate(self.cnc.compileLine(line))
-                    )
+                    cmd = self.previewLine(line, scope)
                 except Exception:
                     cmd = None
                 if not cmd:
