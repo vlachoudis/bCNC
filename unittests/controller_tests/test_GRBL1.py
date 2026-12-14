@@ -349,8 +349,13 @@ class TestGRBL1(unittest.TestCase):
         self.assertFalse(self.sender.sio_wait)
 
     def test_tool_change_ack(self):
-        self.controller.toolChangeAck()
+        # acknowledged once on the Tool state, also after a jog of the user
+        self.sender._msg = "Insert the 3 mm end mill"  # %msg of the program
+        for state in (self.TOOL, "<Jog|MPos:12.000,0.000,0.000|FS:0,0>",
+                      self.TOOL):
+            self.controller.parseBracketAngle(state, [])
         self.assertEqual(self.sender.written, [b"\xa3"])
+        self.assertEqual(self.sender._msg, "Insert the 3 mm end mill")
 
     def test_error_during_tool_change_keeps_program(self):
         # error of a command of the user (jog beyond the limits...) while

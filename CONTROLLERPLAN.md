@@ -34,14 +34,14 @@ needed it.
   decisions (`GRBL1.parseBracketAngle` cycle start pin,
   `_GenericMarlin.currentState`, `RepRapFW`, `MARLIN.purgeController`).
   Programs of the terminal/macros are not jobs, plugins can't see them.
-- grblHAL tool change: the plugin sets `master._toolChange` from the Tool
-  state, the Sender sends the ack (`mcontrol.toolChangeAck()` from
-  `Sender.ToolChange.start`) and keeps `toolQueue` and held bytes. With the
-  executor's `%wait` after M6 no program line is in the controller during
-  the change in a job, so the ack could be the plugin's (at the Tool state)
-  and the user lines could use the normal queue: SENDERPLAN step 5, not
-  done, not verified on grblHAL (the ESP32 grblHAL at hand hangs as soon as
-  `$341=1` is set, no simulator built).
+- grblHAL tool change (SENDERPLAN step 5, done): the plugin acknowledges
+  the Tool state itself (`GRBL1.toolChangeStart`), the executor waits after
+  every line with M6 (`Sender.M6PAT`, jobs and macros), lines of the user
+  go straight to the pump queue during the Tool state. Verified on the
+  grblHAL simulator (the ESP32 grblHAL at hand hangs as soon as `$341=1` is
+  set). `master._toolChange` is still a flag of the plugin read by the
+  Sender (`_takeInbox`, pump), `_GenericController.pause/parseLine` and
+  `bmain`. grblHAL ignores M6 of the current tool (no Tool state).
 - `GRBL1.parseBracketAngle` prints "Stream requested by CYCLE START machine
   button" on every status report while the pin reads active (a floating
   input on a bare ESP32 board): a print in a parser, every 125 ms.

@@ -50,6 +50,7 @@ FEED_AHEAD = 500  # lines of programs in the queue of the pump at most
 GPAT = re.compile(r"[A-Za-z]\s*[-+]?\d+.*")
 FEEDPAT = re.compile(r"[fF]\s*(\d+\.?\d*|\.\d+)")
 MODEPAT = re.compile(r"([GgMm])0*(\d+(?:\.\d+)?)")  # G01 -> G1
+M6PAT = re.compile(r"M0*6(?![\d.])", re.I)
 
 CONNECTED = "Connected"
 NOT_CONNECTED = "Not connected"
@@ -78,67 +79,6 @@ STATECOLOR = {
     NOT_CONNECTED: "OrangeRed",
     NOT_RESPONDING: "OrangeRed",
 }
-
-
-# =============================================================================
-# Sender side of the grblHAL manual tool change protocol (#1602). On M6
-# grblHAL reports the Tool state and suspends its input. The acknowledge
-# (0xA3) puts the lines received after M6 aside and lets the commands of the
-# user in (jog, touch off, $TPW), other moves are refused with error:40. The
-# cycle start ends it and the lines put aside are executed.
-# Used by the serialIO thread only.
-# =============================================================================
-class ToolChange:
-    def __init__(self, sender):
-        self.sender = sender
-        self.reset()
-
-    def reset(self):
-        self.active = False  # acknowledged: only commands of the user are sent
-        self.held = None  # line of the program fetched, not sent yet
-        self.heldBytes = 0  # bytes of sent lines the controller keeps aside
-        self.msgBefore = None  # message shown before, e.g. %msg of a program
-
-    # Acknowledge the tool change and hold the program
-    # Return what to send now: nothing
-    def start(self, tosend, cline):
-        sender = self.sender
-        self.active = True
-        self.held = tosend
-        self.heldBytes = sum(cline)
-        sender.mcontrol.toolChangeAck()
-        msg = _("Tool change: touch off, then Start")
-        self.msgBefore = sender._msg
-        if sender._msg is None:
-            sender._msg = msg
-        sender.log.put((sender.MSG_RECEIVE, msg))
-        return None
-
-    # Tool change done, drop a command of the user not sent yet
-    # Return what to send now: the line of the program held
-    def end(self, tosend, cline, sline):
-        sender = self.sender
-        if tosend is not None:
-            sender.log.put((sender.MSG_ERROR,
-                            _("Not sent after the tool change: {}")
-                            .format(tosend.strip())))
-            if cline:  # counted when it was fetched
-                cline.pop()
-            if sline:
-                sline.pop()
-        sender.emptyQueue(sender.toolQueue)
-        if sender._msg != self.msgBefore:  # shown during the tool change
-            sender._msg = None
-        held = self.held
-        self.reset()
-        return held
-
-    # A stop resets the controller: it forgets the tool change and the lines
-    # it kept aside, continue with nothing
-    def stop(self):
-        self.sender._toolChange = False
-        self.sender.emptyQueue(self.sender.toolQueue)
-        self.reset()
 
 
 # =============================================================================
@@ -180,8 +120,6 @@ class Sender:
         self._acked = 0  # lines of the job acknowledged by the controller
         self._paths = []  # (block, line) of the lines of the job sent
         self.pythonAllowed = False  # %% lines of the job allowed on Run
-        # Commands of the user during a manual tool change (#1602)
-        self.toolQueue = Queue()
         self.sline = []  # lines sent, waiting for their ok (serialIO)
         # Lines of the controller plugin, see sendInternal()
         self.internal = deque()
@@ -363,6 +301,8 @@ class Sender:
                     self.queue.put(act + "\n")
                     if job:
                         self._paths.append(getattr(item, "path", None))
+                    if M6PAT.search(act):  # tool change: the next lines
+                        self._waiting = self._done()  # may depend on it
         finally:
             self._feeding = False
 
@@ -381,13 +321,14 @@ class Sender:
                 if job:
                     self.runEnded()
             elif self._toolChange and not job:
-                # Commands of the user during a grblHAL tool change (#1602)
+                # Commands of the user during a grblHAL tool change (#1602),
+                # straight to the pump: the program waits after M6
                 scope = ChainMap(self.gcode.vars, CNC.vars)
                 try:
                     for line in lines:
                         act = interpret(line, scope, self, **flags)
                         if isinstance(act, str):
-                            self.toolQueue.put(act + "\n")
+                            self.queue.put(act + "\n")
                 except Exception as e:
                     self.log.put((Sender.MSG_ERROR, f"{line}: {e}"))
             elif self.running and not job and not front:
@@ -946,14 +887,13 @@ class Sender:
         tosend = None  # next string to send
         split = deque()  # next parts of a line split by the controller
         tr = tg = time.time()  # last time a ? or $G was send to grbl
-        tool = ToolChange(self)
         sync = False  # wait for the ok of the line written last
         rx = b""  # received, not ended by a newline yet
         lastrx = time.time()  # last time anything was received
 
         def canSend():
             # Bytes written, not acknowledged yet (tosend is counted)
-            pending = sum(cline) - tool.heldBytes - len(tosend)
+            pending = sum(cline) - len(tosend)
             if pending <= 0:
                 # Also a line longer than the buffer, else it never fits
                 # and blocks the sender (GRBL skips its comment reading it)
@@ -981,12 +921,6 @@ class Sender:
                     del cline[:]
                     del sline[:]
 
-                # Manual tool change of grblHAL (Tool state, #1602)
-                if self._toolChange and not tool.active:
-                    tosend = tool.start(tosend, cline)
-                elif tool.active and not self._toolChange:
-                    tosend = tool.end(tosend, cline, sline)
-
                 # Lines of the controller plugin (sendInternal), only for
                 # the controllers using it
                 while self.urgent:
@@ -1007,16 +941,13 @@ class Sender:
                     cline.append(len(tosend))
                     sline.append(tosend)
 
-                # Fetch new command to send if...
-                if tool.active:  # only the commands of the user
-                    source = self.toolQueue if tosend is None else None
-                elif tosend is None and not self.sio_wait and not self._pause:
-                    source = self.queue
-                else:
-                    source = None
-                if source is not None and source.qsize() > 0:
+                # Next line, during a grblHAL tool change only the ones of
+                # the user (the program waits after M6)
+                if tosend is None and self.queue.qsize() > 0 and (
+                        self._toolChange
+                        or not self.sio_wait and not self._pause):
                     try:
-                        tosend = source.get_nowait()
+                        tosend = self.queue.get_nowait()
                     except Empty:
                         continue
 
@@ -1079,7 +1010,7 @@ class Sender:
                             del sline[-1]
                         tosend = None
                     split.clear()
-                    tool.stop()
+                    self._toolChange = False  # the reset forgets it
                     self.log.put((Sender.MSG_CLEAR, ""))
                     self._stop = False
 

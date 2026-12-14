@@ -102,6 +102,19 @@ class TestExecutor(unittest.TestCase):
         self.s.idle()
         self.assertEqual(self.s.sent(), ["G0 Y1.0"])
 
+    def test_m6_waits_for_the_tool_change(self):
+        # nothing after M6 reaches the controller before the tool change is
+        # done (grblHAL Tool state #1602), lines of the user go meanwhile
+        self.s.mdi("G0 X1", "T2 M06", "G0 X2", "M61 Q3", "G0 X3")
+        self.assertEqual(self.s.sent(), ["G0 X1", "T2 M06"])
+        self.s.feed()
+        self.s._toolChange = True  # the plugin, in the Tool state
+        self.s.mdi("$J=G91 X1 F100")
+        self.assertEqual(self.s.sent(), ["$J=G91 X1 F100"])
+        self.s._toolChange = False
+        self.s.idle()
+        self.assertEqual(self.s.sent(), ["G0 X2", "M61 Q3", "G0 X3"])
+
     def test_dialog_does_not_feed_more(self):
         # entry() runs the event loop: no line after it fed meanwhile
         self.s.mdi("G0 X1", '%_a = entry("a")', "G0 X[_a]")

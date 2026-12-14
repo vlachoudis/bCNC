@@ -2523,7 +2523,6 @@ class GCode:
                 newcmd = []
                 skip = False
                 expand = None
-                wait = False
                 self.cnc.motionStart(cmds)
 
                 # FIXME append feed on cut commands. It will be obsolete
@@ -2549,23 +2548,17 @@ class GCode:
                 if (CNC.drillPolicy == 1
                         and self.cnc.gcmd in (81, 82, 83, 85, 86, 89)):
                     expand = self.cnc.macroGroupG8X()
-                # Tool change
-                elif self.cnc.m6:
-                    if CNC.toolPolicy == 0:
-                        # send to grbl, then wait till the tool change is
-                        # done (grblHAL Tool state, #1602): the next lines
-                        # can depend on it, like %python reading wz
-                        wait = True
-                    else:
-                        # Ignored (policy 1) or the tool change of bCNC,
-                        # then the other words of the line (S12000 M3)
-                        if CNC.toolPolicy >= 2:
-                            comment = Interpreter.COMMENTPAT.search(line)
-                            yield from self.cnc.toolChange(
-                                comment=comment and comment[0].strip("(); "))
-                        cmds = [c for c in cmds if c[0].upper() != "T"
-                                and c.upper() not in ("M6", "M06")]
-                        skip = not cmds
+                # Tool change: sent (policy 0, the executor waits after it),
+                # ignored (1) or the one of bCNC, then the other words of the
+                # line (S12000 M3)
+                elif self.cnc.m6 and CNC.toolPolicy:
+                    if CNC.toolPolicy >= 2:
+                        comment = Interpreter.COMMENTPAT.search(line)
+                        yield from self.cnc.toolChange(
+                            comment=comment and comment[0].strip("(); "))
+                    cmds = [c for c in cmds if c[0].upper() != "T"
+                            and c.upper() not in ("M6", "M06")]
+                    skip = not cmds
                 self.cnc.motionEnd()
 
                 if expand is not None:
@@ -2593,5 +2586,3 @@ class GCode:
                         newcmd.append(cmd)
 
                 yield Line("".join(newcmd), (i, j))
-                if wait:
-                    yield "%wait"

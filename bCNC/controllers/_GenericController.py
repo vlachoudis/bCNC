@@ -221,12 +221,6 @@ class _GenericController:
         self.master.event_generate("<<CanvasFocus>>")
 
     # ----------------------------------------------------------------------
-    # Acknowledge a manual tool change of the controller (grblHAL)
-    # ----------------------------------------------------------------------
-    def toolChangeAck(self):
-        pass
-
-    # ----------------------------------------------------------------------
     def _serialRealtime(self, data):
         if self.master.serial is None:
             return False

@@ -54,10 +54,14 @@ class Controller(_GenericGRBL):
     def jogStop(self):
         self.master.serial_write(JOG_CANCEL)
 
-    def toolChangeAck(self):
-        # grblHAL puts aside the lines after M6 and accepts commands of the
-        # user (jog, $TPW...) until the cycle start of the tool change
+    def toolChangeStart(self):
+        # The acknowledge: grblHAL accepts commands of the user (jog,
+        # $TPW...) until the cycle start of the tool change
         self.master.serial_write(TOOL_ACK)
+        msg = _("Tool change: touch off, then Start")
+        if self.master._msg is None:  # else a %msg of the program
+            self.master._msg = msg
+        self.master.log.put((self.master.MSG_RECEIVE, msg))
 
     def overrideSet(self):
         # The Ov of the status report lags the steps written: the next step
@@ -200,6 +204,8 @@ class Controller(_GenericGRBL):
         # the change ends with any other state (cycle start, reset, alarm)
         main_state = fields[0].split(":")[0]
         if main_state == "Tool":
+            if not self.master._toolChange:
+                self.toolChangeStart()
             self.master._toolChange = True
         elif main_state not in ("Jog", "Hold"):
             self.master._toolChange = False

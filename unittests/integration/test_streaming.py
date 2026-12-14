@@ -454,8 +454,8 @@ class EverydaySessionTest(SimulatorTestCase):
 
 
 # grblHAL manual tool change (#1602): on M6 the controller waits in the
-# Tool state, bCNC acknowledges it (0xA3), holds the program and lets the
-# user jog and touch off until the cycle start. Against the fake controller
+# Tool state, bCNC acknowledges it (0xA3), the program waits and the
+# user can jog and touch off until the cycle start. Against the fake controller
 # or the grblHAL simulator (GRBL_SIM), configured here for $341=1.
 @unittest.skipUnless(hasattr(os, "openpty"), "pty not available")
 class ToolChangeTest(SimulatorTestCase):
@@ -529,10 +529,9 @@ class ToolChangeTest(SimulatorTestCase):
         self.assertEqual(self.s.errors, ["error:40"])
         self.assertAlmostEqual(self.machine_position()[0], 30.0, places=3)
 
-    def test_lines_sent_before_the_tool_state(self):
-        # Without the WAIT of a compiled program (e.g. a macro), lines after
-        # M6 are sent before the Tool state: the controller keeps them aside
-        # and executes them after the tool change
+    def test_macro_waits_too(self):
+        # A macro waits after M6 like a job: its lines after it are
+        # executed after the tool change
         self.s.runLines(["G21 G90 G54", "G0 X10", "M6 T3", "G0 X20",
                          "G0 X30"])
         self.wait_tool_change()
