@@ -4,6 +4,7 @@ No serial thread: the lines fed to the pump stay in Sender.queue, the tests
 play the controller (sio_wait cleared once Idle, positions)."""
 import os
 import sys
+import time
 import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
@@ -180,6 +181,40 @@ class TestExecutor(unittest.TestCase):
         self.s.submit(["HOME"], commands=PENDANT_COMMANDS)
         self.s.submit(["G0 X1", "$#"], commands=PENDANT_COMMANDS)
         self.assertEqual(self.s.sent(), ["$H", "G0 X1", "$#"])
+
+    def test_pendant_run(self):
+        self.s.submit(["RUN"], commands=PENDANT_COMMANDS)
+        self.assertTrue(self.s.running)
+        self.assertEqual(self.s.sent(), ["G0 X1"])
+
+    def test_system_waits_for_the_command(self):
+        marker = os.path.join(os.path.dirname(__file__), "system-test")
+        self.addCleanup(lambda: os.path.exists(marker) and os.remove(marker))
+        self.s.mdi(f'%%system("sleep 0.3; touch {marker}")', "G0 X1")
+        self.assertEqual(self.s.sent(), [])
+        for _i in range(50):
+            self.s.feed()
+            if os.path.exists(marker):
+                break
+            time.sleep(0.02)
+        time.sleep(0.1)
+        self.s.feed()
+        self.assertEqual(self.s.sent(), ["G0 X1"])
+
+    def test_system_failing_aborts(self):
+        self.s.mdi('%%system("exit 3")', "G0 X1")
+        for _i in range(50):
+            self.s.feed()
+            time.sleep(0.02)
+        self.assertEqual(self.s.sent(), [])
+        self.assertIn("3", CNC.vars["errcode"])
+
+    def test_load_forgets_python_allowed(self):
+        self.s.pythonAllowed = True
+        filename = os.path.join(os.path.dirname(__file__), "..", "screenshot",
+                                "sample.gcode")
+        self.s.load(filename)
+        self.assertFalse(self.s.pythonAllowed)
 
     def test_tool_change_has_no_job_variables(self):
         CNC.toolPolicy, policy = 3, CNC.toolPolicy

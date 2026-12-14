@@ -7,6 +7,7 @@
 import os
 import re
 import socket
+import subprocess
 import sys
 import threading
 import time
@@ -424,6 +425,20 @@ class Sender:
             return False
         return True
 
+    # %% system(cmd): a shell command, the program waits until it ends,
+    # an exit code not 0 is an error (system("cmd &") does not wait)
+    def system(self, cmd):
+        process = subprocess.Popen(cmd, shell=True)
+
+        def done():
+            if process.poll() is None:
+                return False
+            if process.returncode:
+                self.lineError(cmd, _("exit code {}").format(
+                    process.returncode))
+            return not process.returncode
+        self._waiting = done
+
     # Condition of %wait: all the lines sent executed by the controller,
     # its plugin clears sio_wait once the queue was sent
     def _done(self):
@@ -532,6 +547,7 @@ class Sender:
     # ----------------------------------------------------------------------
     def load(self, filename):
         """Raises FormatError or OSError when filename cannot be loaded"""
+        self.pythonAllowed = False  # asked again on Run
         fmt = fileformats.find(filename)
         if fmt.target == "gcode" and not fmt.native:
             self.gcode.init()

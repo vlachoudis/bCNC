@@ -188,7 +188,7 @@ def interpret(line, scope=None, app=None, sandbox=False, python=False,
             if not python:
                 raise Refused(_("%% python not allowed here"))
             code = compile(line[2:].replace("#", "_").strip(), "<%%>", "exec")
-            namespace = {"app": app, "os": os}
+            namespace = {"app": app, "os": os, "system": app and app.system}
         else:
             if not sandbox:
                 raise Refused(_("% python not allowed here"))
@@ -232,6 +232,14 @@ def match(word, registry):
         if minlen is not None and rexx.abbrev(name, word, minlen):
             return name
     return None
+
+
+def needsPython(lines):
+    """The %% lines: the format marker of a file needing full python, a
+    text scan (grep '^%%'), the code is not parsed."""
+    lines = (line.strip() for line in lines if isinstance(line, str))
+    return [line for line in lines if line.startswith("%%")
+            and line != "%%" and not AUXPAT.match(line)]
 
 
 def check(lines, app=None, **flags):

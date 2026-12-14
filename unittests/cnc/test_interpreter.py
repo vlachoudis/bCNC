@@ -8,7 +8,8 @@ import pathfix  # noqa: F401
 
 from CNC import CNC
 from GCode import GCode
-from Interpreter import WAIT, Refused, check, interpret, safeCompile
+from Interpreter import (  # noqa: E402
+    WAIT, Refused, check, interpret, needsPython, safeCompile)
 
 
 def scope(**session):
@@ -84,6 +85,11 @@ class TestSandbox(unittest.TestCase):
     def test_undefined_variable(self):
         with self.assertRaises(NameError):
             interpret("G0 X[#nope]", scope())
+
+    def test_needs_python(self):
+        self.assertEqual(needsPython(["%", "%_a=1", "  %%import os ",
+                                      "%%wait", "%%msg hi", "%%", "G0"]),
+                         ["%%import os"])
 
     def test_check(self):
         errors = check(["#a=1", "G0 X[#a]", "%import os", "%%x=1", "RUN",

@@ -74,7 +74,7 @@ import tkDialogs
 import tkExtra
 from CNC import CNC
 from GCode import GCode
-from Interpreter import check
+from Interpreter import check, needsPython
 import Ribbon
 import Pendant
 from CNCRibbon import Page
@@ -2243,6 +2243,7 @@ class Application(Tk, Sender):
                 filetypes=fileformats.filetypes("import"),
             )
         if filename:
+            self.pythonAllowed = False  # asked again on Run
             fmt = fileformats.find(filename, "import")
             gcode = GCode()
             try:
@@ -2339,6 +2340,18 @@ class Application(Tk, Sender):
             messagebox.showerror(_("Empty gcode"),
                                  _("Not gcode file was loaded"), parent=self)
             return
+        python = needsPython(lines)
+        if python and not self.pythonAllowed:
+            if not messagebox.askokcancel(
+                    _("Allow python?"),
+                    _("This file runs {} lines of unrestricted python (%%), "
+                      "with full access to your computer. Only allow files "
+                      "you trust. Allow and run?\n\n").format(len(python))
+                    + "\n".join(python[:10]),
+                    icon=messagebox.WARNING, default=messagebox.CANCEL,
+                    parent=self):
+                return
+            self.pythonAllowed = True  # until the next load or import
         errors = check(lines, self, sandbox=True, python=self.pythonAllowed)
         if errors:
             self.refused(errors)
