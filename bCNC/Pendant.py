@@ -27,6 +27,9 @@ __email__ = "Vasilis.Vlachoudis@cern.ch"
 
 host = "localhost"
 port = 8080
+# Commands of the buttons of the pages, nothing else (no python either)
+PENDANT_COMMANDS = frozenset(("HOME", "UNLOCK", "RESET", "RUN", "PAUSE",
+                              "STOP"))
 
 httpd = None
 webpath = f"{prgpath}/pendant"
@@ -84,11 +87,9 @@ class Pendant(httpserver.BaseHTTPRequestHandler):
             if arg is None:
                 return
             for key, value in arg.items():
-                if key == "gcode":
-                    for line in value.split("\n"):
-                        httpd.app.queue.put(line + "\n")
-                elif key == "cmd":
-                    httpd.app.pendant.put(urlparse.unquote(value))
+                if key in ("gcode", "cmd"):  # no python, few commands
+                    httpd.app.submit(value.split("\n"),
+                                     commands=PENDANT_COMMANDS)
             # send empty response so browser does not generate errors
             self.do_HEAD(200, "text/text", cl=len(""))
             self.wfile.write(b"")
@@ -261,7 +262,7 @@ class Pendant(httpserver.BaseHTTPRequestHandler):
     def do_POST(self):
         result, fMsg = self.deal_post_data()
         if result:
-            httpd.app._pendantFileUploaded = fMsg
+            httpd.app.submit([lambda: httpd.app.load(fMsg)])
         # send empty response so browser does not generate errors
         self.do_HEAD(200, "text/text")
 

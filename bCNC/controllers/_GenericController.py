@@ -355,7 +355,6 @@ class _GenericController:
 
         elif "error:" in line or "ALARM:" in line:
             self.master.log.put((self.master.MSG_ERROR, line))
-            self.master._gcount += 1
             if cline:
                 del cline[0]
             if sline:
@@ -375,13 +374,11 @@ class _GenericController:
             self.master._posUpdate = True
             # An error of a command of the user during a tool change (a jog
             # beyond the limits...) does not stop the program, it waits
-            if self.master.running and not (
-                    self.master._toolChange and "error:" in line):
-                self.master._stop = True
+            if not (self.master._toolChange and "error:" in line):
+                self.master.abort()
 
         elif line.find("ok") >= 0:
             self.master.log.put((self.master.MSG_OK, line))
-            self.master._gcount += 1
             if cline:
                 del cline[0]
             if sline:
@@ -396,6 +393,7 @@ class _GenericController:
         elif line[:4] == "Grbl" or line[:13] == "CarbideMotion":
             self.master.log.put((self.master.MSG_RECEIVE, line))
             self.master._stop = True
+            self.master.abort()
             del cline[:]  # After reset clear the buffer counters
             del sline[:]
             CNC.vars["version"] = line.split()[1]

@@ -1066,7 +1066,7 @@ class Controller(_Base):
             lines.append(f"${n[5:]}={str(v)}")
             lines.append("%wait")
         lines.append("$$")
-        app.run(lines=lines)
+        app.submit(lines)
 
     # ----------------------------------------------------------------------
     def beforeChange(self, app):

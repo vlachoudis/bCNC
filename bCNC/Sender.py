@@ -12,7 +12,8 @@ import threading
 import time
 import traceback
 import webbrowser
-from collections import deque
+from collections import ChainMap, deque
+from itertools import chain
 from datetime import datetime
 from queue import (
     Empty,
@@ -23,8 +24,8 @@ import controllers
 from controllers._GenericController import InternalLine
 import Pendant
 import Utils
-import rexx
-from CNC import CNC, MODAL_MODES, MSG, PARENPAT, UPDATE, WAIT
+from CNC import CNC, MODAL_MODES, PARENPAT
+from Interpreter import IMMEDIATE, REALTIME, WAIT, check, interpret
 from discover import submodules
 from GCode import GCode
 import fileformats
@@ -43,6 +44,7 @@ SERIAL_POLL = 0.125  # s
 SERIAL_TIMEOUT = 0.10  # s
 G_POLL = 10  # s
 NO_REPLY = 5  # s without anything received to a status poll
+FEED_AHEAD = 500  # lines of programs in the queue of the pump at most
 
 GPAT = re.compile(r"[A-Za-z]\s*[-+]?\d+.*")
 FEEDPAT = re.compile(r"[fF]\s*(\d+\.?\d*|\.\d+)")
@@ -168,8 +170,15 @@ class Sender:
         self.cnc = self.gcode.cnc
 
         self.log = Queue()  # Log queue returned from GRBL
-        self.queue = Queue()  # Command queue to be send to GRBL
-        self.pendant = Queue()  # Command queue to be executed from Pendant
+        self.queue = Queue()  # Lines to send, fed by the executor
+        self.inbox = Queue()  # Programs submitted, see submit()
+        self.programs = deque()  # FIFO of the executor, [0] is executing
+        self._waiting = None  # condition the executor waits for
+        self._feeding = False  # the executor is running a line
+        self._abort = False  # raised to end the programs, see abort()
+        self._acked = 0  # lines of the job acknowledged by the controller
+        self._paths = []  # (block, line) of the lines of the job sent
+        self.pythonAllowed = False  # %% lines of the job allowed on Run
         # Commands of the user during a manual tool change (#1602)
         self.toolQueue = Queue()
         self.sline = []  # lines sent, waiting for their ok (serialIO)
@@ -183,14 +192,12 @@ class Sender:
         self._noReply = False  # status polled, nothing received (#710)
         self._probeUpdate = False  # Update probe
         self._gUpdate = False  # Update $G
-        self._update = None  # Generic update
         self._cycleStartRun = False  # Request <<Run>> from main thread
         self._jobDonePending = False  # Request jobDone from main thread
 
         self.running = False
         self.runningPrev = None
         self.cleanAfter = False
-        self._runLines = 0
         self._quit = 0  # Quit counter to exit program
         self._stop = False  # Raise to stop current run
         self._reset = False  # Raise after a reset: nothing waits for an ok
@@ -259,28 +266,6 @@ class Sender:
         f.close()
 
     # ----------------------------------------------------------------------
-    # Evaluate a line for possible expressions
-    # can return a python exception, needs to be caught
-    # ----------------------------------------------------------------------
-    def evaluate(self, line):
-        return self.gcode.evaluate(CNC.compileLine(line, True), self)
-
-    # ----------------------------------------------------------------------
-    # Execute a line as gcode if pattern matches
-    # @return True on success
-    #         False otherwise
-    # ----------------------------------------------------------------------
-    def executeGcode(self, line):
-        if (
-            isinstance(line, tuple)
-            or line[0] in ("$", "!", "~", "?", "(", "@", "{")
-            or GPAT.match(line)
-        ):
-            self.sendGCode(line)
-            return True
-        return False
-
-    # ----------------------------------------------------------------------
     # NOTE: must not be named register() — Tk/Misc.register shadows it via MRO
     # ----------------------------------------------------------------------
     def registerCommand(self, name, handler, minlen=None):
@@ -304,31 +289,230 @@ class Sender:
         self.commands[name] = (handler, minlen)
 
     # ----------------------------------------------------------------------
-    def matchCommand(self, cmd):
-        hit = self.commands.get(cmd)
-        if hit is not None:
-            return hit[0]
-        for name, (fn, minlen) in self.commands.items():
-            if minlen is not None and rexx.abbrev(name, cmd, minlen):
-                return fn
-        return None
+    def submit(self, lines, *, sandbox=False, python=False, commands=(),
+               job=False):
+        """The only way to put lines on the machine, from any thread.
+        The executor runs them in order, on the GUI thread, see feed().
+
+        lines    list, or generator (job), of str and of callables (internal
+                 code, called in order, may return a line to send)
+        sandbox  %python lines allowed (always sandboxed)
+        python   %%python lines allowed (full python)
+        commands command names allowed (`in`): (), a set, self.commands
+        job      exclusive, own variable layer, progress. Refused if
+                 anything else runs or the controller is not Idle: an
+                 error of the line submitting it, or a message.
+        #x=, [expr], G-code, %wait, %msg and realtime are always allowed.
+
+        terminal, macro button:  submit(lines, sandbox=True, python=True,
+                                        commands=app.commands)
+        job:     submit(gen, sandbox=True, python=app.pythonAllowed, job=True)
+        probe, tool change, calibrate, autolevel scan:  submit(lines, job=True)
+        pendant: submit(lines, commands=PENDANT_COMMANDS)
+        widgets, controller plugins, internal sequences:  submit(lines)
+        preview: not submit(), Interpreter.interpret(line, scope)
+        """
+        if job:
+            try:
+                self.startJob(len(lines) if isinstance(lines, list) else 0)
+            except RuntimeError as e:
+                if self._feeding:  # by a line of a program: it fails
+                    raise
+                self.refused([str(e)])
+                return
+        flags = dict(sandbox=sandbox, python=python, commands=commands)
+        self.inbox.put((lines, flags, job))
+        if threading.current_thread() is threading.main_thread():
+            self.feed()
 
     # ----------------------------------------------------------------------
-    # Execute a single command (registry; same system as Application.execute)
+    # Executor: feed the lines of the programs to the pump, in order, each
+    # one evaluated when fed. GUI thread (dialogs of entry(), commands).
+    # Not reentrant: a dialog runs the event loop, its ticks return at once.
     # ----------------------------------------------------------------------
-    def executeCommand(self, line):
-        if line is None:
+    def feed(self):
+        if self._feeding:
             return
-        oline = line.strip()
-        args = oline.replace(",", " ").split()
-        cmd = args[0].upper()
-        handler = self.matchCommand(cmd)
-        if handler:
-            handler(self, args, oline)
+        self._feeding = True
+        try:
+            if self._abort:  # ends the programs before, not the inbox
+                self._aborted()
+            self._takeInbox()
+            t = time.time()
+            while (self.programs and not self._abort
+                   and (self._waiting is None or self._waiting())
+                   and self.queue.qsize() < FEED_AHEAD
+                   and time.time() - t < 0.05):
+                self._waiting = None
+                lines, flags, scope, job = self.programs[0]
+                item = next(lines, None)
+                if item is None:
+                    self.programs.popleft()
+                    continue
+                try:
+                    act = item() if callable(item) else \
+                        interpret(item, scope, self, **flags)
+                except Exception as e:
+                    self.lineError(item, e)
+                    break
+                self._takeInbox(True)  # submitted by the line: next
+                if act is WAIT:
+                    self._waiting = self._done()
+                elif isinstance(act, str) and self.serial is not None:
+                    self.queue.put(act + "\n")
+                    if job:
+                        self._paths.append(getattr(item, "path", None))
+        finally:
+            self._feeding = False
+
+    # Programs submitted: immediate lines act now, the others go to the
+    # FIFO, at its front if submitted by the line just executed
+    def _takeInbox(self, front=False):
+        new = []
+        while not self.inbox.empty():
+            lines, flags, job = self.inbox.get_nowait()
+            if self._immediate(lines, flags["commands"]):
+                continue
+            errors = check(lines, self, **flags) \
+                if isinstance(lines, list) else []
+            if errors:
+                self.refused(errors)
+                if job:
+                    self.runEnded()
+            elif self._toolChange and not job:
+                # Commands of the user during a grblHAL tool change (#1602)
+                scope = ChainMap(self.gcode.vars, CNC.vars)
+                try:
+                    for line in lines:
+                        act = interpret(line, scope, self, **flags)
+                        if isinstance(act, str):
+                            self.toolQueue.put(act + "\n")
+                except Exception as e:
+                    self.log.put((Sender.MSG_ERROR, f"{line}: {e}"))
+            elif self.running and not job and not front:
+                if flags["commands"]:  # typed by the user
+                    self.log.put((Sender.MSG_ERROR, _("Running, not sent: {}")
+                                  .format(" / ".join(map(str, lines)))))
+            elif job:  # own variables, ends when the controller is done
+                new.append((chain(lines, ("%wait", self.runEnded)), flags,
+                            ChainMap({}, self.gcode.vars, CNC.vars), job))
+            else:
+                new.append((iter(lines), flags,
+                            ChainMap(self.gcode.vars, CNC.vars), job))
+        if front:
+            self.programs.extendleft(reversed(new))
+        else:
+            self.programs.extend(new)
+
+    # One line submitted alone controlling the machine or the job: acts at
+    # once, before anything queued
+    def _immediate(self, lines, commands):
+        if not isinstance(lines, list) or len(lines) != 1 \
+                or not isinstance(lines[0], str):
+            return False
+        line = lines[0].strip()
+        args = line.split() or [""]
+        if line in REALTIME:
+            getattr(self.mcontrol, {"!": "feedHold", "~": "resume",
+                                    "?": "viewStatusReport"}[line])()
+        elif args[0].upper() in IMMEDIATE and args[0].upper() in commands:
+            try:
+                self.commands[args[0].upper()][0](self, args, line)
+            except RuntimeError as e:  # RUN refused
+                self.refused([str(e)])
+        else:
+            return False
+        return True
+
+    # Condition of %wait: all the lines sent executed by the controller,
+    # its plugin clears sio_wait once the queue was sent
+    def _done(self):
+        armed = False
+
+        def done():
+            nonlocal armed
+            if self.serial is None:
+                return True
+            if not armed:
+                if not self.queue.empty():
+                    return False
+                armed = self.sio_wait = True
+                return False
+            return not self.sio_wait
+        return done
+
+    # ----------------------------------------------------------------------
+    # Job started by submit(job=True)
+    # ----------------------------------------------------------------------
+    def startJob(self, total):
+        hw = (CNC.vars.get("state") or "").split(":")[0]
+        if self.serial is None and not CNC.developer:
+            raise RuntimeError(_("Serial is not connected"))
+        if (self.running or self.programs
+                or (self.serial is not None and hw not in ("Idle", "Check"))):
+            raise RuntimeError(_("Another program is running or the "
+                                 "controller is not Idle"))
+        self.clearError()
+        self._quit = 0
+        self._pause = False
+        self.running = True
+        self.cleanAfter = True  # purge when the controller is Idle again
+        self._acked = 0
+        self._paths = []
+        CNC.vars["running"] = True
+        CNC.vars["_OvChanged"] = True  # force a feed change if any
+        self.disable()
+        if self._onStart:
+            try:
+                os.system(self._onStart)
+            except Exception:
+                pass
+
+    # ----------------------------------------------------------------------
+    # Error of a line: the programs end, the reason stays shown
+    # ----------------------------------------------------------------------
+    def lineError(self, line, error):
+        line = str(line).strip()
+        self.log.put((Sender.MSG_ERROR, f"{line}: {error}"))
+        CNC.vars["errline"] = line
+        CNC.vars["errcode"] = str(error)
+        self._posUpdate = True
+        self.abort()
+
+    # Program refused by check(), nothing of it ran
+    def refused(self, errors):
+        for error in errors:
+            self.log.put((Sender.MSG_ERROR, error))
+
+    # ----------------------------------------------------------------------
+    # End the programs, an error of a line or of the controller (any
+    # thread). The executor stops the controller, if something moves.
+    # ----------------------------------------------------------------------
+    def abort(self):
+        if self.programs:  # not the lines of programs fed already
+            self._stop = True  # the pump drops what it has, at once
+            self._abort = True
+
+    def _aborted(self):
+        self._abort = False
+        if not self._endPrograms():
             return
-        if self.mcontrol.executeCommand(oline, args, cmd):
-            return
-        return _("unknown command"), _("Invalid command {}").format(oline)
+        hw = (CNC.vars.get("state") or "").split(":")[0]
+        # Reset only if something is still moving: a reset in $C leaves
+        # check mode, and in Idle it hides the error behind a fresh start
+        if CNC.vars.get("errline") and hw not in ("Run", "Jog", "Hold"):
+            self.cleanAfter = False
+            self.runEnded()
+        else:
+            self.purgeController()
+
+    # Return if anything was running (a job ends with its program)
+    def _endPrograms(self):
+        active = bool(self.programs)
+        self.programs.clear()
+        self._waiting = None
+        self.sio_wait = False
+        return active
 
     # ----------------------------------------------------------------------
     def help(self, event=None):
@@ -427,7 +611,6 @@ class Sender:
         time.sleep(1)
         self.serial_write("\n\n")
         self.mcontrol.initController()
-        self._gcount = 0
         self._alarm = True
         self._toolChange = False
         self.thread = threading.Thread(target=self.serialIO)
@@ -444,7 +627,6 @@ class Sender:
             self.stopRun()
         except Exception:
             pass
-        self._runLines = 0
         self.thread = None
         time.sleep(1)
         try:
@@ -459,20 +641,10 @@ class Sender:
         CNC.vars["color"] = STATECOLOR[CNC.vars["state"]]
 
     # ----------------------------------------------------------------------
-    # Send to controller a gcode or command
-    # WARNING: it has to be a single line!
+    # Send one line of a widget or of a controller plugin, see submit()
     # ----------------------------------------------------------------------
     def sendGCode(self, cmd):
-        if self.serial and self._toolChange:
-            # Manual tool change: the program waits, the commands of the
-            # user (jog, touch off, $TPW) go to the controller before it
-            if isinstance(cmd, str):
-                self.toolQueue.put(cmd + "\n")
-        elif self.serial and not self.running:
-            if isinstance(cmd, tuple):
-                self.queue.put(cmd)
-            else:
-                self.queue.put(cmd + "\n")
+        self.submit([cmd])
 
     # ----------------------------------------------------------------------
     # Send a line of the controller plugin itself: a status query, M400...
@@ -637,16 +809,6 @@ class Sender:
         CNC.vars["errcode"] = ""
         self._posUpdate = True
 
-    def initRun(self):
-        self._quit = 0
-        self._pause = False
-        self._stop = False
-        self._paths = None
-        self.running = True
-        self.disable()
-        self.emptyQueue()
-        time.sleep(1)
-
     # ----------------------------------------------------------------------
     # Called when run is finished
     # ----------------------------------------------------------------------
@@ -665,7 +827,6 @@ class Sender:
                     os.system(self._onStop)
                 except Exception:
                     pass
-        self._runLines = 0
         self._quit = 0
         self._msg = None
         self._pause = False
@@ -673,33 +834,17 @@ class Sender:
         self.lastProcessedPath = 0
         CNC.vars["running"] = False
 
-    def compileAborted(self):
-        # Compile stopped because Stop was pressed, or because the
-        # controller already rejected a line that had been streamed.
-        # Reset only if something is still moving: a reset in $C leaves
-        # check mode, and in Idle it hides the error behind a fresh start.
-        self.emptyQueue()
-        hw = (CNC.vars.get("state") or "").split(":")[0]
-        if CNC.vars.get("errline") and hw not in ("Run", "Jog", "Hold"):
-            self.cleanAfter = False
-            self._runLines = 0
-            self._stop = False
-            self.runEnded()
-        else:
-            self.purgeController()
-
     # ----------------------------------------------------------------------
     # Stop the current run
     # ----------------------------------------------------------------------
     def stopRun(self, event=None):
         self.feedHold()
-        self._stop = True
         # The stop purges the controller now: no second purge (feed hold
         # and soft reset again) by jobDone() when it reports Idle
         self.cleanAfter = False
-        # if we are in the process of submitting do not do anything
-        if self._runLines != sys.maxsize:
-            self.purgeController()
+        self._stop = True  # the pump drops what it has
+        self._endPrograms()
+        self.purgeController()
 
     # ----------------------------------------------------------------------
     # This should be called everytime that milling of g-code file is finished
@@ -718,7 +863,7 @@ class Sender:
     def controllerStateChange(self, state):
         print(
             f"Controller state changed to: {state} (Running: {self.running})")
-        if state in ("Idle"):
+        if state == "Idle" and not self.running:
             self.mcontrol.viewParameters()
             self.mcontrol.viewState()
 
@@ -732,15 +877,19 @@ class Sender:
     # Parse one line received from the controller
     # ----------------------------------------------------------------------
     def parseReceived(self, line, cline, sline):
+        pending = sum(not isinstance(x, InternalLine) for x in sline)
         try:
-            if self.mcontrol.parseLine(line, cline, sline):
-                return
+            parsed = self.mcontrol.parseLine(line, cline, sline)
         except (ValueError, IndexError):
             # Garbled line (e.g. noise on the wire), just log it. Letting it
             # reach serialIO's exception handler would drop the line being
             # sent while it is already counted in cline/sline.
-            pass
-        self.log.put((Sender.MSG_RECEIVE, line))
+            parsed = False
+        # Lines acknowledged (ok or error): progress of the job
+        self._acked += max(0, pending - sum(
+            not isinstance(x, InternalLine) for x in sline))
+        if not parsed:
+            self.log.put((Sender.MSG_RECEIVE, line))
 
     # ----------------------------------------------------------------------
     # Feed override for the controllers without one: the F words scaled and,
@@ -852,39 +1001,6 @@ class Sender:
                 if source is not None and source.qsize() > 0:
                     try:
                         tosend = source.get_nowait()
-                        if isinstance(tosend, tuple):
-                            # wait to empty the grbl buffer and status is Idle
-                            if tosend[0] == WAIT:
-                                # Don't count WAIT until we are idle!
-                                self.sio_wait = True
-                            elif tosend[0] == MSG:
-                                # Count executed commands as well
-                                self._gcount += 1
-                                if tosend[1] is not None:
-                                    # show our message on machine status
-                                    self._msg = tosend[1]
-                            elif tosend[0] == UPDATE:
-                                # Count executed commands as well
-                                self._gcount += 1
-                                self._update = tosend[1]
-                            else:
-                                # Count executed commands as well
-                                self._gcount += 1
-                            tosend = None
-
-                        elif not isinstance(tosend, str):
-                            try:
-                                tosend = self.gcode.evaluate(tosend, self)
-                                if isinstance(tosend, str):
-                                    tosend += "\n"
-                                else:
-                                    # Count executed commands as well
-                                    self._gcount += 1
-                            except Exception:
-                                for s in str(sys.exc_info()[1]).splitlines():
-                                    self.log.put((Sender.MSG_ERROR, s))
-                                self._gcount += 1
-                                tosend = None
                     except Empty:
                         continue
 
@@ -949,14 +1065,7 @@ class Sender:
                     split.clear()
                     tool.stop()
                     self.log.put((Sender.MSG_CLEAR, ""))
-                    # WARNING if runLines==maxint then it means we are
-                    # still preparing/sending lines from from bCNC.run(),
-                    # so don't stop
-                    if self._runLines != sys.maxsize:
-                        self._stop = False
-                        # The run is over (error, alarm, reset): nothing
-                        # more to execute, so the main loop ends it (#642)
-                        self._runLines = 0
+                    self._stop = False
 
                 if tosend is not None and canSend():
                     self._sumcline = sum(cline)
@@ -973,11 +1082,6 @@ class Sender:
 
                     if not internal:
                         self.log.put((Sender.MSG_BUFFER, tosend))
-
-                    if tool.active and not internal:
-                        # A command of the user: its ok/error is not a line
-                        # of the program, don't count it for the end of run
-                        self._gcount -= 1
                     tosend = None
                     if not self.running and t - tg > G_POLL:
                         self.mcontrol.viewState()

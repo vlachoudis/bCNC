@@ -198,7 +198,6 @@ class _GenericMarlin(_GenericController):
         if not isinstance(entry, InternalLine) or entry.tag == "part":
             if not isinstance(entry, InternalLine):
                 self.master.log.put((self.master.MSG_OK, line))
-                self.master._gcount += 1
             return
         if entry.tag == "status":
             self._statusPending = False
@@ -206,7 +205,6 @@ class _GenericMarlin(_GenericController):
             self._waitPending = False
             if self.master.sio_wait:  # all moves done
                 self.master.sio_wait = False
-                self.master._gcount += 1
             self._busy = False
             self.setState(sline)
 
@@ -227,8 +225,8 @@ class _GenericMarlin(_GenericController):
         CNC.vars["errcode"] = line
         self.displayState(line)
         self.master._posUpdate = True
-        if self.master.running and not self.master._toolChange:
-            self.master._stop = True
+        if not self.master._toolChange:
+            self.master.abort()
 
     # Machine position of a M114 report, None if not in it
     def machinePosition(self, line):

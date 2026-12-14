@@ -1,0 +1,196 @@
+"""The executor of Sender: submit() -> FIFO -> interpret() -> pump queue.
+
+No serial thread: the lines fed to the pump stay in Sender.queue, the tests
+play the controller (sio_wait cleared once Idle, positions)."""
+import os
+import sys
+import unittest
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+import pathfix  # noqa: F401,E402
+
+import Utils  # noqa: E402
+from CNC import CNC  # noqa: E402
+from Pendant import PENDANT_COMMANDS  # noqa: E402
+from Sender import Sender  # noqa: E402
+
+Utils.loadConfiguration(True)  # system bCNC.ini only, ignore ~/.bCNC
+
+
+class FakeSerial:
+    def __init__(self):
+        self.written = []
+
+    def write(self, data):
+        self.written.append(data)
+
+    def flush(self):
+        pass
+
+
+class TestSender(Sender):
+    def __init__(self):
+        super().__init__()
+        self.serial = FakeSerial()
+        self.refusals = []
+        self.purges = 0
+        self.entered = []  # queue of the pump seen by entry()
+        R = self.registerCommand
+        R("STOP", lambda a, args, o: a.stopRun())
+        R("RUN", lambda a, args, o: a.run())
+        R("HOME", lambda a, args, o: a.sendGCode("$H"))
+        R("LOAD", lambda a, args, o: None, 2)
+        CNC.vars["state"] = "Idle"
+        CNC.vars["errline"] = CNC.vars["errcode"] = ""
+
+    # GUI hooks used by Sender
+    def disable(self):
+        pass
+
+    def enable(self):
+        pass
+
+    def refused(self, errors):
+        self.refusals.extend(errors)
+
+    def purgeController(self):  # without a controller to reset
+        self.purges += 1
+        self.runEnded()
+
+    # a modal dialog runs the event loop: the executor ticks meanwhile
+    def entry(self, prompt, type_):
+        self.feed()
+        self.entered.append(self.sent())
+        return 5.0
+
+    def run(self):
+        self.submit(["G0 X1"], job=True)
+
+    # the terminal
+    def mdi(self, *lines):
+        self.submit(list(lines), sandbox=True, python=True,
+                    commands=self.commands)
+
+    def sent(self):
+        lines = []
+        while not self.queue.empty():
+            lines.append(self.queue.get_nowait().strip())
+        return lines
+
+    # the controller executed what was sent, now Idle
+    def idle(self):
+        self.sent()
+        self.feed()  # %wait arms sio_wait
+        self.sio_wait = False  # the plugin, once Idle
+        self.feed()
+
+
+class TestExecutor(unittest.TestCase):
+    def setUp(self):
+        self.s = TestSender()
+
+    def test_python_after_the_motion(self):
+        # #1304: the python of a macro runs when reached, after %wait the
+        # position is the one after the move
+        CNC.vars["wx"] = 0.0
+        self.s.mdi("G0 X1", "%wait", "%_x = wx", "G0 Y[_x]")
+        self.assertEqual(self.s.sent(), ["G0 X1"])
+        self.s.feed()
+        self.assertEqual(self.s.sent(), [])  # waits
+        CNC.vars["wx"] = 1.0
+        self.s.idle()
+        self.assertEqual(self.s.sent(), ["G0 Y1.0"])
+
+    def test_dialog_does_not_feed_more(self):
+        # entry() runs the event loop: no line after it fed meanwhile
+        self.s.mdi("G0 X1", '%_a = entry("a")', "G0 X[_a]")
+        self.assertEqual(self.s.entered, [["G0 X1"]])
+        self.assertEqual(self.s.sent(), ["G0 X5.0"])
+
+    def test_error_aborts_the_rest(self):
+        self.s.mdi("G0 X1", "G0 X[#nope]", "G0 X2")
+        self.s.feed()
+        self.assertEqual(self.s.sent(), ["G0 X1"])
+        self.assertTrue(self.s._stop)  # the pump drops what it has
+        self.assertFalse(self.s.programs)
+        self.assertEqual(CNC.vars["errline"], "G0 X[#nope]")
+        self.assertIn("nope", CNC.vars["errcode"])
+
+    def test_check_refuses_the_whole_program(self):
+        self.s.submit(["G0 X1", "%_a = 1"])  # widget: no python
+        self.s.mdi("G0 X1", "RUN")  # RUN only alone
+        self.assertEqual(self.s.sent(), [])
+        self.assertEqual(len(self.s.refusals), 2)
+
+    def test_immediate_before_queued(self):
+        self.s.mdi("G0 X1", "%wait", "G0 X2")
+        self.s.submit(["!"])  # a realtime byte, at once
+        self.assertEqual(self.s.serial.written[-1], b"!")
+        self.s.mdi("STOP")
+        self.assertEqual(self.s.purges, 1)
+        self.assertFalse(self.s.programs)
+        self.s.idle()
+        self.assertEqual(self.s.sent(), [])
+
+    def test_controller_commands_in_order(self):
+        self.s.mdi("G0 X1")
+        self.s.mdi("$SLP")
+        self.assertEqual(self.s.sent(), ["G0 X1", "$SLP"])
+
+    def test_commands_in_order(self):
+        # the lines of a command come before the rest of the macro
+        self.s.mdi("HOME", "G0 X1")
+        self.assertEqual(self.s.sent(), ["$H", "G0 X1"])
+
+    def test_no_nested_job(self):
+        self.s.mdi("%%app.run()", "G0 X2")
+        self.assertFalse(self.s.running)
+        self.assertEqual(self.s.sent(), [])
+        self.assertEqual(CNC.vars["errline"], "%%app.run()")
+
+    def test_job(self):
+        self.s.run()
+        self.assertTrue(self.s.running)
+        self.s.mdi("G0 X9")  # refused while running
+        self.assertEqual(self.s.sent(), ["G0 X1"])
+        self.s.idle()
+        self.assertFalse(self.s.running)
+        self.s.run()  # and again
+        self.assertTrue(self.s.running)
+
+    def test_stop_during_job(self):
+        self.s.submit(["G0 X1", "%wait", "G0 X2"], job=True)
+        self.s.mdi("STOP")
+        self.assertFalse(self.s.running)
+        self.s.idle()
+        self.assertEqual(self.s.sent(), [])
+
+    def test_variables_of_job_dropped(self):
+        self.s.mdi("#dia=6")
+        self.s.submit(["#r=[#dia/2]", "G0 X#r"], job=True)
+        self.assertEqual(self.s.sent(), ["G0 X3.0"])
+        self.s.idle()
+        self.assertFalse(self.s.running)
+        self.assertEqual(self.s.gcode.vars, {"_dia": 6})
+
+    def test_pendant(self):
+        for line in ("%_a = 1", "%%import os", "LOAD x"):
+            self.s.submit([line], commands=PENDANT_COMMANDS)
+        self.assertEqual(len(self.s.refusals), 3)
+        self.s.submit(["HOME"], commands=PENDANT_COMMANDS)
+        self.s.submit(["G0 X1", "$#"], commands=PENDANT_COMMANDS)
+        self.assertEqual(self.s.sent(), ["$H", "G0 X1", "$#"])
+
+    def test_tool_change_has_no_job_variables(self):
+        CNC.toolPolicy, policy = 3, CNC.toolPolicy
+        self.addCleanup(setattr, CNC, "toolPolicy", policy)
+        CNC.vars.setdefault("fastprbfeed", 0)
+        CNC.vars.setdefault("prbfeed", 10)
+        lines = CNC().toolChange(2)
+        self.assertTrue(lines)
+        self.assertFalse([x for x in lines if isinstance(x, str)
+                          and ("_" in x or "%global" in x)])
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -7,10 +7,10 @@ CAM strategies live in ``bcam`` / plugins (``apply_*``); this module handles
 editor transforms. Other file formats live in the ``fileformats`` package.
 """
 
+import copy
 import math
 import os
 import re
-import types
 from collections import ChainMap
 from contextlib import contextmanager
 
@@ -29,7 +29,7 @@ from bmath import (
 from bpath import EPS, Path, Segment
 import bcam
 
-from CNC import CNC, ERROR_HANDLING, SKIP, WAIT, XY, XZ, YZ
+from CNC import CNC, ERROR_HANDLING, SKIP, XY, XZ, YZ
 
 IDPAT = re.compile(r".*\bid:\s*(.*?)\)")
 OPPAT = re.compile(r"(.*)\[(.*)\]")
@@ -871,6 +871,15 @@ class Block(list):
         self.zmax = max(self.zmax, max(i[2] for i in xyz))
 
 
+class Line(str):
+    """A line of the job, path = (block, line) in the editor"""
+
+    def __new__(cls, text, path):
+        line = super().__new__(cls, text)
+        line.path = path
+        return line
+
+
 # =============================================================================
 # Gcode file
 # =============================================================================
@@ -931,32 +940,16 @@ class GCode:
         self.blocks[item] = value
 
     # ----------------------------------------------------------------------
-    # Evaluate code expressions if any and return line
+    # Words of a plain G-code line, None for the lines interpreted when sent
+    # (python, expressions, raw controller lines) and for comments
     # ----------------------------------------------------------------------
-    def evaluate(self, line, app=None):
-        if isinstance(line, int):
+    @staticmethod
+    def words(line):
+        if (line.lstrip()[:1] in ("%", "$", "{", "@")
+                or "[" in line or "#" in line):
             return None
-
-        elif isinstance(line, list):
-            for i, expr in enumerate(line):
-                if isinstance(expr, types.CodeType):
-                    result = eval(expr, CNC.vars, self.vars)
-                    if isinstance(result, float):
-                        line[i] = str(round(result, CNC.digits))
-                    else:
-                        line[i] = str(result)
-            return "".join(line)
-
-        elif isinstance(line, types.CodeType):
-            import traceback  # noqa: F401
-
-            v = self.vars
-            v["os"] = os
-            v["app"] = app
-            return eval(line, CNC.vars, self.vars)
-
-        else:
-            return line
+        text = Interpreter.COMMENTPAT.sub("", line).replace(" ", "")
+        return CNC.breakLine(text) if text else None
 
     # ----------------------------------------------------------------------
     # Variables of a preview: its own layer on the session (SENDERPLAN 6),
@@ -1976,11 +1969,10 @@ class GCode:
         new = []
         autolevel = not self.probe.isEmpty()
         for line in block:
-            cmds = CNC.compileLine(line)
-            if not isinstance(cmds, str):  # comment, python, ...
+            cmds = self.words(line)
+            if cmds is None:  # comment, python, ...
                 new.append(line)
                 continue
-            cmds = CNC.breakLine(cmds)
             self.cnc.motionStart(cmds)
             lines = self.autolevelLines(cmds) if autolevel else None
             self.cnc.motionEnd()
@@ -2505,50 +2497,30 @@ class GCode:
         self.addUndo(undoinfo, "Optimize")
 
     # ----------------------------------------------------------------------
-    # Use probe information to modify the g-code to autolevel
+    # Lines of the job, for submit(): generated when fed, on a parser state
+    # of its own (the preview may redraw meanwhile). Autolevel, canned
+    # cycles, tool change policy. Lines with python or expressions are
+    # interpreted by the executor.
     # ----------------------------------------------------------------------
-    def compile(self, queue, stopFunc=None):
-        paths = []
+    def compile(self):
+        job = copy.copy(self)
+        job.cnc = copy.copy(self.cnc)
+        return job._compile()
 
-        def add(line, path):
-            if line is not None:
-                if isinstance(line, str):
-                    queue.put(line + "\n")
-                else:
-                    queue.put(line)
-            paths.append(path)
-
+    def _compile(self):
         autolevel = not self.probe.isEmpty()
         self.initPath()
-        for line in CNC.compile(self.cnc.startup.splitlines()):
-            add(line, None)
+        yield from self.cnc.startup.splitlines()
 
-        every = 1
         for i, block in enumerate(self.blocks):
             if not block.enable:
                 continue
             for j, line in enumerate(block):
-                every -= 1
-                if every <= 0:
-                    if stopFunc is not None and stopFunc():
-                        return None
-                    every = 50
-
-                newcmd = []
-                cmds = CNC.compileLine(line)
+                cmds = self.words(line)
                 if cmds is None:
+                    yield Line(line, (i, j))  # interpreted when fed
                     continue
-                elif isinstance(cmds, str):
-                    cmds = CNC.breakLine(cmds)
-                else:
-                    # either CodeType or tuple, list[] append at it as is
-                    if (isinstance(cmds, types.CodeType)
-                            or isinstance(cmds, int)):
-                        add(cmds, None)
-                    else:
-                        add(cmds, (i, j))
-                    continue
-
+                newcmd = []
                 skip = False
                 expand = None
                 wait = False
@@ -2568,7 +2540,7 @@ class GCode:
                 lines = self.autolevelLines(cmds) if autolevel else None
                 if lines is not None:
                     for x in lines:
-                        add(x, (i, j))
+                        yield Line(x, (i, j))
                     self.cnc.motionEnd()
                     continue
 
@@ -2588,16 +2560,16 @@ class GCode:
                         # Ignored (policy 1) or the tool change of bCNC,
                         # then the other words of the line (S12000 M3)
                         if CNC.toolPolicy >= 2:
-                            for x in CNC.compile(self.cnc.toolChange()):
-                                add(x, None)
+                            comment = Interpreter.COMMENTPAT.search(line)
+                            yield from self.cnc.toolChange(
+                                comment=comment and comment[0].strip("(); "))
                         cmds = [c for c in cmds if c[0].upper() != "T"
                                 and c.upper() not in ("M6", "M06")]
                         skip = not cmds
                 self.cnc.motionEnd()
 
                 if expand is not None:
-                    for line in expand:
-                        add(line, None)
+                    yield from expand
                     expand = None
                     continue
                 elif skip:
@@ -2620,8 +2592,6 @@ class GCode:
                     if cmd is not None:
                         newcmd.append(cmd)
 
-                add("".join(newcmd), (i, j))
+                yield Line("".join(newcmd), (i, j))
                 if wait:
-                    add((WAIT,), None)
-
-        return paths
+                    yield "%wait"

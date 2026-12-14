@@ -72,8 +72,9 @@ import rexx
 import Updates
 import tkDialogs
 import tkExtra
-from CNC import CNC, WAIT
+from CNC import CNC
 from GCode import GCode
+from Interpreter import check
 import Ribbon
 import Pendant
 from CNCRibbon import Page
@@ -94,6 +95,7 @@ _device = None
 _baud = None
 
 MONITOR_AFTER = 200  # ms
+MONITOR_FEED = 10  # ms, while programs are executing
 DRAW_AFTER = 300  # ms
 
 RX_BUFFER_SIZE = 128
@@ -522,7 +524,6 @@ class Application(Tk, Sender):
         # Fill basic global variables
         CNC.vars["state"] = NOT_CONNECTED
         CNC.vars["color"] = STATECOLOR[NOT_CONNECTED]
-        self._pendantFileUploaded = None
         self._drawAfter = None  # after handle for modification
         self._inFocus = False
         # END - insertCount lines where ok was applied to for $xxx commands
@@ -773,7 +774,7 @@ class Application(Tk, Sender):
             key = name.title()
             self.unbind(f"<{key}>")  # unbind any possible old value
             if value:
-                self.bind(f"<{key}>", lambda e, s=self, c=value: s.execute(c))
+                self.bind(f"<{key}>", lambda e, s=self, c=value: s.execute([c]))
 
     # -----------------------------------------------------------------------
     # G-code editor column (right of the canvas) is shown whenever the
@@ -1530,7 +1531,7 @@ class Application(Tk, Sender):
         if len(self.history) > MAX_HISTORY:
             self.history.pop(0)
         self.command.delete(0, END)
-        self.execute(line)
+        self.execute([line])
 
     # -----------------------------------------------------------------------
     # Register CLI handlers (plugins + builtins)
@@ -1622,27 +1623,17 @@ class Application(Tk, Sender):
         R("SETZ", A.cmdSetZ)
 
     # -----------------------------------------------------------------------
-    # Execute a single command
+    # Lines of the user: terminal, shortcuts, macro buttons, see submit()
     # -----------------------------------------------------------------------
-    def execute(self, line):
-        try:
-            line = self.evaluate(line)
-        except Exception:
-            messagebox.showerror(
-                _("Evaluation error"), sys.exc_info()[1], parent=self
-            )
-            return "break"
-
-        if line is None:
-            return "break"
-
-        if self.executeGcode(line):
-            return "break"
-
-        rc = self.executeCommand(line.strip())
-        if rc:
-            messagebox.showerror(rc[0], rc[1], parent=self)
+    def execute(self, lines):
+        self.submit(lines, sandbox=True, python=True, commands=self.commands)
         return "break"
+
+    # Program refused by check(), nothing of it ran
+    def refused(self, errors):
+        Sender.refused(self, errors)
+        messagebox.showerror(_("Not allowed"), "\n".join(errors[:20]),
+                             parent=self)
 
     def cmdCamera(self, args, oline=None):
         # FIXME will make crazy the button state
@@ -1895,8 +1886,7 @@ class Application(Tk, Sender):
             self.setStatus(_("Invalid user command {}").format(args[1]))
             return "break"
         cmd = Utils.getStr("Buttons", f"command.{int(idx)}", "")
-        for line in cmd.splitlines():
-            self.execute(line)
+        self.execute(cmd.splitlines())
 
     def cmdSafe(self, args, oline=None):
         with contextlib.suppress(Exception):
@@ -2335,100 +2325,42 @@ class Application(Tk, Sender):
         self._posUpdate = True
 
     # -----------------------------------------------------------------------
-    # An entry function should be called periodically during compiling
-    # to check if the Pause or Stop buttons are pressed
-    # @return true if the compile has to abort
-    # -----------------------------------------------------------------------
-    def checkStop(self):
-        try:
-            self.update()  # very tricky function of Tk
-        except TclError:
-            pass
-        return self._stop
-
-    # -----------------------------------------------------------------------
     # Send enabled gcode file to the CNC machine
     # -----------------------------------------------------------------------
-    def run(self, lines=None):
-        self.cleanAfter = True  # Clean when this operation stops
-        print("Will clean after this operation")
-
-        if self.serial is None and not CNC.developer:
-            messagebox.showerror(
-                _("Serial Error"), _("Serial is not connected"), parent=self
-            )
-            return
+    def run(self):
         # Hold or tool change: Start is the cycle start, also when no
         # program runs (a feed hold in Idle, #1654)
         if self._pause:
             self.resume()
             return
-        if self.running:
-            messagebox.showerror(
-                _("Already running"), _("Please stop before"), parent=self
-            )
+        lines = [line for block in self.gcode.blocks if block.enable
+                 for line in block]
+        if not lines:
+            messagebox.showerror(_("Empty gcode"),
+                                 _("Not gcode file was loaded"), parent=self)
             return
-
+        errors = check(lines, self, sandbox=True, python=self.pythonAllowed)
+        if errors:
+            self.refused(errors)
+            return
         self.editor.selectClear()
         self.selectionChange()
-        self.clearError()
-
-        # the buffer of the machine should be empty?
-        self.initRun()
         self.canvas.clearSelection()
-        self._runLines = sys.maxsize  # temporary WARNING this value is used
-        # by Sender._serialIO to check if we
-        # are still sending or we finished
-        self._gcount = 0  # count executed lines
+        self.submit(self.gcode.compile(), sandbox=True,
+                    python=self.pythonAllowed, job=True)
+        if self.running:
+            self.statusbar.setLimits(0, len(lines))
+
+    # -----------------------------------------------------------------------
+    # Progress shown for a job, see Sender.startJob()
+    # -----------------------------------------------------------------------
+    def startJob(self, total):
+        Sender.startJob(self, total)
         self._selectI = 0  # last selection pointer in items
-        self._paths = None  # temporary
-        CNC.vars["running"] = True  # enable running status
-        CNC.vars["_OvChanged"] = True  # force a feed change if any
-        if self._onStart:
-            with contextlib.suppress(Exception):
-                os.system(self._onStart)
-
-        if lines is None:
-            # Estimate until compiled, a big file takes long (#1562)
-            self.statusbar.setLimits(
-                0, sum(len(b) for b in self.gcode.blocks if b.enable) + 1)
-            self.statusbar.setProgress(0, 0)
-            self._paths = self.gcode.compile(self.queue, self.checkStop)
-            if self._paths is None:
-                self.compileAborted()
-                return
-            elif not self._paths:
-                self.runEnded()
-                messagebox.showerror(
-                    _("Empty gcode"),
-                    _("Not gcode file was loaded"),
-                    parent=self
-                )
-                return
-
-            # reset colors
-            self.lastProcessedPath = 0
-
-            # the buffer of the machine should be empty?
-            self._runLines = len(self._paths) + 1  # plus the wait
-        else:
-            n = 1  # including one wait command
-            for line in CNC.compile(lines):
-                if line is not None:
-                    if isinstance(line, str):
-                        self.queue.put(line + "\n")
-                    else:
-                        self.queue.put(line)
-                    n += 1
-            # set it at the end to be sure that all lines are queued
-            self._runLines = n
-        self.queue.put((WAIT,))  # wait at the end to become idle
-
+        self.lastProcessedPath = 0
         self.setStatus(_("Running..."))
-        t0 = self.statusbar.t0
-        self.statusbar.setLimits(0, self._runLines)
-        if lines is None:  # the job started while compiling
-            self.statusbar.setStartTime(t0)
+        self.statusbar.setLimits(0, max(total, 1))
+        self.statusbar.setProgress(0, 0)
         self.statusbar.configText(fill="White")
         self.statusbar.config(background="DarkGray")
 
@@ -2529,6 +2461,9 @@ class Application(Tk, Sender):
                 elif msg == Sender.MSG_RUNEND:
                     self.terminal.insert(END, line)
                     self.terminal.itemconfig(END, foreground="Magenta")
+                    # the total was an estimate
+                    self.statusbar.setLimits(0, max(len(self._paths), 1))
+                    self.statusbar.setProgress(len(self._paths), self._acked)
                     self.setStatus(line)
                     self.enable()
 
@@ -2548,17 +2483,7 @@ class Application(Tk, Sender):
         if inserted:
             self.terminal.see(END)
 
-        # Check pendant
-        try:
-            cmd = self.pendant.get_nowait()
-            self.execute(cmd)
-        except Empty:
-            pass
-
-        # Load file from pendant
-        if self._pendantFileUploaded is not None:
-            self.load(self._pendantFileUploaded)
-            self._pendantFileUploaded = None
+        self.feed()
 
         # Update position if needed
         if self._posUpdate:
@@ -2600,14 +2525,6 @@ class Application(Tk, Sender):
             self.canvas.drawProbe()
             self._probeUpdate = False
 
-        # Update any possible variable?
-        if self._update:
-            if self._update == "toolheight":
-                Page.frames["Probe:Tool"].updateTool()
-            elif self._update == "TLO":
-                Page.frames["ProbeCommon"].updateTlo()
-            self._update = None
-
         # Deferred from serial thread (Tk / purge must run on main thread)
         if self._cycleStartRun:
             self._cycleStartRun = False
@@ -2618,30 +2535,20 @@ class Application(Tk, Sender):
             self.jobDone()
 
         if self.running:
-            if self._runLines == sys.maxsize:  # still compiling
-                sent = self._gcount
-            else:
-                sent = self._runLines - self.queue.qsize()
             if self._pause:  # the time on hold is not the time of the job
                 self.statusbar.t0 += t - last  # (#1043)
-            self.statusbar.setProgress(sent, self._gcount)
+            self.statusbar.setProgress(len(self._paths), self._acked)
             CNC.vars["msg"] = self.statusbar.msg
             self.bufferbar.setProgress(Sender.getBufferFill(self))
             self.bufferbar.setText(f"{Sender.getBufferFill(self):3.0f}%")
 
-            if self._selectI >= 0 and self._paths:
-                while self._selectI <= self._gcount and self._selectI < len(
-                    self._paths
-                ):
-                    if self._paths[self._selectI]:
-                        i, j = self._paths[self._selectI]
-                        path = self.gcode[i].path(j)
-                        if path:
-                            self.lastProcessedPath = path
-                    self._selectI += 1
-
-            if self._gcount >= self._runLines:
-                self.runEnded()
+            while self._selectI < min(self._acked, len(self._paths)):
+                if self._paths[self._selectI]:
+                    i, j = self._paths[self._selectI]
+                    path = self.gcode[i].path(j)
+                    if path:
+                        self.lastProcessedPath = path
+                self._selectI += 1
 
     # -----------------------------------------------------------------------
     # "thread" timed function looking for messages in the serial thread
@@ -2653,7 +2560,9 @@ class Application(Tk, Sender):
         except Exception:
             typ, val, tb = sys.exc_info()
             traceback.print_exception(typ, val, tb)
-        self.after(MONITOR_AFTER, self.monitorSerial)
+        # fast while the executor has programs: a %wait costs no 200 ms
+        self.after(MONITOR_FEED if self.programs else MONITOR_AFTER,
+                   self.monitorSerial)
 
     # -----------------------------------------------------------------------
     def get(self, section, item):

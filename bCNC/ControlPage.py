@@ -210,8 +210,7 @@ class UserButton(Ribbon.LabelButton):
         if not cmd:
             self.edit()
             return
-        for line in cmd.splitlines():
-            self.cnc.pendant.put(line)
+        self.cnc.execute(cmd.splitlines())
 
 
 # =============================================================================

@@ -135,18 +135,16 @@ class TestMARLIN(unittest.TestCase):
         self.assertTrue(self.sender._stop)
         self.controller.parseLine("ok", cline, sline)
         self.assertEqual(sline, ["G0 X1\n"])
-        self.assertEqual(self.sender._gcount, 1)
 
-    def test_internal_line_not_counted(self):
+    def test_internal_line_acked_first(self):
         sline = [InternalLine("M114\n", "status"), "G0 X1\n"]
         cline = [len(x) for x in sline]
         self.controller.parseLine("X:1.00 Y:2.00 Z:3.00 E:0.00 Count X:0",
                                   cline, sline)
         self.controller.parseLine("ok", cline, sline)
         self.assertEqual(sline, ["G0 X1\n"])
-        self.assertEqual(self.sender._gcount, 0)
         self.controller.parseLine("ok", cline, sline)
-        self.assertEqual(self.sender._gcount, 1)
+        self.assertEqual(sline, [])
 
     def test_prusa_keepalive_ignored(self):
         self.assertTrue(self.controller.parseLine("echo:busy: processing",

@@ -211,7 +211,6 @@ class Controller(_GenericGRBL):
             and main_state not in ("Run", "Jog", "Hold", "Tool")
         ):
             self.master.sio_wait = False
-            self.master._gcount += 1
 
     def parseBracketSquare(self, line):
         try:

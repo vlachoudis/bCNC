@@ -34,6 +34,12 @@ class TestSandbox(unittest.TestCase):
         with self.assertRaises(OverflowError):
             interpret("#a=9**9**9", scope())
 
+    def test_gcode(self):
+        s = scope(_103=300.0, _104=5)
+        self.assertEqual(interpret("G0 X10 Y20 (rapid)", s), "G0 X10 Y20")
+        self.assertEqual(interpret("G1 X#104 F #103", s), "G1 X5 F300.0")
+        self.assertEqual(interpret("G1 X-#104 ; depth", s), "G1 X-5")
+
     def test_allowed(self):
         s = scope()
         interpret("#a=1", s)

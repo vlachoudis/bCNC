@@ -11,6 +11,7 @@ import pathfix  # noqa: F401,E402
 import Utils  # noqa: E402
 from CNC import CNC  # noqa: E402
 from Sender import Sender  # noqa: E402
+from controllers._GenericController import InternalLine  # noqa: E402
 
 Utils.loadConfiguration(True)  # system bCNC.ini only, ignore ~/.bCNC
 
@@ -43,6 +44,17 @@ class TestSenderParse(unittest.TestCase):
     def test_unknown_line(self):
         self.sender.parseReceived("hello", [], [])
         self.assertEqual(self.logged(), [(Sender.MSG_RECEIVE, "hello")])
+
+    def test_acked_lines_of_programs(self):
+        # Progress of the job: the oks of the lines of the plugin (status,
+        # M400...) are not lines of the program
+        self.sender.controllerSet("MARLIN")
+        sline = [InternalLine("M114\n", "status"), "G0 X1\n"]
+        cline = [len(x) for x in sline]
+        self.sender.parseReceived("ok", cline, sline)
+        self.assertEqual(self.sender._acked, 0)
+        self.sender.parseReceived("ok", cline, sline)
+        self.assertEqual(self.sender._acked, 1)
 
 
 # Sender.trackModes(): modal codes of the lines sent to the controller

@@ -190,6 +190,7 @@ class Controller(_GenericMarlin):
             # Marlin (re)started: what was sent is lost
             self.master.log.put((self.master.MSG_RECEIVE, line))
             self.master._stop = True
+            self.master.abort()
             del cline[:]
             del sline[:]
             self.resetState()

@@ -10,15 +10,8 @@ import re
 PARENPAT = re.compile(r"(\(.*?\))")
 SEMIPAT = re.compile(r"(;.*)")
 CMDPAT = re.compile(r"([A-Za-z]+)")
-PARAMPAT = re.compile(r"([A-Za-z])\s*(-?#\w+)")  # word value given as #nnn
-AUXPAT = re.compile(r"^(%[A-Za-z0-9]+)\b *(.*)$")
 
-STOP = 0
-SKIP = 1
-ASK = 2
-MSG = 3
-WAIT = 4
-UPDATE = 5
+SKIP = 1  # ERROR_HANDLING: word not sent
 
 XY = 0
 XZ = 1
@@ -99,8 +92,6 @@ class CNC:
     accuracy = 0.01  # sagitta error during arc conversion
     digits = 4
     startup = "G90"
-    stdexpr = False  # standard way of defining expressions with []
-    comment = ""  # last parsed comment
     developer = False
     drozeropad = 0
     vars = {
@@ -537,168 +528,6 @@ class CNC:
         # Insert space before each command
         line = CMDPAT.sub(r" \1", line).lstrip()
         return line.split()
-
-    # ----------------------------------------------------------------------
-    # @return line,comment
-    #   line broken in a list of commands,
-    #       None,"" if empty or comment
-    #       else compiled expressions,""
-    # ----------------------------------------------------------------------
-    @staticmethod
-    def compileLine(line, space=False):
-        line = line.strip()
-        if not line:
-            return None
-        if line[0] == "$":
-            return line
-
-        # X#nnn is shorthand for X[#nnn], X-#nnn for X[-#nnn]
-        line = PARAMPAT.sub(r"\1[\2]", line)
-        # to accept #nnn variables as _nnn internally
-        line = line.replace("#", "_")
-        CNC.comment = ""
-
-        # execute literally the line after the first character
-        if line[0] == "%":
-            # special command
-            pat = AUXPAT.match(line.strip())
-            if pat:
-                cmd = pat.group(1)
-                args = pat.group(2)
-            else:
-                cmd = None
-                args = None
-            if cmd == "%wait":
-                return (WAIT,)
-            elif cmd == "%msg":
-                if not args:
-                    args = None
-                return (MSG, args)
-            elif cmd == "%update":
-                return (UPDATE, args)
-            elif line.startswith("%if running") and not CNC.vars["running"]:
-                # ignore if running lines when not running
-                return None
-            else:
-                try:
-                    return compile(line[1:], "", "exec")
-                except Exception as e:
-                    print("Compile line error: \n")
-                    print(e)
-                    return None
-
-        # most probably an assignment like  #nnn = expr
-        if line[0] == "_":
-            line = SEMIPAT.sub("", PARENPAT.sub("", line))
-            # [] are G-code brackets here, not python lists
-            line = line.replace("[", "(").replace("]", ")")
-            try:
-                return compile(line, "", "exec")
-            except Exception as e:
-                print(f"Compile line error: {e}")
-                return None
-
-        # commented line
-        if line[0] == ";":
-            CNC.comment = line[1:].strip()
-            return None
-
-        out = []  # output list of commands
-        bracket = 0  # bracket count []
-        paren = 0  # parenthesis count ()
-        expr = ""  # expression string
-        cmd = ""  # cmd string
-        inComment = False  # inside inComment
-        for i, ch in enumerate(line):
-            if ch == "(":
-                # comment start?
-                paren += 1
-                inComment = bracket == 0
-                if not inComment:
-                    expr += ch
-            elif ch == ")":
-                # comment end?
-                paren -= 1
-                if not inComment:
-                    expr += ch
-                if paren == 0 and inComment:
-                    inComment = False
-            elif ch == "[":
-                # expression start?
-                if not inComment:
-                    if CNC.stdexpr:
-                        ch = "("
-                    bracket += 1
-                    if bracket == 1:
-                        if cmd:
-                            out.append(cmd)
-                            cmd = ""
-                    else:
-                        expr += ch
-                else:
-                    CNC.comment += ch
-            elif ch == "]":
-                # expression end?
-                if not inComment:
-                    if CNC.stdexpr:
-                        ch = ")"
-                    bracket -= 1
-                    if bracket == 0:
-                        # FIXME show the error!!!!
-                        try:
-                            compiled = compile(expr, "", "eval")
-                        except Exception:
-                            compiled = None
-                        if compiled is not None:
-                            out.append(compiled)
-                        expr = ""
-                    else:
-                        expr += ch
-                else:
-                    CNC.comment += ch
-            elif ch == "=":
-                # check for assignments (FIXME very bad)
-                if not out and bracket == 0 and paren == 0:
-                    for i in " ()-+*/^$":
-                        if i in cmd:
-                            cmd += ch
-                            break
-                    else:
-                        try:
-                            return compile(line, "", "exec")
-                        except Exception:
-                            # FIXME show the error!!!!
-                            return None
-            elif ch == ";":
-                # Skip everything after the semicolon on normal lines
-                if not inComment and paren == 0 and bracket == 0:
-                    CNC.comment += line[i + 1:]
-                    break
-                else:
-                    expr += ch
-
-            elif bracket > 0:
-                expr += ch
-
-            elif not inComment:
-                if ch == " ":
-                    if space:
-                        cmd += ch
-                else:
-                    cmd += ch
-
-            elif inComment:
-                CNC.comment += ch
-
-        if cmd:
-            out.append(cmd)
-
-        # return output commands
-        if len(out) == 0:
-            return None
-        if len(out) > 1:
-            return out
-        return out[0]
 
     # ----------------------------------------------------------------------
     # Break line into commands
@@ -1163,44 +992,6 @@ class CNC:
         CNC.vars["azmax"] = max(CNC.vars["azmax"], block.zmax)
 
     # ----------------------------------------------------------------------
-    # Instead of the current code, override with the custom user lines
-    # @param program a list of lines to execute
-    # @return the new list of lines
-    # ----------------------------------------------------------------------
-    @staticmethod
-    def compile(program):
-        lines = []
-        for j, line in enumerate(program):
-            newcmd = []
-            cmds = CNC.compileLine(line)
-            if cmds is None:
-                continue
-            if isinstance(cmds, str):
-                cmds = CNC.breakLine(cmds)
-            else:
-                # either CodeType or tuple, list[] append it as is
-                lines.append(cmds)
-                continue
-
-            for cmd in cmds:
-                c = cmd[0]
-                try:
-                    value = float(cmd[1:])
-                except Exception:
-                    value = 0.0
-                if c.upper() in ("F", "X", "Y", "Z", "I", "J", "K", "R", "P"):
-                    cmd = CNC.fmt(c, value)
-                else:
-                    opt = ERROR_HANDLING.get(cmd.upper(), 0)
-                    if opt == SKIP:
-                        cmd = None
-
-                if cmd is not None:
-                    newcmd.append(cmd)
-            lines.append("".join(newcmd))
-        return lines
-
-    # ----------------------------------------------------------------------
     # code to probe the tool on the tool setter, from the tool change height
     # ----------------------------------------------------------------------
     @staticmethod
@@ -1231,7 +1022,7 @@ class CNC:
     # ----------------------------------------------------------------------
     # code to change manually tool
     # ----------------------------------------------------------------------
-    def toolChange(self, tool=None):
+    def toolChange(self, tool=None, comment=None):
         if tool is not None:
             # Force a change
             self.tool = tool
@@ -1241,8 +1032,15 @@ class CNC:
         if self.tool is None or self.tool == self._lastTool:
             return []
 
-        # create the necessary code
+        # create the necessary code: lines and callables, which see no
+        # variable of the job (SENDERPLAN.md 6)
         lines = []
+        pos = []  # position before the change
+
+        def tlo():  # tool length offset of the new tool
+            CNC.vars["TLO"] = CNC.vars["prbz"] - CNC.vars["toolmz"]
+            return f"g43.1z{CNC.vars['TLO']}"
+
         # remember state and populate variables,
         # FIXME: move to ./controllers/_GenericController.py
         lines.append(
@@ -1250,14 +1048,15 @@ class CNC:
         )
         lines.append("m5")  # stop spindle
         lines.append("%wait")
-        lines.append("%_x,_y,_z = wx,wy,wz")  # remember position
+        lines.append(lambda: pos.extend(  # remember position
+            (CNC.vars["wx"], CNC.vars["wy"], CNC.vars["wz"])))
         lines.append("g53 g0 z[toolchangez]")
         lines.append("g53 g0 x[toolchangex] y[toolchangey]")
         lines.append("%wait")
 
-        if CNC.comment:
+        if comment:
             lines.append(
-                f"%msg Tool change T{int(self.tool):02} ({CNC.comment})")
+                f"%msg Tool change T{int(self.tool):02} ({comment})")
         else:
             lines.append(f"%msg Tool change T{int(self.tool):02}")
         lines.append("m0")  # feed hold
@@ -1276,9 +1075,7 @@ class CNC:
                 # Modify the tool length, update the TLO
                 lines.append("g4 p1")  # wait a sec to get the probe info
                 lines.append("%wait")
-                lines.append("%global TLO; TLO=prbz-toolmz")
-                lines.append("g43.1z[TLO]")
-                lines.append("%update TLO")
+                lines.append(tlo)
 
             lines.append("g53 g0 z[toolchangez]")
             lines.append("g53 g0 x[toolchangex] y[toolchangey]")
@@ -1290,11 +1087,12 @@ class CNC:
 
         # restore state
         lines.append("g90")  # restore mode
-        lines.append("g0 x[_x] y[_y]")  # ... x,y position
+        lines.append(lambda: f"g0 {CNC.fmt('x', pos[0])}"  # ... x,y position
+                     f"{CNC.fmt('y', pos[1])}")
         # ... z position, but not above the tool change height: with the
         # work offset of a longer tool it can be beyond the travel (#1029)
         lines.append("%wait")
-        lines.append("g0 z[min(_z,wz)]")
+        lines.append(lambda: f"g0 {CNC.fmt('z', min(pos[2], CNC.vars['wz']))}")
         lines.append("f[feed] [spindle]")  # ... feed and spindle
         lines.append("g4 p5")  # wait 5s for spindle to speed up
 

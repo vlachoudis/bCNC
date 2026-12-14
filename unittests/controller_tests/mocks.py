@@ -31,8 +31,6 @@ class MockSender:
         self._posUpdate = False
         self._probeUpdate = False
         self._gUpdate = False
-        self._update = False
-        self._gcount = 0
         self._cycleStartRun = False
         self._toolChange = False
         self._stop = False
@@ -41,6 +39,9 @@ class MockSender:
 
     def controllerStateChange(self, state):
         pass
+
+    def abort(self):  # Sender.abort() while a program is executing
+        self._stop = True
 
     def serial_write(self, data):
         self.written.append(data)

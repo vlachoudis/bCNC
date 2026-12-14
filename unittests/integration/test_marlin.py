@@ -62,8 +62,8 @@ class OkProtocolTests:
 
     def wait_run(self):
         self.assertTrue(self.s.waitFor(lambda: not self.s.running, TIMEOUT),
-                        f"run did not end, gcount={self.s._gcount}"
-                        f"/{self.s._runLines} rx={self.s.received[-5:]}")
+                        f"run did not end, acked={self.s._acked}"
+                        f" rx={self.s.received[-5:]}")
 
     def wait_idle(self):
         self.assertTrue(self.s.waitFor(
@@ -105,6 +105,9 @@ class OkProtocolTests:
                 shown.append(CNC.vars["wy"])
 
             setattr(control, name, wrapper)
+        # the homed position shown, not the one of the test before
+        self.assertTrue(self.s.waitFor(lambda: CNC.vars["wy"] == 0, 5))
+        shown.clear()
         # Y only goes up, 0.2 s a move (the fake is 10 times faster): 8 s
         self.s.runLines(["G21", "G90", "G1 X0 Y0 F300"]
                         + [f"G1 X{10 * (i % 2)} Y{i}" for i in range(40)])
@@ -190,7 +193,7 @@ class MarlinTest(OkProtocolTests, SimulatorTestCase):
     def test_hold_resume(self):
         self.connect()
         self.s.runLines(self.program(20))
-        self.assertTrue(self.s.waitFor(lambda: self.s._gcount > 20, 10))
+        self.assertTrue(self.s.waitFor(lambda: self.s._acked > 20, 10))
         self.s.pause()
         self.assertTrue(self.s.waitFor(
             lambda: CNC.vars["state"] == "Hold", 5), CNC.vars["state"])
@@ -209,7 +212,7 @@ class MarlinTest(OkProtocolTests, SimulatorTestCase):
     def test_stop_and_run_again(self):
         self.connect()
         self.s.runLines(self.program(20))
-        self.assertTrue(self.s.waitFor(lambda: self.s._gcount > 20, 10))
+        self.assertTrue(self.s.waitFor(lambda: self.s._acked > 20, 10))
         self.s.stopRun()
         self.assertFalse(self.s.running)
         self.wait_idle()
@@ -309,7 +312,7 @@ class RRFTest(OkProtocolTests, SimulatorTestCase):
     def test_stop_is_emergency_stop(self):
         self.connect()
         self.s.runLines(self.program(20))
-        self.assertTrue(self.s.waitFor(lambda: self.s._gcount > 20, 10))
+        self.assertTrue(self.s.waitFor(lambda: self.s._acked > 20, 10))
         self.s.stopRun()
         self.assertFalse(self.s.running)
         # M112 + M999: the board resets and the port is gone

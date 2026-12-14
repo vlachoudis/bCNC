@@ -139,7 +139,6 @@ class Controller(_GenericController):
 
         self.master._posUpdate = True
         self.master._gUpdate = True
-        self.master._update = True
 
     def processErrorReport(self, er):
         # fb = er["fb"]  # future: log file/buffer context with the error
@@ -189,7 +188,6 @@ class Controller(_GenericController):
             if "r" in values:
                 if not self.master.sio_status:
                     self.master.log.put((self.master.MSG_OK, line))
-                    self.master._gcount += 1
                     if cline: del cline[0]
                     if sline: del sline[0]
                 self.master.sio_status = False
@@ -207,7 +205,6 @@ class Controller(_GenericController):
             and CNC.vars["state"] == "Idle"
         ):
             self.master.sio_wait = False
-            self.master._gcount += 1
 
         #Parsing succesful
         return True

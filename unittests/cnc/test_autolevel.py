@@ -1,4 +1,3 @@
-import queue
 import re
 import unittest
 
@@ -32,14 +31,8 @@ class TestAutolevel(unittest.TestCase):
         block = Block("test")
         block.extend(lines)
         gcode.blocks.append(block)
-        q = queue.Queue()
-        gcode.compile(q)
-        out = []
-        while not q.empty():
-            item = q.get()
-            if isinstance(item, str):
-                out.append(item.strip())
-        return out
+        return [item.strip() for item in gcode.compile()
+                if isinstance(item, str)]
 
     @staticmethod
     def zvalues(lines):

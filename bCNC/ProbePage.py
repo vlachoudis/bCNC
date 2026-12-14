@@ -993,24 +993,24 @@ class ProbeFrame(CNCRibbon.PageFrame):
         lines = []
         lines.append(f"{cmd} x-{diameter}")
         lines.append("%wait")
-        lines.append("tmp=prbx")
+        lines.append("#tmp=prbx")
         lines.append(f"g53 g0 x[prbx+{diameter / 10.0:g}]")
         lines.append("%wait")
         lines.append(f"{cmd} x{diameter}")
         lines.append("%wait")
-        lines.append("g53 g0 x[0.5*(tmp+prbx)]")
+        lines.append("g53 g0 x[0.5*(#tmp+prbx)]")
         lines.append("%wait")
         lines.append(f"{cmd} y-{diameter}")
         lines.append("%wait")
-        lines.append("tmp=prby")
+        lines.append("#tmp=prby")
         lines.append(f"g53 g0 y[prby+{diameter / 10.0:g}]")
         lines.append("%wait")
         lines.append(f"{cmd} y{diameter}")
         lines.append("%wait")
-        lines.append("g53 g0 y[0.5*(tmp+prby)]")
+        lines.append("g53 g0 y[0.5*(#tmp+prby)]")
         lines.append("%wait")
         lines.append("g90")
-        self.app.run(lines=lines)
+        self.app.submit(lines, job=True)
 
     # -----------------------------------------------------------------------
     # Solve the system and update fields
@@ -1538,7 +1538,7 @@ class AutolevelFrame(CNCRibbon.PageFrame):
             return
         self.event_generate("<<DrawProbe>>")
         # absolute
-        self.app.run(lines=self.app.gcode.probe.scan())
+        self.app.submit(self.app.gcode.probe.scan(), job=True)
 
     # -----------------------------------------------------------------------
     # Scan autolevel margins
@@ -1546,7 +1546,7 @@ class AutolevelFrame(CNCRibbon.PageFrame):
     def scanMargins(self, event=None):
         if self.change():
             return
-        self.app.run(lines=self.app.gcode.probe.scanMargins())
+        self.app.submit(self.app.gcode.probe.scanMargins(), job=True)
 
 
 # =============================================================================
@@ -2172,25 +2172,29 @@ class ToolFrame(CNCRibbon.PageFrame):
     def calibrate(self, event=None):
         if not self.readFields(silent=False):
             return
-        self.app.run(lines=[
+
+        def measured():  # the tool setter, measured with the reference tool
+            CNC.vars["toolheight"] = CNC.vars["wz"]
+            CNC.vars["toolmz"] = CNC.vars["prbz"]
+            self.updateTool()
+
+        self.app.submit([
             "g53 g0 z[toolchangez]",
             "g53 g0 x[toolchangex] y[toolchangey]",
             *CNC.toolProbe(),
             "g4 p1",  # wait a sec
             "%wait",
-            "%global toolheight; toolheight=wz",
-            "%global toolmz; toolmz=prbz",
-            "%update toolheight",
+            measured,
             "g53 g0 z[toolchangez]",
             "g53 g0 x[toolchangex] y[toolchangey]",
             "g90",
-        ])
+        ], job=True)
 
     # -----------------------------------------------------------------------
     def change(self, event=None):
         if not self.readFields(silent=False):
             return
-        self.app.run(lines=self.app.cnc.toolChange(0))
+        self.app.submit(self.app.cnc.toolChange(0), job=True)
 
 
 # =============================================================================

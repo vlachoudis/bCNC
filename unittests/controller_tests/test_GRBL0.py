@@ -36,7 +36,6 @@ class TestGRBL0(unittest.TestCase):
         for line in ("G20ok", "G4P-1error: Invalid gcode ID:24"):
             self.controller.parseLine(line, cline, sline)
         self.assertEqual((cline, sline), ([5], ["G0X1"]))
-        self.assertEqual(self.sender._gcount, 0)
         self.controller.parseLine("ok", cline, sline)
         self.assertEqual((cline, sline), ([], []))
 

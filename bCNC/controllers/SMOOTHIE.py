@@ -96,7 +96,6 @@ class Controller(_GenericController):
         # stop waiting and go on
         if self.master.sio_wait and not cline and lval[0] not in ("Run", "Jog", "Hold"):
             self.master.sio_wait = False
-            self.master._gcount += 1
 
     def parseBracketSquare(self, line):
         try:

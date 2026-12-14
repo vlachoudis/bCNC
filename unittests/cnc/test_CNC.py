@@ -6,7 +6,7 @@ import sys
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 import pathfix
 
-from CNC import CNC, MSG, UPDATE, WAIT
+from CNC import CNC
 from GCode import Block
 
 
@@ -25,59 +25,6 @@ class TestCNCParseLine(unittest.TestCase):
         self.assertIsNone(CNC.parseLine("(comment only)"))
         self.assertIsNone(CNC.parseLine("; comment"))
         self.assertIsNone(CNC.parseLine("%"))
-
-
-class TestCNCCompileLine(unittest.TestCase):
-    def test_plain_gcode(self):
-        self.assertEqual(CNC.compileLine("G0 X10 Y20"), "G0X10Y20")
-
-    def test_special_commands(self):
-        self.assertEqual(CNC.compileLine("%wait"), (WAIT,))
-        self.assertEqual(CNC.compileLine("%msg hello"), (MSG, "hello"))
-        self.assertEqual(CNC.compileLine("%update dro"), (UPDATE, "dro"))
-
-    def test_semicolon_sets_comment(self):
-        CNC.comment = ""
-        self.assertIsNone(CNC.compileLine("; tool change"))
-        self.assertEqual(CNC.comment, "tool change")
-
-    def test_expression_compiles(self):
-        result = CNC.compileLine("G0 X[1+2]")
-        self.assertIsInstance(result, list)
-        self.assertEqual(result[0], "G0X")
-        self.assertEqual(eval(result[1]), 3)
-
-    def test_assignment_compiles(self):
-        code = CNC.compileLine("#100=1+2")
-        self.assertIsNotNone(code)
-        namespace = {"_100": 0}
-        exec(code, {}, namespace)
-        self.assertEqual(namespace["_100"], 3)
-
-    def test_assignment_with_comment(self):
-        namespace = {}
-        exec(CNC.compileLine("#103=300.0 (feed)"), {}, namespace)
-        exec(CNC.compileLine("#104=5 ; depth"), {}, namespace)
-        self.assertEqual(namespace, {"_103": 300.0, "_104": 5})
-
-    def test_parameter_word_value(self):
-        # G1 X#104 F#103 is equivalent to G1 X[#104] F[#103]
-        result = CNC.compileLine("G1 X#104 F #103")
-        namespace = {"_103": 300.0, "_104": 5}
-        self.assertEqual(
-            [r if isinstance(r, str) else eval(r, {}, namespace)
-             for r in result],
-            ["G1X", 5, "F", 300.0])
-
-    def test_negative_parameter_word_value(self):
-        result = CNC.compileLine("G1 X-#104")
-        self.assertEqual(result[0], "G1X")
-        self.assertEqual(eval(result[1], {}, {"_104": 5}), -5)
-
-    def test_assignment_with_brackets(self):
-        namespace = {"_1": 5}
-        exec(CNC.compileLine("#2=[#1+1]*2"), {}, namespace)
-        self.assertEqual(namespace["_2"], 12)
 
 
 class TestCNCFmt(unittest.TestCase):
@@ -141,7 +88,7 @@ class TestCNCPathLength(unittest.TestCase):
         cnc = CNC()
         block = Block("test")
         for line in lines:
-            cnc.motionStart(CNC.breakLine(CNC.compileLine(line)))
+            cnc.motionStart(CNC.parseLine(line))
             xyz = cnc.motionPath()
             cnc.motionEnd()
             if xyz:
@@ -164,7 +111,7 @@ class TestCNCMachineCoordinates(unittest.TestCase):
         cnc = CNC()
         ends = []
         for line in lines:
-            cnc.motionStart(CNC.breakLine(CNC.compileLine(line)))
+            cnc.motionStart(CNC.parseLine(line))
             cnc.motionEnd()
             ends.append((cnc.x, cnc.y, cnc.z))
         return ends

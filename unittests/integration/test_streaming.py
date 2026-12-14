@@ -24,7 +24,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 import pathfix  # noqa: F401,E402
 
 import Utils  # noqa: E402
-from CNC import CNC, WAIT  # noqa: E402
+from CNC import CNC  # noqa: E402
 from Sender import Sender  # noqa: E402
 
 Utils.loadConfiguration(True)  # system bCNC.ini only, ignore ~/.bCNC
@@ -62,41 +62,17 @@ class HeadlessSender(Sender):
     def setStatus(self, msg, force_update=False):
         pass
 
-    def checkStop(self):
-        return self._stop
-
-    def _startRun(self):
-        self.cleanAfter = True
-        self.clearError()
-        self.initRun()
-        self._runLines = sys.maxsize
-        self._gcount = 0
-        CNC.vars["running"] = True
-        CNC.vars["_OvChanged"] = True
-
-    # Non-GUI core of Application.run() of the loaded program (Start)
+    # Application.run() of the loaded program (Start), without its dialogs
     def runProgram(self):
-        self._startRun()
-        self._paths = self.gcode.compile(self.queue, self.checkStop)
-        if self._paths is None:
-            self.compileAborted()
-            return
-        self._runLines = len(self._paths) + 1  # plus the wait
-        self.queue.put((WAIT,))
+        self.submit(self.gcode.compile(), sandbox=True, job=True)
 
-    # Non-GUI core of Application.run(lines=...)
+    # A probe or tool change of bCNC
     def runLines(self, lines):
-        self._startRun()
-        n = 1  # including the final WAIT
-        for line in CNC.compile(lines):
-            if line is not None:
-                self.queue.put(line + "\n" if isinstance(line, str) else line)
-                n += 1
-        self._runLines = n
-        self.queue.put((WAIT,))
+        self.submit(lines, job=True)
 
     # Non-GUI part of Application.monitorSerial()
     def pump(self):
+        self.feed()
         while not self.log.empty():
             msg, line = self.log.get_nowait()
             if msg == Sender.MSG_BUFFER:
@@ -112,8 +88,6 @@ class HeadlessSender(Sender):
         if self._jobDonePending:
             self._jobDonePending = False
             self.jobDone()
-        if self.running and self._gcount >= self._runLines:
-            self.runEnded()
 
     def waitFor(self, cond, timeout):
         end = time.time() + timeout
@@ -207,8 +181,8 @@ class StreamingTest(SimulatorTestCase):
 
         self.s.runLines(program)
         done = self.s.waitFor(lambda: not self.s.running, RUN_TIMEOUT)
-        self.assertTrue(done, f"run did not finish, gcount={self.s._gcount}"
-                              f"/{self.s._runLines} rx={self.s.received[-5:]}")
+        self.assertTrue(done, f"run did not finish, acked={self.s._acked}"
+                              f" rx={self.s.received[-5:]}")
         self.assertEqual(self.s.errors, [])
         motion = [ln for ln in self.s.sent if ln.upper().startswith(("G0", "G1"))]
         self.assertEqual(len(motion), 62, self.s.sent)
@@ -370,7 +344,7 @@ class EverydaySessionTest(SimulatorTestCase):
     def test_run_pause_resume(self):
         motions = self.open_program()
         self.s.runProgram()
-        self.assertTrue(self.s.waitFor(lambda: self.s._gcount > 20, 10))
+        self.assertTrue(self.s.waitFor(lambda: self.s._acked > 20, 10))
 
         self.s.pause()  # feed hold
         self.assertTrue(self.s.waitFor(
@@ -450,7 +424,7 @@ class EverydaySessionTest(SimulatorTestCase):
     def test_stop_and_run_again(self):
         self.open_program()
         self.s.runProgram()
-        self.assertTrue(self.s.waitFor(lambda: self.s._gcount > 20, 10))
+        self.assertTrue(self.s.waitFor(lambda: self.s._acked > 20, 10))
         self.s.stopRun()
         self.assertFalse(self.s.running)
         # stopped with a feed hold first, so no position lost (no alarm)
@@ -468,7 +442,7 @@ class EverydaySessionTest(SimulatorTestCase):
         # again once Idle (a second reset wiping what was sent meanwhile)
         self.open_program()
         self.s.runProgram()
-        self.assertTrue(self.s.waitFor(lambda: self.s._gcount > 20, 10))
+        self.assertTrue(self.s.waitFor(lambda: self.s._acked > 20, 10))
         purges = []
         purge = self.s.purgeController
         self.s.purgeController = lambda: (purges.append(1), purge())
@@ -531,9 +505,6 @@ class ToolChangeTest(SimulatorTestCase):
         self.assertEqual(self.motions(), ["G0X10"])  # nothing after M6
         self.assertEqual(self.s.errors, [])
         self.assertEqual(self.s.toolAcks, 1)
-        # the answers to the commands of the user are not lines of the
-        # program: they must not end the run before its last lines
-        gcount = self.s._gcount
 
         # the user can jog
         start = self.machine_position()
@@ -552,7 +523,6 @@ class ToolChangeTest(SimulatorTestCase):
         self.assertTrue(self.s._toolChange)
         # still the same tool change, after the Jog state too
         self.assertEqual(self.s.toolAcks, 1)
-        self.assertEqual(self.s._gcount, gcount)
 
         self.touch_off_and_resume()
         self.assertEqual(self.motions(), ["G0X10", "G0X0", "G0X20", "G0X30"])

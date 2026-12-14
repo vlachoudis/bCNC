@@ -60,7 +60,6 @@ class Controller(_GenericGRBL):
                 and pat.group(1) not in ("Run", "Jog", "Hold")
             ):
                 self.master.sio_wait = False
-                self.master._gcount += 1
 
     def parseBracketSquare(self, line):
         try:

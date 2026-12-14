@@ -1,4 +1,3 @@
-import queue
 import unittest
 
 import os
@@ -8,7 +7,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 import pathfix  # noqa: F401,E402
 
 import Utils  # noqa: E402
-from CNC import CNC, WAIT  # noqa: E402
+from CNC import CNC  # noqa: E402
 from GCode import Block, GCode  # noqa: E402
 from Sender import Sender, ToolChange  # noqa: E402
 
@@ -29,22 +28,16 @@ class TestToolChangeCompile(unittest.TestCase):
         block = Block("test")
         block.extend(lines)
         gcode.blocks.append(block)
-        q = queue.Queue()
-        paths = gcode.compile(q)
-        out = []
-        while not q.empty():
-            item = q.get()
-            out.append(item.strip() if isinstance(item, str) else item)
-        self.assertEqual(len(paths), len(out))  # a path for every item
-        return out
+        return [item.strip() if isinstance(item, str) else item
+                for item in gcode.compile()]
 
     def test_send_m6_waits_for_the_tool_change(self):
         # Policy "Send M6 commands": nothing after M6 is sent before the
         # controller is done with the tool change (grblHAL Tool state #1602)
         CNC.toolPolicy = 0
         out = self.compile(["G0 X1", "M6 T2", "G0 X2", "T3 M06", "G0 X3"])
-        self.assertEqual(out, ["G0X1", "M6T2", (WAIT,), "G0X2",
-                               "T3M06", (WAIT,), "G0X3"])
+        self.assertEqual(out, ["G0X1", "M6T2", "%wait", "G0X2",
+                               "T3M06", "%wait", "G0X3"])
 
     def test_skip_m6_no_wait(self):
         CNC.toolPolicy = 1  # "Ignore M6 commands"
@@ -59,7 +52,7 @@ class TestToolChangeCompile(unittest.TestCase):
                          ["S12000M3", "G0X2"])
         CNC.toolPolicy = 4  # the tool change of bCNC, then the words
         out = self.compile(["T2 M6 S12000 M3", "G0 X2"])
-        self.assertIn((WAIT,), out)
+        self.assertIn("%wait", out)
         self.assertEqual(out[-2:], ["S12000M3", "G0X2"])
         self.assertNotIn("T2M6S12000M3", out)
 
@@ -67,7 +60,7 @@ class TestToolChangeCompile(unittest.TestCase):
         # M60, M61... are not a tool change
         CNC.toolPolicy = 0
         out = self.compile(["M61 Q2", "G0 X2"])
-        self.assertNotIn((WAIT,), out)
+        self.assertNotIn("%wait", out)
 
 
 # Bookkeeping of the serialIO thread during a tool change (Sender.ToolChange)

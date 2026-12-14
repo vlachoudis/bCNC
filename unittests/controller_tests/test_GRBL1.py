@@ -151,7 +151,6 @@ class TestGRBL1(unittest.TestCase):
         for line in (">G20:ok", ">G4P-1:error:3"):
             self.controller.parseLine(line, cline, sline)
         self.assertEqual((cline, sline), ([5], ["G0X1"]))
-        self.assertEqual(self.sender._gcount, 0)
         self.assertFalse(self.sender._alarm)
 
     def test_override_set_feed_100(self):
@@ -346,10 +345,8 @@ class TestGRBL1(unittest.TestCase):
         self.sender.sio_wait = True
         self.controller.parseBracketAngle(self.TOOL, [])
         self.assertTrue(self.sender.sio_wait)
-        self.assertEqual(self.sender._gcount, 0)
         self.controller.parseBracketAngle(self.IDLE, [])
         self.assertFalse(self.sender.sio_wait)
-        self.assertEqual(self.sender._gcount, 1)
 
     def test_tool_change_ack(self):
         self.controller.toolChangeAck()
