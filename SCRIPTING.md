@@ -102,6 +102,9 @@ G0 X10
 After every `M6` (tool change sent to the controller) the program waits by
 itself, as if `%wait` followed it.
 
+GRBL refuses `$` commands (`$H`, `$x=`...) while the machine moves
+(error:8, "Not idle"): put `%wait` before them.
+
 ## Terminal and user buttons
 
 The terminal and the user buttons accept everything above, plus bCNC

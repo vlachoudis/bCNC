@@ -126,6 +126,8 @@ class Sender:
         self._gUpdate = False  # Update $G
         self._cycleStartRun = False  # Request <<Run>> from main thread
         self._purge = None  # the purge going on, see purgeController()
+        self._held = []  # programs submitted meanwhile, run after it
+        self._rejected = []  # lines sent before the last error
 
         self.running = False
         self.runningPrev = None
@@ -324,7 +326,9 @@ class Sender:
                             self.queue.put(act + "\n")
                 except Exception as e:
                     self.log.put((Sender.MSG_ERROR, f"{line}: {e}"))
-            elif (self.running or self._purge) and not job and not front:
+            elif self._purge and not job and not front:
+                self._held.append((lines, flags, job))
+            elif self.running and not job and not front:
                 if flags["commands"]:  # typed by the user
                     self.log.put((Sender.MSG_ERROR, _("Running, not sent: {}")
                                   .format(" / ".join(map(str, lines)))))
@@ -666,7 +670,7 @@ class Sender:
 
     # Stop the controller and drop what it has, end the run. From any
     # thread: the GUI tick runs it (next(_purge)), the purge of the plugin
-    # may wait. Meanwhile the lines of the user are refused, like running.
+    # may wait. Meanwhile the lines of the user wait (_held).
     def purgeController(self):
         if self._purge is None:
             self._purge = self._purging()
@@ -689,6 +693,9 @@ class Sender:
                 self.sendGCode(line)
             self.mcontrol.viewState()
             self.mcontrol.viewParameters()
+        for program in self._held:  # after the lines of the purge
+            self.inbox.put(program)
+        self._held.clear()
 
     # ----------------------------------------------------------------------
     def emptyQueue(self, queue=None):
@@ -835,11 +842,11 @@ class Sender:
         Ends the programs, but an error of a command of the user during a
         tool change (a jog beyond the limits...): the program waits."""
         self.log.put((Sender.MSG_ERROR, line))
-        # grblHAL rejects the lines after an error with the same error
-        # (until an empty line, $ or reset): keep the first failed line
-        # until the error is cleared (unlock, reset, run)
-        if failed is not None and not (self._alarm and CNC.vars["errline"]):
+        # grblHAL rejects the lines sent before an error with the same
+        # error: the failed line is the first one
+        if failed is not None and not any(failed is x for x in self._rejected):
             CNC.vars["errline"] = failed.strip()
+        self._rejected = list(self.sline)
         if alarm:
             CNC.vars["state"] = line
         else:  # not the state: a status report would overwrite it

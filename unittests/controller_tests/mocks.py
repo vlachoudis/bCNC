@@ -55,6 +55,8 @@ class MockSender:
         self._gUpdate = False
         self._cycleStartRun = False
         self._purge = None
+        self._held = []
+        self._rejected = []
         self._toolChange = False
         self._pause = False
         self._stop = False

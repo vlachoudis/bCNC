@@ -328,6 +328,14 @@ class _GenericController:
         yield from self.wait(1)
         yield from self.wait(10, lambda: CNC.vars["state"] not in (
             "Run", "Jog", "Hold:1"))
+        # Grbl 0.9 reports Hold also while decelerating: until it stands
+        pos = None
+        for _ in range(20):
+            now = tuple(CNC.vars["m" + a] for a in "xyz")
+            if CNC.vars["state"] != "Hold" or pos == now:
+                break
+            pos = now
+            yield from self.wait(0.5)
         G = self.restoreModes()  # remember $G
         TLO = CNC.vars["TLO"]
         # The reset clears G92: set again the work position it gave
