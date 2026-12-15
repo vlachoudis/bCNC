@@ -2333,7 +2333,7 @@ class Application(Tk, Sender):
     def run(self):
         # Hold or tool change: Start is the cycle start, also when no
         # program runs (a feed hold in Idle, #1654)
-        if self._pause:
+        if self._pause and not self._purge:  # its hold is not one to resume
             self.resume()
             return
         lines = [line for block in self.gcode.blocks if block.enable

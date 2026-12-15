@@ -26,6 +26,8 @@ There are too much commits, so i've created this brief overview of new features 
   - Smoothie and GRBL 0.9: the end of a job was not noticed, the modes were not restored after it (#1208)
   - The cycle start button of the machine was reported on every status report while held
   - A Smoothie console command unknown to the controller plugin failed when reached, now the program is refused before it starts
+  - FluidNC (banner "Grbl 4.1") was not recognized: bCNC stayed "Connected" with the GRBL0 plugin
+  - A job refused (controller in ALARM...) said only "not Idle", now the state is shown
 - For plugin developers:
   - bpath: `EPS` is 1e-5, an absolute distance, `EPSV` is removed; `eq()` compares the absolute distance; `split2contours()` moves the ends it joins onto each other
   - Controller plugins: the API is described at the top of `controllers/_GenericController.py`; a plugin reports to the Sender (`status()`, `ack()`, `error()`, `controllerReset()`, `probed()`, `cycleStart()`) instead of setting its flags, opens its own connection (`openSerial()`), lists its console commands (`consoleCommands`, was `executeCommand()`), and returns lines instead of sending them (`wcsCommand()`, `purgeController()`); `purgeController()` may be a generator waiting with `yield from self.wait(seconds, until)` instead of `time.sleep()`

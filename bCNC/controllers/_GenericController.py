@@ -415,8 +415,8 @@ class _GenericController:
             # e.g. "Grbl for ARM32 ...")
             if (self.master.controller in ("GRBL0", "GRBL1")
                     and CNC.vars["version"][:1].isdigit()):
-                self.master.controllerSet(
-                    "GRBL%d" % (int(CNC.vars["version"][0])))
+                self.master.controllerSet(  # FluidNC is Grbl 4.1
+                    "GRBL0" if CNC.vars["version"][0] == "0" else "GRBL1")
 
         else:
             # We return false in order to tell that we can't parse this line

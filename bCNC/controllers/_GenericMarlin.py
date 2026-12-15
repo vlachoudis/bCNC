@@ -147,6 +147,7 @@ class _GenericMarlin(_GenericController):
 
     def purgeController(self):
         self._hold = False
+        self.setState()  # not Hold, also while the controller is busy
         return []
 
     # ----------------------------------------------------------------------

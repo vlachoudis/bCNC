@@ -397,10 +397,12 @@ class Sender:
         hw = (CNC.vars.get("state") or "").split(":")[0]
         if self.serial is None and not CNC.developer:
             raise RuntimeError(_("Serial is not connected"))
-        if (self.running or self.programs or self._purge
-                or (self.serial is not None and hw not in ("Idle", "Check"))):
+        if self.running or self.programs or self._purge:
             raise RuntimeError(_("Another program is running or the "
-                                 "controller is not Idle"))
+                                 "controller is stopping"))
+        if self.serial is not None and hw not in ("Idle", "Check"):
+            raise RuntimeError(_("The controller is not Idle: {}")
+                               .format(CNC.vars["state"]))
         self.clearError()
         self._quit = 0
         self._pause = False
@@ -560,6 +562,7 @@ class Sender:
         except Exception:
             pass
         self.serial = None
+        self.emptyQueue()  # the lines after the purge: not for the next one
         self.internal.clear()
         self.urgent.clear()
         self._noReply = False
@@ -678,6 +681,7 @@ class Sender:
             except Exception:
                 traceback.print_exc()
         self._purge = None
+        self.cleanAfter = False  # done, not again when Idle
         self.runEnded()
         self.stopProbe()
         if self.serial is not None:  # after the run, else refused
@@ -753,6 +757,8 @@ class Sender:
     # Called when run is finished
     # ----------------------------------------------------------------------
     def runEnded(self):
+        if CNC.vars["state"] == "Check":  # nothing moved, $C resets
+            self.cleanAfter = False
         if self.running:
             err = (CNC.vars.get("errline") or "").strip()
             if err:
@@ -797,9 +803,9 @@ class Sender:
             if state == "Idle" and not self.running:
                 self.mcontrol.viewParameters()
                 self.mcontrol.viewState()
-                if self.cleanAfter:  # the job is done: purge for the
-                    self.cleanAfter = False  # next one (#1035)
-                    self.purgeController()
+                if self.cleanAfter:  # the job is done: purge for the next
+                    self.cleanAfter = False  # one (#1035), after $# and $G
+                    self.submit(iter((self.purgeController,)))  # after
         self.runningPrev = self.running
         # Alarm does not hide the ALARM:n of the alarm, with its reason
         if not (state == "Alarm" and CNC.vars["state"].startswith("ALARM:")):
