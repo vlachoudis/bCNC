@@ -147,8 +147,7 @@ class _GenericMarlin(_GenericController):
 
     def purgeController(self):
         self._hold = False
-        self.master.runEnded()
-        self.master.stopProbe()
+        return []
 
     # ----------------------------------------------------------------------
     # State shown, from what bCNC knows (the plugins may know better)

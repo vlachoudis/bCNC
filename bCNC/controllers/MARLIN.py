@@ -133,8 +133,7 @@ class Controller(_GenericMarlin):
                     self.master.MSG_RECEIVE,
                     _("Stopped sending. Prusa firmware: the moves already "
                       "queued in the printer are still done")))
-            super().purgeController()
-            return
+            return super().purgeController()
         self.master.sendInternal("M410", urgent=True)
         if self._hold and self.realtime():
             # Steppers paused by P000 stay paused after M410
@@ -146,7 +145,7 @@ class Controller(_GenericMarlin):
         # The position: M114 told where the moves dropped would have ended
         self.master.sendInternal(self.statusQuery(), tag="status")
         self._statusPending = True
-        super().purgeController()
+        return super().purgeController()
 
     def unlock(self):
         # Restart after being stopped. S: without the "Resend:" and its

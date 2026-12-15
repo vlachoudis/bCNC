@@ -725,14 +725,21 @@ class Sender:
         else:
             self.feedHold()
 
+    # Stop the controller and drop what it has, end the run
     def purgeController(self):
-        if self.serial is None:
-            self.runEnded()
-            return
-        try:
-            self.mcontrol.purgeController()
-        except Exception:
-            self.runEnded()
+        lines = []
+        if self.serial is not None:
+            try:
+                lines = self.mcontrol.purgeController()
+            except Exception:
+                traceback.print_exc()
+        self.runEnded()
+        self.stopProbe()
+        if self.serial is not None:  # after the run, else refused
+            for line in lines:
+                self.sendGCode(line)
+            self.mcontrol.viewState()
+            self.mcontrol.viewParameters()
 
     def g28Command(self):
         self.sendGCode("G28.1")  # FIXME: ???

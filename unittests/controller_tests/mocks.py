@@ -31,6 +31,7 @@ class MockSender:
     cycleStart = Sender.cycleStart
     pause = Sender.pause
     softReset = Sender.softReset
+    purgeController = Sender.purgeController
 
     def __init__(self):
         self._alarm = False

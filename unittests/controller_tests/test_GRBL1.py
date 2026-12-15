@@ -302,11 +302,12 @@ class TestGRBL1(unittest.TestCase):
         self.sender.serial = Serial()
         for name in ("stopProbe", "runEnded"):
             setattr(self.sender, name, lambda: None)
-        self.sender.unlock = lambda clearAlarm=True: None
         with mock.patch("time.sleep"):
-            self.controller.purgeController()
+            self.sender.purgeController()
         # The reset clears G92; TLO and G92 are in mm, as reported, and
-        # the units of the program come back after them
+        # the units of the program come back after them, after $X
+        self.assertEqual(self.sender.written[-7:-5], [
+            "$X", "G55 G18 G20 G91 G94"])
         self.assertEqual(self.sender.written[-5:-2], [
             "G21G43.1Z1.5", "G21G92X5Y6Z-1", "G55 G18 G20 G91 G94"])
         for line in self.sender.written:

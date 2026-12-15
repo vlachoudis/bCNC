@@ -77,7 +77,7 @@ class TestMARLIN(unittest.TestCase):
         self.connect(UPSTREAM, ["Cap:EMERGENCY_PARSER:1", "Cap:SPINDLE:1"])
         self.sender.running = True
         self.controller.feedHold()
-        self.controller.purgeController()
+        self.sender.purgeController()
         self.assertEqual(self.sent(),
                          ["P000", "M410", "R000", "G4 P1100", "M5", "M114"])
 
@@ -102,7 +102,7 @@ class TestMARLIN(unittest.TestCase):
     def test_upstream_without_caps(self):
         # No capability report: everything, as before
         self.connect(UPSTREAM, [])
-        self.controller.purgeController()
+        self.sender.purgeController()
         self.assertEqual(self.sent(), ["M410", "G4 P1100", "M5", "M114"])
 
     def test_prusa_buddy_stop(self):
@@ -113,7 +113,7 @@ class TestMARLIN(unittest.TestCase):
         self.sender.running = True
         self.controller.feedHold()
         self.controller.resume()
-        self.controller.purgeController()
+        self.sender.purgeController()
         self.assertEqual(self.sent(), [])
         self.assertFalse(self.sender.running)
 

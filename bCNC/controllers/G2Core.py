@@ -198,13 +198,8 @@ class Controller(_GenericController):
         G = self.restoreModes()  # remember $G
         TLO = CNC.vars["TLO"]
         self.master.softReset(False)  # reset controller
-        self.purgeControllerExtra()
-        self.master.runEnded()
-        self.master.stopProbe()
-        if G:
-            self.master.sendGCode(G)  # restore $G
         self.setTLO(TLO)
-        self.viewState()
+        return [G] if G else []  # restore $G
 
 
     def viewStatusReport(self):

@@ -147,8 +147,9 @@ class _GenericController:
     def grblRestoreAll(self):
         pass
 
+    # Lines to send first after the reset of the purge
     def purgeControllerExtra(self):
-        pass
+        return []
 
     def overrideSet(self):
         pass
@@ -253,8 +254,9 @@ class _GenericController:
         )
 
     # ----------------------------------------------------------------------
-    # Purge the buffer of the controller. Unfortunately we have to perform
-    # a reset to clear the buffer of the controller
+    # Stop: drop what the controller has in its buffers, unfortunately GRBL
+    # needs a reset for it. Returns the lines to send once the run ended:
+    # the modes the reset forgot.
     # ---------------------------------------------------------------------
     def purgeController(self):
         self.master.serial_write(b"!")
@@ -272,19 +274,16 @@ class _GenericController:
         g92 = any(float(v) for v in CNC.vars.get("G92") or ())
         w = CNC.vars["wx"], CNC.vars["wy"], CNC.vars["wz"]
         self.master.softReset(False)  # reset controller
-        self.purgeControllerExtra()
-        self.master.runEnded()
-        self.master.stopProbe()
+        lines = self.purgeControllerExtra()
         if G:
-            self.master.sendGCode(G)  # restore $G
+            lines.append(G)  # restore $G
         # TLO and position as reported, in mm, not in the units of $G
-        self.master.sendGCode(f"G21G43.1Z{TLO}")  # restore TLO
+        lines.append(f"G21G43.1Z{TLO}")  # restore TLO
         if g92:
-            self.master.sendGCode("G21G92X%gY%gZ%g" % w)
+            lines.append("G21G92X%gY%gZ%g" % w)
         if G:
-            self.master.sendGCode(G)  # its units again
-        self.viewState()
-        self.viewParameters()
+            lines.append(G)  # its units again
+        return lines
 
     # ----------------------------------------------------------------------
     # [...] of GRBL 0.9 (and Smoothie): $# ([G54:x,y,z], [PRB:x,y,z:1]...),

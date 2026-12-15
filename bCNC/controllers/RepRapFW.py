@@ -178,7 +178,7 @@ class Controller(_GenericMarlin):
             self.master.log.put((
                 self.master.MSG_ERROR,
                 _("Emergency stop, RepRapFirmware is reset: connect again")))
-        super().purgeController()
+        return super().purgeController()
 
     # ----------------------------------------------------------------------
     # Work offset: G10 L20, P1..P9 for G54..G59.3
