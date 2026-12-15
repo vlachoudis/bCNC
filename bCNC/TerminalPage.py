@@ -61,10 +61,12 @@ class CommandsGroup(CNCRibbon.ButtonMenuGroup):
             N_("Commands"),
             app,
             [
-                (_("Restore Settings"),
-                 "grbl_settings", app.grblRestoreSettings),
-                (_("Restore Workspace"), "grbl_params", app.grblRestoreWCS),
-                (_("Restore All"), "reset", app.grblRestoreAll),
+                (_("Restore Settings"), "grbl_settings",
+                 lambda: app.mcontrol.grblRestoreSettings()),
+                (_("Restore Workspace"), "grbl_params",
+                 lambda: app.mcontrol.grblRestoreWCS()),
+                (_("Restore All"), "reset",
+                 lambda: app.mcontrol.grblRestoreAll()),
             ],
         )
         self.grid3rows()
@@ -81,7 +83,7 @@ class CommandsGroup(CNCRibbon.ButtonMenuGroup):
             compound=LEFT,
             anchor=W,
             state=state,
-            command=self.app.viewSettings,
+            command=lambda: app.mcontrol.viewSettings(),
             background=Ribbon._BACKGROUND,
         )
         b.grid(row=row, column=col, padx=0, pady=0, sticky=NSEW)
@@ -96,7 +98,7 @@ class CommandsGroup(CNCRibbon.ButtonMenuGroup):
             text=_("Parameters"),
             compound=LEFT,
             anchor=W,
-            command=self.app.viewParameters,
+            command=lambda: app.mcontrol.viewParameters(),
             background=Ribbon._BACKGROUND,
         )
         b.grid(row=row, column=col, padx=0, pady=0, sticky=NSEW)
@@ -110,7 +112,7 @@ class CommandsGroup(CNCRibbon.ButtonMenuGroup):
             text=_("State"),
             compound=LEFT,
             anchor=W,
-            command=self.app.viewState,
+            command=lambda: app.mcontrol.viewState(),
             background=Ribbon._BACKGROUND,
         )
         b.grid(row=row, column=col, padx=0, pady=0, sticky=NSEW)
@@ -126,7 +128,7 @@ class CommandsGroup(CNCRibbon.ButtonMenuGroup):
             text=_("Build"),
             compound=LEFT,
             anchor=W,
-            command=self.app.viewBuild,
+            command=lambda: app.mcontrol.viewBuild(),
             background=Ribbon._BACKGROUND,
         )
         b.grid(row=row, column=col, padx=0, pady=0, sticky=NSEW)
@@ -141,7 +143,7 @@ class CommandsGroup(CNCRibbon.ButtonMenuGroup):
             compound=LEFT,
             anchor=W,
             state=state,
-            command=self.app.viewStartup,
+            command=lambda: app.mcontrol.viewStartup(),
             background=Ribbon._BACKGROUND,
         )
         b.grid(row=row, column=col, padx=0, pady=0, sticky=NSEW)
@@ -158,7 +160,7 @@ class CommandsGroup(CNCRibbon.ButtonMenuGroup):
             compound=LEFT,
             anchor=W,
             state=state,
-            command=self.app.checkGcode,
+            command=lambda: app.mcontrol.checkGcode(),
             background=Ribbon._BACKGROUND,
         )
         b.grid(row=row, column=col, padx=0, pady=0, sticky=NSEW)
@@ -175,7 +177,7 @@ class CommandsGroup(CNCRibbon.ButtonMenuGroup):
             text=_("Help"),
             compound=LEFT,
             anchor=W,
-            command=self.app.grblHelp,
+            command=lambda: app.mcontrol.grblHelp(),
             background=Ribbon._BACKGROUND,
         )
         b.grid(row=row, column=col, padx=0, pady=0, sticky=NSEW)

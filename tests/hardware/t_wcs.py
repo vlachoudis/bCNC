@@ -65,7 +65,7 @@ def tests(T):
         CNC.vars["safe"] = 3.0
     if T.want("moveto"):
         yield from T.send("G54 G21 G90 G0 X0 Y0 Z0")
-        app.goto(12.5, -7, None); yield from T.idle(); yield 0.3
+        app.mcontrol.goto(12.5, -7, None); yield from T.idle(); yield 0.3
         T.check("canvas Move to", T.near(T.wpos(), (12.5, -7, 0)), f"w={T.wpos()}")
     if T.want("tlo"):
         g.tlo.delete(0, "end") if hasattr(g.tlo, "delete") else None
@@ -84,7 +84,7 @@ def tests(T):
         T.log("modal after reset", CNC.vars["G"])
         yield from T.send("G53 G0 X0 Y0 Z0")
         yield from T.send("G10 L20 P1 X0 Y0 Z0")
-        app.goto(10, None, None); yield from T.idle(); yield 0.3
+        app.mcontrol.goto(10, None, None); yield from T.idle(); yield 0.3
         T.check("G20 startup: Move to X10 (mm)", T.near(T.wpos()[:1], (10,)), f"w={T.wpos()}")
         app.softReset(); yield 2.5; yield from T.idle()   # modal G20 again
         d.xwork.delete(0, "end"); d.xwork.insert(0, "5"); d.setX(); yield 2

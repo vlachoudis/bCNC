@@ -21,8 +21,14 @@ There are too much commits, so i've created this brief overview of new features 
   - A tiny arc could be written, rounded or edited into a full circle, cutting through the part
   - Difference plugin failed
   - `bCNC -l` and `-r` found no recent files, `-l` failed with less than 10 of them, `-R` was refused
+  - Stop did not unlock GRBL afterwards: its `$X` was refused while the run was ending
+  - Smoothie and GRBL 0.9: the end of a job was not noticed, the modes were not restored after it (#1208)
+  - The cycle start button of the machine was reported on every status report while held
+  - A Smoothie console command unknown to the controller plugin failed when reached, now the program is refused before it starts
 - For plugin developers:
   - bpath: `EPS` is 1e-5, an absolute distance, `EPSV` is removed; `eq()` compares the absolute distance; `split2contours()` moves the ends it joins onto each other
+  - Controller plugins: the API is described at the top of `controllers/_GenericController.py`; a plugin reports to the Sender (`status()`, `ack()`, `error()`, `controllerReset()`, `probed()`, `cycleStart()`) instead of setting its flags, opens its own connection (`openSerial()`), lists its console commands (`consoleCommands`, was `executeCommand()`), and returns lines instead of sending them (`wcsCommand()`, `purgeController()`)
+  - The `view*()`, `grbl*()`, `goto()` wrappers of the application are removed, call `app.mcontrol` instead; `_wcsSet()` is `wcsSet()`
   - bpath: new `Segment.sweep()` and `Segment.sagitta()`; `Path.eulerize()` (broken) and `Path.calcBBox()` are removed, use `split2contours()` and `bbox()`
 
 ## 1.0.3
