@@ -195,15 +195,16 @@ hold/resume, stop, errors, overrides, check mode, reconnect).
 
 | Tier | Firmware | Version | MCU | Controller plugin | Config | bCNC commit | Limitations |
 |---|---|---|---|---|---|---|---|
-| 🥇 | grblHAL | 1.1f (build 20261204) | ESP32 | GRBL1 | axes: 3, 6 | 4794bc3 | |
-| 🥇 | GRBL | 1.1h (20190825) | ATmega328P (Arduino Nano) | GRBL1 | axes: 3 | 4794bc3 | |
-| 🥈 | Grbl_Esp32 | 1.3a (20211103) | ESP32 | GRBL1 | axes: 6, radio off | 4794bc3 | No Bf report |
-| 🥈 | GRBL | 0.9j (20160726) | ATmega2560 (Arduino Mega) | GRBL0 | axes: 3 | 4794bc3 | No realtime overrides (bCNC scales F) |
-| 🥈 | µCNC | 1.17.3 | ATmega2560 (RAMPS 1.4) | GRBL1 | axes: 3, 6 | 4794bc3 | ~5 s delay on resume, `$N0=` corrupts its EEPROM |
-| 🥉 | FluidNC | 4.1.1 | ESP32 | GRBL1 | axes: 6, WiFi off | 4794bc3 | Ov and WCO reported late (overrides settle slowly, DRO lags 1-4 s after zeroing) |
-| 🥉 | RabbitGRBL | 1.6.2 (20260322) | ESP32 | GRBL1 | axes: 4 | 4794bc3 | Version not detected |
-| 🥉 | MKS DLC32 (Grbl_Esp32 fork) | V2.1.0_H24_20220511 | ESP32 | GRBL1 | | b161ca2 | Ignores input ~3s after reset |
-| 🥉 | Marlin | bugfix-2.1.x | ATmega2560 (Arduino Mega) | MARLIN | | b161ca2 | |
+| 🥇 | grblHAL | 1.1f (build 20261204) | ESP32 | GRBL1 | axes: 3, 6 | 15431eb5 | Soft limits only after homing |
+| 🥇 | GRBL | 1.1h (20190825) | ATmega328P (Arduino Nano) | GRBL1 | axes: 3 | 15431eb5 | |
+| 🥈 | Grbl_Esp32 | 1.3a (20211103) | ESP32 | GRBL1 | axes: 6, radio off | 15431eb5 | No Bf report |
+| 🥈 | GRBL | 0.9j (20160726) | ATmega2560 (Arduino Mega) | GRBL0 | axes: 3 | 15431eb5 | No realtime overrides (bCNC scales F), `$N` in a job refused |
+| 🥉 | µCNC | 1.17.3 | ATmega2560 (RAMPS 1.4) | GRBL1 | axes: 3, 6 | 15431eb5 | ~5 s delay on resume, `$N` writes corrupt its EEPROM, M30 ends in Alarm |
+| 🥉 | FluidNC | 4.1.1 | ESP32 | GRBL1 | axes: 6, WiFi off | 15431eb5 | Ov and WCO reported late (overrides settle slowly, DRO lags 1-4 s after zeroing) |
+| 🥉 | RabbitGRBL | 1.6.2 (20260322) | ESP32 | GRBL1 | axes: 4 | 15431eb5 | Version not detected (select GRBL1), no `$13` |
+| 🥉 | MKS DLC32 (Grbl_Esp32 fork) | V2.1.0_H24_20220511 | ESP32 | GRBL1 | radio off | 15431eb5 | Ignores input ~3 s after reset, unlocks itself after reset |
+| 🥉 | Marlin | bugfix-2.1.x | ATmega2560 (Arduino Mega) | MARLIN | | 15431eb5 | Stop during an arc finishes the arc |
+| ❓ | µCNC | 1.17.3 | ESP32 | GRBL1 | axes: 3 | 22b00579 | Partly tested; boot log hides the version (select GRBL1) |
 | 🥉 | Smoothieware | ? | ? | SMOOTHIE | | todo | |
 | 🥉 | G2Core | ? | ? | G2Core | | todo | |
 | ❓ | RepRapFW | ? | ? | RepRapFW | | todo | never tested at all |

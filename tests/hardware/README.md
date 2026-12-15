@@ -21,8 +21,13 @@ DEV=/dev/ttyUSB2 tests/hardware/run.sh t_basic t_abc
 - `DEV` (required): the serial port of the controller.
 - `CTL`: the bCNC controller plugin to use. The default is `GRBL1`; use
   `GRBL0` for Grbl 0.9.
-- `TMO`: a time limit per test, in seconds.
+- `TMO`: a time limit per test, in seconds (450).
 - `ONLY`: run only the named checks, for the tests that support it.
+- `MODES`: the `$10` values `t_status` tests (`0,1,2,3`). grblHAL needs
+  `480,481,482,483`: its `$10` is a bitmask, the WCO and Ov reports too.
+
+Dialogs of bCNC are not shown: their text goes to the `.wire` log
+(`DIALOG`) and to `T.dialogs`, so a test never waits for a click.
 
 `run.sh` uses the bCNC of this repository, not a system install. It also uses
 a temporary `$HOME`, so it never touches your `~/.bCNC`.
@@ -96,7 +101,9 @@ below and with the last results, then read the `.wire` log.
 
 ## Tested so far
 
-The last full runs were made on 2026-12-09 with bCNC 4794bc3. The README
+The last runs were made on 2026-12-15 with bCNC 15431eb5: the default set
+on GRBL 1.1h (216 checks, 0 FAIL), Grbl 0.9j and grblHAL, the tests of
+connect, stop, purge, errors and alarms on the other firmwares. The README
 table "Tested controllers" lists the firmware quirks found.
 
 | Board | Port here | Firmware | Notes |
@@ -108,6 +115,9 @@ table "Tested controllers" lists the firmware quirks found.
 | ESP32 | ttyUSB2 | Grbl_Esp32 1.3a | 6 axes with `test_drive6.h`, radio off; no `Bf:` report |
 | ESP32 | ttyUSB2 | FluidNC 4.1.1 | 6 axes, `firmware/fluidnc-6axis.yaml`, WiFi off; reports Ov and WCO late (1 to 4 s) |
 | ESP32 | ttyUSB2 | RabbitGRBL 1.6.2 | 4 axes. Builds only with the Arduino ESP32 core 2.0.0 and a missing include added; its version is not detected |
+| ESP32 | ttyUSB2 | MKS DLC32 V2.1.0 | The full image of MKS, radio off |
+| ESP32 | ttyUSB2 | µCNC 1.17.3 | Wemos D1 R32 map, built with `DISABLE_ALL_CONTROLS DISABLE_ALL_LIMITS` (floating inputs); partly tested |
+| Arduino Mega | ttyUSB0 | Marlin bugfix-2.1.x | `tests/build-marlin-mega.sh`; the harness is for Grbl, only `t_basic` applies |
 
 The Mega and ESP32 results in `results/` come from earlier harnesses that are
 not kept here. Their checks match the tests above (`t_abc` comes from the
@@ -117,9 +127,10 @@ ESP32 one). Expected differences from GRBL 1.1h:
   comes from `$#`, so the DRO while running a program that changes G10 is
   stale until the job ends.
 - grblHAL: soft limits are enforced only after homing. G38.3 to the current
-  position is error:33.
+  position is error:33. `$N` in a job is error:8 (not Idle). It does not
+  lock after a soft reset, only after a power-up.
+- The probe input of the bare ESP32 boards floats triggered: set `$6=1`.
 - The 6-axis checks fail on a firmware built with 3 axes.
 
-Not tested, because there is no hardware: Smoothieware, g2core,
-RepRapFirmware, Marlin (only `tests/build-marlin-*.sh` and the simulator),
-µCNC on the ESP32, and MKS DLC32.
+Not tested, because there is no hardware: Smoothieware, g2core and
+RepRapFirmware.
