@@ -60,6 +60,8 @@ so tests can run in parallel on multiple hardware controllers.
 
 We also want to be efficient with total test run time. Make sure tests are not timeouting
 waiting for user input in GUI code, modal window, popup, entry or anything like that.
+Time how long individual tests took and when doing the final analysis, check that
+none of the tests took unreasonable amount of time for given test case.
 
 ## Tests
 
