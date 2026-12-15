@@ -303,7 +303,7 @@ class RRFTest(OkProtocolTests, SimulatorTestCase):
         self.s.sendGCode("G0 X10 Y20")
         CNC.vars["WCS"] = "G59"
         self.s.event_generate = lambda *args, **kwargs: None
-        self.s.mcontrol._wcsSet(1, 2, None)
+        self.s.wcsSet(1, 2, None)
         self.assertTrue(self.s.waitFor(
             lambda: (CNC.vars["wx"], CNC.vars["wy"], CNC.vars["mx"])
             == (1.0, 2.0, 10.0), 5),

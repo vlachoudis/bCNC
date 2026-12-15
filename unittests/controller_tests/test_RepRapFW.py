@@ -6,6 +6,7 @@ import unittest
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 import pathfix  # noqa: F401
 
+from CNC import WCS  # noqa: E402
 from controllers import RepRapFW as RRF  # noqa: E402
 from controllers._GenericController import InternalLine  # noqa: E402
 from test_MARLIN import Sender  # noqa: E402
@@ -90,13 +91,9 @@ class TestRepRapFW(unittest.TestCase):
         self.assertFalse(self.sender._stop)
 
     def test_work_offset_all_workplaces(self):
-        self.sender.event_generate = lambda *args, **kwargs: None
-        for p, wcs in enumerate(RRF.WCS):
-            self.sender.written.clear()
-            RRF.CNC.vars["WCS"] = wcs
-            self.controller._wcsSet(0, None, None)
-            self.assertEqual(self.sender.written,
-                             [f"G10 L20 P{p + 1} X0"], wcs)
+        for p, wcs in enumerate(WCS):
+            self.assertEqual(self.controller.wcsCommand(p, {"X": 0.0}),
+                             f"G10 L20 P{p + 1} X0", wcs)
 
 
 if __name__ == "__main__":

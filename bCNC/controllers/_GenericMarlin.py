@@ -26,10 +26,11 @@ STATUS_POLL = 0.25  # s, between two status queries
 
 
 class _GenericMarlin(_GenericController):
+    gcode_case = 1
+    has_override = True  # M220
+
     def __init__(self, master):
-        self.gcode_case = 1
-        self.has_override = True  # M220
-        self.master = master
+        super().__init__(master)
         self.resetState()
 
     # ----------------------------------------------------------------------
@@ -85,18 +86,15 @@ class _GenericMarlin(_GenericController):
         self.master.sendGCode("M115")
 
     # ----------------------------------------------------------------------
-    def home(self, event=None):
-        self.master._alarm = False
+    def home(self):
         self.master.sendGCode("G28")
 
-    def unlock(self, clearAlarm=True):
-        if clearAlarm:
-            self.master._alarm = False
+    # Nothing like $X, nothing resets the controller
+    def unlock(self):
+        pass
 
-    def softReset(self, clearAlarm=True):
-        self.master.stopProbe()
-        if clearAlarm:
-            self.master._alarm = False
+    def softReset(self):
+        pass
 
     def setTLO(self, tlo):
         self.master.log.put((
@@ -139,29 +137,16 @@ class _GenericMarlin(_GenericController):
     # Feed hold of bCNC: no more lines sent, the plugins add what the
     # controller can do
     # ----------------------------------------------------------------------
-    def feedHold(self, event=None):
-        if event is not None and not self.master.acceptKey(True):
-            return
-        if self.master.serial is None:
-            return
+    def feedHold(self):
         self._hold = True
-        self.master._pause = True
         self.setState()
 
-    def resume(self, event=None):
-        if event is not None and not self.master.acceptKey(True):
-            return
-        if self.master.serial is None:
-            return
+    def resume(self):
         self._hold = False
-        self.master._msg = None
-        self.master._alarm = False
-        self.master._pause = False
         self.setState()
 
     def purgeController(self):
         self._hold = False
-        self.master._pause = False
         self.master.runEnded()
         self.master.stopProbe()
 

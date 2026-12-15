@@ -25,7 +25,7 @@ def tests(T):
             yield 0.5
             T.check(f"$13={rep} bCNC inch={inch} goto X2", abs(T.wpos()[0] - 2 * unit / rep_div) < 0.002, f"w={T.wpos()}")
             # set WPOS X=5 then check
-            app.mcontrol._wcsSet("5", None, None)
+            app.wcsSet("5", None, None)
             yield 1.0; yield from T.idle()
             yield 1.0
             T.check(f"$13={rep} bCNC inch={inch} set wpos X5", abs(T.wpos()[0] - 5 * unit / rep_div) < 0.002, f"w={T.wpos()} m={T.mpos()}")

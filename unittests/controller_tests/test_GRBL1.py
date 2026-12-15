@@ -230,6 +230,12 @@ class TestGRBL1(unittest.TestCase):
             self.controller.initController()
         self.assertEqual(self.controller.rx_buffer_size, 128)
 
+    def test_work_offset(self):
+        self.assertEqual(self.controller.wcsCommand(1, {"X": 1.0, "Z": 0.0}),
+                         "G21G10L20P2X1Z0")
+        self.assertEqual(self.controller.wcsCommand(8, {"Y": -2.5}),
+                         "G92Y-2.5")
+
     def test_jog(self):
         self.controller.jog("X10")
         self.assertEqual(self.sender.written, ["$J=G91 G21 X10 F100000"])

@@ -25,7 +25,7 @@ import controllers
 from controllers._GenericController import InternalLine
 import Pendant
 import Utils
-from CNC import CNC, MODAL_MODES, PARENPAT
+from CNC import CNC, MODAL_MODES, PARENPAT, WCS
 from Interpreter import IMMEDIATE, REALTIME, WAIT, check, interpret
 from discover import submodules
 from GCode import GCode
@@ -355,8 +355,8 @@ class Sender:
         line = lines[0].strip()
         args = line.split() or [""]
         if line in REALTIME:
-            getattr(self.mcontrol, {"!": "feedHold", "~": "resume",
-                                    "?": "viewStatusReport"}[line])()
+            {"!": self.feedHold, "~": self.resume,
+             "?": self.mcontrol.viewStatusReport}[line]()
         elif args[0].upper() in IMMEDIATE and args[0].upper() in commands:
             try:
                 self.commands[args[0].upper()][0](self, args, line)
@@ -628,20 +628,34 @@ class Sender:
     # FIXME: legacy wrappers. try to call mcontrol directly instead:
     # ----------------------------------------------------------------------
     def hardReset(self):
-        self.mcontrol.hardReset()
+        self.busy()
+        if self.serial is not None:
+            self.mcontrol.hardResetPre()
+            self.openClose()
+            self.mcontrol.hardResetAfter()
+        self.openClose()
+        self.stopProbe()
+        self._alarm = False
+        CNC.vars["_OvChanged"] = True  # force a feed change if any
+        self.notBusy()
 
     def softReset(self, clearAlarm=True):
         if clearAlarm:
             self.clearError()
-        self.mcontrol.softReset(clearAlarm)
+            self._alarm = False
+        self.mcontrol.softReset()
+        self.stopProbe()
+        CNC.vars["_OvChanged"] = True  # force a feed change if any
 
     def unlock(self, clearAlarm=True):
         if clearAlarm:
             self.clearError()
-        self.mcontrol.unlock(clearAlarm)
+            self._alarm = False
+        self.mcontrol.unlock()
 
     def home(self, event=None):
-        self.mcontrol.home(event)
+        self._alarm = False
+        self.mcontrol.home()
 
     def viewSettings(self):
         self.mcontrol.viewSettings()
@@ -676,14 +690,31 @@ class Sender:
     def goto(self, x=None, y=None, z=None):
         self.mcontrol.goto(x, y, z)
 
-    def _wcsSet(self, x, y, z):
-        self.mcontrol._wcsSet(x, y, z)  # FIXME Duplicate with ControlPage
+    # Set the work position of the axes given (not None)
+    def wcsSet(self, x=None, y=None, z=None, a=None, b=None, c=None):
+        pos = {k: float(v) for k, v in zip("XYZABC", (x, y, z, a, b, c))
+               if v is not None and abs(float(v)) < 10000.0}
+        p = WCS.index(CNC.vars["WCS"])
+        self.sendGCode(self.mcontrol.wcsCommand(p, pos))
+        self.mcontrol.viewParameters()
+        self.event_generate("<<Status>>", data=_("Set workspace {} to {}")
+                            .format(WCS[p], " ".join(CNC.fmt(k, v)
+                                                     for k, v in pos.items())))
+        self.event_generate("<<CanvasFocus>>")
 
-    def feedHold(self, event=None):
-        self.mcontrol.feedHold(event)
+    def feedHold(self):
+        if self.serial is None:
+            return
+        self.mcontrol.feedHold()
+        self._pause = True
 
-    def resume(self, event=None):
-        self.mcontrol.resume(event)
+    def resume(self):
+        if self.serial is None:
+            return
+        self.mcontrol.resume()
+        self._msg = None
+        self._alarm = False
+        self._pause = False
 
     # Pause/resume button: cycle start in a hold or a tool change
     def pause(self, event=None):

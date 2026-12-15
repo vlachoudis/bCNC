@@ -29,6 +29,7 @@ class MockSender:
     controllerReset = Sender.controllerReset
     probed = Sender.probed
     pause = Sender.pause
+    softReset = Sender.softReset
 
     def __init__(self):
         self._alarm = False

@@ -7,10 +7,7 @@ from CNC import CNC
 
 
 class Controller(_GenericController):
-    def __init__(self, master):
-        self.gcode_case = 1
-        self.has_override = False
-        self.master = master
+    gcode_case = 1
 
     def executeCommand(self, oline, line, cmd):
         if line[0] in (

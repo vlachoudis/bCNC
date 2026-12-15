@@ -33,7 +33,7 @@ import time
 
 from ._GenericController import InternalLine
 from ._GenericMarlin import _GenericMarlin
-from CNC import CNC, WCS
+from CNC import CNC
 
 MACHINEPAT = re.compile(r"Machine((?:\s+[-+]?\d+(?:\.\d*)?)+)")
 # Spindle and coolant, acting when received: after M400
@@ -52,9 +52,10 @@ STATES = {
 
 
 class Controller(_GenericMarlin):
+    gcode_case = 0  # quoted strings, e.g. M409 K"move.axes"
+
     def __init__(self, master):
         super().__init__(master)
-        self.gcode_case = 0  # quoted strings, e.g. M409 K"move.axes"
         self._status = None  # state.status of RRF
         self._query = 0
 
@@ -162,9 +163,7 @@ class Controller(_GenericMarlin):
         self.master._posUpdate = True
 
     # ----------------------------------------------------------------------
-    def feedHold(self, event=None):
-        if event is not None and not self.master.acceptKey(True):
-            return
+    def feedHold(self):
         super().feedHold()
         self.master.log.put((
             self.master.MSG_RECEIVE,
@@ -184,15 +183,6 @@ class Controller(_GenericMarlin):
     # ----------------------------------------------------------------------
     # Work offset: G10 L20, P1..P9 for G54..G59.3
     # ----------------------------------------------------------------------
-    def _wcsSet(self, x, y, z, a=None, b=None, c=None):
-        p = WCS.index(CNC.vars["WCS"])
-        cmd = f"G10 L20 P{p + 1}"
-        pos = ""
-        for letter, value in zip("XYZABC", (x, y, z, a, b, c)):
-            if value is not None and abs(float(value)) < 10000.0:
-                pos += " " + CNC.fmt(letter, float(value))
-        self.master.sendGCode(cmd + pos)
-        self.master.event_generate(
-            "<<Status>>",
-            data=_("Set workspace {} to {}").format(CNC.vars["WCS"], pos))
-        self.master.event_generate("<<CanvasFocus>>")
+    def wcsCommand(self, p, pos):
+        return " ".join([f"G10 L20 P{p + 1}"]
+                        + [CNC.fmt(k, v) for k, v in pos.items()])

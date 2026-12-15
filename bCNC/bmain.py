@@ -509,8 +509,10 @@ class Application(Tk, Sender):
         self.bind("<Key-2>", self.control.setStep2)
         self.bind("<Key-3>", self.control.setStep3)
 
-        self.bind("<Key-exclam>", self.feedHold)
-        self.bind("<Key-asciitilde>", self.resume)
+        self.bind("<Key-exclam>",
+                  lambda e: self.acceptKey(True) and self.feedHold())
+        self.bind("<Key-asciitilde>",
+                  lambda e: self.acceptKey(True) and self.resume())
 
         for x in self.widgets:
             if isinstance(x, Entry):
@@ -1617,7 +1619,7 @@ class Application(Tk, Sender):
         R("SAVE", A.cmdSave, 2)
         R("SENDHEX", lambda a, args, o: a.sendHex(args[1]))
         R("SET", A.cmdSet)
-        R("SET0", lambda a, args, o: a._wcsSet(0.0, 0.0, 0.0))
+        R("SET0", lambda a, args, o: a.wcsSet(0.0, 0.0, 0.0))
         R("SETX", A.cmdSetX)
         R("SETY", A.cmdSetY)
         R("SETZ", A.cmdSetZ)
@@ -1912,28 +1914,28 @@ class Application(Tk, Sender):
             z = float(args[3])
         except Exception:
             z = None
-        self._wcsSet(x, y, z)
+        self.wcsSet(x, y, z)
 
     def cmdSetX(self, args, oline=None):
         try:
             x = float(args[1])
         except Exception:
             x = ""
-        self._wcsSet(x, None, None)
+        self.wcsSet(x, None, None)
 
     def cmdSetY(self, args, oline=None):
         try:
             y = float(args[1])
         except Exception:
             y = ""
-        self._wcsSet(None, y, None)
+        self.wcsSet(None, y, None)
 
     def cmdSetZ(self, args, oline=None):
         try:
             z = float(args[1])
         except Exception:
             z = ""
-        self._wcsSet(None, None, z)
+        self.wcsSet(None, None, z)
 
     # -----------------------------------------------------------------------
     # Run fn(items, *args) on the editor selection with busy/redraw.

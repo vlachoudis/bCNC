@@ -33,11 +33,8 @@ TOOL_ACK = b"\xa3"  # grblHAL: tool change acknowledged (realtime command)
 
 
 class Controller(_GenericGRBL):
-    def __init__(self, master):
-        self.gcode_case = 0
-        self.has_override = True
-        self.master = master
-        self._ovWait = (None, 0)  # Ov reported when stepping, until when
+    has_override = True
+    _ovWait = (None, 0)  # Ov reported when stepping, until when
 
     def initController(self):
         # Until a status report (Bf) tells the size of its buffer

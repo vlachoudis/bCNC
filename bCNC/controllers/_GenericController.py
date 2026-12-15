@@ -35,7 +35,7 @@ has_override) and the actions of the GUI below (jog, home, feedHold...).
 import re
 import time
 
-from CNC import CNC, MODAL_MODES, WCS
+from CNC import CNC, MODAL_MODES
 
 import Utils
 
@@ -77,8 +77,11 @@ class InternalLine(str):
 class _GenericController:
     # Bytes of lines sent and not acknowledged the controller can hold
     rx_buffer_size = 128
+    gcode_case = 0  # lines sent: 1 upper case, -1 lower case, 0 as they are
+    has_override = False  # feed override of its own, else F scaled
 
-    # Class attributes, not set in __init__: the plugins don't call it
+    def __init__(self, master):
+        self.master = master
 
     def test(self):
         print("test supergen")
@@ -149,40 +152,21 @@ class _GenericController:
     def overrideSet(self):
         pass
 
-    def hardReset(self):
-        self.master.busy()
-        if self.master.serial is not None:
-            self.hardResetPre()
-            self.master.openClose()
-            self.hardResetAfter()
-        self.master.openClose()
-        self.master.stopProbe()
-        self.master._alarm = False
-        CNC.vars["_OvChanged"] = True  # force a feed change if any
-        self.master.notBusy()
-
     # ----------------------------------------------------------------------
-    def softReset(self, clearAlarm=True):
+    def softReset(self):
         if self.master.serial:
             try:
                 self.master.serial_write(b"\030")
-                self.master._reset = True
+                self.master._reset = True  # the lines sent are lost
             except Exception:
                 pass
-        self.master.stopProbe()
-        if clearAlarm:
-            self.master._alarm = False
-        CNC.vars["_OvChanged"] = True  # force a feed change if any
 
     # ----------------------------------------------------------------------
-    def unlock(self, clearAlarm=True):
-        if clearAlarm:
-            self.master._alarm = False
+    def unlock(self):
         self.master.sendGCode("$X")
 
     # ----------------------------------------------------------------------
-    def home(self, event=None):
-        self.master._alarm = False
+    def home(self):
         self.master.sendGCode("$H")
 
     def viewStatusReport(self):
@@ -231,67 +215,26 @@ class _GenericController:
         self.master.sendGCode(f"{cmd}")
 
     # ----------------------------------------------------------------------
-    def _wcsSet(self, x, y, z, a=None, b=None, c=None):
-        p = WCS.index(CNC.vars["WCS"])
-        if p < 6:
-            cmd = f"{self.units()}G10L20P{p + 1}"
-        elif p == 6:
-            cmd = "G28.1"
-        elif p == 7:
-            cmd = "G30.1"
-        elif p == 8:
-            cmd = "G92"
-
-        pos = ""
-        if x is not None and abs(float(x)) < 10000.0:
-            pos += CNC.fmt("X", float(x))
-        if y is not None and abs(float(y)) < 10000.0:
-            pos += CNC.fmt("Y", float(y))
-        if z is not None and abs(float(z)) < 10000.0:
-            pos += CNC.fmt("Z", float(z))
-        if a is not None and abs(float(a)) < 10000.0:
-            pos += CNC.fmt("A", float(a))
-        if b is not None and abs(float(b)) < 10000.0:
-            pos += CNC.fmt("B", float(b))
-        if c is not None and abs(float(c)) < 10000.0:
-            pos += CNC.fmt("C", float(c))
-        cmd += pos
-        self.master.sendGCode(cmd)
-        self.viewParameters()
-        self.master.event_generate(
-            "<<Status>>",
-            data=(_("Set workspace {} to {}").format(WCS[p], pos))
-        )
-        self.master.event_generate("<<CanvasFocus>>")
+    # The line setting the work offset of WCS[p] (G54...), pos: {"X": 1.0}
+    def wcsCommand(self, p, pos):
+        cmd = {6: "G28.1", 7: "G30.1", 8: "G92"}.get(
+            p, f"{self.units()}G10L20P{p + 1}")
+        return cmd + "".join(CNC.fmt(k, v) for k, v in pos.items())
 
     # ----------------------------------------------------------------------
     def _serialRealtime(self, data):
-        if self.master.serial is None:
-            return False
         try:
             self.master.serial_write(data)
             self.master.serial.flush()
-            return True
         except Exception:
-            return False
+            pass
 
     # ----------------------------------------------------------------------
-    def feedHold(self, event=None):
-        if event is not None and not self.master.acceptKey(True):
-            return
-        if not self._serialRealtime(b"!"):
-            return
-        self.master._pause = True
+    def feedHold(self):
+        self._serialRealtime(b"!")
 
-    # ----------------------------------------------------------------------
-    def resume(self, event=None):
-        if event is not None and not self.master.acceptKey(True):
-            return
-        if not self._serialRealtime(b"~"):
-            return
-        self.master._msg = None
-        self.master._alarm = False
-        self.master._pause = False
+    def resume(self):
+        self._serialRealtime(b"~")
 
     # ----------------------------------------------------------------------
     # G modes from $G to send again after the reset of purgeController().
@@ -327,7 +270,7 @@ class _GenericController:
         # The reset clears G92: set again the work position it gave
         g92 = any(float(v) for v in CNC.vars.get("G92") or ())
         w = CNC.vars["wx"], CNC.vars["wy"], CNC.vars["wz"]
-        self.softReset(False)  # reset controller
+        self.master.softReset(False)  # reset controller
         self.purgeControllerExtra()
         self.master.runEnded()
         self.master.stopProbe()

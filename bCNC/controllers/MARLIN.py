@@ -107,16 +107,12 @@ class Controller(_GenericMarlin):
     def realtime(self):
         return self.cap("EMERGENCY_PARSER") is not False and self.p000
 
-    def feedHold(self, event=None):
-        if event is not None and not self.master.acceptKey(True):
-            return
+    def feedHold(self):
         if self.realtime():
             self.master.sendInternal("P000", urgent=True)
         super().feedHold()
 
-    def resume(self, event=None):
-        if event is not None and not self.master.acceptKey(True):
-            return
+    def resume(self):
         if self.realtime():
             self.master.sendInternal("R000", urgent=True)
         super().resume()
@@ -152,8 +148,7 @@ class Controller(_GenericMarlin):
         self._statusPending = True
         super().purgeController()
 
-    def unlock(self, clearAlarm=True):
-        super().unlock(clearAlarm)
+    def unlock(self):
         # Restart after being stopped. S: without the "Resend:" and its
         # second ok (and the flush of the queue). M999 R resets a Prusa.
         self.master.sendGCode("M999 S")
@@ -161,16 +156,8 @@ class Controller(_GenericMarlin):
     # ----------------------------------------------------------------------
     # Work offset: G92 (G10 is the retract of the filament in Marlin)
     # ----------------------------------------------------------------------
-    def _wcsSet(self, x, y, z, a=None, b=None, c=None):
-        pos = ""
-        for letter, value in zip("XYZABC", (x, y, z, a, b, c)):
-            if value is not None and abs(float(value)) < 10000.0:
-                pos += CNC.fmt(letter, float(value))
-        self.master.sendGCode("G92" + pos)
-        self.master.event_generate(
-            "<<Status>>",
-            data=_("Set workspace {} to {}").format(CNC.vars["WCS"], pos))
-        self.master.event_generate("<<CanvasFocus>>")
+    def wcsCommand(self, p, pos):
+        return "G92" + "".join(CNC.fmt(k, v) for k, v in pos.items())
 
     # ----------------------------------------------------------------------
     def isError(self, line):

@@ -14,11 +14,6 @@ OFFSETPAT = re.compile(r"G0*(10|43|49|92)(?!\d)", re.I)
 
 
 class Controller(_GenericGRBL):
-    def __init__(self, master):
-        self.gcode_case = 0
-        self.has_override = False
-        self.master = master
-
     def parseLine(self, line):
         sline = self.master.sline
         pat = STARTUPPAT.match(line)

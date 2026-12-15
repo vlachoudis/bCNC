@@ -8,11 +8,7 @@ from CNC import CNC
 
 
 class Controller(_GenericController):
-    def __init__(self, master):
-        self.gcode_case = 1
-        self.has_override = False
-        self.master = master
-        #print("G2Core loaded")
+    gcode_case = 1
 
     def setTLO(self, tlo):
         self.master.serial_write('{{tofz:{0}}}\n{{gc:"G0"}}\n'.format(tlo))
@@ -35,12 +31,11 @@ class Controller(_GenericController):
         print("ec",oline,line,cmd)
         return False
 
-    def softReset(self, clearAlarm=True):
+    def softReset(self):
         # Don't do this, it resets all the config values in firmware.
         # if self.master.serial:
             # self.master.serial_write(b"\030")
-        self.master.stopProbe()
-        if clearAlarm: self.master._alarm = False
+        pass
 
         # 0	INITIALIZING	Machine is initializing
         # 1	READY	Machine is ready for use
@@ -202,7 +197,7 @@ class Controller(_GenericController):
         time.sleep(1)
         G = self.restoreModes()  # remember $G
         TLO = CNC.vars["TLO"]
-        self.softReset(False)  # reset controller
+        self.master.softReset(False)  # reset controller
         self.purgeControllerExtra()
         self.master.runEnded()
         self.master.stopProbe()
