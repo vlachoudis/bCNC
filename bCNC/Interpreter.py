@@ -224,8 +224,10 @@ def _command(line, scope, app, commands):
             app.commands[name][0](app, args, line)
     elif commands is not app.commands:
         raise Refused(_("command not allowed here"))
-    elif scope is not None and not app.mcontrol.executeCommand(
-            line, args, args[0].upper()):
+    elif args[0].lower() in app.mcontrol.consoleCommands:
+        if scope is not None:  # its replies are not oks: not a line sent
+            app.serial_write(line + "\n")
+    else:
         raise Refused(_("unknown command"))
     return None
 

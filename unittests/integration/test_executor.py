@@ -151,6 +151,21 @@ class TestExecutor(unittest.TestCase):
         self.s.mdi("$SLP")
         self.assertEqual(self.s.sent(), ["G0 X1", "$SLP"])
 
+    def test_unknown_command_refused_before_running(self):
+        self.s.mdi("G0 X1", "FOOBAR 1")
+        self.assertEqual(self.s.sent(), [])
+        self.assertIn("unknown command", self.s.refusals[0])
+
+    def test_console_command_of_the_controller(self):
+        # Smoothie's own commands go to it as they are, not as a line
+        self.s.controllerSet("SMOOTHIE")
+        self.s.mdi("G0 X1", "version", "ls /sd")
+        self.assertEqual(self.s.sent(), ["G0 X1"])
+        self.assertEqual(self.s.serial.written, [b"version\n", b"ls /sd\n"])
+        self.s.controllerSet("GRBL1")
+        self.s.mdi("version")
+        self.assertIn("unknown command", self.s.refusals[0])
+
     def test_commands_in_order(self):
         # the lines of a command come before the rest of the macro
         self.s.mdi("HOME", "G0 X1")

@@ -36,6 +36,7 @@ The Sender calls:
     allDone(state), toolChangeStart()   see below
     rx_buffer_size, splitLine(), blocksReceive(), gcode_case,
     has_override                    streaming
+    consoleCommands                 words of the commands of the controller
     the actions of the GUI below: jog, home, unlock, feedHold, resume,
     softReset, wcsCommand, setTLO, view*, overrideSet, purgeController...
 """
@@ -95,6 +96,8 @@ class _GenericController:
     rx_buffer_size = 128
     gcode_case = 0  # lines sent: 1 upper case, -1 lower case, 0 as they are
     has_override = False  # feed override of its own, else F scaled
+    consoleCommands = ()  # words of the controller's own commands, sent
+    #                       as they are by the terminal and the macros
 
     def __init__(self, master):
         self.master = master
@@ -170,9 +173,6 @@ class _GenericController:
 
     def setTLO(self, tlo):
         self.master.sendGCode(f"{self.units()}G43.1Z{tlo}")
-
-    def executeCommand(self, oline, line, cmd):
-        return False
 
     def hardResetPre(self):
         pass

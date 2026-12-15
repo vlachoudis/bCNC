@@ -9,44 +9,12 @@ from CNC import CNC
 class Controller(_GenericController):
     gcode_case = 1
 
-    def executeCommand(self, oline, line, cmd):
-        if line[0] in (
-            "help",
-            "version",
-            "mem",
-            "ls",
-            "cd",
-            "pwd",
-            "cat",
-            "rm",
-            "mv",
-            "remount",
-            "play",
-            "progress",
-            "abort",
-            "reset",
-            "dfu",
-            "break",
-            "config-get",
-            "config-set",
-            "get",
-            "set_temp",
-            "get",
-            "get",
-            "net",
-            "load",
-            "save",
-            "upload",
-            "calc_thermistor",
-            "thermistors",
-            "md5sum",
-            "fire",
-            "switch",
-        ):
-            if self.master.serial:
-                self.master.serial_write(oline + "\n")
-            return True
-        return False
+    consoleCommands = (
+        "help", "version", "mem", "ls", "cd", "pwd", "cat", "rm", "mv",
+        "remount", "play", "progress", "abort", "reset", "dfu", "break",
+        "config-get", "config-set", "get", "set_temp", "net", "load", "save",
+        "upload", "calc_thermistor", "thermistors", "md5sum", "fire",
+        "switch")
 
     def hardResetPre(self):
         self.master.serial_write(b"reset\n")

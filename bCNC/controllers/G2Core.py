@@ -27,10 +27,6 @@ class Controller(_GenericController):
     def grblHelp(self):
         self.master.serial_write(b"{h:n}\n")
 
-    def executeCommand(self, oline, line, cmd):
-        print("ec",oline,line,cmd)
-        return False
-
     def softReset(self):
         # Don't do this, it resets all the config values in firmware.
         # if self.master.serial:
