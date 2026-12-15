@@ -14,6 +14,7 @@ Reports, called from parseLine() (serial thread):
                                 returns it
     master.error(line, failed, alarm)   error or alarm, for the line failed
     master.controllerReset()    the controller (re)started
+    master.probed(x, y, z)      a probe point, machine coordinates
 
 Sending:
     master.serial_write(data)   bytes at once (realtime commands)
@@ -340,6 +341,32 @@ class _GenericController:
             self.master.sendGCode(G)  # its units again
         self.viewState()
         self.viewParameters()
+
+    # ----------------------------------------------------------------------
+    # [...] of GRBL 0.9 (and Smoothie): $# ([G54:x,y,z], [PRB:x,y,z:1]...),
+    # [TLO:z], $G
+    # ----------------------------------------------------------------------
+    def parseBracketSquare(self, line):
+        try:
+            pat = POSPAT.match(line)
+            if pat:
+                values = [float(v) for v in pat.group(2, 3, 4)]
+                # [PRB:x,y,z:0] is the stale position of a failed probe
+                if pat.group(1) == "PRB" and pat.group(6) != "0":
+                    self.master.probed(*values)
+                CNC.vars[pat.group(1)] = values
+            else:
+                pat = TLOPAT.match(line)
+                if pat:
+                    CNC.vars[pat.group(1)] = pat.group(2)
+                    self.master._probeUpdate = True
+                elif DOLLARPAT.match(line):
+                    CNC.vars["G"] = line[1:-1].split()
+                    CNC.updateG()
+                    self.master._gUpdate = True
+        except (ValueError, IndexError):
+            return False
+        return True
 
     # ----------------------------------------------------------------------
     def parseLine(self, line):

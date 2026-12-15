@@ -876,6 +876,13 @@ class Sender:
         if alarm or not self._toolChange:
             self.abort()
 
+    def probed(self, x, y, z):
+        """A probe point, machine coordinates"""
+        CNC.vars["prbx"], CNC.vars["prby"], CNC.vars["prbz"] = x, y, z
+        self.gcode.probe.add(x - CNC.vars["wcox"], y - CNC.vars["wcoy"],
+                             z - CNC.vars["wcoz"])
+        self._probeUpdate = True
+
     def controllerReset(self):
         """The controller (re)started: the lines sent are lost"""
         self._stop = True  # the pump drops its queue, also with no program

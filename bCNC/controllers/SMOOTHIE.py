@@ -2,7 +2,7 @@
 
 import time
 
-from ._GenericController import DOLLARPAT, POSPAT, TLOPAT, _GenericController
+from ._GenericController import _GenericController
 from CNC import CNC
 
 
@@ -88,36 +88,3 @@ class Controller(_GenericController):
         if "F" in d:
             CNC.vars["curfeed"] = float(d["F"][0])
         self.master.status(lval[0])
-
-    def parseBracketSquare(self, line):
-        try:
-            pat = POSPAT.match(line)
-            if pat:
-                # [PRB:x,y,z:0] is the stale position of a failed probe
-                if pat.group(1) == "PRB" and pat.group(6) != "0":
-                    CNC.vars["prbx"] = float(pat.group(2))
-                    CNC.vars["prby"] = float(pat.group(3))
-                    CNC.vars["prbz"] = float(pat.group(4))
-                    self.master.gcode.probe.add(
-                        CNC.vars["prbx"] + CNC.vars["wx"] - CNC.vars["mx"],
-                        CNC.vars["prby"] + CNC.vars["wy"] - CNC.vars["my"],
-                        CNC.vars["prbz"] + CNC.vars["wz"] - CNC.vars["mz"],
-                    )
-                    self.master._probeUpdate = True
-                CNC.vars[pat.group(1)] = [
-                    float(pat.group(2)),
-                    float(pat.group(3)),
-                    float(pat.group(4)),
-                ]
-            else:
-                pat = TLOPAT.match(line)
-                if pat:
-                    CNC.vars[pat.group(1)] = pat.group(2)
-                    self.master._probeUpdate = True
-                elif DOLLARPAT.match(line):
-                    CNC.vars["G"] = line[1:-1].split()
-                    CNC.updateG()
-                    self.master._gUpdate = True
-        except (ValueError, IndexError):
-            return False
-        return True

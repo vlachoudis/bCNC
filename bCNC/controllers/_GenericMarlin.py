@@ -299,14 +299,8 @@ class _GenericMarlin(_GenericController):
         if self._probeFailed:
             self._probeFailed = False
             return
-        CNC.vars["prbx"] = CNC.vars["mx"]
-        CNC.vars["prby"] = CNC.vars["my"]
-        CNC.vars["prbz"] = CNC.vars["mz"]
-        CNC.vars["PRB"] = [CNC.vars["prbx"], CNC.vars["prby"],
-                           CNC.vars["prbz"]]
-        self.master.gcode.probe.add(
-            CNC.vars["wx"], CNC.vars["wy"], CNC.vars["wz"])
-        self.master._probeUpdate = True
+        CNC.vars["PRB"] = [CNC.vars["mx"], CNC.vars["my"], CNC.vars["mz"]]
+        self.master.probed(*CNC.vars["PRB"])
 
     # Reply to M115, or to M409 for RRF
     def firmwareInfo(self, line):

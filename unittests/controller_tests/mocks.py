@@ -27,6 +27,7 @@ class MockSender:
     ack = Sender.ack
     error = Sender.error
     controllerReset = Sender.controllerReset
+    probed = Sender.probed
     pause = Sender.pause
 
     def __init__(self):
