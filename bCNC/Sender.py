@@ -836,10 +836,9 @@ class Sender:
         tool change (a jog beyond the limits...): the program waits."""
         self.log.put((Sender.MSG_ERROR, line))
         # grblHAL rejects the lines after an error with the same error
-        # (until an empty line, $ or reset): keep the first failed line of
-        # the job, also answered after the run ended, until the purge
-        if failed is not None and not (self.cleanAfter
-                                       and CNC.vars["errline"]):
+        # (until an empty line, $ or reset): keep the first failed line
+        # until the error is cleared (unlock, reset, run)
+        if failed is not None and not (self._alarm and CNC.vars["errline"]):
             CNC.vars["errline"] = failed.strip()
         if alarm:
             CNC.vars["state"] = line
