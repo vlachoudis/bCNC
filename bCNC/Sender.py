@@ -914,6 +914,11 @@ class Sender:
                              z - CNC.vars["wcoz"])
         self._probeUpdate = True
 
+    def cycleStart(self):
+        """Cycle start button of the machine: runs the program loaded"""
+        if CNC.vars["state"] == "Idle" and not self.running:
+            self._cycleStartRun = True
+
     def controllerReset(self):
         """The controller (re)started: the lines sent are lost"""
         self._stop = True  # the pump drops its queue, also with no program

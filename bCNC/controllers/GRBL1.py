@@ -35,10 +35,12 @@ TOOL_ACK = b"\xa3"  # grblHAL: tool change acknowledged (realtime command)
 class Controller(_GenericGRBL):
     has_override = True
     _ovWait = (None, 0)  # Ov reported when stepping, until when
+    _startPressed = None  # cycle start pin, None: not known yet
 
     def initController(self):
         # Until a status report (Bf) tells the size of its buffer
         self.rx_buffer_size = type(self).rx_buffer_size
+        self._startPressed = None
         super().initController()
 
     def jog(self, direction):
@@ -154,25 +156,19 @@ class Controller(_GenericGRBL):
                         CNC.vars["wco" + axis] = float(value)
                 elif word[0] == "Pn":
                     CNC.vars["pins"] = word[1]
-                    if "S" in word[1]:
-                        if (CNC.vars["state"] == "Idle"
-                                and not self.master.running):
-                            print("Stream requested by CYCLE START "
-                                  + "machine button")
-                            self.master._cycleStartRun = True
-                        else:
-                            print(
-                                "Ignoring machine stream request, "
-                                + "because of state: ",
-                                CNC.vars["state"],
-                                self.master.running,
-                            )
             except (ValueError, IndexError):
                 CNC.vars["state"] = f"Garbage receive {word[0]}: {line}"
                 self.master.log.put(
                     (self.master.MSG_RECEIVE, CNC.vars["state"]))
                 pos = None
                 break
+
+        # Cycle start button pressed, not held (a floating input reads
+        # active all the time), nor already pressed when connecting
+        pressed = "S" in CNC.vars["pins"]
+        if pressed and self._startPressed is False:
+            self.master.cycleStart()
+        self._startPressed = pressed
 
         # The machine position, or the work one with $10=0 or 2 (#1687)
         if pos:

@@ -28,6 +28,7 @@ class MockSender:
     error = Sender.error
     controllerReset = Sender.controllerReset
     probed = Sender.probed
+    cycleStart = Sender.cycleStart
     pause = Sender.pause
     softReset = Sender.softReset
 

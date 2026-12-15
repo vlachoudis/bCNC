@@ -59,6 +59,21 @@ class TestGRBL1(unittest.TestCase):
         self.assertEqual(CNC.vars["mz"], 3.0)
         self.assertEqual(CNC.vars["pins"], "XYZ")
 
+    def test_cycle_start_pin(self):
+        # Once per press, not when held (or floating) since the connection
+        idle = "<Idle|MPos:0.000,0.000,0.000|FS:0,0>"
+        pressed = "<Idle|MPos:0.000,0.000,0.000|FS:0,0|Pn:S>"
+        runs = []
+        for line in (pressed, pressed, idle, pressed, pressed, idle):
+            self.sender._cycleStartRun = False
+            self.controller.parseBracketAngle(line)
+            runs.append(self.sender._cycleStartRun)
+        self.assertEqual(runs, [False, False, False, True, False, False])
+        # not while a program runs
+        self.sender.running = True
+        self.controller.parseBracketAngle(pressed)
+        self.assertFalse(self.sender._cycleStartRun)
+
     def test_status_wpos(self):
         # $10=0 or 2 reports the work position (#1687)
         self.sender._posUpdate = False

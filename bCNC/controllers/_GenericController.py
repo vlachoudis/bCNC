@@ -15,6 +15,7 @@ Reports, called from parseLine() (serial thread):
     master.error(line, failed, alarm)   error or alarm, for the line failed
     master.controllerReset()    the controller (re)started
     master.probed(x, y, z)      a probe point, machine coordinates
+    master.cycleStart()         cycle start button of the machine pressed
 
 Sending:
     master.serial_write(data)   bytes at once (realtime commands)
