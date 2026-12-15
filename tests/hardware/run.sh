@@ -17,7 +17,7 @@ t_jog t_keys t_wcs t_probeunits t_probe t_alarm t_tool t_misc t_buf}
 { echo "DEV=$DEV CTL=${CTL:-GRBL1} bCNC $(git -C "$REPO" describe --always --dirty)"; } > "$OUT/summary.txt"
 for t in $TESTS; do
   t=${t%.py}
-  timeout "${TMO:-900}" python "$HERE/harness.py" "$HERE/$t.py" > "$OUT/$t.out" 2>&1
+  timeout "${TMO:-450}" python "$HERE/harness.py" "$HERE/$t.py" > "$OUT/$t.out" 2>&1
   echo "### $t" >> "$OUT/summary.txt"
   sed -n '/RESULTS/,$p' "$OUT/$t.out" | grep "^PASS\|^FAIL" >> "$OUT/summary.txt"
   grep -q Traceback "$OUT/$t.out" && echo "TRACEBACK in $t" >> "$OUT/summary.txt"

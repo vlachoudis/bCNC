@@ -5,7 +5,8 @@ def tests(T):
     def dump(tag):
         T.log(tag, "G92", CNC.vars.get("G92"), "TLO", CNC.vars.get("TLO"), "w", T.wpos(), "m", T.mpos(), "G", CNC.vars["G"])
     for units in ("G21", "G20"):
-        yield from T.send("G21 G90 G54 G0 X10 Y10 Z0 G92.1")
+        yield from T.send("G21 G90 G54 G92.1")
+        yield from T.send("G0 X10 Y10 Z0")
         yield from T.send("G92 X0 Y0")          # user zeroes with G92
         yield from T.send("G43.1 Z1")           # TLO 1 mm
         yield from T.send("$#"); yield 1

@@ -1,12 +1,13 @@
 import os
 # 6 axes (grblHAL, FluidNC, Grbl_Esp32, uCNC): DRO, buttons, jog, G92, job.
-# bCNC must have the 6 axis option on (CNC.enable6axisopt). S10: $10 to
-# restore at the end
+# bCNC must have the 6 axis option on (CNC.enable6axisopt).
 
 
 def tests(T):
     app, CNC = T.app, T.CNC
     ac, ad = app.abccontrol, app.abcdro
+    yield from T.send("$$"); yield 1
+    ten = CNC.vars.get("grbl_10", "1")  # restored at the end
     yield from T.send("G21 G90 G54")
     yield from T.send("G10 L2 P1 X-10 Y-10 Z-15 A-1 B-2 C-3")
     yield from T.send("G0 X1 Y2 Z3 A4 B5 C6")
@@ -24,7 +25,7 @@ def tests(T):
                 and w[3] > 4.5, f"w={w} m={m}")
         yield from T.idle(30)
         yield from T.send("G0 A4 B5 C6")
-    yield from T.send("$10=" + os.environ.get("S10", "1"))
+    yield from T.send(f"$10={ten}")
 
     ad.setABC0()
     yield 2
@@ -76,7 +77,7 @@ def tests(T):
     yield from T.send("$#")
     yield 1
     g92 = tuple(CNC.vars.get("G92" + a) for a in "ABC")
-    T.check("G92 ABC parsed", g92 == (10, 20, 30)
+    T.check("G92 ABC parsed", g92 == (-10, -20, -30)  # Grbl: offset = old - new
             and T.near(T.wpos(6)[3:], (10, 20, 30)), f"G92ABC={g92} w={T.wpos(6)}")
     yield from T.send("G92.1")
 

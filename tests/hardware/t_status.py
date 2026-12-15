@@ -1,6 +1,8 @@
 import os
 def tests(T):
     app, CNC = T.app, T.CNC
+    yield from T.send("$$"); yield 1
+    ten = CNC.vars.get("grbl_10", "1")  # restored at the end
     yield from T.send("G10 L2 P1 X10 Y20 Z-5")
     yield from T.send("G10 L2 P2 X-7 Y3 Z1")
     for mode in (os.environ.get("MODES") or "0,1,2,3").split(","):
@@ -42,5 +44,5 @@ def tests(T):
         yield from T.settle()
         yield 1
         T.check(f"$10={mode} after run", T.near(T.wpos(), (0, 0, 0)) and T.near(T.mpos(), (10, 20, -5)), f"m={T.mpos()} w={T.wpos()}")
-    yield from T.send("$10=1")
+    yield from T.send(f"$10={ten}")
     yield from T.send("G54 G92.1 G43.1 Z0")

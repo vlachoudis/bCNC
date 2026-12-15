@@ -36,7 +36,7 @@ def tests(T):
         app.canvas.event_generate("<KeyPress-Up>", when="tail"); yield 0.1
         app.canvas.event_generate("<KeyRelease-Up>", when="tail"); yield 1
         T.check("jog during run refused", not any("$J" in l for l in T.termlog[n0:]) and not T.errs(n0), f"{[l for l in T.termlog[n0:] if '$J' in l]} {T.errs(n0)}")
-        app.feedHold(); yield from T.wait(lambda: T.state() == "Hold:0", 5)
+        app.feedHold(); yield from T.wait(T.hold, 5)
         n0 = T.mark()
         c.moveXup(); yield 1
         T.check("jog during Hold of run refused", not any("$J" in l for l in T.termlog[n0:]), f"{T.termlog[n0:]}")

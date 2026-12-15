@@ -17,7 +17,7 @@ def tests(T):
         yield from T.wait(lambda: T.state() == "Run", 10)
         r = yield from T.wait(lambda: not app.running, 200)
         yield from T.settle()
-        T.check("run 400+arcs", r and T.near(T.wpos(), (1, 2, 5)) and not T.errs(n0), f"{time.time()-t0:.1f}s pos={T.wpos()} errs={T.errs(n0)} gcount={app._gcount}/{app._runLines}")
+        T.check("run 400+arcs", r and T.near(T.wpos(), (1, 2, 5)) and not T.errs(n0), f"{time.time()-t0:.1f}s pos={T.wpos()} errs={T.errs(n0)} acked={app._acked}")
     if T.want("check"):
         yield from T.send("$C")
         T.check("check mode on", T.state() == "Check", T.state())
@@ -78,5 +78,5 @@ def tests(T):
         T.runfile(P("s_eeprom.nc"), L)
         r = yield from T.wait(lambda: not app.running, 120)
         yield from T.settle()
-        T.check("eeprom lines mid program", r and not T.errs(n0) and T.near(T.wpos(), (1, 2, 5)), f"pos={T.wpos()} errs={T.errs(n0)} gcount={app._gcount}/{app._runLines}")
+        T.check("eeprom lines mid program", r and not T.errs(n0) and T.near(T.wpos(), (1, 2, 5)), f"pos={T.wpos()} errs={T.errs(n0)} acked={app._acked}")
         yield from T.send("G10 L2 P3 X0 Y0 Z0")

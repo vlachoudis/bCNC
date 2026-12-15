@@ -8,7 +8,7 @@ def tests(T):
         T.runfile(P("h1.nc"), gen(300, 1500))
         yield from T.wait(lambda: T.state() == "Run", 10); yield 3
         app.pause()   # pause button
-        r = yield from T.wait(lambda: T.state() == "Hold:0", 5)
+        r = yield from T.wait(T.hold, 5)
         p1 = T.wpos(); yield 2; p2 = T.wpos()
         T.check("pause button holds", r and p1 == p2 and app.running and app._pause, f"{T.state()} {p1} {p2}")
         t_on_hold = time.time()
@@ -17,7 +17,7 @@ def tests(T):
         T.check("Start in Hold resumes", r, T.state())
         yield 2
         app.feedHold()
-        yield from T.wait(lambda: T.state() == "Hold:0", 5); yield 1
+        yield from T.wait(T.hold, 5); yield 1
         app.pause()  # pause button again = resume
         r = yield from T.wait(lambda: T.state() == "Run", 5)
         T.check("pause button resumes", r, T.state())

@@ -3,14 +3,16 @@ from t_stream import gen
 def tests(T):
     app, CNC = T.app, T.CNC
     P = lambda n: os.path.join(T.here, n)
-    yield from T.send("G54 G21 G90 G92.1 G43.1Z0 G0 X0 Y0 Z0")
+    yield from T.send("G54 G21 G90 G92.1")
+    yield from T.send("G43.1Z0")
+    yield from T.send("G0 X0 Y0 Z0")
     if T.want("alarmrun"):
         app.sendGCode("G1 X30 F300"); yield 1; app.softReset(); yield 2
         T.log("state", T.state())
         n0 = T.mark()
         T.runfile(P("m1.nc"), gen(20))
-        r = yield from T.wait(lambda: not app.running, 15); yield 2
-        T.check("run while ALARM: stops at first error", r and T.errs(n0)[:1] == ["error:9"], f"run={app.running} errs={T.errs(n0)} state={T.state()} q={app.queue.qsize()}")
+        yield 2
+        T.check("run while ALARM: refused", not app.running and T.dialogs and "not Idle" in T.dialogs[-1] and not any(e.startswith("error:") for e in T.errs(n0)), f"run={app.running} dialogs={T.dialogs[-1:]} errs={T.errs(n0)} state={T.state()}")
         app.unlock(); yield 2
         yield from T.wait(lambda: T.state() == "Idle", 10)
         yield from T.send("G0 X0")

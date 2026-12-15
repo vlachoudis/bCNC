@@ -58,7 +58,18 @@ def start(app):
             T.termlog.append(str(e)); wlog("TERM", e)
         return _ins(index, *elements)
     app.terminal.insert = ins
+    # A dialog would wait for a click until the time limit: logged instead
+    from tkinter import messagebox
+    T.dialogs = []
+    def dialog(kind):
+        def show(title=None, message=None, **kw):
+            T.dialogs.append(f"{title}: {message}"); wlog("DIALOG", kind, title, message)
+            return None if kind.startswith("show") else False
+        return show
+    for kind in ("showerror", "showwarning", "showinfo", "askyesno", "askokcancel", "askyesnocancel", "askretrycancel"):
+        setattr(messagebox, kind, dialog(kind))
     T.state = lambda: CNC.vars["state"]
+    T.hold = lambda: T.state().startswith("Hold")  # Grbl 0.9: Hold, 1.1: Hold:0
     T.dro = lambda: app.statusText()
     def wait(cond, timeout, poll=0.05):
         t0 = time.time()
@@ -88,7 +99,7 @@ def start(app):
     T.settle = settle
     def idle(timeout=20):
         n0 = T.nstat
-        r = yield from wait(lambda: T.nstat >= n0 + 2 and T.state() == "Idle" and not app.queue.qsize() and not app.sline, timeout)
+        r = yield from wait(lambda: T.nstat >= n0 + 2 and T.state() == "Idle" and not app.queue.qsize() and not app.sline and not app._purge, timeout)
         return r
     T.idle = idle
     def runfile(path, lines):

@@ -8,6 +8,7 @@ def tests(T):
     setent(PC.probeFeed, "300"); setent(PC.fastProbeFeed, "0")
     setent(pp.probeXdir, ""); setent(pp.probeYdir, ""); setent(pp.probeZdir, "-2")
     CNC.inch = False
+    yield from T.send("G10 L2 P1 X0 Y0 Z0")  # no offset left by other tests
     yield from T.send("G21 G90 G54 G0 X0 Y0 Z0")
     yield from T.send("$N0=G20")
     app.softReset(); yield 2.5; yield from T.idle()
