@@ -6,7 +6,6 @@
 
 import os
 import re
-import socket
 import subprocess
 import sys
 import threading
@@ -34,15 +33,9 @@ import fileformats
 __author__ = "Vasilis Vlachoudis"
 __email__ = "vvlachoudis@gmail.com"
 
-try:
-    import serial
-except ImportError:
-    serial = None
-
 WIKI = "https://github.com/vlachoudis/bCNC/wiki"
 
 SERIAL_POLL = 0.125  # s
-SERIAL_TIMEOUT = 0.10  # s
 G_POLL = 10  # s
 NO_REPLY = 5  # s without anything received to a status poll
 FEED_AHEAD = 500  # lines of programs in the queue of the pump at most
@@ -532,40 +525,12 @@ class Sender:
         return self.serial.write(data.encode())
 
     # ----------------------------------------------------------------------
-    # Open serial port
+    # Connect to the controller (a serial port, or what the plugin opens)
     # ----------------------------------------------------------------------
     def open(self, device, baudrate):
-        self.serial = serial.serial_for_url(
-            device.replace("\\", "\\\\"),  # Escape for windows
-            baudrate,
-            bytesize=serial.EIGHTBITS,
-            parity=serial.PARITY_NONE,
-            stopbits=serial.STOPBITS_ONE,
-            timeout=SERIAL_TIMEOUT,
-            xonxoff=False,
-            rtscts=False,
-        )
-        # socket:// or rfc2217://: send the short lines at once, without
-        # waiting for the ack of the previous one (Nagle) #1629
-        sock = getattr(self.serial, "_socket", None)
-        if sock is not None:
-            sock.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
-        # Toggle DTR to reset Arduino
-        try:
-            self.serial.setDTR(0)
-        except OSError:
-            pass
-        time.sleep(1)
+        self.serial = self.mcontrol.openSerial(device, baudrate)
         CNC.vars["state"] = CONNECTED
         CNC.vars["color"] = STATECOLOR[CNC.vars["state"]]
-        # toss any data already received, see
-        # http://pyserial.sourceforge.net/pyserial_api.html#serial.Serial.flushInput
-        self.serial.flushInput()
-        try:
-            self.serial.setDTR(1)
-        except OSError:
-            pass
-        time.sleep(1)
         self.serial_write("\n\n")
         self.mcontrol.initController()
         self._alarm = True

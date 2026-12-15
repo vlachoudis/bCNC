@@ -26,19 +26,34 @@ Sending:
 Read only: master.sline (lines sent waiting for their ok), master.running
 (a job runs), master.sio_wait (the program waits for the end of the moves),
 master._toolChange. Refresh of the GUI: master._posUpdate, _gUpdate,
-_probeUpdate.
+_probeUpdate. A reset written by the plugin sets master._reset (the lines
+sent are lost).
 
-The Sender calls parseLine(line), allDone(state), toolChangeStart(), the
-streaming hooks (rx_buffer_size, splitLine, blocksReceive, gcode_case,
-has_override) and the actions of the GUI below (jog, home, feedHold...).
+The Sender calls:
+    openSerial(device, baudrate)    connect
+    initController()                once connected
+    parseLine(line)                 each line received
+    allDone(state), toolChangeStart()   see below
+    rx_buffer_size, splitLine(), blocksReceive(), gcode_case,
+    has_override                    streaming
+    the actions of the GUI below: jog, home, unlock, feedHold, resume,
+    softReset, wcsCommand, setTLO, view*, overrideSet, purgeController...
 """
 
 import re
+import socket
 import time
 
 from CNC import CNC, MODAL_MODES
 
 import Utils
+
+try:
+    import serial
+except ImportError:
+    serial = None
+
+SERIAL_TIMEOUT = 0.10  # s, of readline()
 
 # GRBLv1
 SPLITPAT = re.compile(r"[:,]")
@@ -107,6 +122,42 @@ class _GenericController:
     # change, then a cycle start
     def toolChangeStart(self):
         pass
+
+    # ----------------------------------------------------------------------
+    # The connection: pyserial or an object like it, with write(bytes),
+    # flush(), readline() (b"" after a short timeout), inWaiting() and
+    # close(). A controller reached otherwise (websocket, python API)
+    # returns its own.
+    # ----------------------------------------------------------------------
+    def openSerial(self, device, baudrate):
+        port = serial.serial_for_url(
+            device.replace("\\", "\\\\"),  # Escape for windows
+            baudrate,
+            bytesize=serial.EIGHTBITS,
+            parity=serial.PARITY_NONE,
+            stopbits=serial.STOPBITS_ONE,
+            timeout=SERIAL_TIMEOUT,
+            xonxoff=False,
+            rtscts=False,
+        )
+        # socket:// or rfc2217://: send the short lines at once, without
+        # waiting for the ack of the previous one (Nagle) #1629
+        sock = getattr(port, "_socket", None)
+        if sock is not None:
+            sock.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
+        # Toggle DTR to reset Arduino, toss what was received before
+        try:
+            port.setDTR(0)
+        except OSError:
+            pass
+        time.sleep(1)
+        port.flushInput()
+        try:
+            port.setDTR(1)
+        except OSError:
+            pass
+        time.sleep(1)
+        return port
 
     def initController(self):
         text = Utils.getStr("CNC","init")
