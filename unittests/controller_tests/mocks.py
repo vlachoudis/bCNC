@@ -31,7 +31,12 @@ class MockSender:
     cycleStart = Sender.cycleStart
     pause = Sender.pause
     softReset = Sender.softReset
-    purgeController = Sender.purgeController
+    _purging = Sender._purging
+
+    def purgeController(self):  # at once, without the ticks of its waits
+        Sender.purgeController(self)
+        for _ in self._purge:
+            pass
 
     def __init__(self):
         self._alarm = False
@@ -49,7 +54,7 @@ class MockSender:
         self._probeUpdate = False
         self._gUpdate = False
         self._cycleStartRun = False
-        self._jobDonePending = False
+        self._purge = None
         self._toolChange = False
         self._pause = False
         self._stop = False

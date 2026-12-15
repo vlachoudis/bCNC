@@ -213,8 +213,8 @@ class MarlinTest(OkProtocolTests, SimulatorTestCase):
         self.connect()
         self.s.runLines(self.program(20))
         self.assertTrue(self.s.waitFor(lambda: self.s._acked > 20, 10))
-        self.s.stopRun()
-        self.assertFalse(self.s.running)
+        self.s.stopRun()  # the run ends with the purge
+        self.assertTrue(self.s.waitFor(lambda: not self.s.running, 15))
         self.wait_idle()
         stopped = self.work_position()
         self.assertEqual(self.work_position(), stopped, "moved after stop")
@@ -313,8 +313,8 @@ class RRFTest(OkProtocolTests, SimulatorTestCase):
         self.connect()
         self.s.runLines(self.program(20))
         self.assertTrue(self.s.waitFor(lambda: self.s._acked > 20, 10))
-        self.s.stopRun()
-        self.assertFalse(self.s.running)
+        self.s.stopRun()  # the run ends with the purge
+        self.assertTrue(self.s.waitFor(lambda: not self.s.running, 15))
         # M112 + M999: the board resets and the port is gone
         self.assertTrue(self.s.waitFor(lambda: self.s.serial is None, 10),
                         "still connected")

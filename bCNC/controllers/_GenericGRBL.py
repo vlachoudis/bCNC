@@ -2,7 +2,6 @@
 # All GRBL versions inherit features from this one
 
 import re
-import time
 
 from ._GenericController import _GenericController
 
@@ -261,5 +260,4 @@ class _GenericGRBL(_GenericController):
         return EEPROMPAT.search(line) is not None
 
     def purgeControllerExtra(self):
-        time.sleep(1)
         return ["$X"]

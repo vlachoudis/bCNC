@@ -302,7 +302,8 @@ class TestGRBL1(unittest.TestCase):
         self.sender.serial = Serial()
         for name in ("stopProbe", "runEnded"):
             setattr(self.sender, name, lambda: None)
-        with mock.patch("time.sleep"):
+        with mock.patch.object(self.controller, "wait",
+                               lambda *a: iter(())):
             self.sender.purgeController()
         # The reset clears G92; TLO and G92 are in mm, as reported, and
         # the units of the program come back after them, after $X

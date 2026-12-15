@@ -39,6 +39,10 @@ The Sender calls:
     consoleCommands                 words of the commands of the controller
     the actions of the GUI below: jog, home, unlock, feedHold, resume,
     softReset, wcsCommand, setTLO, view*, overrideSet, purgeController...
+
+purgeController() (GUI thread) stops the controller and returns the lines
+to send once the run ended. It may be a generator waiting without blocking
+the GUI, each yield a tick: yield from self.wait(seconds, until)
 """
 
 import re
@@ -198,6 +202,13 @@ class _GenericController:
     def grblRestoreAll(self):
         pass
 
+    # In a purge: wait the seconds, or until the condition is true
+    @staticmethod
+    def wait(seconds, until=lambda: False):
+        end = time.time() + seconds
+        while time.time() < end and not until():
+            yield
+
     # Lines to send first after the reset of the purge
     def purgeControllerExtra(self):
         return []
@@ -312,19 +323,18 @@ class _GenericController:
     def purgeController(self):
         self.master.serial_write(b"!")
         self.master.serial.flush()
-        time.sleep(1)
         # A reset before the hold has stopped the motion is ALARM:3, the
         # modes restored below are then refused (error:9)
-        t = time.time()
-        while (CNC.vars["state"] in ("Run", "Jog", "Hold:1")
-               and time.time() - t < 10):
-            time.sleep(0.1)
+        yield from self.wait(1)
+        yield from self.wait(10, lambda: CNC.vars["state"] not in (
+            "Run", "Jog", "Hold:1"))
         G = self.restoreModes()  # remember $G
         TLO = CNC.vars["TLO"]
         # The reset clears G92: set again the work position it gave
         g92 = any(float(v) for v in CNC.vars.get("G92") or ())
         w = CNC.vars["wx"], CNC.vars["wy"], CNC.vars["wz"]
         self.master.softReset(False)  # reset controller
+        yield from self.wait(1)  # the lines sent before its end are lost
         lines = self.purgeControllerExtra()
         if G:
             lines.append(G)  # restore $G

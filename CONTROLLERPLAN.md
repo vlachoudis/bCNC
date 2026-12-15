@@ -77,14 +77,14 @@ measured, one commit.
    the Sender keeps its flags; `__init__` and class attributes in the base.
 4. **Cycle start pin** (done): `master.cycleStart()` decides (Idle, nothing
    runs), once per press, no print on every status report.
-5. **Purge** (done, partly): `purgeController()` of the plugin stops the
+5. **Purge** (done): `purgeController()` of the plugin stops the
    controller and returns the lines to send after (modes forgotten by the
    reset, `$X`); the Sender ends the run, stops the probe, sends them. `$X`
-   is no longer lost on Stop. **Not done**: the GRBL and g2core purge still
-   sleep on the GUI thread (1-12 s). As a program of the executor the reset
-   banner aborts the purge itself (`controllerReset()` -> `abort()`), and
-   errors of the lines still buffered restart it; it needs the reset to be
-   known as expected first.
+   is no longer lost on Stop. The waits of the GRBL and g2core purge are
+   yields of a generator stepped by the GUI tick, not sleeps (the GUI froze
+   2-12 s on Stop and at the end of each job); `_jobDonePending` and
+   `jobDone()` removed. Not a program of the executor: the reset banner
+   would abort it.
 6. **Transport** (done): `openSerial(device, baudrate)` in the plugin
    (default pyserial `serial_for_url` + DTR reset of an Arduino): a plugin
    for a websocket or a python API (LinuxCNC) returns its own object.

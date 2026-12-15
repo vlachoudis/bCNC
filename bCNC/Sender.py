@@ -125,7 +125,7 @@ class Sender:
         self._probeUpdate = False  # Update probe
         self._gUpdate = False  # Update $G
         self._cycleStartRun = False  # Request <<Run>> from main thread
-        self._jobDonePending = False  # Request jobDone from main thread
+        self._purge = None  # the purge going on, see purgeController()
 
         self.running = False
         self.runningPrev = None
@@ -324,7 +324,7 @@ class Sender:
                             self.queue.put(act + "\n")
                 except Exception as e:
                     self.log.put((Sender.MSG_ERROR, f"{line}: {e}"))
-            elif self.running and not job and not front:
+            elif (self.running or self._purge) and not job and not front:
                 if flags["commands"]:  # typed by the user
                     self.log.put((Sender.MSG_ERROR, _("Running, not sent: {}")
                                   .format(" / ".join(map(str, lines)))))
@@ -397,7 +397,7 @@ class Sender:
         hw = (CNC.vars.get("state") or "").split(":")[0]
         if self.serial is None and not CNC.developer:
             raise RuntimeError(_("Serial is not connected"))
-        if (self.running or self.programs
+        if (self.running or self.programs or self._purge
                 or (self.serial is not None and hw not in ("Idle", "Check"))):
             raise RuntimeError(_("Another program is running or the "
                                  "controller is not Idle"))
@@ -546,7 +546,11 @@ class Sender:
         if self.serial is None:
             return
         try:
-            self.stopRun()
+            self.stopRun()  # by the GUI: the controller stopped first
+            while self._purge and threading.current_thread() \
+                    is threading.main_thread():
+                next(self._purge)
+                time.sleep(0.1)
         except Exception:
             pass
         self.thread = None
@@ -641,7 +645,7 @@ class Sender:
         self._pause = True
 
     def resume(self):
-        if self.serial is None:
+        if self.serial is None or self._purge:
             return
         self.mcontrol.resume()
         self._msg = None
@@ -657,14 +661,23 @@ class Sender:
         else:
             self.feedHold()
 
-    # Stop the controller and drop what it has, end the run
+    # Stop the controller and drop what it has, end the run. From any
+    # thread: the GUI tick runs it (next(_purge)), the purge of the plugin
+    # may wait. Meanwhile the lines of the user are refused, like running.
     def purgeController(self):
+        if self._purge is None:
+            self._purge = self._purging()
+
+    def _purging(self):
         lines = []
         if self.serial is not None:
             try:
                 lines = self.mcontrol.purgeController()
+                if not isinstance(lines, list):  # a generator: it waits
+                    lines = yield from lines
             except Exception:
                 traceback.print_exc()
+        self._purge = None
         self.runEnded()
         self.stopProbe()
         if self.serial is not None:  # after the run, else refused
@@ -767,19 +780,10 @@ class Sender:
     def stopRun(self, event=None):
         self.feedHold()
         # The stop purges the controller now: no second purge (feed hold
-        # and soft reset again) by jobDone() when it reports Idle
+        # and soft reset again) when it reports Idle
         self.cleanAfter = False
         self._stop = True  # the pump drops what it has
         self._endPrograms()
-        self.purgeController()
-
-    # ----------------------------------------------------------------------
-    # This should be called everytime that milling of g-code file is finished
-    # So we can purge the controller for the next job
-    # See https://github.com/vlachoudis/bCNC/issues/1035
-    # ----------------------------------------------------------------------
-    def jobDone(self):
-        print(f"Job done. Purging the controller. (Running: {self.running})")
         self.purgeController()
 
     # ----------------------------------------------------------------------
@@ -793,9 +797,9 @@ class Sender:
             if state == "Idle" and not self.running:
                 self.mcontrol.viewParameters()
                 self.mcontrol.viewState()
-                if self.cleanAfter:  # the job is done: purge
-                    self.cleanAfter = False
-                    self._jobDonePending = True
+                if self.cleanAfter:  # the job is done: purge for the
+                    self.cleanAfter = False  # next one (#1035)
+                    self.purgeController()
         self.runningPrev = self.running
         # Alarm does not hide the ALARM:n of the alarm, with its reason
         if not (state == "Alarm" and CNC.vars["state"].startswith("ALARM:")):

@@ -81,7 +81,7 @@ def start(app):
     T.want = lambda n: ONLY is None or n in ONLY
     def settle(t=2):
         t0 = time.time()
-        while (time.time() - t0 < t or app._jobDonePending or app.queue.qsize()
+        while (time.time() - t0 < t or app._purge or app.queue.qsize()
                or app.running or T.state() not in ("Idle", "Check")):
             if time.time() - t0 > 25: break
             yield 0.1

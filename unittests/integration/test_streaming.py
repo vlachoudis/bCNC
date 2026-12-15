@@ -85,9 +85,8 @@ class HeadlessSender(Sender):
                 self.received.append(line)
                 if line.lower().startswith(("error", "alarm")):
                     self.errors.append(line)
-        if self._jobDonePending:
-            self._jobDonePending = False
-            self.jobDone()
+        if self._purge:  # the GUI tick
+            next(self._purge, None)
 
     def waitFor(self, cond, timeout):
         end = time.time() + timeout
@@ -95,7 +94,7 @@ class HeadlessSender(Sender):
             self.pump()
             # Not before the purge of a job done (else it ran in the next
             # program, stopping it)
-            if cond() and not self._jobDonePending:
+            if cond() and not self._purge:
                 return True
             time.sleep(0.05)
         self.pump()
@@ -427,8 +426,8 @@ class EverydaySessionTest(SimulatorTestCase):
         self.open_program()
         self.s.runProgram()
         self.assertTrue(self.s.waitFor(lambda: self.s._acked > 20, 10))
-        self.s.stopRun()
-        self.assertFalse(self.s.running)
+        self.s.stopRun()  # the run ends with the purge
+        self.assertTrue(self.s.waitFor(lambda: not self.s.running, 15))
         # stopped with a feed hold first, so no position lost (no alarm)
         self.assertTrue(self.s.waitFor(
             lambda: CNC.vars["state"] == "Idle", 5), CNC.vars["state"])
@@ -440,8 +439,8 @@ class EverydaySessionTest(SimulatorTestCase):
         self.assertEqual(self.s.errors, [])
 
     def test_stop_purges_once(self):
-        # The stop purges the controller, jobDone() must not purge it
-        # again once Idle (a second reset wiping what was sent meanwhile)
+        # The stop purges the controller, the end of the job must not purge
+        # it again once Idle (a second reset wiping what was sent meanwhile)
         self.open_program()
         self.s.runProgram()
         self.assertTrue(self.s.waitFor(lambda: self.s._acked > 20, 10))
@@ -547,8 +546,8 @@ class ToolChangeTest(SimulatorTestCase):
                            "G0 X20", "G0 X30"])
         self.s.runProgram()
         self.wait_tool_change()
-        self.s.stopRun()
-        self.assertFalse(self.s.running)
+        self.s.stopRun()  # the run ends with the purge
+        self.assertTrue(self.s.waitFor(lambda: not self.s.running, 15))
         self.assertTrue(self.s.waitFor(
             lambda: not self.s._toolChange
             and CNC.vars["state"] in ("Idle", "Alarm"), 10),

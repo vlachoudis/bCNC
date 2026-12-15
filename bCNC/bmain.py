@@ -2544,10 +2544,8 @@ class Application(Tk, Sender):
         if self._cycleStartRun:
             self._cycleStartRun = False
             self.event_generate("<<Run>>")
-
-        if self._jobDonePending:
-            self._jobDonePending = False
-            self.jobDone()
+        if self._purge:
+            next(self._purge, None)
 
         if self.running:
             if self._pause:  # the time on hold is not the time of the job

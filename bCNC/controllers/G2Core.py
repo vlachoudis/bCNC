@@ -190,7 +190,7 @@ class Controller(_GenericController):
     def purgeController(self):
         self.master.serial_write(b"!\004\n")
         self.master.serial.flush()
-        time.sleep(1)
+        yield from self.wait(1)
         G = self.restoreModes()  # remember $G
         TLO = CNC.vars["TLO"]
         self.master.softReset(False)  # reset controller
