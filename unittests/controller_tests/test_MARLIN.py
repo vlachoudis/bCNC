@@ -38,12 +38,12 @@ class Sender(MockSender):
 class TestMARLIN(unittest.TestCase):
     def setUp(self):
         self.sender = Sender()
-        self.controller = MARLIN.Controller(self.sender)
+        self.controller = self.sender.attach(MARLIN.Controller(self.sender))
 
     def connect(self, banner, caps):
-        self.controller.parseLine(banner, [], [])
+        self.controller.parseLine(banner)
         for cap in caps:
-            self.controller.parseLine(cap, [], [])
+            self.controller.parseLine(cap)
 
     def sent(self):
         return [line for line, _urgent in self.sender.internal]
@@ -83,9 +83,8 @@ class TestMARLIN(unittest.TestCase):
 
     def test_p000_unknown(self):
         self.connect(UPSTREAM, ["Cap:EMERGENCY_PARSER:1"])
-        sline = [InternalLine("P000\n")]
-        self.controller.parseLine('echo:Unknown command: "P000"',
-                                  [5], sline)
+        self.sender.sline[:] = [InternalLine("P000\n")]
+        self.controller.parseLine('echo:Unknown command: "P000"')
         self.assertFalse(self.controller.realtime())
 
     def test_position_autoreport(self):
@@ -95,8 +94,8 @@ class TestMARLIN(unittest.TestCase):
         self.assertEqual(self.sent(), ["M154 S1"])
         while not self.sender.log.empty():  # the banner
             self.sender.log.get()
-        self.controller.parseLine("X:1.00 Y:2.00 Z:3.00 E:0.00 Count X:80",
-                                  [7], ["G1 X5\n"])
+        self.sender.sline[:] = ["G1 X5\n"]
+        self.controller.parseLine("X:1.00 Y:2.00 Z:3.00 E:0.00 Count X:80")
         self.assertEqual(MARLIN.CNC.vars["wy"], 2.0)
         self.assertTrue(self.sender.log.empty())
 
@@ -128,27 +127,24 @@ class TestMARLIN(unittest.TestCase):
 
     def test_ok_after_error_counted_once(self):
         self.sender.running = True
-        sline = ["M1234\n", "G0 X1\n"]
-        cline = [len(x) for x in sline]
-        self.controller.parseLine('echo:Unknown command: "M1234"', cline,
-                                  sline)
+        sline = self.sender.sline
+        sline[:] = ["M1234\n", "G0 X1\n"]
+        self.controller.parseLine('echo:Unknown command: "M1234"')
         self.assertTrue(self.sender._stop)
-        self.controller.parseLine("ok", cline, sline)
+        self.controller.parseLine("ok")
         self.assertEqual(sline, ["G0 X1\n"])
 
     def test_internal_line_acked_first(self):
-        sline = [InternalLine("M114\n", "status"), "G0 X1\n"]
-        cline = [len(x) for x in sline]
-        self.controller.parseLine("X:1.00 Y:2.00 Z:3.00 E:0.00 Count X:0",
-                                  cline, sline)
-        self.controller.parseLine("ok", cline, sline)
+        sline = self.sender.sline
+        sline[:] = [InternalLine("M114\n", "status"), "G0 X1\n"]
+        self.controller.parseLine("X:1.00 Y:2.00 Z:3.00 E:0.00 Count X:0")
+        self.controller.parseLine("ok")
         self.assertEqual(sline, ["G0 X1\n"])
-        self.controller.parseLine("ok", cline, sline)
+        self.controller.parseLine("ok")
         self.assertEqual(sline, [])
 
     def test_prusa_keepalive_ignored(self):
-        self.assertTrue(self.controller.parseLine("echo:busy: processing",
-                                                  [], []))
+        self.assertTrue(self.controller.parseLine("echo:busy: processing"))
         self.assertTrue(self.sender.log.empty())
 
 

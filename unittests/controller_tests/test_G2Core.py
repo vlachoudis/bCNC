@@ -14,7 +14,7 @@ from mocks import MockSender
 class TestG2Core(unittest.TestCase):
     def setUp(self):
         self.sender = MockSender()
-        self.controller = G2Core.Controller(self.sender)
+        self.controller = self.sender.attach(G2Core.Controller(self.sender))
         CNC.vars["state"] = ""
 
     def test_map_state(self):
@@ -73,7 +73,7 @@ class TestG2Core(unittest.TestCase):
             '{"r":{"sr":{"stat":5,"mpox":1.0,"mpoy":2.0,"mpoz":3.0,'
             '"posx":1.0,"posy":2.0,"posz":3.0}},"f":[1,0,9]}'
         )
-        self.assertTrue(self.controller.parseLine(line, [], []))
+        self.assertTrue(self.controller.parseLine(line))
         self.assertEqual(CNC.vars["state"], "Run")
         self.assertEqual(CNC.vars["mx"], 1.0)
         self.assertEqual(CNC.vars["my"], 2.0)

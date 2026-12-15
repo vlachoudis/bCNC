@@ -145,7 +145,7 @@ class Sender:
         self._toolChange = False
         self._alarm = True  # Display alarm message if true
         self._msg = None
-        self._sumcline = 0
+        self._pendingBytes = 0  # sent, not acknowledged (buffer bar)
         self._lastFeed = 0  # F of the program, without the override
 
         self._onStart = ""
@@ -685,8 +685,14 @@ class Sender:
     def resume(self, event=None):
         self.mcontrol.resume(event)
 
+    # Pause/resume button: cycle start in a hold or a tool change
     def pause(self, event=None):
-        self.mcontrol.pause(event)
+        if self.serial is None:
+            return
+        if self._pause or self._toolChange:
+            self.resume()
+        else:
+            self.feedHold()
 
     def purgeController(self):
         if self.serial is None:
@@ -745,7 +751,7 @@ class Sender:
 
     # ----------------------------------------------------------------------
     def getBufferFill(self):
-        return self._sumcline * 100.0 / self.mcontrol.rx_buffer_size
+        return self._pendingBytes * 100.0 / self.mcontrol.rx_buffer_size
 
     # ----------------------------------------------------------------------
     def statusText(self):
@@ -813,38 +819,84 @@ class Sender:
         self.purgeController()
 
     # ----------------------------------------------------------------------
-    # This is called everytime that motion controller changes the state
-    # YOU SHOULD PASS ONLY REAL HW STATE TO THIS, NOT BCNC STATE
-    # Right now the primary idea of this is to detect when job stopped running
+    # Reports of the controller plugin, serial thread. See the API in
+    # controllers/_GenericController.py
     # ----------------------------------------------------------------------
-    def controllerStateChange(self, state):
-        print(
-            f"Controller state changed to: {state} (Running: {self.running})")
-        if state == "Idle" and not self.running:
-            self.mcontrol.viewParameters()
-            self.mcontrol.viewState()
+    def status(self, state):
+        """A status report: the plugin wrote the position... to CNC.vars"""
+        self.sio_status = False
+        if CNC.vars["state"] != state or self.runningPrev != self.running:
+            if state == "Idle" and not self.running:
+                self.mcontrol.viewParameters()
+                self.mcontrol.viewState()
+                if self.cleanAfter:  # the job is done: purge
+                    self.cleanAfter = False
+                    self._jobDonePending = True
+        self.runningPrev = self.running
+        # Alarm does not hide the ALARM:n of the alarm, with its reason
+        if not (state == "Alarm" and CNC.vars["state"].startswith("ALARM:")):
+            CNC.vars["state"] = state
+        # Manual tool change: the jogging of the user (and its feed hold)
+        # is still the tool change, any other state ends it
+        main = state.split(":")[0]
+        if main == "Tool":
+            if not self._toolChange:
+                self.mcontrol.toolChangeStart()
+            self._toolChange = True
+        elif main not in ("Jog", "Hold"):
+            self._toolChange = False
+        if self.mcontrol.allDone(main):  # the end of %wait
+            self.sio_wait = False
+        self._posUpdate = True
 
-        if (self.cleanAfter is True
-                and self.running is False
-                and state in ("Idle")):
-            self.cleanAfter = False
-            self._jobDonePending = True
+    def ack(self, line=None):
+        """The ok (line, logged) of the oldest line sent: removed, returned"""
+        entry = self.sline.pop(0) if self.sline else None
+        if line is not None and not isinstance(entry, InternalLine):
+            self.log.put((Sender.MSG_OK, line))
+        return entry
+
+    def error(self, line, failed=None, alarm=False):
+        """error: or ALARM (alarm) of the controller, for the line failed.
+        Ends the programs, but an error of a command of the user during a
+        tool change (a jog beyond the limits...): the program waits."""
+        self.log.put((Sender.MSG_ERROR, line))
+        # grblHAL rejects the lines after an error with the same error
+        # (until an empty line, $ or reset): keep the first failed line of
+        # the job, also answered after the run ended, until the purge
+        if failed is not None and not (self.cleanAfter
+                                       and CNC.vars["errline"]):
+            CNC.vars["errline"] = failed.strip()
+        if alarm:
+            CNC.vars["state"] = line
+        else:  # not the state: a status report would overwrite it
+            CNC.vars["errcode"] = line
+        self._alarm = True
+        self._posUpdate = True
+        if alarm or not self._toolChange:
+            self.abort()
+
+    def controllerReset(self):
+        """The controller (re)started: the lines sent are lost"""
+        self._stop = True  # the pump drops its queue, also with no program
+        self.abort()
+        del self.sline[:]
 
     # ----------------------------------------------------------------------
     # Parse one line received from the controller
     # ----------------------------------------------------------------------
-    def parseReceived(self, line, cline, sline):
-        pending = sum(not isinstance(x, InternalLine) for x in sline)
+    def parseReceived(self, line):
+        pending = sum(not isinstance(x, InternalLine) for x in self.sline)
         try:
-            parsed = self.mcontrol.parseLine(line, cline, sline)
+            parsed = self.mcontrol.parseLine(line)
         except (ValueError, IndexError):
             # Garbled line (e.g. noise on the wire), just log it. Letting it
             # reach serialIO's exception handler would drop the line being
-            # sent while it is already counted in cline/sline.
+            # sent while it is already counted in sline.
             parsed = False
         # Lines acknowledged (ok or error): progress of the job
         self._acked += max(0, pending - sum(
-            not isinstance(x, InternalLine) for x in sline))
+            not isinstance(x, InternalLine) for x in self.sline))
         if not parsed:
             self.log.put((Sender.MSG_RECEIVE, line))
 
@@ -882,8 +934,7 @@ class Sender:
         # wait for commands to complete (status change to Idle)
         self.sio_wait = False
         self.sio_status = False  # waiting for status <...> report
-        cline = []  # length of pipeline commands
-        sline = self.sline = []  # pipeline commands, waiting for their ok
+        sline = self.sline = []  # lines sent, waiting for their ok
         tosend = None  # next string to send
         split = deque()  # next parts of a line split by the controller
         tr = tg = time.time()  # last time a ? or $G was send to grbl
@@ -893,7 +944,7 @@ class Sender:
 
         def canSend():
             # Bytes written, not acknowledged yet (tosend is counted)
-            pending = sum(cline) - len(tosend)
+            pending = sum(map(len, sline)) - len(tosend)
             if pending <= 0:
                 # Also a line longer than the buffer, else it never fits
                 # and blocks the sender (GRBL skips its comment reading it)
@@ -918,7 +969,6 @@ class Sender:
                 # they blocked the sending until reconnected (#710)
                 if self._reset:
                     self._reset = False
-                    del cline[:]
                     del sline[:]
 
                 # Lines of the controller plugin (sendInternal), only for
@@ -926,19 +976,15 @@ class Sender:
                 while self.urgent:
                     line = self.urgent.popleft()
                     # Before the line fetched and not written yet
-                    i = len(cline) - (tosend is not None)
-                    cline.insert(i, len(line))
-                    sline.insert(i, line)
+                    sline.insert(len(sline) - (tosend is not None), line)
                     self.serial_write(line)
                 if tosend is None and not split and self.internal:
                     tosend = self.internal.popleft()
-                    cline.append(len(tosend))
                     sline.append(tosend)
 
                 # Next part of a line split by the controller
                 if tosend is None and split:
                     tosend = split.popleft()
-                    cline.append(len(tosend))
                     sline.append(tosend)
 
                 # Next line, during a grblHAL tool change only the ones of
@@ -953,7 +999,7 @@ class Sender:
 
                     if tosend is not None:
                         # All modification in tosend should be
-                        # done before adding it to cline
+                        # done before adding it to sline
 
                         # Strip inline (parentheses) comments
                         tosend = PARENPAT.sub("", tosend).strip() + "\n"
@@ -966,9 +1012,7 @@ class Sender:
                         tosend = parts[0]
                         split.extend(parts[1:])
 
-                        # Bookkeeping of the buffers
-                        sline.append(tosend)
-                        cline.append(len(tosend))
+                        sline.append(tosend)  # waiting for its ok
 
                 # Anything to receive? Also wait for it (the timeout of the
                 # port) with the buffer of the controller full, not to loop
@@ -987,7 +1031,7 @@ class Sender:
                     if rx.endswith(b"\n"):
                         line = rx.decode("ascii", "ignore").strip()
                         rx = b""
-                        self.parseReceived(line, cline, sline)
+                        self.parseReceived(line)
 
                 # Polled but silent: a dead link without a port error (#710)
                 if self.sio_status and t - lastrx > NO_REPLY:
@@ -1006,7 +1050,6 @@ class Sender:
                     elif tosend is not None:
                         if sline and sline[-1] is tosend:
                             # Fetched, not written: no ok will come for it
-                            del cline[-1]
                             del sline[-1]
                         tosend = None
                     split.clear()
@@ -1015,7 +1058,7 @@ class Sender:
                     self._stop = False
 
                 if tosend is not None and canSend():
-                    self._sumcline = sum(cline)
+                    self._pendingBytes = sum(map(len, sline))
                     # A line of the plugin is sent as it is
                     internal = isinstance(tosend, InternalLine)
                     sync = self.mcontrol.blocksReceive(tosend)

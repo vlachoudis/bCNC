@@ -45,11 +45,11 @@ def start(app):
     app.serial_write = sw
     _pr = app.parseReceived
     T.nstat = 0
-    def pr(line, cline, sline):
+    def pr(line):
         if line.startswith("<"): T.nstat += 1
         if not line.startswith("<") or os.environ.get("LOGSTATUS"):
-            wlog("RX", repr(line), "sline=%d" % len(sline))
-        return _pr(line, cline, sline)
+            wlog("RX", repr(line), "sline=%d" % len(app.sline))
+        return _pr(line)
     app.parseReceived = pr
     _ins = app.terminal.insert
     T.termlog = []

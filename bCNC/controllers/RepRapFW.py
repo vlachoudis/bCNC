@@ -93,11 +93,11 @@ class Controller(_GenericMarlin):
         return parts
 
     # ----------------------------------------------------------------------
-    def currentState(self, sline):
+    def currentState(self):
         state = STATES.get(self._status)
         if state in ("Hold", "Alarm"):
             return state
-        return super().currentState(sline)
+        return super().currentState()
 
     # Moving: the object model tells the live position
     def livePosition(self):
@@ -118,7 +118,7 @@ class Controller(_GenericMarlin):
             line.startswith("Warning:")
             and "Command is not supported" in line)
 
-    def parseOther(self, line, cline, sline):
+    def parseOther(self, line):
         if not line.startswith("{"):
             return False
         try:
@@ -129,23 +129,23 @@ class Controller(_GenericMarlin):
             return False
         key = reply.get("key")
         if key == "state.status":
-            self.setStatus(reply.get("result"), sline)
+            self.setStatus(reply.get("result"))
             return True
         if key == "" and isinstance(reply.get("result"), dict):
-            self.objectModel(reply["result"], sline)
+            self.objectModel(reply["result"])
             return True
         return False
 
-    def setStatus(self, status, sline):
+    def setStatus(self, status):
         self._status = status
         self._busy = status not in ("idle", "off", None)
-        self.setState(sline)
+        self.setState()
 
     # The object model reported on its own every 2 s, while busy
-    def objectModel(self, model, sline):
+    def objectModel(self, model):
         state = model.get("state")
         if isinstance(state, dict) and isinstance(state.get("status"), str):
-            self.setStatus(state["status"], sline)
+            self.setStatus(state["status"])
         move = model.get("move")
         axes = move.get("axes") if isinstance(move, dict) else None
         if not isinstance(axes, list):

@@ -54,9 +54,10 @@ class Controller(_GenericGRBL):
     def jogStop(self):
         self.master.serial_write(JOG_CANCEL)
 
+    # grblHAL waits in the Tool state for a manual tool change (#1602).
+    # The acknowledge: it accepts commands of the user (jog, $TPW...) until
+    # the cycle start of the tool change
     def toolChangeStart(self):
-        # The acknowledge: grblHAL accepts commands of the user (jog,
-        # $TPW...) until the cycle start of the tool change
         self.master.serial_write(TOOL_ACK)
         msg = _("Tool change: touch off, then Start")
         if self.master._msg is None:  # else a %msg of the program
@@ -123,20 +124,10 @@ class Controller(_GenericGRBL):
         self._ovWait = (reported if CNC.vars["_OvChanged"] else None,
                         time.time() + 5.0)
 
-    def parseBracketAngle(self, line, cline):
-        self.master.sio_status = False
+    def parseBracketAngle(self, line):
         fields = line[1:-1].split("|")
         CNC.vars["pins"] = ""
-
-        # Report if state has changed
-        if (
-            CNC.vars["state"] != fields[0]
-            or self.master.runningPrev != self.master.running
-        ):
-            self.master.controllerStateChange(fields[0])
-        self.master.runningPrev = self.master.running
-
-        self.displayState(fields[0])
+        self.master.status(fields[0])
 
         pos = None
         for field in fields[1:]:
@@ -155,7 +146,7 @@ class Controller(_GenericGRBL):
                     CNC.vars["rxbytes"] = int(word[2])
                     # Nothing sent waits for its ok: the free bytes are
                     # the size of the buffer (1023 on grblHAL, not 128)
-                    if not cline and CNC.vars["rxbytes"] > 0:
+                    if not self.master.sline and CNC.vars["rxbytes"] > 0:
                         self.rx_buffer_size = CNC.vars["rxbytes"]
                 elif word[0] == "Ov":
                     CNC.vars["OvFeed"] = int(word[1])
@@ -198,25 +189,6 @@ class Controller(_GenericGRBL):
                     CNC.vars["w" + axis] = value
                     CNC.vars["m" + axis] = round(value + wco, CNC.digits)
             self.master._posUpdate = True
-
-        # grblHAL waits in the Tool state for a manual tool change (#1602).
-        # Jogging (or its feed hold) of the user during it reports Jog (Hold),
-        # the change ends with any other state (cycle start, reset, alarm)
-        main_state = fields[0].split(":")[0]
-        if main_state == "Tool":
-            if not self.master._toolChange:
-                self.toolChangeStart()
-            self.master._toolChange = True
-        elif main_state not in ("Jog", "Hold"):
-            self.master._toolChange = False
-
-        # Machine is Idle buffer is empty stop waiting and go on
-        if (
-            self.master.sio_wait
-            and not cline
-            and main_state not in ("Run", "Jog", "Hold", "Tool")
-        ):
-            self.master.sio_wait = False
 
     def parseBracketSquare(self, line):
         try:

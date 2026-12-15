@@ -1,5 +1,35 @@
-# Generic motion controller definition
-# All controller plugins inherit features from this one
+"""Base of the controller plugins: every module of this package with a
+Controller class is a controller (see Sender.controllerLoad).
+
+A plugin translates between bCNC and the protocol of one controller. It
+writes what it receives to CNC.vars and reports to the Sender (master),
+it never changes the state of the Sender itself.
+
+Reports, called from parseLine() (serial thread):
+    master.status(state)        each status report, after the position
+                                (CNC.vars) is written: "Idle", "Run",
+                                "Hold:0", "Tool" (waits for a manual tool
+                                change), "Alarm"...
+    master.ack(line)            the ok of the oldest line sent (sline[0]),
+                                returns it
+    master.error(line, failed, alarm)   error or alarm, for the line failed
+    master.controllerReset()    the controller (re)started
+
+Sending:
+    master.serial_write(data)   bytes at once (realtime commands)
+    master.sendInternal(line, tag=)     a line of the plugin, its ok is not
+                                the one of a line of the program
+    master.sendGCode(line)      a line, as typed by the user
+
+Read only: master.sline (lines sent waiting for their ok), master.running
+(a job runs), master.sio_wait (the program waits for the end of the moves),
+master._toolChange. Refresh of the GUI: master._posUpdate, _gUpdate,
+_probeUpdate.
+
+The Sender calls parseLine(line), allDone(state), toolChangeStart(), the
+streaming hooks (rx_buffer_size, splitLine, blocksReceive, gcode_case,
+has_override) and the actions of the GUI below (jog, home, feedHold...).
+"""
 
 import re
 import time
@@ -23,6 +53,9 @@ POSPAT = re.compile(
 
 TLOPAT = re.compile(r"^\[(...):([+\-]?\d*\.\d*)\]$")
 DOLLARPAT = re.compile(r"^\[G\d* .*\]$")
+
+# States of a status report still executing the lines sent
+BUSY = ("Run", "Jog", "Hold", "Tool", "Home", "Door")
 
 # Only used in this file
 VARPAT = re.compile(r"^\$(\d+)=(\d*\.?\d*) *\(?.*")
@@ -59,6 +92,16 @@ class _GenericController:
     # more is sent until its ok (GRBL writing the EEPROM)
     def blocksReceive(self, line):
         return False
+
+    # All the lines sent are executed (the end of %wait), from the main
+    # state of a status report (Hold of Hold:0)
+    def allDone(self, state):
+        return not self.master.sline and state not in BUSY
+
+    # The controller reported the state Tool: it waits for a manual tool
+    # change, then a cycle start
+    def toolChangeStart(self):
+        pass
 
     def initController(self):
         text = Utils.getStr("CNC","init")
@@ -250,15 +293,6 @@ class _GenericController:
         self.master._pause = False
 
     # ----------------------------------------------------------------------
-    def pause(self, event=None):
-        if self.master.serial is None:
-            return
-        if self.master._pause or self.master._toolChange:
-            self.master.resume()  # cycle start, also ends a tool change
-        else:
-            self.master.feedHold()
-
-    # ----------------------------------------------------------------------
     # G modes from $G to send again after the reset of purgeController().
     # Not the motion mode: after the reset the feed is 0, so an explicit
     # G1/G2/G3/G38.x fails with error:22 and the controller rejects the
@@ -308,24 +342,7 @@ class _GenericController:
         self.viewParameters()
 
     # ----------------------------------------------------------------------
-    def displayState(self, state):
-        state = state.strip()
-
-        # Do not show g-code errors, when machine is already in alarm state
-        if (CNC.vars["state"].startswith("ALARM:")
-                and state.startswith("error:")):
-            print(f"Suppressed: {state}")
-            return
-
-        # Do not show alarm without number when we already
-        # display alarm with number
-        if state == "Alarm" and CNC.vars["state"].startswith("ALARM:"):
-            return
-
-        CNC.vars["state"] = state
-
-    # ----------------------------------------------------------------------
-    def parseLine(self, line, cline, sline):
+    def parseLine(self, line):
         if not line:
             return True
 
@@ -333,7 +350,7 @@ class _GenericController:
             if not self.master.sio_status:
                 self.master.log.put((self.master.MSG_RECEIVE, line))
             else:
-                self.parseBracketAngle(line, cline)
+                self.parseBracketAngle(line)
 
         elif line[0] == "[":
             self.master.log.put((self.master.MSG_RECEIVE, line))
@@ -348,35 +365,10 @@ class _GenericController:
                 else self.master.MSG_RECEIVE, line))
 
         elif "error:" in line or "ALARM:" in line:
-            self.master.log.put((self.master.MSG_ERROR, line))
-            if cline:
-                del cline[0]
-            if sline:
-                failed = sline.pop(0)
-                # grblHAL rejects the lines after an error with the same
-                # error (until an empty line, $ or reset): keep the first
-                # failed line of the job, not the last one in its buffer,
-                # also answered after the run ended, until the purge
-                if not (self.master.cleanAfter and CNC.vars["errline"]):
-                    CNC.vars["errline"] = failed
-            if "error:" in line:
-                # Not displayState(): a status report would overwrite it.
-                CNC.vars["errcode"] = line
-            else:
-                self.displayState(line)
-            self.master._alarm = True
-            self.master._posUpdate = True
-            # An error of a command of the user during a tool change (a jog
-            # beyond the limits...) does not stop the program, it waits
-            if not (self.master._toolChange and "error:" in line):
-                self.master.abort()
+            self.master.error(line, self.master.ack(), "ALARM:" in line)
 
         elif line.find("ok") >= 0:
-            self.master.log.put((self.master.MSG_OK, line))
-            if cline:
-                del cline[0]
-            if sline:
-                del sline[0]
+            self.master.ack(line)
 
         elif line[0] == "$":
             self.master.log.put((self.master.MSG_RECEIVE, line))
@@ -386,10 +378,7 @@ class _GenericController:
 
         elif line[:4] == "Grbl" or line[:13] == "CarbideMotion":
             self.master.log.put((self.master.MSG_RECEIVE, line))
-            self.master._stop = True
-            self.master.abort()
-            del cline[:]  # After reset clear the buffer counters
-            del sline[:]
+            self.master.controllerReset()
             CNC.vars["version"] = line.split()[1]
             # Detect controller (skip banners without version number,
             # e.g. "Grbl for ARM32 ...")

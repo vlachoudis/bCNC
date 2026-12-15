@@ -93,7 +93,9 @@ class HeadlessSender(Sender):
         end = time.time() + timeout
         while time.time() < end:
             self.pump()
-            if cond():
+            # Not before the purge of a job done (else it ran in the next
+            # program, stopping it)
+            if cond() and not self._jobDonePending:
                 return True
             time.sleep(0.05)
         self.pump()

@@ -19,19 +19,18 @@ class Controller(_GenericGRBL):
         self.has_override = False
         self.master = master
 
-    def parseLine(self, line, cline, sline):
+    def parseLine(self, line):
+        sline = self.master.sline
         pat = STARTUPPAT.match(line)
         if pat:  # its ok answers no line that bCNC sent (#1809)
             line = f">{pat.group(1)}:{pat.group(2)}"
         elif line == "ok" and sline and OFFSETPAT.search(sline[0]):
             self.viewParameters()
-        return super().parseLine(line, cline, sline)
+        return super().parseLine(line)
 
-    def parseBracketAngle(self, line, cline):
-        self.master.sio_status = False
+    def parseBracketAngle(self, line):
         pat = STATUSPAT.match(line)
         if pat:
-            self.displayState(pat.group(1))
             m = [float(v) for v in pat.group(2, 3, 4) if v is not None]
             w = [float(v) for v in pat.group(5, 6, 7) if v is not None]
             if m and w:
@@ -48,18 +47,7 @@ class Controller(_GenericGRBL):
                 CNC.vars["m" + axis] = mpos
                 CNC.vars["w" + axis] = round(mpos - offset, CNC.digits)
                 CNC.vars["wco" + axis] = offset
-            self.master._posUpdate = True
-            if pat.group(1)[:4] != "Hold" and self.master._msg:
-                self.master._msg = None
-
-            # Machine is Idle buffer is empty
-            # stop waiting and go on
-            if (
-                self.master.sio_wait
-                and not cline
-                and pat.group(1) not in ("Run", "Jog", "Hold")
-            ):
-                self.master.sio_wait = False
+            self.master.status(pat.group(1))
 
     def parseBracketSquare(self, line):
         try:

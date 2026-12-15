@@ -20,14 +20,14 @@ M114 = ("X:1.000 Y:2.000 Z:3.000 E:0.000 Count 800 1600 2000 "
 class TestRepRapFW(unittest.TestCase):
     def setUp(self):
         self.sender = Sender()
-        self.controller = RRF.Controller(self.sender)
+        self.controller = self.sender.attach(RRF.Controller(self.sender))
 
     def split(self, line):
         return [(str(p), getattr(p, "tag", None))
                 for p in self.controller.splitLine(line)]
 
     def test_firmware_name(self):
-        self.controller.parseLine(M115, [], [])
+        self.controller.parseLine(M115)
         self.assertEqual(RRF.CNC.vars["version"],
                          "RepRapFirmware for Duet 3 MB6HC")
 
@@ -44,7 +44,7 @@ class TestRepRapFW(unittest.TestCase):
             self.assertEqual(self.split(line), [(line, None)], line)
 
     def test_position(self):
-        self.controller.parseLine(M114, [], [])
+        self.controller.parseLine(M114)
         v = RRF.CNC.vars
         self.assertEqual((v["wx"], v["wy"], v["wz"]), (1.0, 2.0, 3.0))
         self.assertEqual((v["mx"], v["my"], v["mz"]), (11.0, 22.0, 33.0))
@@ -52,24 +52,24 @@ class TestRepRapFW(unittest.TestCase):
                          (10.0, 20.0, 30.0))
 
     def test_status(self):
-        sline = [InternalLine('M409 K"state.status"\n', "status")]
+        self.sender.sline[:] = [
+            InternalLine('M409 K"state.status"\n', "status")]
         for status, state in (("processing", "Run"), ("held", "Hold"),
                               ("halted", "Alarm"), ("idle", "Idle")):
             self.controller.parseLine(json.dumps(
-                {"key": "state.status", "flags": "", "result": status}),
-                [], sline)
+                {"key": "state.status", "flags": "", "result": status}))
             self.assertEqual(RRF.CNC.vars["state"], state, status)
 
     def test_object_model_report(self):
         # Every 2 s while busy after a M409: live machine position
-        self.controller.parseLine(M114, [], [])
+        self.controller.parseLine(M114)
         while not self.sender.log.empty():  # M114, not a status query
             self.sender.log.get()
         axes =[{"machinePosition": 15.5}, {"machinePosition": 25.0},
                 {"machinePosition": 35.0}, {"machinePosition": 0.0}]
         line = json.dumps({"key": "", "flags": "d99fi", "result": {
             "move": {"axes": axes}, "state": {"status": "processing"}}})
-        self.assertTrue(self.controller.parseLine(line, [], []))
+        self.assertTrue(self.controller.parseLine(line))
         v = RRF.CNC.vars
         self.assertEqual((v["mx"], v["my"], v["mz"]), (15.5, 25.0, 35.0))
         self.assertEqual((v["wx"], v["wy"], v["wz"]), (5.5, 5.0, 5.0))
@@ -78,16 +78,15 @@ class TestRepRapFW(unittest.TestCase):
 
     def test_unsupported_command_is_error(self):
         self.sender.running = True
-        sline = ["M1234\n", "G0 X1\n"]
-        self.controller.parseLine("Warning: M1234: Command is not supported",
-                                  [6, 6], sline)
+        self.sender.sline[:] = ["M1234\n", "G0 X1\n"]
+        self.controller.parseLine("Warning: M1234: Command is not supported")
         self.assertTrue(self.sender._stop)
 
     def test_other_warning_not_error(self):
         self.sender.running = True
+        self.sender.sline[:] = ["G0 X1\n"]
         self.assertFalse(self.controller.parseLine(
-            "Warning: Driver 0 warning: phase A may be disconnected",
-            [6], ["G0 X1\n"]))
+            "Warning: Driver 0 warning: phase A may be disconnected"))
         self.assertFalse(self.sender._stop)
 
     def test_work_offset_all_workplaces(self):

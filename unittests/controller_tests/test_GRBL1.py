@@ -16,7 +16,7 @@ from mocks import MockSender
 class TestGRBL1(unittest.TestCase):
     def setUp(self):
         self.sender = MockSender()
-        self.controller = GRBL1.Controller(self.sender)
+        self.controller = self.sender.attach(GRBL1.Controller(self.sender))
         # Typical work offset so wx = mx - wcox
         CNC.vars["wcox"] = 40.0
         CNC.vars["wcoy"] = -1.333
@@ -28,7 +28,7 @@ class TestGRBL1(unittest.TestCase):
             "<Idle|MPos:0.000,-1.333,2.001|WCO:40.000,-1.333,-0.041|"
             "FS:120.5,8000|Ov:100,100,100|Bf:15,128>"
         )
-        self.controller.parseBracketAngle(status, [])
+        self.controller.parseBracketAngle(status)
 
         self.assertEqual(CNC.vars["state"], "Idle")
         self.assertEqual(CNC.vars["mx"], 0.000)
@@ -51,7 +51,7 @@ class TestGRBL1(unittest.TestCase):
 
     def test_status_hold_and_pins(self):
         status = "<Hold:1|MPos:1.000,2.000,3.000|Pn:XYZ>"
-        self.controller.parseBracketAngle(status, [])
+        self.controller.parseBracketAngle(status)
 
         self.assertEqual(CNC.vars["state"], "Hold:1")
         self.assertEqual(CNC.vars["mx"], 1.0)
@@ -62,7 +62,7 @@ class TestGRBL1(unittest.TestCase):
     def test_status_wpos(self):
         # $10=0 or 2 reports the work position (#1687)
         self.sender._posUpdate = False
-        self.controller.parseBracketAngle("<Idle|WPos:1.000,2.000,3.000>", [])
+        self.controller.parseBracketAngle("<Idle|WPos:1.000,2.000,3.000>")
 
         self.assertEqual(CNC.vars["state"], "Idle")
         self.assertEqual(CNC.vars["wx"], 1.0)
@@ -73,7 +73,7 @@ class TestGRBL1(unittest.TestCase):
     def test_status_wco_after_mpos(self):
         # The new offset of the same report applies to its position
         self.controller.parseBracketAngle(
-            "<Idle|MPos:10.000,0.000,0.000|WCO:4.000,0.000,0.000>", [])
+            "<Idle|MPos:10.000,0.000,0.000|WCO:4.000,0.000,0.000>")
         self.assertEqual(CNC.vars["wx"], 6.0)
 
     def test_params_parsing(self):
@@ -129,7 +129,7 @@ class TestGRBL1(unittest.TestCase):
         self.sender.controller = controller
         self.sender.controllerSet = selected.append
         self.sender._stop = False
-        self.assertTrue(self.controller.parseLine(banner, [], []))
+        self.assertTrue(self.controller.parseLine(banner))
         return selected
 
     def test_banner_grbl1(self):
@@ -147,10 +147,11 @@ class TestGRBL1(unittest.TestCase):
 
     def test_startup_block_is_not_an_ack(self):
         # #1809: ">G20:ok" after the banner acknowledges no line of bCNC
-        cline, sline = [5], ["G0X1"]
+        sline = self.sender.sline
+        sline[:] = ["G0X1"]
         for line in (">G20:ok", ">G4P-1:error:3"):
-            self.controller.parseLine(line, cline, sline)
-        self.assertEqual((cline, sline), ([5], ["G0X1"]))
+            self.controller.parseLine(line)
+        self.assertEqual(sline, ["G0X1"])
         self.assertFalse(self.sender._alarm)
 
     def test_override_set_feed_100(self):
@@ -213,16 +214,18 @@ class TestGRBL1(unittest.TestCase):
     def test_rx_buffer_size_from_status(self):
         # grblHAL has a buffer of 1024 bytes, reported free when empty
         status = "<Idle|MPos:0.000,0.000,0.000|Bf:100,1023>"
-        self.controller.parseBracketAngle(status, [20])  # line in flight
+        self.sender.sline[:] = ["G0 X1\n"]  # line in flight
+        self.controller.parseBracketAngle(status)
         self.assertEqual(self.controller.rx_buffer_size, 128)
-        self.controller.parseBracketAngle(status, [])
+        self.sender.sline.clear()
+        self.controller.parseBracketAngle(status)
         self.assertEqual(self.controller.rx_buffer_size, 1023)
         # GRBL on AVR: 128
         self.controller.parseBracketAngle(
-            "<Idle|MPos:0.000,0.000,0.000|Bf:15,128>", [])
+            "<Idle|MPos:0.000,0.000,0.000|Bf:15,128>")
         self.assertEqual(self.controller.rx_buffer_size, 128)
         # back to the default when connecting (maybe another board)
-        self.controller.parseBracketAngle(status, [])
+        self.controller.parseBracketAngle(status)
         with mock.patch("Utils.getStr", return_value=""):
             self.controller.initController()
         self.assertEqual(self.controller.rx_buffer_size, 128)
@@ -293,36 +296,36 @@ class TestGRBL1(unittest.TestCase):
     IDLE = "<Idle|MPos:10.000,0.000,0.000|Bf:100,1023|FS:0,0|T:5>"
 
     def test_tool_state(self):
-        self.controller.parseBracketAngle(self.TOOL, [])
+        self.controller.parseBracketAngle(self.TOOL)
         self.assertEqual(CNC.vars["state"], "Tool")
         self.assertTrue(self.sender._toolChange)
         self.assertEqual(CNC.vars["mx"], 10.0)
-        self.controller.parseBracketAngle(self.IDLE, [])
+        self.controller.parseBracketAngle(self.IDLE)
         self.assertFalse(self.sender._toolChange)
 
     def test_jog_during_tool_change(self):
         # Jogging of the user (or its feed hold) during the tool change is
         # still the tool change, it ends with the cycle start or a reset
-        self.controller.parseBracketAngle(self.TOOL, [])
+        self.controller.parseBracketAngle(self.TOOL)
         for state in ("Jog", "Hold:0", "Hold:1", "Jog"):
             self.controller.parseBracketAngle(
-                f"<{state}|MPos:12.000,0.000,0.000|FS:0,0>", [])
+                f"<{state}|MPos:12.000,0.000,0.000|FS:0,0>")
             self.assertTrue(self.sender._toolChange, state)
-        self.controller.parseBracketAngle(self.TOOL, [])
+        self.controller.parseBracketAngle(self.TOOL)
         self.assertTrue(self.sender._toolChange)
         self.controller.parseBracketAngle(
-            "<Run|MPos:10.000,0.000,0.000|FS:500,0>", [])
+            "<Run|MPos:10.000,0.000,0.000|FS:500,0>")
         self.assertFalse(self.sender._toolChange)
         # a Jog or Hold outside of a tool change is no tool change
         for state in ("Jog", "Hold:0"):
             self.controller.parseBracketAngle(
-                f"<{state}|MPos:12.000,0.000,0.000|FS:0,0>", [])
+                f"<{state}|MPos:12.000,0.000,0.000|FS:0,0>")
             self.assertFalse(self.sender._toolChange, state)
 
     def test_alarm_ends_tool_change(self):
-        self.controller.parseBracketAngle(self.TOOL, [])
+        self.controller.parseBracketAngle(self.TOOL)
         self.controller.parseBracketAngle(
-            "<Alarm|MPos:10.000,0.000,0.000|FS:0,0>", [])
+            "<Alarm|MPos:10.000,0.000,0.000|FS:0,0>")
         self.assertFalse(self.sender._toolChange)
 
     def test_message_during_tool_change(self):
@@ -343,9 +346,9 @@ class TestGRBL1(unittest.TestCase):
         # %wait (and the WAIT after M6) ends when the tool change is done,
         # not already in the Tool state with an empty buffer
         self.sender.sio_wait = True
-        self.controller.parseBracketAngle(self.TOOL, [])
+        self.controller.parseBracketAngle(self.TOOL)
         self.assertTrue(self.sender.sio_wait)
-        self.controller.parseBracketAngle(self.IDLE, [])
+        self.controller.parseBracketAngle(self.IDLE)
         self.assertFalse(self.sender.sio_wait)
 
     def test_tool_change_ack(self):
@@ -353,7 +356,7 @@ class TestGRBL1(unittest.TestCase):
         self.sender._msg = "Insert the 3 mm end mill"  # %msg of the program
         for state in (self.TOOL, "<Jog|MPos:12.000,0.000,0.000|FS:0,0>",
                       self.TOOL):
-            self.controller.parseBracketAngle(state, [])
+            self.controller.parseBracketAngle(state)
         self.assertEqual(self.sender.written, [b"\xa3"])
         self.assertEqual(self.sender._msg, "Insert the 3 mm end mill")
 
@@ -362,15 +365,17 @@ class TestGRBL1(unittest.TestCase):
         # the program waits for the tool change: it must not be stopped
         self.sender.running = True
         self.sender._toolChange = True
-        self.controller.parseLine("error:15", [10], ["$J=G91 X9999 F100\n"])
+        self.sender.sline[:] = ["$J=G91 X9999 F100\n"]
+        self.controller.parseLine("error:15")
         self.assertFalse(self.sender._stop)
         # but an alarm stops it
-        self.controller.parseLine("ALARM:4", [], [])
+        self.controller.parseLine("ALARM:4")
         self.assertTrue(self.sender._stop)
 
     def test_error_outside_tool_change_stops_program(self):
         self.sender.running = True
-        self.controller.parseLine("error:20", [5], ["M100\n"])
+        self.sender.sline[:] = ["M100\n"]
+        self.controller.parseLine("error:20")
         self.assertTrue(self.sender._stop)
 
     def test_parse_error_does_not_replace_hw_state(self):
@@ -378,13 +383,14 @@ class TestGRBL1(unittest.TestCase):
         for hw in ("Idle", "Check", "Run"):
             CNC.vars["errline"] = ""
             CNC.vars["errcode"] = ""
-            self.controller.displayState(hw)
-            self.controller.parseLine("error:20", [5], ["M100\n"])
+            CNC.vars["state"] = hw
+            self.sender.sline[:] = ["M100\n"]
+            self.controller.parseLine("error:20")
             self.assertEqual(CNC.vars["errcode"], "error:20")
-            self.assertEqual(CNC.vars["errline"], "M100\n")
+            self.assertEqual(CNC.vars["errline"], "M100")
             self.assertEqual(CNC.vars["state"], hw)
             self.controller.parseBracketAngle(
-                f"<{hw}|MPos:0.000,0.000,0.000|FS:0,0>", [])
+                f"<{hw}|MPos:0.000,0.000,0.000|FS:0,0>")
             self.assertEqual(CNC.vars["state"], hw)
 
     def test_errline_is_first_error_of_run(self):
@@ -393,15 +399,15 @@ class TestGRBL1(unittest.TestCase):
         # arriving after the run ended, until the purge of the job (cleanAfter)
         self.sender.cleanAfter = True
         CNC.vars["errline"] = ""  # cleared when the run starts
-        sline = ["G1 X1 Q5\n", "G1 X2\n", "G1 X3\n"]
-        cline = [len(s) for s in sline]
+        self.sender.sline[:] = ["G1 X1 Q5\n", "G1 X2\n", "G1 X3\n"]
         for _ in range(3):
-            self.controller.parseLine("error:36", cline, sline)
-        self.assertEqual(CNC.vars["errline"], "G1 X1 Q5\n")
+            self.controller.parseLine("error:36")
+        self.assertEqual(CNC.vars["errline"], "G1 X1 Q5")
         # outside of a run the last error is shown
         self.sender.cleanAfter = False
-        self.controller.parseLine("error:20", [5], ["M100\n"])
-        self.assertEqual(CNC.vars["errline"], "M100\n")
+        self.sender.sline[:] = ["M100\n"]
+        self.controller.parseLine("error:20")
+        self.assertEqual(CNC.vars["errline"], "M100")
 
     def test_pause_button_resumes_tool_change(self):
         # Pause/resume button: cycle start (~) in the Tool state, the
@@ -416,7 +422,7 @@ class TestGRBL1(unittest.TestCase):
         self.sender.resume = lambda: resumed.append(True)
         self.sender.feedHold = lambda: resumed.append(False)
         self.sender._toolChange = True
-        self.controller.pause()
+        self.sender.pause()
         self.sender._toolChange = False
-        self.controller.pause()
+        self.sender.pause()
         self.assertEqual(resumed, [True, False])

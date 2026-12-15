@@ -37,6 +37,7 @@ class _GenericMarlin(_GenericController):
         self._statusPending = False  # a status query not answered yet
         self._statusTime = 0.0
         self._waitPending = False  # M400 sent for the WAIT of the Sender
+        self._waitDone = False  # its ok received
         self._hold = False  # feed hold of bCNC
         self._probeFailed = False
         self._busy = False  # moving according to the controller (RRF)
@@ -167,66 +168,53 @@ class _GenericMarlin(_GenericController):
     # ----------------------------------------------------------------------
     # State shown, from what bCNC knows (the plugins may know better)
     # ----------------------------------------------------------------------
-    def currentState(self, sline):
+    def currentState(self):
         if self._hold:
             return "Hold"
         if (self.master.running or self._busy
-                or any(not isinstance(x, InternalLine) for x in sline)):
+                or any(not isinstance(x, InternalLine)
+                       for x in self.master.sline)):
             return "Run"
         return "Idle"
 
-    def setState(self, sline=()):
-        state = self.currentState(sline)
-        if (CNC.vars["state"] != state
-                or self.master.runningPrev != self.master.running):
-            self.master.controllerStateChange(state)
-        self.master.runningPrev = self.master.running
-        self.displayState(state)
-        self.master._posUpdate = True
+    def setState(self):
+        self.master.status(self.currentState())
+
+    # The moves are done when its M400 answers, once
+    def allDone(self, state):
+        done, self._waitDone = self._waitDone, False
+        return done
 
     # ----------------------------------------------------------------------
     # Parse the replies
     # ----------------------------------------------------------------------
     # ok of the line at the top of sline
-    def ack(self, line, cline, sline):
-        if not sline:  # not for a line of ours
+    def parseOk(self, line):
+        if not self.master.sline:  # not for a line of ours
             self.master.log.put((self.master.MSG_RECEIVE, line))
             return
-        entry = sline.pop(0)
-        if cline:
-            del cline[0]
-        if not isinstance(entry, InternalLine) or entry.tag == "part":
-            if not isinstance(entry, InternalLine):
-                self.master.log.put((self.master.MSG_OK, line))
+        entry = self.master.ack(line)
+        if not isinstance(entry, InternalLine):
             return
         if entry.tag == "status":
             self._statusPending = False
-        elif entry.tag == "wait":
+        elif entry.tag == "wait":  # all moves done
             self._waitPending = False
-            if self.master.sio_wait:  # all moves done
-                self.master.sio_wait = False
+            self._waitDone = True
             self._busy = False
-            self.setState(sline)
+            self.setState()
 
     # Error reported for the line at the top of sline, its ok follows
-    def error(self, line, sline):
-        entry = sline[0] if sline else None
+    def parseError(self, line):
+        entry = self.master.sline[0] if self.master.sline else None
         if isinstance(entry, InternalLine) and not entry.program:
             # A line of bCNC itself the firmware doesn't have, not an
             # error of the program
             self.master.log.put((self.master.MSG_RECEIVE, line))
             return
-        self.master.log.put((self.master.MSG_ERROR, line))
-        if entry is not None:
-            if PROBEPAT.search(entry):
-                self._probeFailed = True
-            CNC.vars["errline"] = entry.strip()
-        self.master._alarm = True
-        CNC.vars["errcode"] = line
-        self.displayState(line)
-        self.master._posUpdate = True
-        if not self.master._toolChange:
-            self.master.abort()
+        if entry is not None and PROBEPAT.search(entry):
+            self._probeFailed = True
+        self.master.error(line, entry)
 
     # Machine position of a M114 report, None if not in it
     def machinePosition(self, line):
@@ -242,33 +230,33 @@ class _GenericMarlin(_GenericController):
     # A report coming while the M114 of the status waits for its reply can
     # be either: the reply is the one right before its ok (Marlin sends
     # nothing between them), known with the next line (heldPosition)
-    def position(self, line, sline):
-        entry = sline[0] if sline else None
+    def position(self, line):
+        entry = self.master.sline[0] if self.master.sline else None
         if (isinstance(entry, InternalLine) and entry.tag == "status"
                 and self.livePosition()):
-            self.heldPosition(None, sline)  # the one before: a live one
+            self.heldPosition(None)  # the one before: a live one
             self._held = line
             return
-        self.showPosition(line, sline)
+        self.showPosition(line)
 
     # Decide on the held position report with the line after it
-    def heldPosition(self, line, sline):
+    def heldPosition(self, line):
         held, self._held = self._held, None
         if held is None:
             return
-        entry = sline[0] if sline else None
+        entry = self.master.sline[0] if self.master.sline else None
         if (line is not None and (line == "ok" or line.startswith("ok "))
                 and isinstance(entry, InternalLine)
                 and entry.tag == "status"):
             # The reply of the M114: only the work offset (both planned),
             # then the work position from the live one
             self.workOffset(held)
-            self.setState(sline)
+            self.setState()
         else:
-            self.showPosition(held, sline)
+            self.showPosition(held)
 
-    def showPosition(self, line, sline):
-        entry = sline[0] if sline else None
+    def showPosition(self, line):
+        entry = self.master.sline[0] if self.master.sline else None
         work = dict(AXISPAT.findall(line.split("Count")[0]))
         for axis in "xyzabc":
             value = work.get(axis.upper())
@@ -291,7 +279,7 @@ class _GenericMarlin(_GenericController):
             if not self.autoPosition:  # not a report on its own
                 self.master.log.put((self.master.MSG_RECEIVE, line))
         else:
-            self.setState(sline)
+            self.setState()
 
     def workOffset(self, line):
         machine = self.machinePosition(line)
@@ -329,26 +317,26 @@ class _GenericMarlin(_GenericController):
             CNC.vars["version"] = m.group(1)
 
     # A line not handled by parseLine(), True if parsed
-    def parseOther(self, line, cline, sline):
+    def parseOther(self, line):
         return False
 
     def isError(self, line):
         return line.startswith(("Error:", "!!"))
 
-    def parseLine(self, line, cline, sline):
+    def parseLine(self, line):
         if not line:
             return True
         if self._held is not None:
-            self.heldPosition(line, sline)
+            self.heldPosition(line)
         if line == "ok" or line.startswith("ok "):
-            self.ack(line, cline, sline)
+            self.parseOk(line)
         elif self.isError(line):
-            self.error(line, sline)
+            self.parseError(line)
         elif POSITIONPAT.match(line):
-            self.position(line, sline)
+            self.position(line)
         elif "FIRMWARE_NAME:" in line:
             self.firmwareInfo(line)
-        elif self.parseOther(line, cline, sline):
+        elif self.parseOther(line):
             pass
         else:
             # Not parsed: the Sender logs it

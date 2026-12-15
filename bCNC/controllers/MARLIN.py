@@ -177,22 +177,19 @@ class Controller(_GenericMarlin):
         return (super().isError(line)
                 or line.startswith("echo:Unknown command"))
 
-    def error(self, line, sline):
-        entry = sline[0] if sline else None
+    def parseError(self, line):
+        entry = self.master.sline[0] if self.master.sline else None
         if (isinstance(entry, InternalLine)
                 and entry.strip() in ("P000", "R000")):
             # Without REALTIME_REPORTING_COMMANDS
             self.p000 = False
-        super().error(line, sline)
+        super().parseError(line)
 
-    def parseOther(self, line, cline, sline):
+    def parseOther(self, line):
         if line == "start":
             # Marlin (re)started: what was sent is lost
             self.master.log.put((self.master.MSG_RECEIVE, line))
-            self.master._stop = True
-            self.master.abort()
-            del cline[:]
-            del sline[:]
+            self.master.controllerReset()
             self.resetState()
             self.master.sendInternal("M115", tag="info")
             return True

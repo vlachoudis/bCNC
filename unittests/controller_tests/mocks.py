@@ -1,5 +1,7 @@
 import queue
 
+from Sender import Sender
+
 
 class MockGCode:
     class Probe:
@@ -14,9 +16,18 @@ class MockGCode:
 
 
 class MockSender:
-    MSG_OK = 0
-    MSG_ERROR = 1
-    MSG_RECEIVE = 2
+    """The part of the Sender a controller plugin uses, without a port.
+    The reports of the plugin are the ones of the Sender."""
+
+    MSG_OK = Sender.MSG_OK
+    MSG_ERROR = Sender.MSG_ERROR
+    MSG_RECEIVE = Sender.MSG_RECEIVE
+
+    status = Sender.status
+    ack = Sender.ack
+    error = Sender.error
+    controllerReset = Sender.controllerReset
+    pause = Sender.pause
 
     def __init__(self):
         self._alarm = False
@@ -25,6 +36,8 @@ class MockSender:
         self.sio_status = False
         self.log = queue.Queue()
         self.gcode = MockGCode()
+        self.mcontrol = None  # the plugin tested, see attach()
+        self.sline = []
         self.running = False
         self.cleanAfter = False
         self.runningPrev = False
@@ -32,13 +45,16 @@ class MockSender:
         self._probeUpdate = False
         self._gUpdate = False
         self._cycleStartRun = False
+        self._jobDonePending = False
         self._toolChange = False
+        self._pause = False
         self._stop = False
+        self.serial = None
         self.written = []
 
-
-    def controllerStateChange(self, state):
-        pass
+    def attach(self, controller):
+        self.mcontrol = controller
+        return controller
 
     def abort(self):  # Sender.abort() while a program is executing
         self._stop = True

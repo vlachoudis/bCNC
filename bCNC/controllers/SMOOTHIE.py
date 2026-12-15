@@ -64,15 +64,12 @@ class Controller(_GenericController):
     def grblHelp(self):
         self.master.serial_write(b"help\n")
 
-    def parseBracketAngle(self, line, cline):
+    def parseBracketAngle(self, line):
         # <Idle|MPos:68.9980,-49.9240,40.0000,12.3456|WPos:68.9980,-49.9240,40.0000|F:12345.12|S:1.2>
         ln = line[1:-1]  # strip off < .. >
 
         # split fields
         lval = ln.split("|")
-
-        # strip off status
-        CNC.vars["state"] = lval[0]
 
         # strip of rest into a dict of name: [values,...,]
         d = {
@@ -90,12 +87,7 @@ class Controller(_GenericController):
         CNC.vars["wcoz"] = CNC.vars["mz"] - CNC.vars["wz"]
         if "F" in d:
             CNC.vars["curfeed"] = float(d["F"][0])
-        self.master._posUpdate = True
-
-        # Machine is Idle buffer is empty
-        # stop waiting and go on
-        if self.master.sio_wait and not cline and lval[0] not in ("Run", "Jog", "Hold"):
-            self.master.sio_wait = False
+        self.master.status(lval[0])
 
     def parseBracketSquare(self, line):
         try:

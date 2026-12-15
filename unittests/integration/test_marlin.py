@@ -282,8 +282,8 @@ class RRFTest(OkProtocolTests, SimulatorTestCase):
         reports = []
         parse = self.s.mcontrol.objectModel
 
-        def objectModel(model, sline):
-            parse(model, sline)
+        def objectModel(model):
+            parse(model)
             reports.append((model["move"]["axes"][0]["machinePosition"],
                             CNC.vars["mx"]))
 

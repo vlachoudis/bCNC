@@ -80,13 +80,9 @@ class Controller(_GenericController):
             "Run", "Run", "Home", "Jog", "Door", "Alarm", "Alarm" ]
         return states[state]
 
-    def setState(self, stat):
-        state = self.mapState(stat)
-        if CNC.vars["state"] != state or self.master.runningPrev != self.master.running:
-            self.master.controllerStateChange(state)
-        self.master.runningPrev = self.master.running
-
-        self.displayState(state)
+    # Only Idle, not Alarm etc.
+    def allDone(self, state):
+        return state == "Idle" and not self.master.sline
 
     def setCNCgvar(self, target, list, value):
         text = list[value]
@@ -107,7 +103,7 @@ class Controller(_GenericController):
 
     def processStatusReport(self, sr):
         if "stat" in sr:
-            self.setState(sr["stat"])
+            self.master.status(self.mapState(sr["stat"]))
         self.setCNCfloats(sr, { "feed" : "curfeed",
                                 "vel":"curvel",
                                 "posx" : "wx",
@@ -178,33 +174,24 @@ class Controller(_GenericController):
                     # CNC.vars[gcode+"B"] = values[k[0]]['b']
                     # CNC.vars[gcode+"C"] = values[k[0]]['c']
 
-    def parseLine(self, line, cline, sline):
+    def parseLine(self, line):
         if not line:
             return True
 
         elif line[0]=='{':
             self.master.log.put((self.master.MSG_RECEIVE, line))
             values = json.loads(line)
-            if "r" in values:
-                if not self.master.sio_status:
-                    self.master.log.put((self.master.MSG_OK, line))
-                    if cline: del cline[0]
-                    if sline: del sline[0]
-                self.master.sio_status = False
             self.parseValues(values)
+            if "r" in values:
+                self.master.ack(line)
+                # The ok of the last line can come after the Idle of the
+                # status report (nothing moved): the state again
+                self.master.status(CNC.vars["state"])
 
         else:
             #We return false in order to tell that we can't parse this line
             #Sender will log the line in such case
             return False
-
-        # Machine is Idle buffer is empty stop waiting and go on
-        if (
-            self.master.sio_wait
-            and not cline
-            and CNC.vars["state"] == "Idle"
-        ):
-            self.master.sio_wait = False
 
         #Parsing succesful
         return True

@@ -14,11 +14,11 @@ from mocks import MockSender
 class TestGRBL0(unittest.TestCase):
     def setUp(self):
         self.sender = MockSender()
-        self.controller = GRBL0.Controller(self.sender)
+        self.controller = self.sender.attach(GRBL0.Controller(self.sender))
 
     def test_status_parsing(self):
         status_string = "<Idle,MPos:0.000,-1.333,2.001,WPos:-40.000,0.000,2.042>"
-        self.controller.parseBracketAngle(status_string, [])
+        self.controller.parseBracketAngle(status_string)
 
         self.assertEqual(CNC.vars["state"], "Idle")
         self.assertEqual(CNC.vars["mx"], 0.000)
@@ -32,26 +32,29 @@ class TestGRBL0(unittest.TestCase):
 
     def test_startup_block_is_not_an_ack(self):
         # #1809: Grbl 0.9 echoes the startup block without the ">" of 1.1
-        cline, sline = [5], ["G0X1"]
+        sline = self.sender.sline
+        sline[:] = ["G0X1"]
         for line in ("G20ok", "G4P-1error: Invalid gcode ID:24"):
-            self.controller.parseLine(line, cline, sline)
-        self.assertEqual((cline, sline), ([5], ["G0X1"]))
-        self.controller.parseLine("ok", cline, sline)
-        self.assertEqual((cline, sline), ([], []))
+            self.controller.parseLine(line)
+        self.assertEqual(sline, ["G0X1"])
+        self.controller.parseLine("ok")
+        self.assertEqual(sline, [])
 
     def test_state_after_error(self):
         # The state was kept after connecting or an error (bCNC assumes an
         # alarm): Hold was never shown, pause never resumed
         self.sender._alarm = True
         self.controller.parseBracketAngle(
-            "<Hold,MPos:0.000,0.000,0.000,WPos:0.000,0.000,0.000>", [])
+            "<Hold,MPos:0.000,0.000,0.000,WPos:0.000,0.000,0.000>")
         self.assertEqual(CNC.vars["state"], "Hold")
 
     def test_offset_change_reads_params(self):
         # $10=1 derives the work position from $#: read it again (#1438)
-        self.controller.parseLine("ok", [5], ["G92X0\n"])
+        self.sender.sline[:] = ["G92X0\n"]
+        self.controller.parseLine("ok")
         self.assertEqual(self.sender.written, ["$#"])
-        self.controller.parseLine("ok", [5], ["G1X10\n"])
+        self.sender.sline[:] = ["G1X10\n"]
+        self.controller.parseLine("ok")
         self.assertEqual(self.sender.written, ["$#"])
 
     def test_status_without_wpos(self):
@@ -62,14 +65,14 @@ class TestGRBL0(unittest.TestCase):
                         G92=[1.0, 0.0, 0.0], TLO="0.5")
         self.sender.sio_wait = True
         self.controller.parseBracketAngle(
-            "<Idle,MPos:18.275,18.100,-5.000>", [])
+            "<Idle,MPos:18.275,18.100,-5.000>")
         self.assertEqual(CNC.vars["state"], "Idle")
         self.assertEqual(CNC.vars["mz"], -5.0)
         self.assertEqual((CNC.vars["wx"], CNC.vars["wy"], CNC.vars["wz"]),
                          (7.275, -1.9, 24.5))
         self.assertFalse(self.sender.sio_wait)  # %wait ends
         # $10=2: only WPos
-        self.controller.parseBracketAngle("<Idle,WPos:7.275,-1.900,24.500>", [])
+        self.controller.parseBracketAngle("<Idle,WPos:7.275,-1.900,24.500>")
         self.assertEqual((CNC.vars["mx"], CNC.vars["mz"]), (18.275, -5.0))
 
     def test_params_parsing(self):

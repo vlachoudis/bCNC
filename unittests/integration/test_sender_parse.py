@@ -32,28 +32,27 @@ class TestSenderParse(unittest.TestCase):
 
     def test_status(self):
         self.sender.parseReceived(
-            "<Idle,MPos:1.000,2.000,3.000,WPos:0.000,0.000,0.000>", [], [])
+            "<Idle,MPos:1.000,2.000,3.000,WPos:0.000,0.000,0.000>")
         self.assertEqual(CNC.vars["mx"], 1.0)
 
     def test_garbled_status(self):
         # Matches STATUSPAT but float(".") fails: must be logged, not raised
         line = "<Idle,MPos:.,2.000,3.000,WPos:0.000,0.000,0.000>"
-        self.sender.parseReceived(line, [], [])
+        self.sender.parseReceived(line)
         self.assertEqual(self.logged(), [(Sender.MSG_RECEIVE, line)])
 
     def test_unknown_line(self):
-        self.sender.parseReceived("hello", [], [])
+        self.sender.parseReceived("hello")
         self.assertEqual(self.logged(), [(Sender.MSG_RECEIVE, "hello")])
 
     def test_acked_lines_of_programs(self):
         # Progress of the job: the oks of the lines of the plugin (status,
         # M400...) are not lines of the program
         self.sender.controllerSet("MARLIN")
-        sline = [InternalLine("M114\n", "status"), "G0 X1\n"]
-        cline = [len(x) for x in sline]
-        self.sender.parseReceived("ok", cline, sline)
+        self.sender.sline[:] = [InternalLine("M114\n", "status"), "G0 X1\n"]
+        self.sender.parseReceived("ok")
         self.assertEqual(self.sender._acked, 0)
-        self.sender.parseReceived("ok", cline, sline)
+        self.sender.parseReceived("ok")
         self.assertEqual(self.sender._acked, 1)
 
 
@@ -115,8 +114,8 @@ class TestSerialIOSplitReply(unittest.TestCase):
         sender.controllerSet("GRBL1")
         sender.serial = self.FakeSerial([b"o", b"k\r\n"])
         received = []
-        sender.parseReceived = lambda line, c, s: (
-            received.append(line), Sender.parseReceived(sender, line, c, s))
+        sender.parseReceived = lambda line: (
+            received.append(line), Sender.parseReceived(sender, line))
         sender.thread = True
         thread = threading.Thread(target=sender.serialIO)
         thread.start()

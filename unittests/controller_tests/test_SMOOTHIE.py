@@ -14,14 +14,14 @@ from mocks import MockSender
 class TestSMOOTHIE(unittest.TestCase):
     def setUp(self):
         self.sender = MockSender()
-        self.controller = SMOOTHIE.Controller(self.sender)
+        self.controller = self.sender.attach(SMOOTHIE.Controller(self.sender))
 
     def test_status_parsing(self):
         status = (
             "<Idle|MPos:68.9980,-49.9240,40.0000,12.3456|"
             "WPos:68.9980,-49.9240,40.0000|F:12345.12|S:1.2>"
         )
-        self.controller.parseBracketAngle(status, [])
+        self.controller.parseBracketAngle(status)
 
         self.assertEqual(CNC.vars["state"], "Idle")
         self.assertEqual(CNC.vars["mx"], 68.9980)
