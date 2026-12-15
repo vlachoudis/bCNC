@@ -48,11 +48,18 @@ The simulator does not report the TLO, so the TLO checks of `t_purge` fail.
 
 ## Agentic run
 
-When running the tests, it is reasonable to use cheap AI models for execution and data acquiry.
+We want to be very efficient with token/credit use. Maybe first run some basic tests
+on most common controller, fix the bugs and then add less common controllers.
+So we don't have to repeat same mistakes burning tokens in parallel on the same bugs.
+
+When running the tests, it is important to use cheap AI models for execution and data acquiry.
 While keeping the current main model only for final analysis of reports and implementing fixes.
 
 It is also reasonable to spin one (cheap model) subagent per each piece of hardware available,
 so tests can run in parallel on multiple hardware controllers.
+
+We also want to be efficient with total test run time. Make sure tests are not timeouting
+waiting for user input in GUI code, modal window, popup, entry or anything like that.
 
 ## Tests
 
