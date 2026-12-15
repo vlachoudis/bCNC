@@ -46,6 +46,14 @@ DEV=/tmp/fakegrbl tests/hardware/run.sh t_basic t_purge
 
 The simulator does not report the TLO, so the TLO checks of `t_purge` fail.
 
+## Agentic run
+
+When running the tests, it is reasonable to use cheap AI models for execution and data acquiry.
+While keeping the current main model only for final analysis of reports and implementing fixes.
+
+It is also reasonable to spin one (cheap model) subagent per each piece of hardware available,
+so tests can run in parallel on multiple hardware controllers.
+
 ## Tests
 
 Each test file defines `tests(T)`, a generator that yields the seconds to
