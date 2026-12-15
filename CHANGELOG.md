@@ -3,6 +3,10 @@
 There are too much commits, so i've created this brief overview of new features in bCNC.
 
 ## 1.0.4
+- Breaking changes:
+  - `%` python lines run in a sandbox (math, `_variables`, `entry()`, `print()`); imports, `app` and `os` need `%%` lines, see [Scripting](https://github.com/vlachoudis/bCNC/wiki/Scripting)
+  - A file with `%%` lines asks on Run before they may run
+  - Macros and terminal lines wait after M6, like jobs
 - Improvements:
   - Several files on the command line: the first is opened, the others imported into it, probe and orient files loaded alongside
   - One geometric tolerance (0.00001) everywhere: offsets (Profile, Pocket, Cut, Tabs) behave the same at any coordinates
@@ -10,6 +14,8 @@ There are too much commits, so i've created this brief overview of new features 
   - Move, Rotate and Mirror keep the precision of the code (7 decimals), only Round rounds
   - Import has a drop down of the recent files, the same as Open; imported files are added to them
 - Bug fixes:
+  - Python of a macro ran when the macro was queued, before the moves above it; it runs when reached now #1304
+  - Opening or previewing a file ran its python #2013
   - The bounding box of an arc was the one of its whole circle: Center, Scaling and Gerber import were off on shapes with arcs
   - Arcs with a negative R (more than half a circle) were drawn, autoleveled and used by CAM as arcs around their start point
   - A tiny arc could be written, rounded or edited into a full circle, cutting through the part
