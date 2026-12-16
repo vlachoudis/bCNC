@@ -952,7 +952,7 @@ class GCode:
         return CNC.breakLine(text) if text else None
 
     # ----------------------------------------------------------------------
-    # Variables of a preview: its own layer on the session (SENDERPLAN 6),
+    # Variables of a preview: its own layer on the session (SCRIPTING.md),
     # new for each drawing, kept for extractSegments() like the paths
     # ----------------------------------------------------------------------
     def previewScope(self, new=True):

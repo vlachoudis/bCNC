@@ -1033,7 +1033,7 @@ class CNC:
             return []
 
         # create the necessary code: lines and callables, which see no
-        # variable of the job (SENDERPLAN.md 6)
+        # variable of the job (SCRIPTING.md, Variables: where they live)
         lines = []
         pos = []  # position before the change
 

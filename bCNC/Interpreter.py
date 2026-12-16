@@ -1,5 +1,5 @@
 """The line language of bCNC: interpret() is the only parser/evaluator of the
-lines of a program, preview included. See SENDERPLAN.md.
+lines of a program, preview included. See SCRIPTING.md.
 
 A line asks for what it needs by its syntax, the caller says what it allows
 (sandbox, python, commands); the line gets the lower of the two.
