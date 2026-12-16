@@ -15,7 +15,7 @@ export HOME=$(mktemp -d)             # a clean bCNC config, not ~/.bCNC
 printf '[bCNC]\ncheckinterval = 0\nlastcheck = 1999999999\n' > "$HOME/.bCNC"
 mkdir -p "$OUT"
 TESTS=${*:-t_conn t_status t_inch t_stream t_hold t_purge t_ov t_spindle \
-t_jog t_keys t_wcs t_probeunits t_probe t_alarm t_tool t_misc t_buf}
+t_jog t_keys t_wcs t_probeunits t_probe t_alarm t_tool t_toolhal t_misc t_buf}
 { echo "DEV=$DEV CTL=${CTL:-GRBL1} bCNC $(git -C "$REPO" describe --always --dirty)"; } > "$OUT/summary.txt"
 for t in $TESTS; do
   t=${t%.py}

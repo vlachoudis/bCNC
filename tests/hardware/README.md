@@ -92,6 +92,7 @@ wait. `T` gives it helpers: `send`, `idle`, `settle`, `wait`, `runfile`,
 | t_probe | G38.2 and G38.3 without contact, probe already triggered, probe center failure |
 | t_alarm | Homing lock at connect, `$H` without switches (ALARM:9), `$X` |
 | t_tool | M6 with tool policies 0 to 4 (`POL=0,1` limits the policies tested) |
+| t_toolhal | grblHAL manual tool change (`$341=1`): a job and a macro wait in the Tool state, jog, touch off, cycle start; Stop. Skipped on other firmware |
 | t_misc | Job started in ALARM, M0/M1/M30, short programs, close during a job and reconnect, an error in check mode |
 | t_buf | Lines longer than the 128-byte receive buffer |
 | t_abc | 6 axes: A/B/C DRO, buttons, jog keys, G92, a job. Not in the default set |
