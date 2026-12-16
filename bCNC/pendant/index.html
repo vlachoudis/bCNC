@@ -183,7 +183,7 @@
 		fetch("/upload", {
 			method: "POST",
 			body: new FormData($("upload-file")),
-		});
+		}).then(r => r.ok || r.text().then(alert));
 	}
 
 	document.addEventListener("DOMContentLoaded", function () {

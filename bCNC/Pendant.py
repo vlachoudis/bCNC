@@ -260,11 +260,15 @@ class Pendant(httpserver.BaseHTTPRequestHandler):
 
     # ----------------------------------------------------------------------
     def do_POST(self):
-        result, fMsg = self.deal_post_data()
-        if result:
-            httpd.app.submit([lambda: httpd.app.load(fMsg)])
-        # send empty response so browser does not generate errors
-        self.do_HEAD(200, "text/text")
+        result, msg = self.deal_post_data()
+        rc = 200 if result else 400
+        if result and httpd.app.running:
+            rc, msg = 409, _("Running, file not loaded")
+        if rc == 200:
+            httpd.app.submit([lambda: httpd.app.load(msg)])
+        body = b"" if rc == 200 else msg.encode()
+        self.do_HEAD(rc, "text/plain", cl=len(body))
+        self.wfile.write(body)
 
     # ---------------------------------------------------------------------
     def mainPage(self, page):
