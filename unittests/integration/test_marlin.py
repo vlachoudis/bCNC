@@ -1,17 +1,18 @@
 """End-to-end tests of the MARLIN and RepRapFW controllers: headless Sender <->
-tests/fake-marlin.py over a pty (see test_streaming.py).
+tests/fake/fake-marlin.py over a pty (see test_streaming.py).
 
 The fake executes one command per line like Marlin, so the lines bCNC
 sends with several (jog, probe) must arrive split.
 
 The Marlin tests can run against a real Marlin, built for the host by
-tests/build-marlin-sim.sh:
+tests/host/build-marlin-sim.sh:
 
     MARLIN_SIM="stdbuf -oL /path/to/marlin" python -m unittest \
         discover -s unittests/integration -p test_marlin.py -v
 
 or against Marlin on an Arduino Mega 2560 with nothing connected, built
-and flashed by tests/build-marlin-mega.sh (it resets on every connect):
+and flashed by tests/firmware/build-marlin-mega.sh (it resets on every
+connect):
 
     MARLIN_PORT=/dev/ttyUSB0 python -m unittest \
         discover -s unittests/integration -p test_marlin.py -k MarlinTest -v
@@ -27,8 +28,9 @@ from test_streaming import (  # noqa: E402
 
 from CNC import CNC  # noqa: E402
 
-FAKE_MARLIN = (f"{shlex.quote(sys.executable)} "
-               f"{shlex.quote(os.path.join(REPO, 'tests', 'fake-marlin.py'))}")
+FAKE_MARLIN = (
+    f"{shlex.quote(sys.executable)} "
+    f"{shlex.quote(os.path.join(REPO, 'tests', 'fake', 'fake-marlin.py'))}")
 MARLIN_SIM = os.environ.get("MARLIN_SIM")
 MARLIN_PORT = os.environ.get("MARLIN_PORT")
 TIMEOUT = 60

@@ -2,7 +2,7 @@
 
 The simulator is any program that speaks GRBL on stdin/stdout. It is exposed
 on a pseudo-terminal and bCNC opens its slave side as a serial port.
-By default it is tests/fake-grbl.py (simple, but with positions, states,
+By default it is tests/fake/fake-grbl.py (simple, but with positions, states,
 feed hold, reset, jogging and parser state). A real simulator can be used:
 
     GRBL_SIM="/path/to/grbl_sim.exe -n" python -m unittest \
@@ -30,8 +30,9 @@ from Sender import Sender  # noqa: E402
 Utils.loadConfiguration(True)  # system bCNC.ini only, ignore ~/.bCNC
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-FAKE_GRBL = (f"{shlex.quote(sys.executable)} "
-             f"{shlex.quote(os.path.join(REPO, 'tests', 'fake-grbl.py'))}")
+FAKE_GRBL = (
+    f"{shlex.quote(sys.executable)} "
+    f"{shlex.quote(os.path.join(REPO, 'tests', 'fake', 'fake-grbl.py'))}")
 SIM_CMD = os.environ.get("GRBL_SIM")
 RUN_TIMEOUT = float(os.environ.get("GRBL_SIM_TIMEOUT", "120"))
 

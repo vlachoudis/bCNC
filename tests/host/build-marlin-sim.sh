@@ -4,7 +4,7 @@
 # G-code on stdin/stdout: the linux_native target of Marlin, with simulated
 # steppers and endstops. For the integration tests of the MARLIN controller:
 #
-#   tests/build-marlin-sim.sh /tmp/marlin-sim
+#   tests/host/build-marlin-sim.sh /tmp/marlin-sim
 #   MARLIN_SIM="stdbuf -oL /tmp/marlin-sim/marlin" python -m unittest \
 #       discover -s unittests/integration -p test_marlin.py -v
 #

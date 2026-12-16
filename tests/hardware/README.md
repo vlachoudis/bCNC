@@ -42,10 +42,10 @@ them afterwards. The tests change `$10`, `$13`, `$22`, the work offsets and
 the startup blocks, and the soft limits.
 
 To check the harness itself without a board, connect it to the simulator
-`tests/fake-grbl.py` through a pseudo terminal:
+`tests/fake/fake-grbl.py` through a pseudo terminal:
 
 ```sh
-socat PTY,link=/tmp/fakegrbl,raw,echo=0 EXEC:"python tests/fake-grbl.py" &
+socat PTY,link=/tmp/fakegrbl,raw,echo=0 EXEC:"python tests/fake/fake-grbl.py" &
 DEV=/tmp/fakegrbl tests/hardware/run.sh t_basic t_purge
 ```
 
@@ -114,16 +114,16 @@ table "Tested controllers" lists the firmware quirks found.
 
 | Board | Port here | Firmware | Notes |
 |---|---|---|---|
-| Arduino Nano | ttyUSB1 | GRBL 1.1h | Stock firmware; settings in `firmware/nano-grbl11h-settings.txt`. The default set of this harness passes: 215 checks, 0 FAIL (`results/`) |
+| Arduino Nano | ttyUSB1 | GRBL 1.1h | Stock firmware; settings in `tests/firmware/nano-grbl11h-settings.txt`. The default set of this harness passes: 215 checks, 0 FAIL (`results/`) |
 | Arduino Mega | ttyUSB0 | Grbl 0.9j | Built from the last 0.9 commit with `CPU_MAP_ATMEGA2560`; use `CTL=GRBL0` |
 | Arduino Mega (RAMPS) | ttyUSB0 | µCNC 1.17.3 | 3 and 6 axes; reports itself as "Grbl 1.1f". Writing `$N0=` corrupts its EEPROM; a resume waits about 5 s |
-| ESP32 | ttyUSB2 | grblHAL 1.1f | Prebuilt 3 axes; settings in `firmware/esp32-grblhal-settings.txt`. 6 axes need `N_AXIS=6` added to the compile definitions in CMakeLists, plus A/B/C pins in the generic map |
+| ESP32 | ttyUSB2 | grblHAL 1.1f | Prebuilt 3 axes; settings in `tests/firmware/esp32-grblhal-settings.txt`. 6 axes need `N_AXIS=6` added to the compile definitions in CMakeLists, plus A/B/C pins in the generic map |
 | ESP32 | ttyUSB2 | Grbl_Esp32 1.3a | 6 axes with `test_drive6.h`, radio off; no `Bf:` report |
-| ESP32 | ttyUSB2 | FluidNC 4.1.1 | 6 axes, `firmware/fluidnc-6axis.yaml`, WiFi off; reports Ov and WCO late (1 to 4 s) |
+| ESP32 | ttyUSB2 | FluidNC 4.1.1 | 6 axes, `tests/firmware/fluidnc-6axis.yaml`, WiFi off; reports Ov and WCO late (1 to 4 s) |
 | ESP32 | ttyUSB2 | RabbitGRBL 1.6.2 | 4 axes. Builds only with the Arduino ESP32 core 2.0.0 and a missing include added; its version is not detected |
 | ESP32 | ttyUSB2 | MKS DLC32 V2.1.0 | The full image of MKS, radio off |
 | ESP32 | ttyUSB2 | µCNC 1.17.3 | Wemos D1 R32 map, built with `DISABLE_ALL_CONTROLS DISABLE_ALL_LIMITS` (floating inputs); partly tested |
-| Arduino Mega | ttyUSB0 | Marlin bugfix-2.1.x | `tests/build-marlin-mega.sh`; the harness is for Grbl, only `t_basic` applies |
+| Arduino Mega | ttyUSB0 | Marlin bugfix-2.1.x | `tests/firmware/build-marlin-mega.sh`; the harness is for Grbl, only `t_basic` applies |
 
 The Mega and ESP32 results in `results/` come from earlier harnesses that are
 not kept here. Their checks match the tests above (`t_abc` comes from the

@@ -4,7 +4,7 @@
 # connected) and flash it, for the integration tests of the MARLIN
 # controller on real hardware:
 #
-#   tests/build-marlin-mega.sh /tmp/marlin-mega /dev/ttyUSB0 [plain]
+#   tests/firmware/build-marlin-mega.sh /tmp/marlin-mega /dev/ttyUSB0 [plain]
 #   MARLIN_PORT=/dev/ttyUSB0 python -m unittest \
 #       discover -s unittests/integration -p test_marlin.py -k MarlinTest -v
 #
