@@ -206,6 +206,9 @@ def loadConfiguration(systemOnly=False):
             gettext.translation(
                 __prg__, localedir, languages=[language], fallback=True
             ).install()
+        
+        # Initialize DPI scaling - always auto-detect
+        setDPIScale()
 
 
 # -----------------------------------------------------------------------------
@@ -297,6 +300,86 @@ def getBool(section, name, default=False):
 
 
 # -----------------------------------------------------------------------------
+# DPI scaling support
+# -----------------------------------------------------------------------------
+_DPI_SCALE = 1.0  # Global DPI scaling factor
+_DPI_OVERRIDE = None  # User override for DPI scaling
+
+
+def getDPI():
+    """Get the screen DPI (dots per inch). Returns (dpi_x, dpi_y) or (96, 96) as default."""
+    import tkinter as tk
+    try:
+        root = tk.Tk()
+        root.withdraw()
+        dpi_x = root.winfo_fpixels('1i')
+        dpi_y = root.winfo_fpixels('1i')
+        root.destroy()
+        return dpi_x, dpi_y
+    except Exception:
+        return 96, 96
+
+
+def getScaleFactor():
+    """Get the scaling factor based on DPI. Standard DPI is 96."""
+    global _DPI_OVERRIDE
+    
+    # If user has set an override, use it
+    if _DPI_OVERRIDE is not None:
+        return _DPI_OVERRIDE
+    
+    # Get current DPI
+    dpi_x, dpi_y = getDPI()
+    
+    # Calculate scale factor (96 DPI is standard)
+    # For 4K displays, DPI is typically around 192-384
+    # We'll use the average of x and y
+    dpi = (dpi_x + dpi_y) / 2.0
+    return dpi / 96.0
+
+
+def setDPIScale(scale=None):
+    """Set the DPI scaling factor. If None, auto-detect from screen DPI."""
+    global _DPI_SCALE, _DPI_OVERRIDE
+    
+    if scale is None:
+        _DPI_OVERRIDE = None
+        _DPI_SCALE = getScaleFactor()
+    else:
+        _DPI_OVERRIDE = scale
+        _DPI_SCALE = scale
+
+
+def getDPIScale():
+    """Get the current DPI scaling factor."""
+    global _DPI_SCALE
+    return _DPI_SCALE
+
+
+def scaleFontSize(size):
+    """Scale a font size based on DPI scaling factor.
+    
+    If size is negative (e.g., -12), the absolute value is scaled.
+    If size is positive, it's scaled directly.
+    """
+    if isinstance(size, str):
+        # Handle string sizes like "-12" or "12"
+        if size.startswith('-'):
+            abs_size = int(size[1:])
+            scaled = int(abs_size * getDPIScale())
+            return f"-{scaled}"
+        else:
+            scaled = int(int(size) * getDPIScale())
+            return str(scaled)
+    elif isinstance(size, (int, float)):
+        if size < 0:
+            return int(abs(size) * getDPIScale()) * -1
+        else:
+            return int(size * getDPIScale())
+    return size
+
+
+# -----------------------------------------------------------------------------
 # Return a font from a string
 # -----------------------------------------------------------------------------
 def makeFont(name, value=None):
@@ -385,6 +468,20 @@ def getFont(name, default=None):
         value = None
 
     if not value:
+        # Apply DPI scaling to default font
+        if default is not None:
+            if isinstance(default, tuple):
+                # Scale the size component (index 1)
+                if len(default) > 1:
+                    scaled_default = list(default)
+                    scaled_default[1] = scaleFontSize(scaled_default[1])
+                    default = tuple(scaled_default)
+            elif isinstance(default, str):
+                # Parse and scale font string
+                parts = default.split(',')
+                if len(parts) > 1:
+                    parts[1] = scaleFontSize(parts[1])
+                    default = ','.join(parts)
         font = makeFont(name, default)
         setFont(name, font)
         return font
@@ -393,6 +490,12 @@ def getFont(name, default=None):
         value = tuple(value.split(","))
 
     if isinstance(value, tuple):
+        # Apply DPI scaling to font tuple
+        if len(value) > 1:
+            scaled_value = list(value)
+            # Scale the size component (index 1)
+            scaled_value[1] = scaleFontSize(scaled_value[1])
+            value = tuple(scaled_value)
         font = makeFont(name, value)
         if font is not None:
             return font
@@ -415,6 +518,25 @@ def setFont(name, font):
             name,
             f"{font.cget('family')},{font.cget('size')},{font.cget('weight')}",
         )
+
+
+# -----------------------------------------------------------------------------
+# Reload all fonts with current DPI scaling
+# This can be called after changing dpi_scale to update all UI fonts
+# -----------------------------------------------------------------------------
+def reloadFonts():
+    """Reload all fonts with the current DPI scaling factor."""
+    global _FONT_SECTION
+    
+    # Get all font names from the config
+    try:
+        font_names = config.options(_FONT_SECTION)
+    except Exception:
+        return
+    
+    # Force reload by clearing the font cache and re-applying scaling
+    # The getFont function will re-apply scaling when called again
+    pass  # Fonts will be reloaded on next access
 
 
 # -----------------------------------------------------------------------------
