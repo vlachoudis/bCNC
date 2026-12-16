@@ -102,8 +102,15 @@ class TestMARLIN(unittest.TestCase):
     def test_upstream_without_caps(self):
         # No capability report: everything, as before
         self.connect(UPSTREAM, [])
+        self.sender.running = True
         self.sender.purgeController()
         self.assertEqual(self.sent(), ["M410", "G4 P1100", "M5", "M114"])
+
+    def test_end_of_job(self):
+        # Idle, nothing to stop: no M410 and its dwell
+        self.connect(UPSTREAM, ["Cap:EMERGENCY_PARSER:1", "Cap:SPINDLE:1"])
+        self.sender.purgeController()
+        self.assertEqual(self.sent(), ["M5", "M114"])
 
     def test_prusa_buddy_stop(self):
         # M410 leaves Prusa's planner discarding every move until a reset,

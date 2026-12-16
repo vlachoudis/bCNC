@@ -119,7 +119,8 @@ class Controller(_GenericMarlin):
 
     # Stop: M410 drops the planned moves, and the moves planned in the next
     # second: the lines still in the buffers, but also the first ones of a
-    # program started right after. The dwell holds them until then.
+    # program started right after. The dwell holds them until then. Not at
+    # the end of a job (Idle): nothing to drop.
     #
     # Marlin bug: an arc (G2/G3) being planned when M410 of the emergency
     # parser comes is still planned after that second, from where it
@@ -134,11 +135,12 @@ class Controller(_GenericMarlin):
                     _("Stopped sending. Prusa firmware: the moves already "
                       "queued in the printer are still done")))
             return super().purgeController()
-        self.master.sendInternal("M410", urgent=True)
-        if self._hold and self.realtime():
-            # Steppers paused by P000 stay paused after M410
-            self.master.sendInternal("R000", urgent=True)
-        self.master.sendInternal("G4 P1100", tag="stop")
+        if self.currentState() != "Idle":  # not at the end of a job
+            self.master.sendInternal("M410", urgent=True)
+            if self._hold and self.realtime():
+                # Steppers paused by P000 stay paused after M410
+                self.master.sendInternal("R000", urgent=True)
+            self.master.sendInternal("G4 P1100", tag="stop")
         # Spindle off, unless M115 told there is none (a printer)
         if self.cap("SPINDLE") is not False or self.cap("LASER"):
             self.master.sendInternal("M5", tag="stop")
