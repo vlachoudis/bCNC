@@ -102,6 +102,11 @@ below and with the last results, then read the `.wire` log.
 
 ## Tested so far
 
+Results of tests should update supported controller table in the main repository README,
+so users can get brief overview of the tested hardware without unnecessary clutter of details.
+This table is only to optionaly track internal details about testing, what is left to re-test,
+etc... maybe we can remove this table completely later.
+
 The last runs were made on 2026-12-15 with bCNC 15431eb5: the default set
 on GRBL 1.1h (216 checks, 0 FAIL), Grbl 0.9j and grblHAL, the tests of
 connect, stop, purge, errors and alarms on the other firmwares. The README

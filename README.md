@@ -204,10 +204,10 @@ hold/resume, stop, errors, overrides, check mode, reconnect).
 | 🥉 | RabbitGRBL | 1.6.2 (20260322) | ESP32 | GRBL1 | axes: 4 | 15431eb5 | Version not detected (select GRBL1), no `$13` |
 | 🥉 | MKS DLC32 (Grbl_Esp32 fork) | V2.1.0_H24_20220511 | ESP32 | GRBL1 | radio off | 15431eb5 | Ignores input ~3 s after reset, unlocks itself after reset |
 | 🥉 | Marlin | bugfix-2.1.x | ATmega2560 (Arduino Mega) | MARLIN | | 15431eb5 | Stop during an arc finishes the arc |
-| ❓ | µCNC | 1.17.3 | ESP32 | GRBL1 | axes: 3 | 22b00579 | Partly tested; boot log hides the version (select GRBL1) |
-| 🥉 | Smoothieware | ? | ? | SMOOTHIE | | todo | |
-| 🥉 | G2Core | ? | ? | G2Core | | todo | |
-| ❓ | RepRapFW | ? | ? | RepRapFW | | todo | never tested at all |
+| 🥉 | µCNC | 1.17.3 | ESP32 | GRBL1 | axes: 3 | 22b00579 | Partly tested; boot log hides the version (select GRBL1) |
+| ❓ | Smoothieware | ? | ? | SMOOTHIE | ? | long time no test | looking for testers (or HW donation)  |
+| ❓ | G2Core | ? | ? | G2Core | ? | long time no test | looking for testers (or HW donation) |
+| ❓ | RepRapFW | ? | ? | RepRapFW | ? | never tested | looking for testers (or HW donation) |
 
 # Debugging
 You can log serial communication by changing the port to something like:
