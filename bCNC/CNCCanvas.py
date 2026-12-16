@@ -1509,7 +1509,7 @@ class CNCCanvas(GLCanvas):
         xy_w = self.canvas2WorldXY(vec2(x, y))
         
         if xy_w is not None:
-            self.app.wcsSet(xy_w.x, xy_w.y, None)
+            self.app.wcsSet(xy_w.x, xy_w.y)
         else:
             self.status(
                 _("ERROR: Cannot set WPOS with the current view (Too parallel to the XY plane)"))

@@ -716,23 +716,23 @@ class DROFrame(CNCRibbon.PageFrame):
 
     # ----------------------------------------------------------------------
     def setX0(self, event=None):
-        self.app.wcsSet("0", None, None, None, None, None)
+        self.app.wcsSet(x="0")
 
     # ----------------------------------------------------------------------
     def setY0(self, event=None):
-        self.app.wcsSet(None, "0", None, None, None, None)
+        self.app.wcsSet(y="0")
 
     # ----------------------------------------------------------------------
     def setZ0(self, event=None):
-        self.app.wcsSet(None, None, "0", None, None, None)
+        self.app.wcsSet(z="0")
 
     # ----------------------------------------------------------------------
     def setXY0(self, event=None):
-        self.app.wcsSet("0", "0", None, None, None, None)
+        self.app.wcsSet(x="0", y="0")
 
     # ----------------------------------------------------------------------
     def setXYZ0(self, event=None):
-        self.app.wcsSet("0", "0", "0", None, None, None)
+        self.app.wcsSet(x="0", y="0", z="0")
 
     # ----------------------------------------------------------------------
     def setX(self, event=None):
@@ -740,7 +740,7 @@ class DROFrame(CNCRibbon.PageFrame):
             return
         try:
             value = round(evaluate(self.xwork.get()), 3)
-            self.app.wcsSet(value, None, None, None, None, None)
+            self.app.wcsSet(x=value)
         except Exception:
             pass
 
@@ -750,7 +750,7 @@ class DROFrame(CNCRibbon.PageFrame):
             return
         try:
             value = round(evaluate(self.ywork.get()), 3)
-            self.app.wcsSet(None, value, None, None, None, None)
+            self.app.wcsSet(y=value)
         except Exception:
             pass
 
@@ -760,7 +760,7 @@ class DROFrame(CNCRibbon.PageFrame):
             return
         try:
             value = round(evaluate(self.zwork.get()), 3)
-            self.app.wcsSet(None, None, value, None, None, None)
+            self.app.wcsSet(z=value)
         except Exception:
             pass
 
@@ -1021,23 +1021,23 @@ class abcDROFrame(CNCRibbon.PageExLabelFrame):
     # ----------------------------------------------------------------------
 
     def setA0(self, event=None):
-        self.app.wcsSet(None, None, None, "0", None, None)
+        self.app.wcsSet(a="0")
 
     # ----------------------------------------------------------------------
     def setB0(self, event=None):
-        self.app.wcsSet(None, None, None, None, "0", None)
+        self.app.wcsSet(b="0")
 
     # ----------------------------------------------------------------------
     def setC0(self, event=None):
-        self.app.wcsSet(None, None, None, None, None, "0")
+        self.app.wcsSet(c="0")
 
     # ----------------------------------------------------------------------
     def setBC0(self, event=None):
-        self.app.wcsSet(None, None, None, None, "0", "0")
+        self.app.wcsSet(b="0", c="0")
 
     # ----------------------------------------------------------------------
     def setABC0(self, event=None):
-        self.app.wcsSet(None, None, None, "0", "0", "0")
+        self.app.wcsSet(a="0", b="0", c="0")
 
     # ----------------------------------------------------------------------
     def setA(self, event=None):
@@ -1045,7 +1045,7 @@ class abcDROFrame(CNCRibbon.PageExLabelFrame):
             return
         try:
             value = round(evaluate(self.awork.get()), 3)
-            self.app.wcsSet(None, None, None, value, None, None)
+            self.app.wcsSet(a=value)
         except Exception:
             pass
 
@@ -1055,7 +1055,7 @@ class abcDROFrame(CNCRibbon.PageExLabelFrame):
             return
         try:
             value = round(evaluate(self.bwork.get()), 3)
-            self.app.wcsSet(None, None, None, None, value, None)
+            self.app.wcsSet(b=value)
         except Exception:
             pass
 
@@ -1065,7 +1065,7 @@ class abcDROFrame(CNCRibbon.PageExLabelFrame):
             return
         try:
             value = round(evaluate(self.cwork.get()), 3)
-            self.app.wcsSet(None, None, None, None, None, value)
+            self.app.wcsSet(c=value)
         except Exception:
             pass
 

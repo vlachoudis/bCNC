@@ -21,7 +21,7 @@ Sending:
     master.serial_write(data)   bytes at once (realtime commands)
     master.sendInternal(line, tag=)     a line of the plugin, its ok is not
                                 the one of a line of the program
-    master.sendGCode(line)      a line, as typed by the user
+    master.sendGCode(line)      a G-code line (no python, no commands)
 
 Read only: master.sline (lines sent waiting for their ok), master.running
 (a job runs), master.sio_wait (the program waits for the end of the moves),
@@ -330,7 +330,7 @@ class _GenericController:
             "Run", "Jog", "Hold:1"))
         # Grbl 0.9 reports Hold also while decelerating: until it stands
         pos = None
-        for _ in range(20):
+        for _i in range(20):
             now = tuple(CNC.vars["m" + a] for a in "xyz")
             if CNC.vars["state"] != "Hold" or pos == now:
                 break

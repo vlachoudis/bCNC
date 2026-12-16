@@ -555,7 +555,7 @@ class Sender:
             self.stopRun()  # by the GUI: the controller stopped first
             while self._purge and threading.current_thread() \
                     is threading.main_thread():
-                next(self._purge)
+                next(self._purge, None)
                 time.sleep(0.1)
         except Exception:
             pass
@@ -637,6 +637,8 @@ class Sender:
     def wcsSet(self, x=None, y=None, z=None, a=None, b=None, c=None):
         pos = {k: float(v) for k, v in zip("XYZABC", (x, y, z, a, b, c))
                if v is not None and abs(float(v)) < 10000.0}
+        if not pos:  # a bare G92 would zero all the axes
+            return
         p = WCS.index(CNC.vars["WCS"])
         self.sendGCode(self.mcontrol.wcsCommand(p, pos))
         self.mcontrol.viewParameters()
@@ -698,11 +700,10 @@ class Sender:
         self._held.clear()
 
     # ----------------------------------------------------------------------
-    def emptyQueue(self, queue=None):
-        queue = self.queue if queue is None else queue
-        while queue.qsize() > 0:
+    def emptyQueue(self):
+        while self.queue.qsize() > 0:
             try:
-                queue.get_nowait()
+                self.queue.get_nowait()
             except Empty:
                 break
 
@@ -812,7 +813,7 @@ class Sender:
                 self.mcontrol.viewState()
                 if self.cleanAfter:  # the job is done: purge for the next
                     self.cleanAfter = False  # one (#1035), after $# and $G
-                    self.submit(iter((self.purgeController,)))  # after
+                    self.submit([self.purgeController])  # after
         self.runningPrev = self.running
         # Alarm does not hide the ALARM:n of the alarm, with its reason
         if not (state == "Alarm" and CNC.vars["state"].startswith("ALARM:")):
@@ -833,8 +834,10 @@ class Sender:
     def ack(self, line=None):
         """The ok (line, logged) of the oldest line sent: removed, returned"""
         entry = self.sline.pop(0) if self.sline else None
-        if line is not None and not isinstance(entry, InternalLine):
-            self.log.put((Sender.MSG_OK, line))
+        if not isinstance(entry, InternalLine):
+            self._acked += entry is not None  # progress of the job
+            if line is not None:
+                self.log.put((Sender.MSG_OK, line))
         return entry
 
     def error(self, line, failed=None, alarm=False):
@@ -878,7 +881,6 @@ class Sender:
     # Parse one line received from the controller
     # ----------------------------------------------------------------------
     def parseReceived(self, line):
-        pending = sum(not isinstance(x, InternalLine) for x in self.sline)
         try:
             parsed = self.mcontrol.parseLine(line)
         except (ValueError, IndexError):
@@ -886,9 +888,6 @@ class Sender:
             # reach serialIO's exception handler would drop the line being
             # sent while it is already counted in sline.
             parsed = False
-        # Lines acknowledged (ok or error): progress of the job
-        self._acked += max(0, pending - sum(
-            not isinstance(x, InternalLine) for x in self.sline))
         if not parsed:
             self.log.put((Sender.MSG_RECEIVE, line))
 

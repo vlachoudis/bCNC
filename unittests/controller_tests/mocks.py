@@ -47,6 +47,7 @@ class MockSender:
         self.gcode = MockGCode()
         self.mcontrol = None  # the plugin tested, see attach()
         self.sline = []
+        self._acked = 0
         self.running = False
         self.cleanAfter = False
         self.runningPrev = False

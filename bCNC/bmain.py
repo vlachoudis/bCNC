@@ -1921,21 +1921,21 @@ class Application(Tk, Sender):
             x = float(args[1])
         except Exception:
             x = ""
-        self.wcsSet(x, None, None)
+        self.wcsSet(x=x)
 
     def cmdSetY(self, args, oline=None):
         try:
             y = float(args[1])
         except Exception:
             y = ""
-        self.wcsSet(None, y, None)
+        self.wcsSet(y=y)
 
     def cmdSetZ(self, args, oline=None):
         try:
             z = float(args[1])
         except Exception:
             z = ""
-        self.wcsSet(None, None, z)
+        self.wcsSet(z=z)
 
     # -----------------------------------------------------------------------
     # Run fn(items, *args) on the editor selection with busy/redraw.
