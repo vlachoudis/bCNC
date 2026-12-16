@@ -208,6 +208,8 @@ hold/resume, stop, errors, overrides, check mode, reconnect).
 | ❓ | Smoothieware | ? | ? | SMOOTHIE | ? | long time no test | looking for testers (or HW donation)  |
 | ❓ | G2Core | ? | ? | G2Core | ? | long time no test | looking for testers (or HW donation) |
 | ❓ | RepRapFW | ? | ? | RepRapFW | ? | never tested | looking for testers (or HW donation) |
+| ❌ | LinuxCNC | | | | | Not implemented | Not supported |
+| ❌ | Klipper | | | | | Not implemented | Not supported |
 
 # Debugging
 You can log serial communication by changing the port to something like:
