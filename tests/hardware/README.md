@@ -76,7 +76,7 @@ wait. `T` gives it helpers: `send`, `idle`, `settle`, `wait`, `runfile`,
 
 | Test | What it covers |
 |---|---|
-| t_basic | Connect and one move: a smoke test |
+| t_basic | Connect and one move |
 | t_conn | Controller autoselect, hard and soft reset, ALARM:3 and unlock, close and reopen |
 | t_status | DRO with `$10`=0..3, G54/G55, G92 and TLO, also while running |
 | t_inch | Jog, go to and set WPOS with `$13`=0/1 and bCNC in mm or inch (#1812) |
