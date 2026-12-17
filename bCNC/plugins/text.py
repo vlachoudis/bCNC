@@ -7,7 +7,6 @@ from CNC import CNC
 from GCode import Block
 from ToolsPage import Plugin
 from Utils import N_, fontDirectory
-from shxparser.shxparser import ShxFont,ShxPath
 from svgelements import Arc
 
 __author__ = "Filippo Rivato"
@@ -99,6 +98,11 @@ class Tool(Plugin):
         else:
             block.append(f"(Text: {textToWrite})")
         if fontFileName.upper().endswith(".SHX") :
+            try:
+                from shxparser.shxparser import ShxFont, ShxPath
+            except ImportError:
+                app.setStatus(_("Text abort: SHX fonts need the shxparser module"))
+                return
             try :
                 shx = ShxFont(fontFileName)
                 paths = ShxPath()
