@@ -72,18 +72,14 @@ Before this plugin tries to fit arcs it also tries to fit and merge longest poss
         blocks = []
         sources = []
         for bid in app.editor.getSelectedBlocks():
-            if len(app.gcode.toPath(bid)) < 1:
+            paths = [p.mergeLines(linpreci).arcFit(preci, numseg)
+                     for p in app.gcode.toPath(bid)]
+            paths = [p for p in paths if p.length() > 0]
+            if not paths:
                 continue
 
             eblock = Block("fit " + app.gcode[bid].name())
-            npath = app.gcode.toPath(bid)[0]
-            npath = npath.mergeLines(linpreci)
-            npath = npath.arcFit(preci, numseg)
-            if npath.length() <= 0:
-                # FIXME: not sure how this could happen
-                print("Warning: ignoring zero length path!")
-                continue
-            eblock = app.gcode.fromPath(npath, eblock)
+            eblock.extend(app.gcode.fromPath(paths))
             blocks.append(eblock)
             sources.append(app.gcode.blocks[bid])
 

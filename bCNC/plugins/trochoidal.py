@@ -79,9 +79,9 @@ class Tool(Plugin):
             arcg = "g3"
 
         blocks = []
-        # Loop over selected blocks
-        for bid in app.editor.getSelectedBlocks():
-            path = app.gcode.toPath(bid)[0]
+        # Loop over the paths of the selected blocks
+        for path in [p for bid in app.editor.getSelectedBlocks()
+                     for p in app.gcode.toPath(bid)]:
 
             # create new block which encorporates trochoidal path
             block = Block(

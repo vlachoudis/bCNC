@@ -1213,6 +1213,7 @@ class GCode:
                         comments,
                         exitpoint,
                         truncate,
+                        dwell,
                     )
                 )
                 block.append(CUT_HERE)

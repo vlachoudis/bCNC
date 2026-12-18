@@ -70,13 +70,13 @@ If you set the segment size large enough, you can even use this to create inscri
         blocks = []
         sources = []
         for bid in app.editor.getSelectedBlocks():
-            if len(app.gcode.toPath(bid)) < 1:
+            paths = app.gcode.toPath(bid)
+            if not paths:
                 continue
 
             eblock = Block("lin " + app.gcode[bid].name())
-            opath = app.gcode.toPath(bid)[0]
-            npath = opath.linearize(maxseg, splitlines)
-            eblock = app.gcode.fromPath(npath, eblock)
+            eblock.extend(app.gcode.fromPath(
+                [p.linearize(maxseg, splitlines) for p in paths]))
             blocks.append(eblock)
             sources.append(app.gcode.blocks[bid])
 

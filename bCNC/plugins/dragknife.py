@@ -10,6 +10,7 @@ from math import (
 from bmath import Vector
 from bpath import Path, Segment, eq
 from CNC import CNC
+from GCode import Block
 from ToolsPage import Plugin
 
 __author__ = "@harvie Tomas Mudrunka"
@@ -136,16 +137,16 @@ This fact introduces the need for preprocessing the g-code to account with that 
         blocks = []
         sources = []
         for bid in app.editor.getSelectedBlocks():
-            if len(app.gcode.toPath(bid)) < 1:
+            paths = app.gcode.toPath(bid)
+            if not paths:
                 continue
 
-            npath = dragknife(
-                app.gcode.toPath(bid)[0],
-                f"dragknife {dragoff}: {app.gcode[bid].name()}",
-                dragoff, angleth, swivelz, initdir, overcut, simulate,
-                simpreci,
-            )
-            eblock = app.gcode.fromPath(path=npath, dwell=dwell)
+            name = f"dragknife {dragoff}: {app.gcode[bid].name()}"
+            eblock = Block(name)
+            eblock.extend(app.gcode.fromPath([
+                dragknife(p, name, dragoff, angleth, swivelz, initdir,
+                          overcut, simulate, simpreci)
+                for p in paths], dwell=dwell))
             blocks.append(eblock)
             sources.append(app.gcode.blocks[bid])
 

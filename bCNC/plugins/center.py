@@ -44,18 +44,19 @@ class Tool(Plugin):
     def execute(self, app):
         blocks = []
         for bid in app.editor.getSelectedBlocks():
-            if len(app.gcode.toPath(bid)) < 1:
+            paths = app.gcode.toPath(bid)
+            if not paths:
                 continue
-            path = app.gcode.toPath(bid)[0]
-            x, y = path.center()
             eblock = Block("center of " + app.gcode[bid].name())
-            eblock.append("G0 x"
-                          + str(round(x, CNC.digits))
-                          + " y"
-                          + str(round(y, CNC.digits))
-                          )
-            eblock.append("G1 Z0 F200")
-            eblock.append("G0 Z10")
+            for path in paths:
+                x, y = path.center()
+                eblock.append("G0 x"
+                              + str(round(x, CNC.digits))
+                              + " y"
+                              + str(round(y, CNC.digits))
+                              )
+                eblock.append("G1 Z0 F200")
+                eblock.append("G0 Z10")
             blocks.append(eblock)
 
         app.gcode.insBlocks(app.gcode.endBlockPos(), blocks, "Center created")

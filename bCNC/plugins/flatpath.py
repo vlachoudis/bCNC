@@ -30,11 +30,12 @@ class Tool(Plugin):
         blocks = []
         sources = []
         for bid in app.editor.getSelectedBlocks():
-            if len(app.gcode.toPath(bid)) < 1:
+            paths = app.gcode.toPath(bid)
+            if not paths:
                 continue
 
             eblock = Block("flat " + app.gcode[bid].name())
-            eblock = app.gcode.fromPath(app.gcode.toPath(bid), eblock)
+            eblock.extend(app.gcode.fromPath(paths))
             blocks.append(eblock)
             sources.append(app.gcode.blocks[bid])
 

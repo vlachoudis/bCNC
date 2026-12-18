@@ -48,27 +48,27 @@ class Tool(Plugin):
     # This method is executed when user presses the plugin execute button
     # ----------------------------------------------------------------------
     def execute(self, app):
-        blocks = []
+        bids = app.editor.getSelectedBlocks()[:2]
+        sources = [app.gcode.blocks[bid] for bid in bids]
 
-        bid = app.editor.getSelectedBlocks()[0]
-        xbasepath = app.gcode.toPath(bid)[0]
-        sources = [app.gcode.blocks[bid]]
-
-        bid = app.editor.getSelectedBlocks()[1]
-        xislandpath = app.gcode.toPath(bid)[0]
-        sources.append(app.gcode.blocks[bid])
-
-        xbasepath.intersectPath(xislandpath)
-        xislandpath.intersectPath(xbasepath)
-
-        xnewisland = self.pathBoolIntersection(xislandpath, xbasepath)
+        # every shape of the first block with every one of the second
+        xnewislands = []
+        for xbasepath in app.gcode.toPath(bids[0]):
+            for xislandpath in app.gcode.toPath(bids[1]):
+                xbasepath.intersectPath(xislandpath)
+                xislandpath.intersectPath(xbasepath)
+                xnewisland = self.pathBoolIntersection(xislandpath, xbasepath)
+                if xnewisland:
+                    xnewislands.append(xnewisland)
+        if not xnewislands:
+            app.setStatus(_("Intersect: the paths do not intersect"))
+            return
 
         block = Block("intersect")
-        block.extend(app.gcode.fromPath(xnewisland))
-        blocks.append(block)
+        block.extend(app.gcode.fromPath(xnewislands))
 
         active = app.activeBlock()
-        self.replaceBlocks(app, sources, blocks, "Intersect", active)
+        self.replaceBlocks(app, sources, [block], "Intersect", active)
         app.setStatus(_("Generated: Intersect"))  # <<< feed back result
 
     ##############################################
