@@ -1,5 +1,6 @@
-# Author: @DodoLaSaumure Pierre KLein
-# Date: 9 feb 2021
+# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-FileCopyrightText: 2021 @LittlePierre @DodoLaSaumure Pierre Klein <klein.pierre25@gmail.com>
+# SPDX-FileCopyrightText: 2021-2027 @harvie Tomas Mudrunka
 
 from collections import namedtuple
 from copy import copy

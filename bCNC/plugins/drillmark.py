@@ -1,7 +1,6 @@
-# $Id$
-#
-# Author:  Attila Kolinger
-# Date:         26.feb.2018.
+# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-FileCopyrightText: 2018-2019 @apshu
+# SPDX-FileCopyrightText: 2018 Attila Kolinger
 
 import math
 

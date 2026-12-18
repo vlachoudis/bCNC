@@ -1,7 +1,5 @@
-# $Id$
-#
-# Author:    Filippo Rivato
-# Date:      2015/10/04
+# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-FileCopyrightText: 2015-2016 @effer Filippo Rivato <f.rivato@gmail.com>
 
 from CNC import CNC
 from GCode import Block

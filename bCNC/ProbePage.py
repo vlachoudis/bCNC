@@ -1,8 +1,6 @@
-# $Id$
-#
-# Author: Vasilis Vlachoudis
-#  Email: vvlachoudis@gmail.com
-#   Date: 18-Jun-2015
+# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-FileCopyrightText: 2014-2019 @vlachoudis Vasilis Vlachoudis <vvlachoudis@gmail.com>
+# SPDX-FileCopyrightText: 2018-2027 @harvie Tomas Mudrunka
 
 # import time
 import math

@@ -1,7 +1,7 @@
-# $Id: CNC.py,v 1.8 2014/10/15 15:03:49 bnv Exp $
-#
-# Author: vvlachoudis@gmail.com
-# Date: 24-Aug-2014
+# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-FileCopyrightText: 2014-2018 @vlachoudis Vasilis Vlachoudis <vvlachoudis@gmail.com>
+# SPDX-FileCopyrightText: 2018-2027 @harvie Tomas Mudrunka
+
 """Machine layer: G-code protocol constants, config, parse/compile, motion."""
 
 import math

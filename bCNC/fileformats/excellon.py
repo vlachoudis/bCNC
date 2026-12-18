@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-FileCopyrightText: 2026-2027 @harvie Tomas Mudrunka
+
 """Excellon drill files: a block of holes for each drill size, to be
 drilled to depth by CAM > Drill like the points of a DXF, and a block of
 the outlines of the slots (holes that are not round) cut by each tool,

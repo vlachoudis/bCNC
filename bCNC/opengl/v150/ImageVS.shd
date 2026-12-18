@@ -1,3 +1,7 @@
+// SPDX-License-Identifier: GPL-2.0-only
+// SPDX-FileCopyrightText: 2026-2027 @harvie Tomas Mudrunka
+// SPDX-FileCopyrightText: 2026 @koneklaudio Alain Lata <alainlata@gmail.com>
+
 #version 150
 
 in float index; // Index of the image rectangle vertex

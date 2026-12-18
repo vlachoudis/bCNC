@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-FileCopyrightText: 2026-2027 @harvie Tomas Mudrunka
+
 """Find the modules of a package: plugins, controllers, fileformats.
 
 A module is added by dropping its file in the package directory. Modules

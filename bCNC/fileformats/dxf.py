@@ -1,3 +1,7 @@
+# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-FileCopyrightText: 2015-2017 @vlachoudis Vasilis Vlachoudis <vvlachoudis@gmail.com>
+# SPDX-FileCopyrightText: 2026-2027 @harvie Tomas Mudrunka
+
 """DXF drawings: layers become blocks, POINT entities become drill blocks."""
 
 import math

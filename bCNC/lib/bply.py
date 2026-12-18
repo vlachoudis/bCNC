@@ -1,3 +1,7 @@
+# SPDX-License-Identifier: GPL-2.0-only AND MIT
+# SPDX-FileCopyrightText: 2015 Julien Rebetez
+# SPDX-FileCopyrightText: 2018-2027 @harvie Tomas Mudrunka
+
 """Minimal PLY loader/saver (ASCII and binary).
 
 Supports triangle meshes with at least x/y/z vertex properties and a

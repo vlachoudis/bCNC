@@ -1,7 +1,6 @@
-# $Id$
+# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-FileCopyrightText: 2016 @effer Filippo Rivato <f.rivato@gmail.com>
 #
-# Author: Filippo Rivato
-# Date:      11 March 2016
 # Done in Annonay at Hotel "Du midi" after a business trip and 10 hours of work.
 
 from CNC import CNC

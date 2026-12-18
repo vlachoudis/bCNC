@@ -1,10 +1,7 @@
-#
-# Copyright European Organization for Nuclear Research (CERN)
-# All rights reserved
-#
-# Author: Vasilis.Vlachoudis@cern.ch
-# Contributor: @harvie Tomas Mudrunka (2018)
-# Date:   10-Mar-2015
+# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-FileCopyrightText: 2014 European Organization for Nuclear Research (CERN)
+# SPDX-FileCopyrightText: 2014-2018 @vlachoudis Vasilis Vlachoudis <Vasilis.Vlachoudis@cern.ch>
+# SPDX-FileCopyrightText: 2018-2027 @harvie Tomas Mudrunka
 
 from math import (
     atan,

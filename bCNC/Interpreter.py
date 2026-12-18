@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-FileCopyrightText: 2026-2027 @harvie Tomas Mudrunka
+
 """The line language of bCNC: interpret() is the only parser/evaluator of the
 lines of a program, preview included. See SCRIPTING.md.
 

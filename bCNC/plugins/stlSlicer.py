@@ -1,8 +1,8 @@
 #!/usr/bin/python
 # -*- coding: ascii -*-
 
-# Author: @LittlePierre Pierre KLein
-# Date: 28 feb 2021
+# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-FileCopyrightText: 2021-2022 @LittlePierre Pierre Klein <klein.pierre25@gmail.com>
 
 # for further information about the algorithms,
 # Please refer to https://github.com/vlachoudis/bCNC/pull/1561

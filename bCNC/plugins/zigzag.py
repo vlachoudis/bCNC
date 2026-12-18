@@ -1,7 +1,5 @@
-# $Id$
-#
-# Author: @CarlosGS
-# Date:      2-Jan-2017
+# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-FileCopyrightText: 2017 @carlosgs Carlos Garcia Saura <carlosgarciasaura@gmail.com>
 
 import math
 

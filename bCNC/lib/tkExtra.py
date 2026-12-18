@@ -1,36 +1,8 @@
-# Copyright and User License
-# ~~~~~~~~~~~~~~~~~~~~~~~~~~
-# Copyright Vasilis.Vlachoudis@cern.ch for the
-# European Organization for Nuclear Research (CERN)
-#
-# Please consult the flair documentation for the license
-#
-# DISCLAIMER
-# ~~~~~~~~~~
-# THIS SOFTWARE IS PROVIDED BY THE AUTHOR "AS IS"
-# AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT
-# NOT LIMITED TO, IMPLIED WARRANTIES OF MERCHANTABILITY, OF
-# SATISFACTORY QUALITY, AND FITNESS FOR A PARTICULAR PURPOSE
-# OR USE ARE DISCLAIMED. THE COPYRIGHT HOLDERS AND THE
-# AUTHORS MAKE NO REPRESENTATION THAT THE SOFTWARE AND
-# MODIFICATIONS THEREOF, WILL NOT INFRINGE ANY PATENT,
-# COPYRIGHT, TRADE SECRET OR OTHER PROPRIETARY RIGHT.
-#
-# LIMITATION OF LIABILITY
-# ~~~~~~~~~~~~~~~~~~~~~~~
-# THE COPYRIGHT HOLDERS AND THE AUTHORS SHALL HAVE NO
-# LIABILITY FOR DIRECT, INDIRECT, SPECIAL, INCIDENTAL,
-# CONSEQUENTIAL, EXEMPLARY, OR PUNITIVE DAMAGES OF ANY
-# CHARACTER INCLUDING, WITHOUT LIMITATION, PROCUREMENT OF
-# SUBSTITUTE GOODS OR SERVICES, LOSS OF USE, DATA OR PROFITS,
-# OR BUSINESS INTERRUPTION, HOWEVER CAUSED AND ON ANY THEORY
-# OF CONTRACT, WARRANTY, TORT (INCLUDING NEGLIGENCE), PRODUCT
-# LIABILITY OR OTHERWISE, ARISING IN ANY WAY OUT OF THE USE OF
-# THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH
-#
-# Author: Vasilis Vlachoudis
-#  Email: Vasilis.Vlachoudis@cern.ch
-#   Date: 12-Oct-2006
+# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-FileCopyrightText: 2001 Brent Burley
+# SPDX-FileCopyrightText: 2006 European Organization for Nuclear Research (CERN)
+# SPDX-FileCopyrightText: 2006-2017 @vlachoudis Vasilis Vlachoudis <Vasilis.Vlachoudis@cern.ch>
+# SPDX-FileCopyrightText: Fredrik Lundh
 
 import re
 import sys
@@ -576,7 +548,6 @@ class VectorEntry(_ValidatingEntry):
 
 # =============================================================================
 # Auto Scroll Bar
-# Author: Fredrik Lundh <www.pythonware.com>
 # =============================================================================
 class AutoScrollbar(Scrollbar):
     # ----------------------------------------------------------------------
@@ -1430,8 +1401,6 @@ class SearchListbox(ExListbox):
 # =============================================================================
 # MultiListbox based on recipe from
 #  http://aspn.activestate.com/ASPN/Cookbook/Python/Recipe/52266
-# Author:    Brent Burley
-# Date:      2001/03/14
 # =============================================================================
 class MultiListbox(Frame):
     """Multilistbox class"""

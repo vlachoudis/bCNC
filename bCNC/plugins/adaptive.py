@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-FileCopyrightText: 2026-2027 @harvie Tomas Mudrunka
+#
 # Adaptive 2D pocket clearing: a morphed spiral
 # Based on the UX of the Offset plugin (endmilloffset.py)
 #

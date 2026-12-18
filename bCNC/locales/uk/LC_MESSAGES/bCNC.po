@@ -1,5 +1,7 @@
+# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-FileCopyrightText: 2026-2027 @harvie Tomas Mudrunka
 # Ukrainian translation of bCNC.
-# Machine-translated (Claude) on 2026-12-02; needs native review.
+# Machine-translated on 2026-12-02; needs native review.
 msgid ""
 msgstr ""
 "Project-Id-Version: bCNC\n"

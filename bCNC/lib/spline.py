@@ -1,6 +1,6 @@
-#
-# Author: vvlachoudis@gmail.com
-# Date: 20-Oct-2015
+# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-FileCopyrightText: 2000 David F. Rogers (C code for An Introduction to NURBS)
+# SPDX-FileCopyrightText: 2015-2017 @vlachoudis Vasilis Vlachoudis <vvlachoudis@gmail.com>
 
 import sys
 
@@ -266,8 +266,7 @@ def _knotu(n, order):
 # Subroutine to generate rational B-spline basis functions--open knot vector
 
 # C code for An Introduction to NURBS
-# by David F. Rogers. Copyright (C) 2000 David F. Rogers,
-# All rights reserved.
+# by David F. Rogers.
 
 # Name: rbasis
 # Subroutines called: none
@@ -333,8 +332,7 @@ def _rbasis(c, t, npts, x, h, r):
 # Generates a rational B-spline curve using a uniform open knot vector.
 #
 # C code for An Introduction to NURBS
-# by David F. Rogers. Copyright (C) 2000 David F. Rogers,
-# All rights reserved.
+# by David F. Rogers.
 #
 # Name: rbspline.c
 # Subroutines called: _knot, rbasis
@@ -395,8 +393,7 @@ def _rbspline(npts, k, p1, b, h, p, x):
 # knot vector
 #
 # C code for An Introduction to NURBS
-# by David F. Rogers. Copyright (C) 2000 David F. Rogers,
-# All rights reserved.
+# by David F. Rogers.
 #
 # Name: rbsplinu.c
 # Subroutines called: _knotu, _rbasis

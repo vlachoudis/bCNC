@@ -1,5 +1,6 @@
-# Author: vvlachoudis@gmail.com
-# Date: 24-Aug-2014
+# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-FileCopyrightText: 2014 @vlachoudis Vasilis Vlachoudis <vvlachoudis@gmail.com>
+# SPDX-FileCopyrightText: 2026-2027 @harvie Tomas Mudrunka
 #
 # Postprocess Inkscape Gcodetools / SVG-style g-code: comment out needless
 # raise-then-plunge pairs (Z up / Z down with no real XY move).

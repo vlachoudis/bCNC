@@ -1,7 +1,5 @@
-# $Id$
-#
-# Author: vvlachoudis@gmail.com
-# Date: 18-Jun-2015
+# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-FileCopyrightText: 2014-2016 @vlachoudis Vasilis Vlachoudis <vvlachoudis@gmail.com>
 
 from tkinter import (BOTH,
                      LEFT,

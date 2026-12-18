@@ -1,7 +1,5 @@
-# $Id$
-#
-# Author:    T Marks
-# Date:      2020/04/14
+# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-FileCopyrightText: 2020 @tsmarks T Marks
 
 import math
 import sys  # Trouble Shooting Only!

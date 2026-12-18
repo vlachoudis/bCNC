@@ -1,7 +1,6 @@
-# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
-# This file is distributed under the same license as the PACKAGE package.
-#
-# Sergey Kazorin <translation-team@basealt.ru>, 2023.
+# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-FileCopyrightText: @minithc
+# SPDX-FileCopyrightText: 2023 Sergey Kazorin <translation-team@basealt.ru>
 msgid ""
 msgstr ""
 "Project-Id-Version: \n"

@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-FileCopyrightText: 2026-2027 @harvie Tomas Mudrunka
+#
 # Minimal Gerber (RS-274X) reader, enough for the layers KiCad writes.
 #
 # Reads the copper (flashed pads, drawn tracks, regions) into shapely

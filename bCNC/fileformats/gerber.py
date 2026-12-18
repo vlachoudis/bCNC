@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-FileCopyrightText: 2026-2027 @harvie Tomas Mudrunka
+
 """Gerber layers (e.g. KiCad copper or Edge.Cuts), needs shapely.
 
 Copper: merged copper outlines, enabled, for the CAM tools (e.g.

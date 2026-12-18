@@ -1,3 +1,7 @@
+# SPDX-License-Identifier: GPL-2.0-only AND MIT
+# SPDX-FileCopyrightText: 2015 Julien Rebetez
+# SPDX-FileCopyrightText: 2018-2027 @harvie Tomas Mudrunka
+
 """
 Functions to slice a mesh. For now, computes planar cross-section
 """

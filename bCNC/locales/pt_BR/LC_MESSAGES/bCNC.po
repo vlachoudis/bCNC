@@ -1,8 +1,6 @@
-# SOME DESCRIPTIVE TITLE.
-# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
-# This file is distributed under the same license as the PACKAGE package.
-# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
-# Untranslated entries machine-translated (Claude) on 2026-12-02;
+# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-FileCopyrightText: 2016-2017 @moacirbmn <moacirbmneto@gmail.com>
+# Untranslated entries machine-translated on 2026-12-02;
 # they carry a 'machine translation' comment and need native review.
 msgid ""
 msgstr ""

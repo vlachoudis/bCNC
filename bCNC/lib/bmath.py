@@ -1,9 +1,6 @@
-#
-# Copyright European Organization for Nuclear Research (CERN)
-# All rights reserved
-#
-# Author: Vasilis.Vlachoudis@cern.ch
-# Date:   15-May-2004
+# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-FileCopyrightText: 2004 European Organization for Nuclear Research (CERN)
+# SPDX-FileCopyrightText: 2004-2018 @vlachoudis Vasilis Vlachoudis <Vasilis.Vlachoudis@cern.ch>
 
 import random
 from math import (

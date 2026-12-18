@@ -1,9 +1,7 @@
-# $Id$
+# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-FileCopyrightText: 2017-2019 @MARIOBASZ Mario Basz <mariob_1960@yahoo.com.ar>
+# SPDX-FileCopyrightText: 2018-2027 @harvie Tomas Mudrunka
 #
-# Author: Mario Basz
-# mariob_1960@yahoo.com.ar
-# Date: 9 November 2017
-# Date: 03 may 2018
 # A special thanks to Filippo Rivato and Vasilis.
 # This plugin is based on a variation
 # of yours plugin Driller and My_Plugin example.

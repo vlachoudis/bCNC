@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-FileCopyrightText: 2026-2027 @harvie Tomas Mudrunka
+
 """File formats: every FileFormat subclass in the modules of this package
 is registered on first use, a new format is one more module here."""
 

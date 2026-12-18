@@ -1,3 +1,7 @@
+# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-FileCopyrightText: 2015 @effer Filippo Rivato <f.rivato@gmail.com>
+# SPDX-FileCopyrightText: 2018-2027 @harvie Tomas Mudrunka
+
 import math
 import os
 import struct

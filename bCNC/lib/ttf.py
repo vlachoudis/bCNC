@@ -1,7 +1,9 @@
+# SPDX-License-Identifier: BSD-3-Clause
+# SPDX-FileCopyrightText: 2006-2007 Alex Holkner
+# SPDX-FileCopyrightText: 2015 @effer Filippo Rivato <f.rivato@gmail.com>
+#
 # ----------------------------------------------------------------------------
 # pyglet
-# Copyright (c) 2006-2007 Alex Holkner
-# All rights reserved.
 #
 # Redistribution and use in source and binary forms, with or without
 # modification, are permitted provided that the following conditions

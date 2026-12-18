@@ -1,8 +1,6 @@
-# $Id$
-#
-# Author: Vasilis Vlachoudis
-#  Email: Vasilis.Vlachoudis@cern.ch
-#   Date: 16-Apr-2015
+# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-FileCopyrightText: 2014-2018 @vlachoudis Vasilis Vlachoudis <vvlachoudis@gmail.com>
+# SPDX-FileCopyrightText: 2018-2027 @harvie Tomas Mudrunka
 
 import gettext
 import glob

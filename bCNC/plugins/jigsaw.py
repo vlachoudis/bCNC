@@ -1,7 +1,5 @@
-# $Id$
-#
-# Author: Gonzalo Cobos Bergillos
-# Date:      15-Nov-2017
+# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-FileCopyrightText: 2017-2023 Gonzalo Cobos Bergillos <gcobos@gmail.com>
 
 import copy
 import math

@@ -1,7 +1,6 @@
-# $Id: Updates.py 3349 2014-11-28 14:09:26Z bnv $
-
-# Author:   vvlachoudis@gmail.com
-# Date:     5-Apr-2007
+# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-FileCopyrightText: 2007-2016 @vlachoudis Vasilis Vlachoudis <vvlachoudis@gmail.com>
+# SPDX-FileCopyrightText: 2018-2027 @harvie Tomas Mudrunka
 
 import importlib.metadata
 import json

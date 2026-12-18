@@ -1,3 +1,7 @@
+# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-FileCopyrightText: 2016 @effer Filippo Rivato <f.rivato@gmail.com>
+# SPDX-FileCopyrightText: 2026-2027 @harvie Tomas Mudrunka
+
 """bCNC G-code, and cleaned G-code for other senders."""
 
 from CNC import CNC

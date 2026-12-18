@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-FileCopyrightText: 2018-2027 @harvie Tomas Mudrunka
+#
 # Base of the controllers answering every line with "ok" in the way of
 # Marlin: Marlin itself and RepRapFirmware in its Marlin compatibility mode.
 #

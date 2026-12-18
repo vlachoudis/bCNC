@@ -1,5 +1,7 @@
-# Author: vvlachoudis@gmail.com
-# Date: 24-Aug-2014
+# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-FileCopyrightText: 2014-2018 @vlachoudis Vasilis Vlachoudis <vvlachoudis@gmail.com>
+# SPDX-FileCopyrightText: 2018-2027 @harvie Tomas Mudrunka
+
 """Document layer: Block, Probe, Orient, and GCode file operations.
 
 CAM strategies live in ``bcam`` / plugins (``apply_*``); this module handles

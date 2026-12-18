@@ -1,8 +1,6 @@
-# $Id: bCNC.py,v 1.6 2014/10/15 15:04:48 bnv Exp bnv $
-#
-# Author: Vasilis Vlachoudis
-#  Email: vvlachoudis@gmail.com
-#   Date: 17-Jun-2015
+# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-FileCopyrightText: 2014-2017 @vlachoudis Vasilis Vlachoudis <vvlachoudis@gmail.com>
+# SPDX-FileCopyrightText: 2018-2027 @harvie Tomas Mudrunka
 
 import os
 import re

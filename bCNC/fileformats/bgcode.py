@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-FileCopyrightText: 2026-2027 @harvie Tomas Mudrunka
+
 """Prusa binary G-code (.bgcode): convert to/from the plain G-code bCNC uses.
 
 Load supports the libbgcode block layout (Deflate/Heatshrink, MeatPack).

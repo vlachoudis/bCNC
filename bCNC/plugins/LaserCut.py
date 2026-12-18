@@ -1,9 +1,7 @@
 #!/usr/bin/python
 # -*- coding: ascii -*-
-# $Id$
-#
-# Author:	Bruno Lahousse 
-# Date:		Fev 2024  
+# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-FileCopyrightText: 2023-2024 @Git-Bruno Bruno Lahousse
 
 __author__ = "Bruno Lahousse"
 __email__ = ""

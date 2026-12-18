@@ -1,7 +1,6 @@
-# $Id$
+# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-FileCopyrightText: 2015-2024 @effer Filippo Rivato <f.rivato@gmail.com>
 #
-# Author:    Filippo Rivato
-# Date:      26 September 2015
 # special thanks to my wonderful wife Giulia.
 
 import math

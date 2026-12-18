@@ -1,7 +1,8 @@
-# $Id$
+# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-FileCopyrightText: 2016 @effer Filippo Rivato <f.rivato@gmail.com>
+# SPDX-FileCopyrightText: 2016 @vlachoudis Vasilis Vlachoudis <vvlachoudis@gmail.com>
+# SPDX-FileCopyrightText: 2018 @sfinexer <proggi@yandex.ru>
 #
-# Author:   Filippo Rivato
-# Date:     07 January 2016
 # Inspired by: "Death to sharpie" a drawbot by Scott Cooper
 # see at http://www.dullbits.com/drawbot/drawbot
 

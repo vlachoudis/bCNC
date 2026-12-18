@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-FileCopyrightText: 2018 @kswiorek <ks@baskijski.net>
+
 from CNC import CNC
 from GCode import Block
 from ToolsPage import Plugin

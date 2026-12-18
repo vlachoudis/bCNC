@@ -1,7 +1,6 @@
-# $Id$
-#
-# Author:    Vasilis.Vlachoudis@cern.ch
-# Date:      20-Aug-2015
+# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-FileCopyrightText: 2015 @vlachoudis Vasilis Vlachoudis <vvlachoudis@gmail.com>
+# SPDX-FileCopyrightText: 2018 @sfinexer <proggi@yandex.ru>
 
 import random
 

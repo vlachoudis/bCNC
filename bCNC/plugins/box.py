@@ -1,7 +1,6 @@
-# $Id$
-#
-# Author:    Vasilis.Vlachoudis@cern.ch
-# Date:      20-Aug-2015
+# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-FileCopyrightText: 2014-2017 @vlachoudis Vasilis Vlachoudis <vvlachoudis@gmail.com>
+
 import math
 
 from bmath import (

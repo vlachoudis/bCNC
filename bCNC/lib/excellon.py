@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-FileCopyrightText: 2026-2027 @harvie Tomas Mudrunka
+
 """Excellon drill files (KiCad, Eagle, Altium... .drl): tools and holes.
 
     drill = Excellon(filename)

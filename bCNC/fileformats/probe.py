@@ -1,3 +1,8 @@
+# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-FileCopyrightText: 2015-2016 @vlachoudis Vasilis Vlachoudis <vvlachoudis@gmail.com>
+# SPDX-FileCopyrightText: 2015 @effer Filippo Rivato <f.rivato@gmail.com>
+# SPDX-FileCopyrightText: 2026-2027 @harvie Tomas Mudrunka
+
 """Autolevel probe map, also saved as .xyz points or an STL mesh."""
 
 from bstl import Binary_STL_Writer

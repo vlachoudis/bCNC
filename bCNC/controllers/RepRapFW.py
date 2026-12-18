@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-FileCopyrightText: 2026-2027 @harvie Tomas Mudrunka
+#
 # RepRapFirmware 3.x (RRF: Duet and its STM32 port) motion controller plugin,
 # over USB
 #

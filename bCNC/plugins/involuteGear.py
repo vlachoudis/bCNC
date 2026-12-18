@@ -1,9 +1,5 @@
-# $Id$
-#
-# Author: @LittlePierre Pierre KLein
-# https://github.com/LittlePierre/
-# Date:      13 Mar 2023
-
+# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-FileCopyrightText: 2023 @LittlePierre Pierre Klein <klein.pierre25@gmail.com>
 
 # from bmath import Vector
 from CNC import CNC

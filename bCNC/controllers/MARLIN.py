@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-FileCopyrightText: 2018-2027 @harvie Tomas Mudrunka
+#
 # Marlin motion controller plugin
 #
 # Marlin executes one command per line: the lines with several are split

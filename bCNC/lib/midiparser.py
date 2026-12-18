@@ -1,9 +1,8 @@
-# Placed into Public Domain in June 2006 by Sean D. Spencer
+# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-FileCopyrightText: 2006-2007 Sean D. Spencer <sean_don4@lycos.com>
+# SPDX-FileCopyrightText: 2015 @effer Filippo Rivato <f.rivato@gmail.com>
 
-# Sean D. Spencer
-# sean_don4@lycos.com
-# 2/19/2006
-# Last Revision: 4/19/2007
+# Placed into Public Domain in June 2006 by Sean D. Spencer
 
 # MIDI Parsing Library for Python.
 

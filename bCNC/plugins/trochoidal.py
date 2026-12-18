@@ -1,5 +1,5 @@
-# Author: @harvie Tomas Mudrunka
-# Date: 7 july 2018
+# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-FileCopyrightText: 2018-2027 @harvie Tomas Mudrunka
 
 from math import (
     atan2,

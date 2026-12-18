@@ -1,3 +1,7 @@
+# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-FileCopyrightText: 2022 @bgbsww
+# SPDX-FileCopyrightText: 2022 Bradley McLean <bradley.mclean@gmail.com>
+#
 # G2Core motion controller plugin
 
 import json

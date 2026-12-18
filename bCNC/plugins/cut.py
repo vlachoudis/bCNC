@@ -1,5 +1,6 @@
-# Author: vvlachoudis@gmail.com
-# Date: 24-Aug-2014
+# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-FileCopyrightText: 2014-2016 @vlachoudis Vasilis Vlachoudis <vvlachoudis@gmail.com>
+# SPDX-FileCopyrightText: 2018-2027 @harvie Tomas Mudrunka
 
 from bmath import Vector
 from CNC import CNC

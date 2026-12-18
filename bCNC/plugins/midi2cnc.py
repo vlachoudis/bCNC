@@ -1,7 +1,7 @@
-# $Id$
+# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-FileCopyrightText: 2015 @effer Filippo Rivato <f.rivato@gmail.com>
+# SPDX-FileCopyrightText: 2018-2027 @harvie Tomas Mudrunka
 #
-# Author:    Filippo Rivato
-# Date:      20 December 2015
 # Porting of midi2cnc https://github.com/michthom/MIDI-to-CNC (GPLv2+)
 
 import math

@@ -1,5 +1,8 @@
-# (c) 2014 David Douard <david.douard@gmail.com>
-# (c) 2023 Jonas Bähr <jonas.baehr@web.de>
+# SPDX-License-Identifier: LGPL-2.0-or-later
+# SPDX-FileCopyrightText: 2014 David Douard <david.douard@gmail.com>
+# SPDX-FileCopyrightText: 2023 Jonas Bähr <jonas.baehr@web.de>
+# SPDX-FileCopyrightText: 2023 @LittlePierre Pierre Klein <klein.pierre25@gmail.com>
+#
 # Based on https://github.com/attoparsec/inkscape-extensions.git
 # Based on gearUtils-03.js by Dr A.R.Collins
 #          http://www.arc.id.au/gearDrawing.html
@@ -7,21 +10,6 @@
 # Calculation of Bezier coefficients for
 # Higuchi et al. approximation to an involute.
 # ref: YNU Digital Eng Lab Memorandum 05-1
-#
-#   This program is free software; you can redistribute it and/or modify
-#   it under the terms of the GNU Lesser General Public License (LGPL)
-#   as published by the Free Software Foundation; either version 2 of
-#   the License, or (at your option) any later version.
-#   for detail see the LICENCE text file.
-#
-#   FCGear is distributed in the hope that it will be useful,
-#   but WITHOUT ANY WARRANTY; without even the implied warranty of
-#   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-#   GNU Library General Public License for more details.
-#
-#   You should have received a copy of the GNU Library General Public
-#   License along with FCGear; if not, write to the Free Software
-#   Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307
 
 from math import cos, sin, tan, pi, acos, asin, atan, sqrt, radians
 from math import comb as binom

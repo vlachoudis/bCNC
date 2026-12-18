@@ -1,7 +1,5 @@
-# $Id$
-#
-# Author:    DodoLaSaumure
-# Date:      30-Dec-2019
+# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-FileCopyrightText: 2019-2020 @LittlePierre Pierre Klein <klein.pierre25@gmail.com>
 
 from tkinter import messagebox
 

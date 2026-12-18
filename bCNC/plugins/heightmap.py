@@ -1,13 +1,10 @@
-# $Id$
+# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-FileCopyrightText: 2005 Chris Radek <chris@timeguy.com>
+# SPDX-FileCopyrightText: 2006-2007 Jeff Epler <jepler@unpythonic.net>
+# SPDX-FileCopyrightText: 2015 @schorchworks
+# SPDX-FileCopyrightText: 2015-2016 @effer Filippo Rivato <f.rivato@gmail.com>
 #
-# Author:    Filippo Rivato
-# Date:     18 November 2015
 # Porting of image2gcode and based on dmap2gcode
-# Source was used from the following works:
-#              image-to-gcode.py   2005 Chris Radek chris@timeguy.com
-#              image-to-gcode.py   2006 Jeff Epler
-#              Author.py(linuxcnc) 2007 Jeff Epler  jepler@unpythonic.net
-#              dmap2gcode G-Code Generator 2015  @schorchworks
 
 import math
 import importlib
