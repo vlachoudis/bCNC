@@ -539,6 +539,7 @@ class Application(Tk, Sender):
         self._monitorTime = time.time()  # of the last monitorSerial()
         self.monitorSerial()
         self.canvasFrame.toggleDrawFlag()
+        self.canvas.after('idle', self.canvas.draw)
 
         # Auto start pendant and serial
         if Utils.getBool("Connection", "pendant"):

@@ -151,7 +151,7 @@ class ProbeTabGroup(CNCRibbon.ButtonGroup):
         )
         b.grid(row=row, column=col, padx=5, pady=0, sticky=NSEW)
         tkExtra.Balloon.set(b, _("Work surface camera view and alignment"))
-        if Camera.cv is None:
+        if not Camera.hasOpenCV():
             b.config(state=DISABLED)
 
         # ---

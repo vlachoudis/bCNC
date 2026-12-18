@@ -27,11 +27,6 @@ from pyglm.glm import (
 )
 from tkinter_gl import GLCanvas
 
-try:
-    import cv2 as cv
-except ImportError:
-    cv = None
-
 from tkinter import (
     TclError,
     TclVersion,
@@ -329,7 +324,7 @@ class CNCCanvas(GLCanvas):
         self._vector = None
         self._lastActive = None
         self._gantryLocation = vec3(0, 0, 0)
-        self._drawRequested = False
+        self._drawRequested = True  # the application queues the first draw
 
         self._snapPoint = None
         self._snapPointType = 0
@@ -486,9 +481,10 @@ class CNCCanvas(GLCanvas):
         self.fit2Screen()
     
     def get_camera_image(self):
-        if (self.camera.image is None) or (cv is None):
+        if self.camera.image is None:
             return None
         
+        cv = Camera.cv
         tex = cv.flip(cv.cvtColor(self.camera.image, cv.COLOR_BGR2RGBA), 0)
     
         return tex
@@ -2829,13 +2825,13 @@ class CNCCanvas(GLCanvas):
     # Parse and draw the file from the editor to g-code commands
     # ----------------------------------------------------------------------
     def draw(self, before_swap=None):
+        self._drawRequested = False  # first, a failed draw cannot block
         self.make_current()
         width, height = self.winfo_width(), self.winfo_height()
 
         # Check readiness of the buffer. Do not re-queueDraw() here: that
         # busy-loops inside update_idletasks() when the FBO is not ready yet.
         if glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE:
-            self._drawRequested = False
             return
 
         glViewport(0, 0, width, height)
@@ -2944,8 +2940,6 @@ class CNCCanvas(GLCanvas):
             before_swap(width, height)
 
         self.swap_buffers()
-        
-        self._drawRequested = False
 
     # ----------------------------------------------------------------------
     # Capture canvas as a PIL Image (safe to call from other threads)
@@ -3481,6 +3475,12 @@ class CNCCanvas(GLCanvas):
         
         self.after('idle', self.draw)
         
+    # GLCanvas draws on every Expose and Map, queue them into one draw
+    def _handle_expose(self, event):
+        self.queueDraw()
+
+    _handle_map = _handle_expose
+
     def updateAll(self):
         
         self._last = (0.0, 0.0, 0.0)
@@ -5065,7 +5065,7 @@ class CanvasFrame(Frame):
         )
         tkExtra.Balloon.set(b, _("Toggle display of camera"))
         b.pack(side=LEFT)
-        if Camera.cv is None:
+        if not Camera.hasOpenCV():
             b.config(state=DISABLED)
 
         b = Button(toolbar, image=Utils.icons["refresh"],

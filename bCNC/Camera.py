@@ -1,12 +1,11 @@
 # SPDX-License-Identifier: GPL-2.0-only
 # SPDX-FileCopyrightText: 2014-2017 @vlachoudis Vasilis Vlachoudis <vvlachoudis@gmail.com>
 
+import importlib.util
+
 import Utils
 
-try:
-    import cv2 as cv
-except ImportError:
-    cv = None
+cv = None  # cv2 is slow to import, it is imported by the first start()
 
 try:
     import numpy as np
@@ -16,7 +15,7 @@ except ImportError:
 
 # -----------------------------------------------------------------------------
 def hasOpenCV():
-    return cv is not None
+    return importlib.util.find_spec("cv2") is not None
 
 
 # =============================================================================
@@ -28,11 +27,8 @@ class Camera:
     # prefix is the prefix to get configuration parameters from ini
     # -----------------------------------------------------------------------
     def __init__(self, prefix=""):
-        if cv is None:
-            return
         self.prefix = prefix
         self.idx = Utils.getInt("Camera", prefix)
-        self.props = self._getCameraProperties(prefix)
         self.camera = None
         self.image = None
         self.original = None
@@ -131,8 +127,12 @@ class Camera:
 
     # -----------------------------------------------------------------------
     def start(self):
-        if cv is None:
-            return
+        global cv
+        try:
+            import cv2 as cv
+        except ImportError:  # missing or broken
+            return False
+        self.props = self._getCameraProperties(self.prefix)
         self.camera = cv.VideoCapture(self.idx)
         # Keep only the newest frame: with the default queue (4 on V4L2)
         # a reader slower than the camera gets frames ~0.4s old

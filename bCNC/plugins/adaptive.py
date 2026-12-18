@@ -18,14 +18,6 @@ from bmath import Vector
 from bpath import Path, Segment
 from ToolsPage import Plugin
 
-try:
-    import cv2
-    import shapely
-    from shapely.geometry import LinearRing, LineString, Polygon
-    from shapely.ops import unary_union
-except ImportError:
-    cv2 = None
-
 __author__ = "bCNC"
 __name__ = _("Adaptive")
 __version__ = "0.1"
@@ -640,7 +632,14 @@ The stepover is the largest distance between the revolutions, in most places the
 
     # ----------------------------------------------------------------------
     def execute(self, app):
-        if cv2 is None:
+        # Slow to import, imported on the first use
+        global cv2, shapely, LinearRing, LineString, Polygon, unary_union
+        try:
+            import cv2
+            import shapely
+            from shapely.geometry import LinearRing, LineString, Polygon
+            from shapely.ops import unary_union
+        except ImportError:
             messagebox.showerror(
                 _("Adaptive"),
                 _("The Adaptive plugin needs numpy, shapely and opencv"),
