@@ -2,12 +2,10 @@
 # SPDX-FileCopyrightText: 2018-2019 @MARIOBASZ Mario Basz <mariob_1960@yahoo.com.ar>
 #
 # A special thanks to Vasilis Viachoudis, Filippo Rivato and Buschhardt
-# This plugin is based on a variation
-# of yours Driller plugin and My_Plugin example.
 
-from math import sqrt
+from tkinter import messagebox
 
-from CNC import CNC
+from bpath import Path
 from GCode import Block
 from ToolsPage import Plugin
 
@@ -15,7 +13,7 @@ __author__ = "Mario S Basz"
 __email__ = "mariob_1960@yaho.com.ar"
 
 __name__ = _("Scaling")
-__version__ = "0.6"
+__version__ = "0.7"
 
 
 # =============================================================================
@@ -35,143 +33,44 @@ class Tool(Plugin):
             ("yscale", "float", "", _("Y Scale")),
             ("zscale", "float", "", _("Z Scale")),
             ("centered", "bool", 0, _("X Y Center")),
-            ("feed", "int", 1200, _("Feed")),
-            ("zfeed", "int", "", _("Plunge Feed")),
-            ("rpm", "int", 12000, _("RPM")),
         ]
         self.buttons.append("exe")
 
-    # -----------------------------------------------------
-    def scaling(self, xyz, center, xscale, yscale, zscale):
-        safe = CNC.vars["safe"]
-
-        A = xyz[0]
-        B = xyz[1]
-        xnew = (B[0] - center[0]) * xscale + center[0]
-        ynew = (B[1] - center[1]) * yscale + center[1]
-        znew = min(B[2] * zscale, safe)
-
-        dxy = sqrt(((B[0] - A[0]) * xscale) ** 2
-                   + ((B[1] - A[1]) * yscale) ** 2)
-        dz = (B[2] - A[2]) * zscale
-        return xnew, ynew, znew, dxy, dz
-
+    # ----------------------------------------------------------------------
+    # Scale the coordinates of copies of the selected blocks, all the rest
+    # of their g-code (spindle, laser, feed...) is kept as it is
     # ----------------------------------------------------------------------
     def execute(self, app):
-        # info =xnew,ynew,znew,dxy,dz
-
-        xscale = self["xscale"]
-        if xscale == "":
-            xscale = 1
-        yscale = self["yscale"]
-        if yscale == "":
-            yscale = 1
-        zscale = self["zscale"]
-        if zscale == "":
-            zscale = 1
-
-        surface = CNC.vars["surface"]
-        if zscale > 0:
-            surface *= zscale
-
-        feed = self["feed"]
-        zfeed = CNC.vars["cutfeedz"]
-        rpm = self["rpm"]
-        if self["zfeed"]:
-            zfeed = self["zfeed"]
-
-        centered = self["centered"]
-
-        # Get selected blocks from editor
-        selBlocks = app.editor.getSelectedBlocks()
-        if not selBlocks:
+        gcode = app.gcode
+        bids = [bid for bid in app.editor.getSelectedBlocks()
+                if gcode[bid].name() not in ("Header", "Footer")]
+        if not bids:
             app.setStatus(_("Scaling abort: Please select some path"))
             return
-        elements = len(app.editor.getSelectedBlocks())
-        print("elements", elements)
-        for bid in app.editor.getSelectedBlocks():
-            if len(app.gcode.toPath(bid)) < 1:
-                continue
-            path = app.gcode.toPath(bid)[0]
-            if centered:
-                center = path.center()
-            else:
-                center = 0, 0
-        print("center", center[0], center[1])
+        scale = [self[n] or 1.0 for n in ("xscale", "yscale", "zscale")]
 
-        sources = [app.gcode.blocks[bid] for bid in selBlocks]
-        sources = [b for b in sources if b.name() not in ("Header", "Footer")]
-        allSegments = app.gcode.extractSegments(
-            app.gcode.blockIndices(sources), exclude_rapid=False)
-        name_block = app.gcode[selBlocks[-1]].name()
+        x0 = y0 = 0.0
+        if self["centered"]:  # of the cutting paths
+            path = Path("")
+            for bid in bids:
+                path.extend(s for p in gcode.toPath(bid) for s in p)
+            if path:
+                x0, y0 = path.center()
 
-        # Create holes locations
-        all_blocks = []
-        scaled = []  # sources of all_blocks
-        for source, bidSegment in zip(sources, allSegments):
-            if len(bidSegment) == 0:
-                continue
-            scaled.append(source)
-            n = self["name"]
-            if elements > 1:
-                n = "scale "
-            else:
-                if centered:
-                    n = "center scale " + str(name_block)
-                else:
-                    n = "scale " + str(name_block)
-            bid_block = Block(n)
-
-            for idx, segm in enumerate(bidSegment):
-                info = self.scaling(segm, center, xscale, yscale, zscale)
-                if idx == 0:
-                    bid_block.append(
-                        "(---- Scale (x "
-                        + str(xscale)
-                        + " : 1.0),(y "
-                        + str(yscale)
-                        + " : 1.0),(z "
-                        + str(zscale)
-                        + " : 1.0) ---- )"
-                    )
-                    bid_block.append("(center "
-                                     + str(center[0])
-                                     + " ,"
-                                     + str(center[1])
-                                     + " )")
-                    bid_block.append("M03")
-                    bid_block.append("S " + str(rpm))
-                    bid_block.append(CNC.zsafe())
-                    bid_block.append("F " + str(zfeed))
-                    bid_block.append(CNC.grapid(info[0], info[1]))
-                    currentfeed = oldfeed = zfeed
-                else:
-                    if info[4] >= 0:
-                        currentfeed = feed
-                    else:
-                        rel = info[3] / (info[3] + abs(info[4]))
-                        currentfeed = int(rel * feed + (1 - rel) * zfeed)
-
-                    if segm[0][2] > surface and segm[1][2] >= surface:
-                        bid_block.append(
-                            CNC.grapid(info[0], info[1], info[2]))
-                    else:
-                        if currentfeed != oldfeed:
-                            bid_block.append("F " + str(currentfeed))
-                        bid_block.append(
-                            CNC.gline(info[0], info[1], info[2]))
-                    oldfeed = currentfeed
-
-            bid_block.append(
-                CNC.zsafe()
-            )  # <<< Move rapid Z axis to the safe height in Stock Material
-            all_blocks.append(bid_block)
-        self.finish_blocks(app, all_blocks, elements, scaled)
-
-    # --------------------------------------------------------------
-
-    # Insert created blocks
-    def finish_blocks(self, app, blocks, elements, sources):
-        pos = app.activeBlock() + 1 if elements == 1 else None
-        self.replaceBlocks(app, sources, blocks, "scale ", pos)
+        sources = [gcode[bid] for bid in bids]
+        blocks = [Block("scale " + s.name()) for s in sources]
+        for block, source in zip(blocks, sources):
+            block.extend(source)
+        pos = app.activeBlock() + 1 if len(bids) == 1 else None
+        with gcode.undoGroup("scale "):
+            new = gcode.replaceBlocks(sources, blocks, "scale ", pos)
+            error = gcode.scaleLines([(bid, None) for bid in new],
+                                     *scale, x0, y0)
+        if error:
+            app.undo()
+            messagebox.showerror(_("Scaling error"), error, parent=app)
+            return
+        app.editor.fill()
+        app.editor.selectBlocks(new)
+        app.draw()
         app.setStatus(_("Scaling Generated"))

@@ -241,6 +241,30 @@ class TestGCodeModify(unittest.TestCase):
         self.assertEqual(
             list(gcode.blocks[0]), ["G0 X0 Y10", "G2 X0 Y10 I0 J-10"])
 
+    def test_scale(self):
+        # Only the coordinates are scaled, the rest kept as written (#1200),
+        # the relative moves without the center
+        lines = ["G0 X1 Y1 Z1", "M4 S1000", "G1 Z0 F400",
+                 "G2 X3 Y1 Z-1 I1", "M5", "G91", "G0 X1 Y-1", "G90"]
+        gcode = self.gcode(lines)
+        self.assertIsNone(gcode.scaleLines(self.items, 2, 2, 3, 1, 1))
+        self.assertEqual(list(gcode.blocks[0]), [
+            "G0 X1 Y1 Z3", "M4 S1000", "G1 Z0 F400",
+            "G2 X5 Y1 Z-3 I2", "M5", "G91", "G0 X2 Y-2", "G90"])
+        # an arc to an ellipse: nothing done
+        gcode = self.gcode(lines)
+        self.assertIsInstance(gcode.scaleLines(self.items, 2, 1), str)
+        self.assertEqual(list(gcode.blocks[0]), lines)
+
+    def test_mirror_planes(self):
+        # Mirror is scaling by -1: G2<->G3 only for the arcs in the plane
+        # of the mirrored axis, a G19 one was flipped by the X mirror too
+        for sx, sy in ((-1, 1), (1, -1)):
+            gcode = self.gcode(ISSUE650)
+            self.assertIsNone(gcode.scaleLines(self.items, sx, sy))
+            self.assertPath(
+                ISSUE650, gcode, lambda x, y, z: (sx * x, sy * y, z))
+
 
 
 # Join and Split of the editor (#1083)

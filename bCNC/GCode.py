@@ -2387,42 +2387,30 @@ class GCode:
         )
 
     # ----------------------------------------------------------------------
-    # Mirror Horizontal
+    # Scale position by sx,sy,sz around center (x0,y0), mirror by -1.
+    # An arc needs the same factor on both axes of its plane (no ellipse
+    # in G code), a negative one sees it from the other side (G2<->G3)
     # ----------------------------------------------------------------------
-    def mirrorHFunc(self, new, old, relative, *kw):
-        changed = False
-        for axis in "XI":
-            if axis in new:
-                new[axis] = -new[axis]
-                changed = True
-        if self.cnc.gcmd in (2, 3):  # Change  2<->3
+    def scaleFunc(self, new, old, relative, sx, sy, sz, x0, y0):
+        s = dict(zip("XYZIJK", (sx, sy, sz) * 2))
+        a, b = ("XY", "XZ", "YZ")[self.cnc.plane]
+        s["R"] = abs(s[a])
+        arc = self.cnc.gcmd in (2, 3)
+        if arc and new and abs(s[a]) != abs(s[b]):
+            raise ValueError(_("Arcs can be scaled only by the same factor "
+                               "on both axes of their plane, linearize "
+                               "them first"))
+        flip = arc and s[a] * s[b] < 0
+        if flip:
             self.cnc.gcmd = 5 - self.cnc.gcmd
-            changed = True
-        return changed
+        center = {} if relative else {"X": x0, "Y": y0}
+        for c in new:
+            new[c] = new[c] * s[c] + center.get(c, 0.0) * (1.0 - s[c])
+        return bool(new) or flip
 
     # ----------------------------------------------------------------------
-    # Mirror Vertical
-    # ----------------------------------------------------------------------
-    def mirrorVFunc(self, new, old, relative, *kw):
-        changed = False
-        for axis in "YJ":
-            if axis in new:
-                new[axis] = -new[axis]
-                changed = True
-        if self.cnc.gcmd in (2, 3):  # Change  2<->3
-            self.cnc.gcmd = 5 - self.cnc.gcmd
-            changed = True
-        return changed
-
-    # ----------------------------------------------------------------------
-    # Mirror horizontally/vertically
-    # ----------------------------------------------------------------------
-    def mirrorHLines(self, items):
-        return self.modify(items, self.mirrorHFunc, None)
-
-    # ----------------------------------------------------------------------
-    def mirrorVLines(self, items):
-        return self.modify(items, self.mirrorVFunc, None)
+    def scaleLines(self, items, sx, sy, sz=1.0, x0=0.0, y0=0.0):
+        return self.modify(items, self.scaleFunc, None, sx, sy, sz, x0, y0)
 
     # ----------------------------------------------------------------------
     # Round all digits with accuracy

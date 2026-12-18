@@ -20,6 +20,8 @@ There are too much commits, so i've created this brief overview of new features 
   - Arcs with a negative R (more than half a circle) were drawn, autoleveled and used by CAM as arcs around their start point
   - A tiny arc could be written, rounded or edited into a full circle, cutting through the part
   - Difference plugin failed
+  - Scaling dropped the spindle and laser commands (M3/M4/M5, S, F) for its own: with a laser it stayed off and the travels cut. Only the coordinates are scaled now, arcs stay arcs #1200
+  - Mirror reversed the arcs of the plane of the other axis (G19 ones by Horizontal, G18 ones by Vertical)
   - `bCNC -l` and `-r` found no recent files, `-l` failed with less than 10 of them, `-R` was refused
   - Stop and the end of a job froze the GUI for 2 to 12 s with GRBL (1 s with g2core) while the controller was stopped and reset
   - Stop did not unlock GRBL afterwards: its `$X` was refused while the run was ending

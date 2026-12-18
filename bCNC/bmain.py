@@ -1700,9 +1700,9 @@ class Application(Tk, Sender):
         if not self.editor.curselection():
             self.editor.selectAll()
         if rexx.abbrev("HORIZONTAL", line1):
-            self.executeOnSelection(False, self.gcode.mirrorHLines)
+            self.executeOnSelection(False, self.gcode.scaleLines, -1, 1)
         elif rexx.abbrev("VERTICAL", line1):
-            self.executeOnSelection(False, self.gcode.mirrorVLines)
+            self.executeOnSelection(False, self.gcode.scaleLines, 1, -1)
 
     def cmdOrder(self, args, oline=None):
         if args[1].upper() == "UP":
