@@ -67,7 +67,6 @@ You will need the following packages to run bCNC
 - Optionally:
 - opencv-python: for webcam/camera overlay and web pendant streaming
   (on 32-bit ARM / Raspberry Pi use the distro package instead)
-- scipy: for 100 times faster 3D mesh slicing
 
 Expand the directory or download it from github
 and run the bCNC command

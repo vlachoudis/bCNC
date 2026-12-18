@@ -304,64 +304,15 @@ def cross_section(verts, tris, plane_orig, plane_normal, **kwargs):
     return cross_section_mesh(mesh, plane, **kwargs)
 
 
-def pdist_squareformed_numpy(a):
-    """
-    Compute spatial distance using pure numpy
-    (similar to scipy.spatial.distance.cdist())
-
-    Thanks to Divakar Roy (@droyed) at stackoverflow.com
-
-    Note this needs at least np.float64 precision!
-
-    Returns: dist
-    """
-    a = np.array(a, dtype=np.float64)
-    a_sumrows = np.einsum("ij,ij->i", a, a)
-    dist = a_sumrows[:, None] + a_sumrows - 2 * np.dot(a, a.T)
-    np.fill_diagonal(dist, 0)
-    return dist
-
-
 def merge_close_vertices(verts, faces, close_epsilon=1e-5):
     """
-    Will merge vertices that are closer than close_epsilon.
-
-    Warning, this has a O(n^2) memory usage because we compute the full
-    vert-to-vert distance matrix. If you have a large mesh, might want
-    to use some kind of spatial search structure like an octree or some fancy
-    hashing scheme
+    Will merge vertices that round to the same close_epsilon grid point.
 
     Returns: new_verts, new_faces
     """
-    # Pairwise distance between verts
-    try:
-        import scipy.spatial.distance as spdist
-        D = spdist.cdist(verts, verts)
-    except ImportError:
-        D = np.sqrt(np.abs(pdist_squareformed_numpy(verts)))
-
-    # Compute a mapping from old to new : for each input vert, store the index
-    # of the new vert it will be merged into
-    old2new = np.zeros(D.shape[0], dtype=np.int_)
-    # A mask indicating if a vertex has already been merged into another
-    merged_verts = np.zeros(D.shape[0], dtype=np.bool_)
-    new_verts = []
-    for i in range(D.shape[0]):
-        if merged_verts[i]:
-            continue
-        else:
-            # The vertices that will be merged into this one
-            merged = np.flatnonzero(D[i, :] < close_epsilon)
-            old2new[merged] = len(new_verts)
-            new_verts.append(verts[i])
-            merged_verts[merged] = True
-
-    new_verts = np.array(new_verts)
-
-    # Recompute face indices to index in new_verts
-    new_faces = np.zeros((len(faces), 3), dtype=np.int_)
-    for i, f in enumerate(faces):
-        new_faces[i] = (old2new[f[0]], old2new[f[1]], old2new[f[2]])
-
-    # again, plot with utils.trimesh3d(new_verts, new_faces)
-    return new_verts, new_faces
+    verts = np.asarray(verts, dtype=np.float64)
+    grid = np.round(verts / close_epsilon).astype(np.int64)
+    _, first, old2new = np.unique(
+        grid, axis=0, return_index=True, return_inverse=True
+    )
+    return verts[first], old2new.reshape(-1)[np.asarray(faces)]

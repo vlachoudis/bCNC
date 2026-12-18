@@ -6,7 +6,6 @@ import os
 import os.path
 
 import meshcut
-import numpy as np
 
 import bply
 import bstl
@@ -241,87 +240,8 @@ Also note you can export resulting slices to DXF and SVG if needed.
             block = None
         return block
 
-    def vert_dist(self, A, B):
-        # return np.sqrt(np.sum(np.square(B-A)))
-        return (
-            ((B[0] - A[0]) ** 2 + (B[1] - A[1]) ** 2 + (B[2] - A[2]) ** 2)
-            ** (1.0 / 2))
-
-    def vert_dist_matrix(self, verts):
-        # FIXME: This is VERY SLOW:
-        D = np.empty((len(verts), len(verts)), dtype=np.float64)
-        for i, _v in enumerate(verts):
-            self.app.setStatus(
-                _(
-                    "Calculating distance {} of {} (SciPy not installed => "
-                    + "using SLOW fallback method)"
-                ).format(i, len(verts)),
-                True,
-            )
-            D[i] = D[:, i] = np.sqrt(np.sum(np.square(verts - verts[i]), axis=1))
-        return D
-
-    def pdist_squareformed_numpy(self, a):
-        # Thanks to Divakar Roy (@droyed)
-        # https://stackoverflow.com/questions/52030458/vectorized-spatial-distance-in-python-using-numpy
-        a_sumrows = np.einsum("ij,ij->i", a, a)
-        dist = a_sumrows[:, None] + a_sumrows - 2 * np.dot(a, a.T)
-        np.fill_diagonal(dist, 0)
-        return dist
-
-    def merge_close_vertices(self, verts, faces, close_epsilon=1e-5):
-        """
-        Will merge vertices that are closer than close_epsilon.
-
-        Warning, this has a O(n^2) memory usage because we compute the full
-        vert-to-vert distance matrix. If you have a large mesh, might want
-        to use some kind of spatial search structure like an octree or some
-        fancy hashing scheme
-
-        Returns: new_verts, new_faces
-        """
-        # Pairwise distance between verts
-        verts = np.array(verts, dtype=np.float64)
-        # Use SciPy, otherwise use slow fallback
-        try:
-            import scipy.spatial.distance as spdist
-
-            D = spdist.cdist(verts, verts)
-        except ImportError:
-            D = np.sqrt(np.abs(self.pdist_squareformed_numpy(verts)))
-
-        # Test
-        print(len(verts), len(D), len(D[0]))
-
-        # Compute a mapping from old to new : for each input vert, store the
-        # index of the new vert it will be merged into
-        close_epsilon = 1e-5
-        old2new = np.zeros(D.shape[0], dtype=np.int_)
-        # A mask indicating if a vertex has already been merged into another
-        merged_verts = np.zeros(D.shape[0], dtype=np.bool_)
-        new_verts = []
-        for i in range(D.shape[0]):
-            if merged_verts[i]:
-                continue
-            else:
-                # The vertices that will be merged into this one
-                merged = np.flatnonzero(D[i, :] < close_epsilon)
-                old2new[merged] = len(new_verts)
-                new_verts.append(verts[i])
-                merged_verts[merged] = True
-
-        new_verts = np.array(new_verts)
-
-        # Recompute face indices to index in new_verts
-        new_faces = np.zeros((len(faces), 3), dtype=np.int_)
-        for i, f in enumerate(faces):
-            new_faces[i] = (old2new[f[0]], old2new[f[1]], old2new[f[2]])
-
-        # again, plot with utils.trimesh3d(new_verts, new_faces)
-        return new_verts, new_faces
-
     def load_stl(self, stl_fname):
         with open(stl_fname, "rb") as f:
             verts, faces = bstl.load_stl(f)
-        verts, faces = self.merge_close_vertices(verts, faces)
+        verts, faces = meshcut.merge_close_vertices(verts, faces)
         return verts, faces
