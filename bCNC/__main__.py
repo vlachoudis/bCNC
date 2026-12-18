@@ -204,7 +204,6 @@ def _main():
         sys.exit(convert(args))
 
     import bmain
-    import tkExtra
     import Updates
     try:
         import serial
@@ -216,7 +215,6 @@ def _main():
 
     palette = {"background": application.cget("background")}
 
-    color_count = 0
     custom_color_count = 0
     for color_name in (
         "background",
@@ -230,15 +228,9 @@ def _main():
         "selectForeground",
     ):
         color2 = Utils.getStr("Color", "global." + color_name.lower(), None)
-        color_count += 1
         if (color2 is not None) and (color2.strip() != ""):
             palette[color_name] = color2.strip()
             custom_color_count += 1
-
-            if color_count == 0:
-                tkExtra.GLOBAL_CONTROL_BACKGROUND = color2
-            elif color_count == 1:
-                tkExtra.GLOBAL_FONT_COLOR = color2
 
     if custom_color_count > 0:
         print("Changing palette")

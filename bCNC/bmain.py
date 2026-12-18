@@ -132,9 +132,14 @@ class Application(Tk, Sender):
         self.controller = None
         self.loadConfig()
 
-        # Disable dark mode on MacOS
-        with contextlib.suppress(TclError):
-            self.tk.call('tk::unsupported::MacWindowStyle', 'appearance', self, 'aqua')
+        # Disable dark mode on MacOS, set palette before any widget exists
+        if sys.platform == "darwin":  # Aqua panels default to white
+            self.tk_setPalette(background="#D5D2D0")
+            for cls in ("Entry", "Text", "Listbox", "Spinbox"):
+                self.option_add(f"*{cls}.background", tkExtra.GLOBAL_CONTROL_BACKGROUND)
+        for appearance in ("aqua", "light"):  # Tk 8.6, Tk 9
+            with contextlib.suppress(TclError):
+                self.tk.call('tk::unsupported::MacWindowStyle', 'appearance', self, appearance)
 
         # --- Ribbon ---
         self.ribbon = Ribbon.TabRibbonFrame(self)
