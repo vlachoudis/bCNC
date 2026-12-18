@@ -23,7 +23,7 @@ except ImportError as e:
 
 from pyglm.glm import (
     mat4x4, mat3x3, ortho, identity, value_ptr, inverse, translate, rotate,
-    vec2, vec3, vec4, normalize, lookAt, dot, distance, length2,
+    vec2, vec3, vec4, normalize, lookAt, dot, distance, length2, length, cross,
 )
 from tkinter_gl import GLCanvas
 
@@ -2346,7 +2346,10 @@ class CNCCanvas(GLCanvas):
 
         v12 = p2 - p1
 
-        return numpy.rad2deg(numpy.arccos(abs(dot(normalize(v12), planeNormal))))
+        # atan2 stays accurate near 0 and 90 deg (arccos does not), rounding
+        # snaps float32 noise so callers can compare with == 0 / == 90 (#591)
+        angle = numpy.arctan2(length(cross(v12, planeNormal)), abs(dot(v12, planeNormal)))
+        return round(numpy.degrees(angle), 2)
 
     def canvas2WorldPlane(self, coords: vec2, planeNormal : vec3, planePoint : vec3, thresholdAngle = 20): # -> vec3 | None:
         # return the point of the plane where we picked on the canvas, in world coordinates
@@ -2362,8 +2365,7 @@ class CNCCanvas(GLCanvas):
         v12 = p2 - p1
 
         # If we are too parallel to the plane, return None
-        angle = 90 - numpy.rad2deg(numpy.arccos(abs(dot(normalize(v12), planeNormal))))
-        if angle == 0 or angle < abs(thresholdAngle):
+        if 90 - self.viewAngle(planeNormal) <= abs(thresholdAngle):
             return None
 
         n = normalize(planeNormal)
