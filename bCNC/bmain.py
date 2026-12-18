@@ -955,8 +955,8 @@ class Application(Tk, Sender):
         bg = "#707070"
         fg = "#ffffff"
 
-        font2 = "Helvetica -12"
-        font3 = "Helvetica -10"
+        font2 = "Helvetica 9"
+        font3 = "Helvetica 7"
 
         frame = Frame(toplevel, borderwidth=2, relief=SUNKEN, background=bg)
         frame.pack(side=TOP, expand=TRUE, fill=BOTH, padx=5, pady=5)

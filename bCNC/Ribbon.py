@@ -32,8 +32,8 @@ import tkExtra
 __author__ = "Vasilis Vlachoudis"
 __email__ = "vvlachoudis@gmail.com"
 
-_TABFONT = ("Sans", "-14", "bold")
-_FONT = ("Sans", "-11")
+_TABFONT = ("Sans", "11", "bold")
+_FONT = ("Sans", "8")
 
 _BACKGROUND_DISABLE = "#A6A2A0"
 _BACKGROUND = "#E6E2E0"

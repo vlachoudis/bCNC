@@ -4401,7 +4401,7 @@ class TreeSplitter(Frame):
 class Balloon:
     _top = None
     _widget = None
-    font = ("Helvetica", "-12")
+    font = ("Helvetica", "9")
     foreground = "Black"
     background = "LightYellow"
     delay = 1500

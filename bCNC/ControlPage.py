@@ -2047,7 +2047,7 @@ class StateFrame(CNCRibbon.PageExLabelFrame):
                 f2,
                 text=w,
                 foreground="DarkRed",
-                font="Helvetica,14",
+                font="Helvetica 14",
                 padx=1,
                 pady=1,
                 variable=wcsvar,

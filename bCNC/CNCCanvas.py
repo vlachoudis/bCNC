@@ -447,7 +447,7 @@ class CNCCanvas(GLCanvas):
         print("================================================================================")
 
         # Data of Texture atlas for text rendering
-        self.create_char_texture(f"{Utils.prgpath}{os.sep}opengl{os.sep}DejaVuSans.ttf", 12)
+        self.create_char_texture(f"{Utils.prgpath}{os.sep}opengl{os.sep}DejaVuSans.ttf", self.winfo_pixels("9p"))
 
         self.createAxes(AXIS_LENGTH)
         self.createGantry()
