@@ -2,7 +2,6 @@
 # SPDX-FileCopyrightText: 2007-2016 @vlachoudis Vasilis Vlachoudis <vvlachoudis@gmail.com>
 # SPDX-FileCopyrightText: 2018-2027 @harvie Tomas Mudrunka
 
-import importlib.metadata
 import json
 import os
 import re
@@ -291,6 +290,7 @@ class CheckUpdateDialog(Toplevel):
 def pipInstalled():
     if getattr(sys, "frozen", False):
         return False
+    import importlib.metadata
     try:
         dist = importlib.metadata.distribution(Utils.__prg__)
     except importlib.metadata.PackageNotFoundError:

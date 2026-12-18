@@ -11,12 +11,6 @@ import collections
 import numpy as np
 import numpy.linalg as la
 
-try:
-    import scipy.spatial.distance as spdist
-    USE_SCIPY = True
-except ImportError:
-    USE_SCIPY = False
-
 # ---- Geometry datastructures
 
 
@@ -340,9 +334,10 @@ def merge_close_vertices(verts, faces, close_epsilon=1e-5):
     Returns: new_verts, new_faces
     """
     # Pairwise distance between verts
-    if USE_SCIPY:
+    try:
+        import scipy.spatial.distance as spdist
         D = spdist.cdist(verts, verts)
-    else:
+    except ImportError:
         D = np.sqrt(np.abs(pdist_squareformed_numpy(verts)))
 
     # Compute a mapping from old to new : for each input vert, store the index

@@ -1,3 +1,4 @@
+import importlib.metadata
 import os
 import sys
 import unittest
@@ -50,8 +51,7 @@ class TestPipInstalled(unittest.TestCase):
 
     def test_not_installed(self):
         with mock.patch("importlib.metadata.distribution",
-                        side_effect=Updates.importlib.metadata
-                        .PackageNotFoundError):
+                        side_effect=importlib.metadata.PackageNotFoundError):
             self.assertFalse(Updates.pipInstalled())
 
     def test_this_checkout(self):
