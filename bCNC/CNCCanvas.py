@@ -1558,6 +1558,7 @@ class CNCCanvas(GLCanvas):
             self._vector = None
             self.vectorDict = {}
             self.vectorArrowsDict = {}
+            self.text = {}
 
             # Check if we clicked on a selected item
             try:
@@ -1624,6 +1625,7 @@ class CNCCanvas(GLCanvas):
             self._vector = None
             self.vectorDict = {}
             self.vectorArrowsDict = {}
+            self.text = {}
             self.status("")
 
             start = self._snapPoint
@@ -1812,7 +1814,7 @@ class CNCCanvas(GLCanvas):
                 v12 = end - start
 
                 self.status(
-                    _("dx={:g}  dy={:g}  dz={:g}  length={:g}  dxy={:g}  angleXY={:g}").format(
+                    _("dX={:g}  dY={:g}  dZ={:g}  length={:g}  dXY={:g}  angleXY={:g}°").format(
                         v12.x,
                         v12.y,
                         v12.z,
@@ -1855,20 +1857,24 @@ class CNCCanvas(GLCanvas):
 
                 start = vec3(self.vectorDict[self._vector][0][0])
                 v12 = end - start
+                length = distance(start, end)
+                dxy, angle = bmath.polar(v12.x, v12.y, True)
 
+                self.text = {}
                 if self._snapPoint is not None:
                     self.status(
-                        _("dx={:g}  dy={:g}  dz={:g}  length={:g}  dxy={:g}  angleXY={:g}").format(
-                            v12.x,
-                            v12.y,
-                            v12.z,
-                            distance(start, end),
-                            distance(vec2(v12.x, v12.y), vec2(0, 0)),
-                            math.degrees(math.atan2(v12.y, v12.x)),
-                        )
+                        _("dX={:g}  dY={:g}  dZ={:g}  length={:g}  dXY={:g}  angleXY={:g}°").format(
+                            v12.x, v12.y, v12.z, length, dxy, angle)
                     )
+                    # Also show it in the canvas corner, status bar is overwritten while running
+                    lines = "dXYZ={:g}\ndXY ={:g}\naXY ={:g}°\ndX  ={:g}\ndY  ={:g}\ndZ  ={:g}".format(
+                            length, dxy, angle, v12.x, v12.y, v12.z).split("\n")
+                    color = self.rgb8(RULER_COLOR)
+                    for i, line in enumerate(reversed(lines)):
+                        self.create_text(self.text, vec3(5, 5 + i * self.textHeight, 0), line, color)
                 else:
                     self.status("")
+                self.update_text_buffer(self.TextVBO, self.text)
                 
                 self._lastEnd = end
 
@@ -2916,10 +2922,6 @@ class CNCCanvas(GLCanvas):
             self.drawStockSide(3)
             self.drawStockSide(4)
         
-        # Draw Text
-        if len(self.text) > 0:
-            self.drawText(self.TextVBO)
-
         # Draw axes
         if self.draw_axes:
             self.drawAxes()
@@ -2935,6 +2937,9 @@ class CNCCanvas(GLCanvas):
         if self._vector:
             self.drawLines(self.vectorVBO, 3 if self.highlightRuler else 2)
             self.drawArrows(self.vectorArrowsVBO)
+            if self.text:
+                # Text location in pixels from the bottom left corner
+                self.drawText(self.TextVBO, ortho(0, self.winfo_width(), 0, self.winfo_height(), -1, 1))
 
         glUseProgram(0)
 
@@ -3425,7 +3430,7 @@ class CNCCanvas(GLCanvas):
         self.update_text_buffer(self.AxesTextVBO, self.axesText)
         self.drawText(self.AxesTextVBO)
     
-    def drawText(self, textBuffer):
+    def drawText(self, textBuffer, MVP=None):
 
         glDisable(GL_DEPTH_TEST)
         glDisable(GL_CULL_FACE)
@@ -3449,7 +3454,8 @@ class CNCCanvas(GLCanvas):
         glEnableVertexAttribArray(glGetAttribLocation(self.TextProgram, "charheight"))
         glEnableVertexAttribArray(glGetAttribLocation(self.TextProgram, "colorValue"))
 
-        MVP = self.PMatrix * self.MVMatrix
+        if MVP is None:
+            MVP = self.PMatrix * self.MVMatrix
         mv_loc = glGetUniformLocation(program=self.TextProgram, name="MVP")
         glUniformMatrix4fv(mv_loc, 1, False, value_ptr(MVP))
 
