@@ -10,7 +10,7 @@ import sys
 import time
 import traceback
 import webbrowser
-from datetime import datetime
+from datetime import datetime, timedelta
 import tkinter
 from queue import Empty
 from tkinter import (
@@ -536,6 +536,7 @@ class Application(Tk, Sender):
         self._insertCount = (0)
         self._selectI = 0
         self.lastProcessedPath = 0
+        self._jobLog = None  # (start, file, lines) of the run, for job.log
         self._monitorTime = time.time()  # of the last monitorSerial()
         self.monitorSerial()
         self.canvasFrame.toggleDrawFlag()
@@ -2373,6 +2374,34 @@ class Application(Tk, Sender):
                     python=self.pythonAllowed, job=True)
         if self.running:
             self.statusbar.setLimits(0, len(lines))
+            self._jobLog = (datetime.now(), self.gcode.filename, len(lines))
+
+    # -----------------------------------------------------------------------
+    # The run of the file appended to job.log (#1621): start, end, time
+    # without the holds, how it ended, the lines of the file run
+    # -----------------------------------------------------------------------
+    def runEnded(self, done=False):
+        job, self._jobLog = self._jobLog, None
+        if job:
+            start, filename, total = job
+            err = (CNC.vars.get("errline") or "").strip()
+            # the line of the file of the last line acknowledged
+            i, j = next(filter(None, reversed(self._paths[:self._acked])),
+                        (0, -1))
+            n = total if done else \
+                sum(len(b) for b in self.gcode.blocks[:i] if b.enable) + j + 1
+            elapsed = int(time.time() - self.statusbar.t0)
+            how = "ended" if done else f"aborted: {err}" if err else "stopped"
+            try:
+                with open(os.path.join(Utils.configDir, "job.log"), "a",
+                          encoding="utf-8") as f:
+                    f.write(f"{start:%Y-%m-%d %H:%M:%S}\t"
+                            f"{datetime.now():%Y-%m-%d %H:%M:%S}\t"
+                            f"{timedelta(seconds=elapsed)}\t{how}\t"
+                            f"{filename}\t({n}/{total} lines)\n")
+            except OSError:
+                pass
+        Sender.runEnded(self, done)
 
     # -----------------------------------------------------------------------
     # Progress shown for a job, see Sender.startJob()

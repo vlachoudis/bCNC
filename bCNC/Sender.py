@@ -331,7 +331,8 @@ class Sender:
                     self.log.put((Sender.MSG_ERROR, _("Running, not sent: {}")
                                   .format(" / ".join(map(str, lines)))))
             elif job:  # own variables, ends when the controller is done
-                new.append((chain(lines, ("%wait", self.runEnded)), flags,
+                end = ("%wait", lambda: self.runEnded(True))
+                new.append((chain(lines, end), flags,
                             ChainMap({}, self.gcode.vars, CNC.vars), job))
             else:
                 new.append((iter(lines), flags,
@@ -764,7 +765,7 @@ class Sender:
     # ----------------------------------------------------------------------
     # Called when run is finished
     # ----------------------------------------------------------------------
-    def runEnded(self):
+    def runEnded(self, done=False):  # done: the job came to its end
         if CNC.vars["state"] == "Check":  # nothing moved, $C resets
             self.cleanAfter = False
         if self.running:
