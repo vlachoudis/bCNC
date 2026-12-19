@@ -1119,7 +1119,7 @@ class DXF:
             else:
                 self.vars[var] = value
                 if tag == 70:
-                    if var == "$MEASUREMENT":
+                    if var == "$MEASUREMENT" and "$INSUNITS" not in self.vars:
                         value = int(value)
                         if value == 0:
                             self.units = DXF.INCHES
