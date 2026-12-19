@@ -4,6 +4,7 @@ There are too much commits, so i've created this brief overview of new features 
 
 ## 1.0.4
 - Breaking changes:
+  - Application data are now moved to `~/.config/bCNC/` directory (`%APPDATA%\bCNC\` on Windows)
   - `%` python lines run in a sandbox (math, `_variables`, `entry()`, `print()`); imports, `app` and `os` need `%%` lines, see [Scripting](https://github.com/vlachoudis/bCNC/wiki/Scripting)
   - A file with `%%` lines asks on Run before they may run
   - Macros and terminal lines wait after M6, like jobs

@@ -11,8 +11,9 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 REPO=$(cd "$HERE/../.." && pwd)
 export DEV OUT=${OUT:-$HERE/logs/$(date +%Y%m%d-%H%M%S)}
 export PYTHONPATH=$REPO/bCNC:$REPO   # not a bCNC installed in the system
-export HOME=$(mktemp -d)             # a clean bCNC config, not ~/.bCNC
-printf '[bCNC]\ncheckinterval = 0\nlastcheck = 1999999999\n' > "$HOME/.bCNC"
+export HOME=$(mktemp -d)             # a clean bCNC config, not ~/.config/bCNC
+mkdir -p "$HOME/.config/bCNC"
+printf '[bCNC]\ncheckinterval = 0\nlastcheck = 1999999999\n' > "$HOME/.config/bCNC/bCNC.ini"
 mkdir -p "$OUT"
 TESTS=${*:-t_conn t_status t_inch t_stream t_hold t_purge t_ov t_spindle \
 t_jog t_keys t_wcs t_probeunits t_probe t_alarm t_tool t_toolhal t_misc t_buf}

@@ -27,7 +27,7 @@ import Utils  # noqa: E402
 from CNC import CNC  # noqa: E402
 from Sender import Sender  # noqa: E402
 
-Utils.loadConfiguration(True)  # system bCNC.ini only, ignore ~/.bCNC
+Utils.loadConfiguration(True)  # system bCNC.ini only, ignore ~/.config/bCNC
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 FAKE_GRBL = (

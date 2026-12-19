@@ -30,7 +30,7 @@ Dialogs of bCNC are not shown: their text goes to the `.wire` log
 (`DIALOG`) and to `T.dialogs`, so a test never waits for a click.
 
 `run.sh` uses the bCNC of this repository, not a system install. It also uses
-a temporary `$HOME`, so it never touches your `~/.bCNC`.
+a temporary `$HOME`, so it never touches your `~/.config/bCNC`.
 
 Each run writes `logs/<date>/`, which git ignores:
 - `summary.txt`: the PASS and FAIL lines of every test.

@@ -10,7 +10,7 @@ import Utils  # noqa: E402
 from CNC import CNC  # noqa: E402
 from GCode import Block, GCode  # noqa: E402
 
-Utils.loadConfiguration(True)  # system bCNC.ini only, ignore ~/.bCNC
+Utils.loadConfiguration(True)  # system bCNC.ini only, ignore ~/.config/bCNC
 
 
 # M6 in the program sent to the controller (GCode.compile())

@@ -62,7 +62,8 @@ jobs:
         # Fixed window size matching the virtual screen, and disable the
         # update check (lastcheck must be non-zero, otherwise it checks anyway).
         run: |
-          cat > ~/.bCNC <<'EOF'
+          mkdir -p ~/.config/bCNC
+          cat > ~/.config/bCNC/bCNC.ini <<'EOF'
           [bCNC]
           width = 1280
           height = 800

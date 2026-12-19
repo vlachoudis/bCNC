@@ -15,7 +15,7 @@ from CNC import CNC  # noqa: E402
 from Pendant import PENDANT_COMMANDS  # noqa: E402
 from Sender import Sender  # noqa: E402
 
-Utils.loadConfiguration(True)  # system bCNC.ini only, ignore ~/.bCNC
+Utils.loadConfiguration(True)  # system bCNC.ini only, ignore ~/.config/bCNC
 
 
 class FakeSerial:

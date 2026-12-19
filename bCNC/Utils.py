@@ -77,8 +77,10 @@ __platform_fingerprint__ = "({} py{}.{}.{})".format(
 __title__ = f"{__prg__} {__full_version__} {__platform_fingerprint__}"
 
 iniSystem = os.path.join(prgpath, f"{__prg__}.ini")
-iniUser = os.path.expanduser(f"~/.{__prg__}")
-hisFile = os.path.expanduser(f"~/.{__prg__}.history")
+# %APPDATA%\bCNC on Windows, ~/.config/bCNC elsewhere
+configDir = os.path.join(os.environ.get("APPDATA", os.path.expanduser("~/.config")), __prg__)
+iniUser = os.path.join(configDir, f"{__prg__}.ini")
+hisFile = os.path.join(configDir, f"{__prg__}.history")
 
 
 def N_(message):
@@ -194,6 +196,15 @@ def loadConfiguration(systemOnly=False):
     if systemOnly:
         config.read(iniSystem)
     else:
+        if not os.path.isdir(configDir):
+            # first start with configDir
+            os.makedirs(configDir)
+            # move in the config files of older versions
+            for old, new in ((f"~/.{__prg__}", f"{__prg__}.ini"),
+                             (f"~/.{__prg__}.history", f"{__prg__}.history")):
+                old = os.path.expanduser(old)
+                if os.path.exists(old):
+                    os.replace(old, os.path.join(configDir, new))
         config.read([iniSystem, iniUser])
         _errorReport = getInt("Connection", "errorreport", 1)
 

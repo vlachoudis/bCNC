@@ -1,7 +1,6 @@
 - fromPath() cutting algorithm and similar CAM features still in GCode.py, maybe move to bcam???
 - Ensure serial communication does not mutualy block each other with other components like GUI. (own thread? async design?)
 - Split probe/orient/autolevel logic to separate file?
-- Probably should store settings to ~/.config/bCNC.ini rather than ~/.bCNC
 - Leftovers from OpenGL migration
   - Sel3 and Sel4 were removed. Were they used for something???
   - When activating/deactivating a block, paths were not updated in the canvas. Redraw Display button must be clicked. Should it be automatic?
