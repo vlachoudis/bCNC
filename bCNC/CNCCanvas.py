@@ -1607,17 +1607,18 @@ class CNCCanvas(GLCanvas):
 
         elif self.action == ACTION_RULER:
             self._snapPoint, self._snapPointType = self.snapPoint(vec2(event.x, event.y))
+            start = self.rulerPoint(event)
             
             # Are we clicking on an already existing measure end?
-            if self._vector is not None and self._snapPoint is not None:
+            if self._vector is not None:
                 currentStart = self.vectorDict[self._vector][0][0]
                 currentEnd = self.vectorDict[self._vector][0][1]
 
-                if distance(self._snapPoint, currentEnd) * self.zoom <= CLOSE_DISTANCE:
+                if distance(start, currentEnd) * self.zoom <= CLOSE_DISTANCE:
                     self._mouseAction = ACTION_RULER
                     return
                 
-                if distance(self._snapPoint, currentStart) * self.zoom <= CLOSE_DISTANCE:
+                if distance(start, currentStart) * self.zoom <= CLOSE_DISTANCE:
                     self.vectorDict[self._vector][0][0] = currentEnd
                     self._mouseAction = ACTION_RULER
                     return
@@ -1627,8 +1628,6 @@ class CNCCanvas(GLCanvas):
             self.vectorArrowsDict = {}
             self.text = {}
             self.status("")
-
-            start = self._snapPoint
 
             if start is not None:
                 self._vector = self.create_line(self.vectorDict,
@@ -1834,13 +1833,7 @@ class CNCCanvas(GLCanvas):
                 self._snapPoint, self._snapPointType = self.snapPoint(vec2(event.x, event.y))
 
                 # Draw the line to the current cursor point or to the snap point, if found
-                if self._snapPoint is None:
-                    if abs(self.viewAngle(vec3(0, 0, 1))) == 90:
-                        end = self.canvas2World(vec2(event.x, event.y))
-                    else:    
-                        end = self.canvas2WorldXY(vec2(event.x, event.y), 0)
-                else:
-                    end = self._snapPoint
+                end = self.rulerPoint(event)
 
                 # Change the _vector line end and update the corresponding opengl buffer
                 self.vectorDict[self._vector][0][1] = [end.x, end.y, end.z]
@@ -1860,20 +1853,17 @@ class CNCCanvas(GLCanvas):
                 length = distance(start, end)
                 dxy, angle = bmath.polar(v12.x, v12.y, True)
 
+                self.status(
+                    _("dX={:g}  dY={:g}  dZ={:g}  length={:g}  dXY={:g}  angleXY={:g}°").format(
+                        v12.x, v12.y, v12.z, length, dxy, angle)
+                )
+                # Also show it in the canvas corner, status bar is overwritten while running
                 self.text = {}
-                if self._snapPoint is not None:
-                    self.status(
-                        _("dX={:g}  dY={:g}  dZ={:g}  length={:g}  dXY={:g}  angleXY={:g}°").format(
-                            v12.x, v12.y, v12.z, length, dxy, angle)
-                    )
-                    # Also show it in the canvas corner, status bar is overwritten while running
-                    lines = "dXYZ={:g}\ndXY ={:g}\naXY ={:g}°\ndX  ={:g}\ndY  ={:g}\ndZ  ={:g}".format(
-                            length, dxy, angle, v12.x, v12.y, v12.z).split("\n")
-                    color = self.rgb8(RULER_COLOR)
-                    for i, line in enumerate(reversed(lines)):
-                        self.create_text(self.text, vec3(5, 5 + i * self.textHeight, 0), line, color)
-                else:
-                    self.status("")
+                lines = "dXYZ={:g}\ndXY ={:g}\naXY ={:g}°\ndX  ={:g}\ndY  ={:g}\ndZ  ={:g}".format(
+                        length, dxy, angle, v12.x, v12.y, v12.z).split("\n")
+                color = self.rgb8(RULER_COLOR)
+                for i, line in enumerate(reversed(lines)):
+                    self.create_text(self.text, vec3(5, 5 + i * self.textHeight, 0), line, color)
                 self.update_text_buffer(self.TextVBO, self.text)
                 
                 self._lastEnd = end
@@ -2037,11 +2027,7 @@ class CNCCanvas(GLCanvas):
             self.app.insertCommand(("move %g %g %g") % (translation.x, translation.y, translation.z), True)
         
         elif self._mouseAction == ACTION_RULER:
-            if self._snapPoint is None:
-                self._vector = None
-                self.queueDraw()
-            else:
-                self._snapPoint = None
+            self._snapPoint = None
 
         elif self._mouseAction == ACTION_PAN:
             self.midRelease(event)
@@ -2067,11 +2053,12 @@ class CNCCanvas(GLCanvas):
                 self.highlightRuler = False
 
                 # Is the pointer close to a dimension end?
-                if self._vector is not None and self._snapPoint is not None:
+                if self._vector is not None:
+                    point = self.rulerPoint(event)
                     currentStart = self.vectorDict[self._vector][0][0]
                     currentEnd = self.vectorDict[self._vector][0][1]
 
-                    if (distance(self._snapPoint, currentEnd) * self.zoom <= CLOSE_DISTANCE) or (distance(self._snapPoint, currentStart) * self.zoom <= CLOSE_DISTANCE):
+                    if (distance(point, currentEnd) * self.zoom <= CLOSE_DISTANCE) or (distance(point, currentStart) * self.zoom <= CLOSE_DISTANCE):
                         self.highlightRuler = True
 
             self.queueDraw()
@@ -2090,6 +2077,14 @@ class CNCCanvas(GLCanvas):
         unit = (numpy.array(self.PMatrix * self.MVMatrix, dtype=numpy.float64) @ homog.T).T
         return numpy.c_[(unit[:, 0] + 1.) * (self.winfo_width() / 2.),
                         (1. - unit[:, 1]) * (self.winfo_height() / 2.)]
+
+    def rulerPoint(self, event): # -> vec3
+        """Snap point, else the point under the cursor on the Z=0 plane (view plane in side views)"""
+        if self._snapPoint is not None:
+            return self._snapPoint
+        if abs(self.viewAngle(vec3(0, 0, 1))) == 90:
+            return self.canvas2World(vec2(event.x, event.y))
+        return self.canvas2WorldXY(vec2(event.x, event.y), 0)
 
     # ----------------------------------------------------------------------
     # Snap to the closest point if any
