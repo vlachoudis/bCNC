@@ -80,7 +80,7 @@ iniSystem = os.path.join(prgpath, f"{__prg__}.ini")
 # %APPDATA%\bCNC on Windows, ~/.config/bCNC elsewhere
 configDir = os.path.join(os.environ.get("APPDATA", os.path.expanduser("~/.config")), __prg__)
 iniUser = os.path.join(configDir, f"{__prg__}.ini")
-hisFile = os.path.join(configDir, f"{__prg__}.history")
+hisFile = os.path.join(configDir, "cmd.log")
 
 
 def N_(message):
@@ -201,7 +201,7 @@ def loadConfiguration(systemOnly=False):
             os.makedirs(configDir)
             # move in the config files of older versions
             for old, new in ((f"~/.{__prg__}", f"{__prg__}.ini"),
-                             (f"~/.{__prg__}.history", f"{__prg__}.history")):
+                             (f"~/.{__prg__}.history", "cmd.log")):
                 old = os.path.expanduser(old)
                 if os.path.exists(old):
                     os.replace(old, os.path.join(configDir, new))
