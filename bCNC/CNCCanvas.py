@@ -447,7 +447,7 @@ class CNCCanvas(GLCanvas):
         print("================================================================================")
 
         # Data of Texture atlas for text rendering
-        self.create_char_texture(f"{Utils.prgpath}{os.sep}opengl{os.sep}DejaVuSans.ttf", self.winfo_pixels("9p"))
+        self.create_char_texture(f"{Utils.prgpath}{os.sep}opengl{os.sep}DejaVuSansMono.ttf", self.winfo_pixels("9p"))
 
         self.createAxes(AXIS_LENGTH)
         self.createGantry()
@@ -498,11 +498,12 @@ class CNCCanvas(GLCanvas):
         # Full safe height for drawing
         self.textHeight = ascent + descent
 
-        # Printable ASCII only — Pillow+libraqm fails on control chars
-        self.charOffsetAndWidth = [[0, 0] for _ in range(128)]
+        # Printable Latin-1 only — Pillow+libraqm fails on control chars
+        chars = [*range(32, 127), *range(160, 256)]
+        self.charOffsetAndWidth = [[0, 0] for _ in range(256)]
         offset = 0
-        for ch in range(32, 127):
-            width = font.getlength(chr(ch))
+        for ch in chars:
+            width = math.ceil(font.getlength(chr(ch)))  # whole pixels, no bleeding of neighbours
             self.charOffsetAndWidth[ch] = [offset, width]
             offset += width
         
@@ -511,8 +512,8 @@ class CNCCanvas(GLCanvas):
         # Create a drawing object
         draw = ImageDraw.Draw(image)
 
-        # Create an image with all the ascii chars
-        for ch in range(32, 127):
+        # Create an image with all the chars
+        for ch in chars:
             draw.text((self.charOffsetAndWidth[ch][0], 0), chr(ch), fill="white", font=font)
         
         image = image.transpose(Image.FLIP_TOP_BOTTOM)  # OpenGL expects the y-axis to be flipped
@@ -1258,7 +1259,8 @@ class CNCCanvas(GLCanvas):
             hOffset = 0
 
             location = textDict[id][0]
-            text = textDict[id][1]
+            text = "".join(c if ord(c) < len(self.charOffsetAndWidth) and self.charOffsetAndWidth[ord(c)][1] else "?"
+                           for c in textDict[id][1])
             color = textDict[id][2]
             colorValue = (color[0] << 16) + (color[1] << 8) + color[2] # RGB
 
