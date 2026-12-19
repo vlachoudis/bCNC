@@ -64,7 +64,7 @@ Field descriptions.
 
 Procedure to generate tabs created with bCNC for laser cutting/engraving.
 =========================================================================
- 1) Load file and use the 'Tabs' function with parameter Height = 0
+ 1) Load file and use the 'Tabs' function with parameter Depth = 0
  2) Run 'Cut' function with Surface Z = 0, Target Depth = Depth Increment, First cut at surface height unchecked. 
  3) Run 'LaserCut' plugin to change feed, speed, M3 or M4 commands in the selected blocks and repead selected blocks.
 

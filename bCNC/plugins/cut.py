@@ -254,10 +254,14 @@ def apply_cut(
                 continue
             if block.operationTest("island"):
                 islands.append(bid)
-                # determine island height
-                islz = gcode.cnc["safe"]
+                # determine island height, the higher of minz and
+                # thick above the cut depth
+                heights = []
                 if block.operationGet("minz") is not None:
-                    islz = float(block.operationGet("minz"))
+                    heights.append(float(block.operationGet("minz")))
+                if block.operationGet("thick") is not None:
+                    heights.append(depth + float(block.operationGet("thick")))
+                islz = max(heights, default=gcode.cnc["safe"])
                 # determine if we should offset island
                 # (tabs are always offset)
                 if islandsCompensate or block.operationTest("tab"):

@@ -13,10 +13,14 @@ __author__ = "Vasilis Vlachoudis"
 __email__ = "Vasilis.Vlachoudis@cern.ch"
 
 
-def apply_tabs(gcode, items, ntabs, dtabs, dx, dy, z, circ=True):
+def apply_tabs(gcode, items, ntabs, dtabs, dx, dy, z, circ=True, thick=None):
     """Insert holding-tab island blocks after the last selected path."""
     if ntabs == 0 and dtabs == 0:
         return
+
+    # tab height tags: absolute z and/or thickness above the cut depth
+    ops = (f",minz:{z:g}" if z is not None else "") + (
+        f",thick:{thick:g}" if thick is not None else "")
 
     tablocks = []
     for bid in items:
@@ -27,17 +31,17 @@ def apply_tabs(gcode, items, ntabs, dtabs, dx, dy, z, circ=True):
         # update minz for selected islands/tabs rather than doing
         # tabs of tabs
         if block.operationTest("island"):
-            block._name = f"{block.nameNop()} [island,minz:{z:f}]"
+            block._name = f"{block.nameNop()} [island{ops}]"
             continue
 
-        tablock = Block(f"{block.nameNop()} [tab,island,minz:{z:f}]")
+        tablock = Block(f"{block.nameNop()} [tab,island{ops}]")
         # tablock.color = "#FF0000"
         tablock.color = "orange"
         tablock.enable = False  # Prevent tabs from being cut as path
 
         for path in gcode.toPath(bid):
             length = path.length()
-            d = max(length / float(ntabs), dtabs)
+            d = max(length / ntabs, dtabs) if ntabs else dtabs
             s = d / 2.0  # start from half distance to add first tab
 
             while s <= length:
@@ -77,10 +81,21 @@ class Tool(Plugin):
         self.order = 30
         self.variables = [
             ("name", "db", "", _("Name")),
-            ("ntabs", "int", 5, _("Number of tabs")),
-            ("dtabs", "mm", 0.0, _("Min. Distance of tabs")),
-            ("dx", "mm", 5.0, "Width"),
-            ("z", "mm", -3.0, _("Height")),
+            ("ntabs", "int", 6, _("Number of tabs"),
+             _("Tabs spread evenly along each path. "
+               "0 = use only the distance below.")),
+            ("dtabs", "mm", 20.0, _("Min. Distance of tabs"),
+             _("Minimal spacing of tabs along the path, so short paths get "
+               "fewer tabs. 0 = use only the number above.")),
+            ("dx", "mm", 3.0, "Width",
+             _("Diameter of the tab left on the part. Cut compensates it "
+               "for endmill radius.")),
+            ("z", "mm", "", _("Depth"),
+             _("Absolute Z of the tab top. Empty = not used. If both Depth "
+               "and Thickness are set, the higher one is used.")),
+            ("thick", "mm", 1.0, _("Thickness"),
+             _("Tab top above the depth of the cut, so it follows partial "
+               "depth cuts. Empty = not used.")),
         ]
         self.buttons.append("exe")
         self.commands = {"TABS": (self.cmdline, 3)}
@@ -109,7 +124,7 @@ class Tool(Plugin):
             + "After moving them, you can \"Join\" them back together.",
         ])
 
-    # TAB*S [ntabs] [dtabs] [dx] [dy] [z] [circular]
+    # TAB*S [ntabs] [dtabs] [dx] [dy] [z] [circular] [thick]
     def cmdline(self, app, args, oline=None):
         def i(n, d):
             try:
@@ -128,8 +143,9 @@ class Tool(Plugin):
             f(2, self.fromMm("dtabs")),
             dx,
             f(4, dx),  # dy defaults to dx (same as GUI)
-            f(5, self.fromMm("z")),
+            f(5, self.fromMm("z", None)),
             bool(args[6]) if len(args) > 6 else True,
+            f(7, self.fromMm("thick", None)),
         )
 
     def execute(self, app):
@@ -139,9 +155,10 @@ class Tool(Plugin):
             ntabs = 0
 
         dtabs = self.fromMm("dtabs", 0.0)
-        dx = self.fromMm("dx", self.master.fromMm(5.0))
+        dx = self.fromMm("dx", self.master.fromMm(1.0))
         dy = dx
-        z = self.fromMm("z", -self.master.fromMm(3.0))
+        z = self.fromMm("z", None)
+        thick = self.fromMm("thick", None)
 
         if ntabs < 0:
             ntabs = 0
@@ -156,5 +173,5 @@ class Tool(Plugin):
             )
             return
 
-        run_tabs(app, ntabs, dtabs, dx, dy, z, True)
+        run_tabs(app, ntabs, dtabs, dx, dy, z, True, thick)
         app.setStatus(_("Create tabs on blocks"))
