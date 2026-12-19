@@ -22,7 +22,7 @@ class FileFormat:
     target = "gcode"  # what is loaded and saved: "gcode", "probe", "orient"
     native = False  # bCNC G-code, nothing lost by saving
     priority = 50  # order in the file dialogs
-    load = None  # load(self, gcode, filename), into gcode or its target
+    load = None  # load(self, gcode, filename) -> None or a note for the user
     save = None  # save(self, gcode, filename) -> bool
 
     def exts(self, mode):

@@ -2162,7 +2162,7 @@ class Application(Tk, Sender):
 
         self.setStatus(_("Loading: {} ...").format(filename), True)
         try:
-            Sender.load(self, filename)
+            note = Sender.load(self, filename)
             error = None
         except (fileformats.FormatError, OSError) as e:
             error = e  # what was cleared before the error is shown below
@@ -2194,7 +2194,8 @@ class Application(Tk, Sender):
                     filename, str(datetime.now()))
             )
         else:
-            self.setStatus(_("'{}' loaded").format(filename))
+            self.setStatus(_("'{}' loaded").format(filename)
+                           + (f", {note}" if note else ""))
         self.title(f"{Utils.__title__}: {self.gcode.filename}")
 
     # -----------------------------------------------------------------------
@@ -2254,7 +2255,7 @@ class Application(Tk, Sender):
             fmt = fileformats.find(filename, "import")
             gcode = GCode()
             try:
-                fmt.load(gcode, filename)
+                note = fmt.load(gcode, filename)
             except (fileformats.FormatError, OSError) as e:
                 messagebox.showerror(fmt.name, str(e), parent=self)
                 return
@@ -2266,6 +2267,8 @@ class Application(Tk, Sender):
             self.editor.fill()
             self.draw()
             self.canvas.fit2Screen()
+            self.setStatus(_("'{}' imported").format(filename)
+                           + (f", {note}" if note else ""))
 
     # -----------------------------------------------------------------------
     def focusIn(self, event):

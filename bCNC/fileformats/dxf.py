@@ -61,6 +61,9 @@ class DxfFormat(FileFormat):
                         longest.mergeLoops(opath)
                     gcode.importPath(None, longest, None, enable)
                 gcode.importPath(None, opath, None, enable)
+        return _("DXF units: {}, scaled ×{:g}").format(
+            next(k for k, v in vars(DXF).items() if v == dxf.units).lower(),
+            dxf.convert(1.0, units))
 
     @staticmethod
     def loadPoints(gcode, dxf, entities, name, enable, color, units):

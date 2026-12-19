@@ -484,17 +484,19 @@ class Sender:
     # Load a file into editor
     # ----------------------------------------------------------------------
     def load(self, filename):
-        """Raises FormatError or OSError when filename cannot be loaded"""
+        """Returns the note of the format, raises FormatError or OSError
+        when filename cannot be loaded"""
         self.pythonAllowed = False  # asked again on Run
         fmt = fileformats.find(filename)
         if fmt.target == "gcode" and not fmt.native:
             self.gcode.init()
-        fmt.load(self.gcode, filename)
+        note = fmt.load(self.gcode, filename)
         if fmt.target == "gcode":
             self._saveConfigFile(None if fmt.native else filename)
         elif fmt.target == "probe":
             self._saveConfigFile()
         Utils.addRecent(filename)
+        return note
 
     # ----------------------------------------------------------------------
     def save(self, filename):
