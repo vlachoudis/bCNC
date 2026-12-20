@@ -223,6 +223,7 @@ def loadConfiguration(systemOnly=False):
 def saveConfiguration():
     global config
     cleanConfiguration()
+    config.set(__prg__, "version", __full_version__)
     f = open(iniUser, "w")
     config.write(f)
     f.close()
