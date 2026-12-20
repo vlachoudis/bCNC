@@ -4569,7 +4569,7 @@ class CanvasFrame(Frame):
         
         self.simPanel = Frame(self, padx=5, pady=10)
 
-        lframe = LabelFrame(self.simPanel, text=_("Stock dimensions"), foreground="DarkBlue", padx=5, pady = 5)
+        lframe = LabelFrame(self.simPanel, text=_("Stock"), foreground="DarkBlue", padx=5, pady = 5)
         lframe.pack(side='top', fill='x')
 
         row, col = 0, 0
@@ -4642,6 +4642,19 @@ class CanvasFrame(Frame):
         bRefresh.grid(row=row, column=col, columnspan=2, sticky=EW)
         self.addWidget(bRefresh)
 
+        row += 1
+        Label(lframe, text=_("Opacity:")).grid(row=row, column=0, columnspan=3, sticky=W)
+        row += 1
+        Scale(
+            lframe,
+            from_=0,
+            to=100,
+            resolution=1,
+            variable=self.canvas.stockOpacity,
+            orient='horizontal',
+            command=self.changeStockOpacity
+        ).grid(row=row, column=0, columnspan=3, sticky=EW)
+
         lframe.grid_columnconfigure(1, weight=1)
         lframe.grid_columnconfigure(2, weight=1)
 
@@ -4665,27 +4678,14 @@ class CanvasFrame(Frame):
                                  "The one above mills before the first M6, and instead of "
                                  "end mills missing or of a shape the simulator can't mill"))
 
-        Label(self.simPanel, text=_("Opacity:")).pack(side='top', fill='x')
-
-        Scale(
-            self.simPanel,
-            from_=0,
-            to=100,
-            resolution=1,
-            variable=self.canvas.stockOpacity,
-            orient='horizontal',
-            command=self.changeStockOpacity
-        ).pack(side='top', fill='x')
-
-        self.millSelectedPathsOnly = Checkbutton(self.simPanel, text=_("Mill selected paths only"), variable=self.canvas.millSelectedPathsOnly)
-        self.millSelectedPathsOnly.pack(side='top', fill='x', pady=10)
-
-        b = Button(self.simPanel, text=_("Run simulation"), compound=LEFT, command=self.runSimulation, image=Utils.icons["start"], padx=2, pady=1)
-        b.pack(side='top', fill='x', pady=10)
-
-        # --- Animation ---
-        lframe = LabelFrame(self.simPanel, text=_("Animation"), foreground="DarkBlue", padx=5)
+        # --- Simulation ---
+        lframe = LabelFrame(self.simPanel, text=_("Simulation"), foreground="DarkBlue", padx=5)
         lframe.pack(side='top', fill='x', pady=10)
+
+        Checkbutton(lframe, text=_("Mill selected paths only"), variable=self.canvas.millSelectedPathsOnly, anchor=W).pack(side='top', fill='x', pady=5)
+
+        b = Button(lframe, text=_("Run simulation"), compound=LEFT, command=self.runSimulation, image=Utils.icons["start"], padx=2, pady=1)
+        b.pack(side='top', fill='x', pady=5)
 
         self.simPos = DoubleVar(value=0.0)
         self._simAnimJob = None
