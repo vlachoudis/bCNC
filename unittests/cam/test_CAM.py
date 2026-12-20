@@ -391,6 +391,36 @@ class TestGCodeCAM(unittest.TestCase):
                           inplace=True, **args)
                 self.assertEqual(paths(), original)
 
+    def test_cut_zigzag(self):
+        # Flat cut of an open path: zigzag cuts it back and forth without
+        # retracting, else every pass retracts and starts at the same end
+        def passes(zigzag):
+            block = Block("line")
+            block.extend(["G0 X0 Y0", "G1 X10 Y0"])
+            self.gcode.blocks[0] = block
+            apply_cut(self.gcode, [0], depth=-3.0, stepz=1.0,
+                      zigzag=zigzag, inplace=True)
+            lines = [line.lower().replace(" ", "")
+                     for line in self.gcode.blocks[0]]
+            starts = [lines[i + 1] for i, line in enumerate(lines)
+                      if line.startswith("(pass")]
+            return starts, sum(line.startswith("g0z") for line in lines)
+
+        starts, raises = passes(True)
+        self.assertEqual(len(starts), 3)
+        self.assertNotEqual(starts[0], starts[1])  # other end
+        oneway, oneraises = passes(False)
+        self.assertEqual(len(oneway), 3)
+        self.assertGreater(oneraises, raises)
+
+        # a closed path ends where it starts: no retract between passes
+        def closed(zigzag):
+            self.gcode.blocks[0] = rect_block("square", 10, 10)
+            apply_cut(self.gcode, [0], depth=-3.0, stepz=1.0,
+                      zigzag=zigzag, inplace=True)
+            return list(self.gcode.blocks[0])
+        self.assertEqual(closed(False), closed(True))
+
     def test_cut_island_contour_compensated(self):
         # 10x6 island contour cut with 2 mm tool must run 1 mm around it
         old = CNC.vars["diameter"]

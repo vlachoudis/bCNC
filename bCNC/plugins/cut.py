@@ -24,9 +24,9 @@ def cut_path(
     islandPaths=[],
     exitpoint=None,
     springPass=False,
+    zigzag=True,
 ):
     closed = path.isClosed()
-    zigzag = True  # FIXME: Add UI to set this?
     entry = True
     exit_ = False
 
@@ -73,7 +73,7 @@ def cut_path(
         # Flat cuts:
         if not helix:
             newblock.append(f"(pass {z:f})")
-            if zigzag:
+            if zigzag or closed:  # a closed path ends where it starts
                 gcode.fromPath(
                     path,
                     newblock,
@@ -192,6 +192,7 @@ def apply_cut(
     exitpoint=None,
     springPass=False,
     islandsCompensate=False,
+    zigzag=True,
     inplace=None,  # see GCode.operationLinesUndo
 ):
     if surface is None:
@@ -308,6 +309,7 @@ def apply_cut(
                 islandPathsClean,
                 exitpoint,
                 springPass,
+                zigzag,
             )
         results.append((bid, newblock))
 
@@ -352,6 +354,18 @@ class Tool(Plugin):
                 "flat,helical+bottom,helical,ramp",
                 "helical+bottom",
                 _("Cutting strategy"),
+            ),
+            (
+                "zigzag",
+                "bool",
+                True,
+                _("Zigzag"),
+                _(
+                    "Flat strategy: cut open paths back and forth without "
+                    + "retracting. Unchecked, every pass of an open path "
+                    + "retracts and cuts in the same direction (keeps climb "
+                    + "or conventional milling)."
+                ),
             ),
             (
                 "ramp",
@@ -498,5 +512,6 @@ class Tool(Plugin):
             exitpoint,
             springPass,
             islandsCompensate,
+            zigzag=self["zigzag"],
         )
         app.setStatus(_("CUT selected paths"))
