@@ -70,6 +70,11 @@ def _pocket_recursive(path, diameter, stepover, depth, maxdepth=10000):
     else:
         offset = diameter * stepover
 
+    # Nothing inside a ring without area (a rectangle shrunk to a line)
+    D = path._direction()
+    if D == 0:
+        return None
+
     opath = path.offset(offset)
     if not opath:
         return None
@@ -78,6 +83,9 @@ def _pocket_recursive(path, diameter, stepover, depth, maxdepth=10000):
     opath.removeExcluded(path, offset)
     opath.removeZeroLength(abs(offset) / 100.0)
     opath = opath.split2contours()
+    # Rings inside keep the direction. One going the other way is around a
+    # ring with almost no area left: it would grow with every offset
+    opath = [p for p in opath if p._direction() != -D]
 
     newpath = []
     if opath:
@@ -85,8 +93,10 @@ def _pocket_recursive(path, diameter, stepover, depth, maxdepth=10000):
             pin = _pocket_recursive(pout, diameter, stepover, depth + 1, maxdepth)
             if not pin:
                 newpath.append(pout)
-            elif len(pin) == 1:
-                # FIXME: verify straight join does not cross material
+            # joined by a straight line, if it stays inside the outer ring
+            # (on a concave pocket it can cross it, into the material)
+            elif len(pin) == 1 and pout.isSegInside(
+                    Segment(Segment.LINE, pin[0][-1].B, pout[0].A)) == 1:
                 pin[0].join(pout)
                 newpath.append(pin[0])
             else:
