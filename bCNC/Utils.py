@@ -140,13 +140,6 @@ _maxRecent = 10
 _FONT_SECTION = "Font"
 
 
-# New class to provide config for everyone
-# FIXME: create single instance of this and pass it to all parts of application
-class Config:
-    def greet(self, who=__prg__):
-        print(f"Config class loaded in {who}")
-
-
 # -----------------------------------------------------------------------------
 def loadIcons():
     global icons
@@ -514,10 +507,6 @@ def addException():
             errors.append("")
         exception = traceback.format_exception(typ, val, tb)
         errors.extend(exception)
-        #if len(errors) > 100:
-        #    # If too many errors are found send the error report
-        #    # FIXME: self outside of Class
-        #    ReportDialog(self.widget)  # noqa: F821 - see fixme
     except Exception:
         print(sys.exc_info())
 

@@ -605,7 +605,6 @@ class TruetypeInfo:
         return data, g_offset
 
     def _read_compound_glyp(self, glyph_size, g_offset):
-        # FIXME:implements extraction of data for complex glyph
         ARG_1_AND_2_ARE_WORDS = 1
         ARGS_ARE_XY_VALUES = 2
         WE_HAVE_A_SCALE = 8

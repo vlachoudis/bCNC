@@ -1045,8 +1045,7 @@ class CNCListbox(Listbox):
             return
         print("*** LIST ***")
         for i, sel in enumerate(self.get(0, END)):
-            # TODO: do we need .encode()???
-            print(i, sel.encode("ascii", "replace"))
+            print(i, sel)
 
         print("\n*** ITEMS ***")
         for i, item in enumerate(self._items):

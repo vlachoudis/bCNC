@@ -4909,7 +4909,7 @@ class CanvasFrame(Frame):
             Utils.setInt("Simulation", "stockopacity", self.canvas.stockOpacity.get())
 
     # ----------------------------------------------------------------------
-    # Canvas toolbar FIXME XXX should be moved to CNCCanvas
+    # Canvas toolbar
     # ----------------------------------------------------------------------
     def createCanvasToolbar(self, toolbar):
         b = OptionMenu(toolbar, self.view, *VIEWS)

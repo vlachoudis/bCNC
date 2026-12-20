@@ -909,7 +909,6 @@ class CNC:
             self.dy = 0
             self.dz = 0
 
-        # FIXME L is not taken into account for repetitions!!!
         elif self.gcmd in (81, 82, 83):
             # FIXME Assuming only on plane XY
             if self.absolute:

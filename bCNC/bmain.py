@@ -294,7 +294,6 @@ class Application(Tk, Sender):
         self.terminal = Page.frames["Terminal"].terminal
         self.buffer = Page.frames["Terminal"].buffer
 
-        # XXX FIXME Do we need it or I can takes from Page every time?
         self.autolevel = Page.frames["Probe:Autolevel"]
 
         # Left side
@@ -1993,10 +1992,8 @@ class Application(Tk, Sender):
         self.cmdlabel["foreground"] = "Black"
 
     # -----------------------------------------------------------------------
-    # FIXME why it is not called?
-    # -----------------------------------------------------------------------
     def commandKey(self, event):
-        if event.char or event.keysym in ("BackSpace"):
+        if event.char or event.keysym == "BackSpace":
             self._historyPos = None
             self._historySearch = None
 

@@ -740,13 +740,7 @@ class Block(list):
             or Unicode.BLACK_RIGHT_POINTING_TRIANGLE
         )
         v = self.enable and Unicode.BALLOT_BOX_WITH_X or Unicode.BALLOT_BOX
-        try:
-            return f"{e} {v} {self.name()} - [{len(self)}]"
-        except UnicodeDecodeError:
-            return " ".join([
-                f"{e} {v} {self.name().decode('ascii', 'replace')} -",
-                f"[{int(len(self))}]"
-            ])  # TODO: is this OK?
+        return f"{e} {v} {self.name()} - [{len(self)}]"
 
     # ----------------------------------------------------------------------
     def write_header(self):
@@ -2165,7 +2159,6 @@ class GCode:
 
     # ----------------------------------------------------------------------
     # Return information for a block
-    # return XXX
     # ----------------------------------------------------------------------
     def info(self, bid):
         paths = self.toPath(bid)

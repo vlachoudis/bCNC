@@ -3332,7 +3332,6 @@ class Combobox(Frame):
 
     # ----------------------------------------------------------------------
     def __setitem__(self, key, value):
-        # XXX: This code gave an error that was fixed with **{}. Not sure if it does, what it is supposed to do
         self.configure(**{key: value})
 
     # ----------------------------------------------------------------------
