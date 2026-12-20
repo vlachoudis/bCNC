@@ -55,27 +55,25 @@ class Tool(Plugin):
 
         y = 0.0
         pos += 1
-        for j in range(self["ny"]):
-            x = 0.0
-            for i in range(self["nx"]):
-                if i == 0 and j == 0:
-                    # skip the first
+        with app.gcode.undoGroup(_("Tile")):
+            for j in range(self["ny"]):
+                x = 0.0
+                for i in range(self["nx"]):
+                    if i == 0 and j == 0:
+                        # skip the first
+                        x += dx
+                        continue
+                    # clone selected blocks
+                    undoinfo = []
+                    newblocks = []
+                    for bid in blocks:
+                        undoinfo.append(app.gcode.cloneBlockUndo(bid, pos))
+                        newblocks.append((pos, None))
+                        pos += 1
+                    app.addUndo(undoinfo)
+                    app.gcode.moveLines(newblocks, x, y)
                     x += dx
-                    continue
-                # clone selected blocks
-                undoinfo = []  # FIXME it should be only one UNDO
-                newblocks = []
-                for bid in blocks:
-                    undoinfo.append(app.gcode.cloneBlockUndo(bid, pos))
-                    newblocks.append((pos, None))
-                    pos += 1
-                app.addUndo(undoinfo)
-
-                # FIXME but the moveLines already does the addUndo
-                # I should correct it
-                app.gcode.moveLines(newblocks, x, y)
-                x += dx
-            y += dy
+                y += dy
 
         app.refresh()
         app.setStatus(_("Tiled selected blocks"))

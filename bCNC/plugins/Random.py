@@ -56,23 +56,18 @@ class Tool(Plugin):
         pos = blocks[-1]  # insert position
 
         pos += 1
-        # clone selected blocks
-        undoinfo = []  # FIXME it should be only one UNDO
+        with app.gcode.undoGroup(_("Random")):
+            # clone selected blocks
+            for bid in blocks:
+                app.addUndo(app.gcode.cloneBlockUndo(bid, pos))
+                x = random.uniform(-dx, dx)
+                y = random.uniform(-dy, dy)
+                app.gcode.moveLines([(pos, None)], x, y)
+                pos += 1
 
-        for bid in blocks:
-            undoinfo.append(app.gcode.cloneBlockUndo(bid, pos))
-            newblocks = []
-            newblocks.append((pos, None))
-            pos += 1
-            app.addUndo(undoinfo)
-            x = random.uniform(-dx, dx)
-            y = random.uniform(-dy, dy)
-            app.gcode.moveLines(newblocks, x, y)
-
-        allBlocks = app.gcode.blocks
-        for bid in blocks:
-            block = allBlocks[bid]
-            if block.name() not in ("Header", "Footer"):
-                block.enable = False
+            allBlocks = app.gcode.blocks
+            for bid in blocks:
+                if allBlocks[bid].name() not in ("Header", "Footer"):
+                    app.addUndo(app.gcode.setBlockEnableUndo(bid, False))
         app.refresh()
-        app.setStatus(_("Tiled selected blocks"))
+        app.setStatus(_("Randomized selected blocks"))
