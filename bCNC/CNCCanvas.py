@@ -458,6 +458,7 @@ class CNCCanvas(GLCanvas):
         self.millTool = StringVar()  # T number of the end mill
         self.stockOpacity = IntVar(value=100)
         self.millSelectedPathsOnly = BooleanVar(value=False)
+        self.millToolChange = BooleanVar(value=True)  # T<n> M6 changes the end mill
 
         # Animation state: the stock is milled along the toolpath up to
         # simDistance (path length, not segment count, so the playback
@@ -3979,6 +3980,8 @@ class CNCCanvas(GLCanvas):
     def createPaths(self):
         self.pathDict = {}
         self.pathArcs = {}
+        self.pathTools = {}  # path id: T number of the last M6 before it
+        tool = None
 
         # Paths and rapids are always built, the simulator mills them even
         # when hidden: draw_paths and draw_rapid only hide them in drawPaths()
@@ -4015,6 +4018,10 @@ class CNCCanvas(GLCanvas):
                         block.addPath(None)
                     else:
                         path = self.drawPath(block, cmd)
+                        if self.cnc.m6:
+                            tool = str(self.cnc.tool)
+                        if tool is not None:
+                            self.pathTools[path] = tool
                         self._items[path] = i, j
                         block.addPath(path)
                         if start and self.cnc.gcmd in (1, 2, 3):
@@ -4349,14 +4356,15 @@ class CNCCanvas(GLCanvas):
 
         glBindFramebuffer(GL_FRAMEBUFFER, 0)
 
-    def millParams(self):
-        """(millType, toolRadius, toolSlope, tipRadius) of the end mill, or
-        None when there is none or the simulator can't mill its shape.
+    def millParams(self, key=None):
+        """(millType, toolRadius, toolSlope, tipRadius) of the end mill with
+        T number key (default: the menu's), or None when there is none or
+        the simulator can't mill its shape.
         A V-bit has a flat tip of its diameter, the V widens up to its
         mount axis (shank) diameter."""
         tools = self.app.tools
         endmill = tools["EndMill"]
-        key = self.millTool.get()
+        key = key or self.millTool.get()
         millType = MILL_TYPES.get(endmill.get(key, "shape"))
         if millType is None:
             return None
@@ -4403,6 +4411,7 @@ class CNCCanvas(GLCanvas):
 
         self._simP1 = lines16[mask, 1:4]
         self._simP2 = lines16[mask, 9:12]
+        self._simTool = [self.pathTools.get(int(i)) for i in lines16[mask, 0]]
         self._simLen = numpy.linalg.norm(self._simP2 - self._simP1, axis=1)
         self._simCum = numpy.cumsum(self._simLen)
         self.simTotal = float(self._simCum[-1]) if len(self._simCum) else 0.0
@@ -4445,7 +4454,9 @@ class CNCCanvas(GLCanvas):
     def _millAlong(self, d0, d1, params):
         """Mill the prepared toolpath from path length d0 to d1, splitting
         the segments at both ends. A long run shows its progress and can be
-        cancelled with Escape."""
+        cancelled with Escape. Each T<n> M6 changes the end mill to the
+        database's one, params (the menu's) stay for paths before the first
+        M6 and for T numbers it can't mill."""
         if d1 <= d0 or self.simTotal <= 0.0:
             return
 
@@ -4461,6 +4472,9 @@ class CNCCanvas(GLCanvas):
         refresh = time.monotonic() + 0.5
         progress = False
         b = None
+        menu = params
+        toolChange = self.millToolChange.get()
+        tool = None
 
         app.setCancellable(True)
         try:
@@ -4483,7 +4497,12 @@ class CNCCanvas(GLCanvas):
                     ta, tb = 0.0, 1.0
                 a = p1[i] + (p2[i] - p1[i]) * ta
                 b = p1[i] + (p2[i] - p1[i]) * tb
-                self.millSegment(vec3(a), vec3(b), *params, updateParams=(i == i0))
+                t = self._simTool[i] if toolChange else None
+                update = i == i0 or t != tool
+                if update:
+                    tool = t
+                    params = self.millParams(t) or menu
+                self.millSegment(vec3(a), vec3(b), *params, updateParams=update)
                 self.simDistance = start + length[i] * tb
         finally:
             if progress:
@@ -4639,6 +4658,12 @@ class CanvasFrame(Frame):
         self.millButton.pack(side='top', fill='x', pady=5)
         tkExtra.Balloon.set(self.millButton, _("End mill from the database (Square End, Ball End or V-cutting)"))
         self.canvas.millTool.trace_add('write', self.showMillTool)
+
+        b = Checkbutton(lframe, text=_("Enable Tx M6 tool change"), variable=self.canvas.millToolChange, anchor=W)
+        b.pack(side='top', fill='x', pady=5)
+        tkExtra.Balloon.set(b, _("Each T<n> M6 changes to end mill T<n> of the database. "
+                                 "The one above mills before the first M6, and instead of "
+                                 "end mills missing or of a shape the simulator can't mill"))
 
         Label(self.simPanel, text=_("Opacity:")).pack(side='top', fill='x')
 
@@ -4876,6 +4901,7 @@ class CanvasFrame(Frame):
         )
 
         self.canvas.millTool.set(Utils.getStr("Simulation", "endmill"))
+        self.canvas.millToolChange.set(Utils.getBool("Simulation", "toolchange", True))
 
         self.canvas.stockOpacity.set(Utils.getInt("Simulation", "stockopacity", 100))
         if self.canvas.stockOpacity.get() == 0:
@@ -4906,6 +4932,7 @@ class CanvasFrame(Frame):
             Utils.setFloat("Simulation", "zmax", self.stockZmax.get())
             Utils.setBool("Simulation", "relative", self.stockRelative.get())
             Utils.setStr("Simulation", "endmill", self.canvas.millTool.get())
+            Utils.setBool("Simulation", "toolchange", self.canvas.millToolChange.get())
             Utils.setInt("Simulation", "stockopacity", self.canvas.stockOpacity.get())
 
     # ----------------------------------------------------------------------
