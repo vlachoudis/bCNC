@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: GPL-2.0-only
 # SPDX-FileCopyrightText: 2018 @kswiorek <ks@baskijski.net>
 
+import math
+
 from CNC import CNC
 from GCode import Block
 from ToolsPage import Plugin
@@ -25,27 +27,44 @@ class Tool(Plugin):
         self.variables = [
             ("name", "db", "Function", _("Name")),
             ("form", "text", "x**2", _("Formula")),
-            ("res", "float", 0.005, _("Resolution")),
+            ("res", "float", 0.005, _("Resolution"),
+             "Step of x between calculated points, in function units. "
+             "Smaller gives a smoother curve but more lines."),
             ("ranX", "float", 10, _("Range of X")),
             ("ranY", "float", 10, _("Range of Y")),
             ("centX", "float", 5, _("Center X coordinate")),
             ("centY", "float", 0, _("Center Y coordinate")),
             ("dimX", "mm", 100.0, _("X dimension")),
             ("dimY", "mm", 100.0, _("Y dimension")),
-            ("spacX", "float", 1, _("X number line xpacing")),
-            ("spacY", "float", 1, _("Y number line xpacing")),
-            ("lin", "float", 1, _("Small line length")),
-            ("draw", "bool", True, _("Draw coordinate system?")),
+            ("spacX", "float", 1, _("X number line xpacing"),
+             "Distance of the tick marks on the X axis, in function units."),
+            ("spacY", "float", 1, _("Y number line xpacing"),
+             "Distance of the tick marks on the Y axis, in function units."),
+            ("lin", "float", 1, _("Small line length"),
+             "Length of the tick marks and size of the axis arrows, "
+             "in g-code units."),
+            ("draw", "bool", True, _("Draw coordinate system?"),
+             "Draw the X and Y axes with arrows and tick marks."),
         ]
         self.buttons.append("exe")
 
-        self.help = """
-This plugin plots graph of a function.
-There are some examples of function formulas that can be plotted:
+        self.help = """Plots the graph of a function y = f(x), e.g. to draw it with a pen or engrave it.
+
+The formula is a Python expression of x. It can use the functions and constants of the math module (sin, cos, tan, asin, exp, log, sqrt, floor, pi, e, ...) and Python builtins (abs, min, max, round, ...). Examples:
 
 - x**2
 - sin(x)
-TODO
+- 2*cos(3*x) + 1
+- sqrt(abs(x))
+- exp(-x**2 / 2)
+- floor(x)
+- 1/x
+
+The plot covers Range of X by Range of Y in function units, scaled to X dimension by Y dimension in g-code units, with its bottom left corner at the origin. Center X and Center Y place the origin of the function inside it: x goes from -Center X to Range of X - Center X, and y likewise.
+
+Where the function is undefined (e.g. log(0), sqrt(-1), 1/0) or outside the Y range, the tool is raised and lowered again where the curve continues. Errors are shown in the status bar.
+
+The tool draws at Z0 and travels at Z3, with the cut feed of the current material.
 """
 
     def execute(self, app):
@@ -95,6 +114,8 @@ TODO
         Y = []
 
         e_old = ""  # Store old exception to compare
+        # The formula can use math functions and constants, e.g. sin(x)
+        env = {k: v for k, v in vars(math).items() if not k.startswith("_")}
 
         # Calculate values for arguments with a resolution
         for i in range(
@@ -102,8 +123,9 @@ TODO
         ):  # Complaints about values being floats
             x = i * res + minX  # Iterate x
             X.append(x)
+            env["x"] = x
             try:
-                Y.append(eval(formula))
+                Y.append(eval(formula, env))
 
             except Exception as exc:  # Append None, not to loose sync with X
                 Y.append(None)
@@ -214,7 +236,7 @@ TODO
             # Y axis number lines
             i = 0
             while i < ran[1] - cent[1]:  # While i is between the center and the arrow
-                i += spacX  # Add line spacing
+                i += spacY  # Add line spacing
 
                 # Draw lines top of the center (everything just inverted)
                 block.append(
@@ -228,7 +250,7 @@ TODO
 
             i = 0
             while i > -1 * cent[1]:
-                i -= spacX  # Add line spacing
+                i -= spacY  # Add line spacing
 
                 # Draw lines bottom of the center
                 block.append(
