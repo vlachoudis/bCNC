@@ -197,13 +197,7 @@ class Tool(Plugin):
 
                 # Get glyph contours as line segments and draw them
                 gc = font.get_glyph_contours(glyphIndx, closed)
-                if not gc:
-                    gc = font.get_glyph_contours(
-                        0, closed
-                    )  # standard glyph for missing glyphs (complex glyph)
-                if (
-                    gc and not c == " "
-                ):  # FIXME: for some reason space is not mapped correctly!!!
+                if gc:  # empty for blank glyphs, e.g. space
                     self.writeGlyphContour(
                         block, font, gc, fontSize, depth, drillDots,
                         xOffset, yOffset

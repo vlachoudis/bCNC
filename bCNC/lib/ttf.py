@@ -493,11 +493,17 @@ class TruetypeInfo:
             mul = 2
         size = struct.calcsize(fmt)
         offset = loca.offset + (size * index)
+        if offset + size > loca.offset + loca.length:
+            return None  # glyph index out of range
         res = struct.unpack(fmt, self._data[offset:offset + size])[0] * mul
         return res + self._tables["glyf"].offset
 
     def _read_glyph(self, index):
+        g_end = self._get_glyph_offset(index + 1)
         g_offset = self._get_glyph_offset(index)
+        # Empty glyph (e.g. space) or glyph index out of range
+        if g_end is None or g_end <= g_offset:
+            return Glyph()
         g_size_table = _read_glyph_size_table.array(self._data, g_offset, 1)[0]
         g_offset += g_size_table.size
 
@@ -530,7 +536,7 @@ class TruetypeInfo:
         g_offset += seek
 
         if glyph_size.numContours == 0:
-            return
+            return glyph
 
         numPoints = max(glyph.contoursEnd) + 1
         flags = []
@@ -622,12 +628,12 @@ class TruetypeInfo:
 
             arg1 = 0
             arg2 = 0
-            if flags & ARG_1_AND_2_ARE_WORDS:
-                arg1, g_offset = self._get_data(">H", g_offset)  # uint16
-                arg2, g_offset = self._get_data(">H", g_offset)  # uint16
-            else:
-                arg1, g_offset = self._get_data(">B", g_offset)  # uint8
-                arg2, g_offset = self._get_data(">B", g_offset)  # uint8
+            # uint16/uint8 point indices, int16/int8 xy offsets
+            fmt = ">H" if flags & ARG_1_AND_2_ARE_WORDS else ">B"
+            if flags & ARGS_ARE_XY_VALUES:
+                fmt = fmt.lower()
+            arg1, g_offset = self._get_data(fmt, g_offset)
+            arg2, g_offset = self._get_data(fmt, g_offset)
 
             if flags & ARGS_ARE_XY_VALUES:
                 component.e = arg1
@@ -660,12 +666,12 @@ class TruetypeInfo:
         for component in glyph.components:
             subGlyph = self._read_glyph(component.glyphIndex)
             # apply transformation to points
-            # FIXME: not all transformations (es. scale) are applied correctly
             for p in subGlyph.points:
-                tp = GlyphPoint(p.x, p.y)
+                tp = GlyphPoint(
+                    component.a * p.x + component.c * p.y + component.e,
+                    component.b * p.x + component.d * p.y + component.f,
+                )
                 tp.ON_CURVE = p.ON_CURVE
-                tp.x += component.e
-                tp.y += component.f
                 glyph.points.append(tp)
             # append contours ends
             for ce in subGlyph.contoursEnd:
@@ -714,9 +720,7 @@ class TruetypeInfo:
                         newContour = newContour[on:] + newContour[:on]
                     else:
                         a, b = newContour[0], newContour[-1]
-                        mid = GlyphPoint()
-                        mid.x = (a.x + b.x) / 2.0
-                        mid.y = (a.y + b.y) / 2.0
+                        mid = GlyphPoint((a.x + b.x) / 2.0, (a.y + b.y) / 2.0)
                         mid.ON_CURVE = True
                         newContour.insert(0, mid)
                 newContour.append(newContour[0])  # add first point
