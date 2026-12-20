@@ -188,7 +188,8 @@ def _meatpack_encode(text):
 
     for line in text.replace("\r\n", "\n").replace("\r", "\n").split("\n"):
         stripped = line.lstrip(" \t")
-        if stripped.startswith(";"):
+        # Lines with (...) comments go raw too, or no-spaces would mangle them.
+        if stripped.startswith(";") or "(" in stripped:
             if packing:
                 out += _MP_SIGNAL + bytes((_MP_DISABLE,))
                 packing = False

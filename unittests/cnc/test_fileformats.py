@@ -257,6 +257,11 @@ class TestFormats(unittest.TestCase):
             return [[re.sub(r"\s+", "", ln) for ln in b] for b in blocks]
         self.assertEqual(norm(back.blocks), norm(gcode.blocks))
 
+    def test_bgcode_keeps_paren_comments(self):
+        from fileformats import bgcode as bg
+        text = "(Block-name: My block)\nG0 X1 Y2 (move here)\n; semi comment\n"
+        self.assertEqual(bg.decode_bgcode(bg.encode_bgcode(text)), text)
+
     def test_bgcode_producer_metadata(self):
         # Prusa viewer ignores ;WIDTH: unless Producer starts with PrusaSlicer.
         # libbgcode parses INI as split on '=' with no trimming, so no spaces.
