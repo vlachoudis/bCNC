@@ -545,6 +545,7 @@ class CNC:
     # ----------------------------------------------------------------------
     def motionStart(self, cmds):
         self.mval = 0  # reset m command
+        self.lval = 1  # L repeats the canned cycle of its block only
         # G53: machine coordinates in this block only, the work ones are
         # machine - WCO (unknown offline, then 0) #1485
         self.g53 = "G53" in (c.upper() for c in cmds)
@@ -850,16 +851,16 @@ class CNC:
         elif self.gcmd in (81, 82, 83, 85, 86, 89):  # Canned cycles
             # FIXME Assuming only on plane XY
             if self.absolute:
-                # FIXME is it correct?
-                self.lval = 1
+                self.lval = 1  # L would repeat the same hole
                 if self.retractz:
                     clearz = max(self.rval, self.z)
                 else:
                     clearz = self.rval
                 drill = self.zval
-            else:
-                clearz = self.z + self.rval
-                drill = clearz + self.dz
+            else:  # R relative to the start, Z to R
+                rplane = self.z + self.rval
+                clearz = max(rplane, self.z) if self.retractz else rplane
+                drill = rplane + self.dz
 
             x, y, z = self.x, self.y, self.z
             xyz.append((x, y, z))
@@ -909,18 +910,20 @@ class CNC:
             self.dy = 0
             self.dz = 0
 
-        elif self.gcmd in (81, 82, 83):
+        elif self.gcmd in (81, 82, 83, 85, 86, 89):
             # FIXME Assuming only on plane XY
             if self.absolute:
                 self.lval = 1
+                rplane = self.rval
                 if self.retractz:
                     retract = max(self.rval, self.z)
                 else:
                     retract = self.rval
                 drill = self.zval
-            else:
-                retract = self.z + self.rval
-                drill = retract + self.dz
+            else:  # R relative to the start, Z to R
+                rplane = self.z + self.rval
+                retract = max(rplane, self.z) if self.retractz else rplane
+                drill = rplane + self.dz
 
             self.x += self.dx * self.lval
             self.y += self.dy * self.lval
@@ -930,7 +933,7 @@ class CNC:
             self.yval = self.y
             self.dx = 0
             self.dy = 0
-            self.dz = drill - retract
+            self.dz = drill - rplane  # Z word of the next cycles in G91
 
     # ----------------------------------------------------------------------
     # Doesn't work correctly for G83 (peck drilling)
@@ -1110,18 +1113,17 @@ class CNC:
         lines = []
         # FIXME Assuming only on plane XY
         if self.absolute:
-            # FIXME is it correct?
-            self.lval = 1
+            self.lval = 1  # L would repeat the same hole
             if self.retractz:
                 clearz = max(self.rval, self.z)
             else:
                 clearz = self.rval
             drill = self.zval
             retract = self.rval
-        else:
-            clearz = self.z + self.rval
-            retract = clearz
-            drill = clearz + self.dz
+        else:  # R relative to the start, Z to R
+            retract = self.z + self.rval
+            clearz = max(retract, self.z) if self.retractz else retract
+            drill = retract + self.dz
 
         if self.gcmd == 83:  # peck drilling
             peck = self.qval
