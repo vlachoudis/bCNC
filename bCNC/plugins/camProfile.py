@@ -135,6 +135,7 @@ class Tool(Plugin):
         self.buttons.append("exe")
         self.commands = {"PROFILE": (self.cmdline, 3)}
         self.help = "\n".join([
+            "DEPRECATED, USE OFFSET INSTEAD!!!!\n\n"
             "This plugin offsets shapes to create toolpaths for profiling "
             + "operation.",
             "Shape needs to be offset by the radius of endmill to get cut "

@@ -72,8 +72,7 @@ class Tool(Plugin):
         ]
         self.buttons.append("exe")
         self.commands = {"POCKET": (self.cmdline, 3)}
-        self.help = """Remove all material inside selected shape
-"""
+        self.help = """DEPRECATED, USE OFFSET INSTEAD!!!!\n\nRemove all material inside selected shape\n"""
 
     def cmdline(self, app, args, oline=None):
         self.execute(app)
