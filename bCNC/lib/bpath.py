@@ -680,6 +680,7 @@ class Segment:
         new = Segment(self.type, P, self.B)
         new.tag = self.tag
         new._cross = self._cross
+        new._inside = list(self._inside)
         self._cross = True
         self.B = P
         self.AB = self.B - self.A
@@ -1076,7 +1077,8 @@ class Path(list):
                 if segment.type == Segment.LINE:
                     path.append(Segment(Segment.LINE, So, Eo))
                 else:
-                    # FIXME check for radius + offset > 0.0
+                    # offset beyond the center flips the arc, the
+                    # callers drop it with removeExcluded()
                     path.append(Segment(segment.type, So, Eo, segment.C))
 
             Op = Oval
@@ -1182,9 +1184,6 @@ class Path(list):
         points = self._splitAtCrossings(crossings)
 
         # Mark inside segments
-        # FIXME: for some reason this fails if doing multiple intersections
-        #        in such case you have to intersect all paths and then mark
-        #        them using markInside() additionally
         if setinside is not None:
             self.markInside(path, setinside)
 

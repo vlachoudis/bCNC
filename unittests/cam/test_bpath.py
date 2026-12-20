@@ -210,6 +210,20 @@ class TestIntersectPath(unittest.TestCase):
         self.assertEqual(len(square), 6)
         self.assertEqual(sum(s._cross for s in square), 2)
 
+    def test_marks_kept_by_next_intersection(self):
+        # A line across two overlapping islands, marked inside each one
+        # right after intersecting it: the pieces split off by the second
+        # island lost the mark of the first one
+        line = polyline([(0, 5), (30, 5)], closed=False)
+        first = polyline([(5, 0), (20, 0), (20, 10), (5, 10)])
+        second = polyline([(10, 0), (25, 0), (25, 10), (10, 10)])
+        line.intersectPath(first, 1.0)
+        line.intersectPath(second, 2.0)
+        marks = [(round(s.A[0]), round(s.B[0]), s._inside) for s in line]
+        self.assertEqual(marks, [(0, 5, []), (5, 10, [1.0]),
+                                 (10, 20, [1.0, 2.0]), (20, 25, [2.0]),
+                                 (25, 30, [])])
+
 
 class TestIsPathInside(unittest.TestCase):
     big = polyline([(0, 0), (10, 0), (10, 10), (0, 10)])
