@@ -1,26 +1,24 @@
-bCNC
-====
-
-## Apple/MacOS warning! We are working on new release and it seems to be broken on Mac, but have no way to test.
-## If you use MacOS, please contact us [HERE](https://github.com/vlachoudis/bCNC/issues/591) so we can keep Mac support!
-
-GrblHAL (formerly GRBL) CNC command sender, autoleveler, g-code editor, digitizer, CAM
-and swiss army knife for all your CNC needs.
-
-An advanced fully featured g-code sender for grblHAL (formerly GRBL). bCNC is a cross platform program (Windows, Linux, Mac) written in python. The sender is robust and fast able to work nicely with old or slow hardware like [Raspberry Pi](http://www.openbuilds.com/threads/bcnc-and-the-raspberry-pi.3038/) (As it was validated by the GRBL maintainer on heavy testing).
-
-## IMPORTANT! If you have any troubles using bCNC, please read [WIKI](https://github.com/vlachoudis/bCNC/wiki) and [DISCUSS](https://github.com/vlachoudis/bCNC/discussions) it first. Only create new [issues](https://github.com/vlachoudis/bCNC/issues) when you are certain there is a problem with actual bCNC code.
+# bCNC
+#### GrblHAL (formerly GRBL) CNC advanced g-code command sender, autoleveler, g-code editor, digitizer, CAM and swiss army knife for all your CNC needs.
 
 [![CI](https://github.com/vlachoudis/bCNC/actions/workflows/ci.yml/badge.svg)](https://github.com/vlachoudis/bCNC/actions/workflows/ci.yml)
 [![CodeFactor](https://www.codefactor.io/repository/github/vlachoudis/bcnc/badge)](https://www.codefactor.io/repository/github/vlachoudis/bcnc)
 [![Ask DeepWiki](https://img.shields.io/badge/Ask-DeepWiki-blue)](https://deepwiki.com/vlachoudis/bCNC)
-
-All pull requests that do change GUI should have attached screenshots of GUI before and after the changes.
-Please note that all pull requests should pass the GitHub Actions CI build in order to get merged.
-Most pull requests should also pass CodeFactor checks if there is not good reason for failure.
-Before making pull request, please test your code on python3.
+[![Ask DeepWiki](https://img.shields.io/badge/Get-From_PyPI-blue)](https://pypi.org/project/bCNC/)
 
 ![bCNC screenshot](https://raw.githubusercontent.com/vlachoudis/bCNC/doc/Screenshots/bCNC.png)
+
+# Contributing
+
+### IMPORTANT! If you have any troubles using bCNC, please read [WIKI](https://github.com/vlachoudis/bCNC/wiki) and [DISCUSS](https://github.com/vlachoudis/bCNC/discussions) it first. Only create new [issues](https://github.com/vlachoudis/bCNC/issues) when you are certain there is a problem with actual bCNC code.
+
+### Apple/MacOS warning! We are working on new release and it seems to be broken on Mac, but have no way to test. If you use MacOS, please contact us [HERE](https://github.com/vlachoudis/bCNC/issues/591) so we can keep Mac support!
+
+## Code contribution rules:
+
+ * All pull requests that do change GUI should have attached screenshots of GUI before and after the changes.
+ * Please note that all pull requests should pass the GitHub Actions CI build in order to get merged.
+ * Most pull requests should also pass CodeFactor checks if there is not good reason for failure.
 
 # Installation (using pip = recommended!)
 
@@ -55,21 +53,8 @@ Every developer should always use this to launch bCNC to ensure that his/her cod
 PyPI project: https://pypi.org/project/bCNC/
 
 # Installation (manual)
-You will need the following packages to run bCNC
-- tkinter the graphical toolkit for python
-  Depending your python/OS it can either be already installed,
-  or under the names tkinter, python3-tkinter, python-tk
-- pyserial or under the name python-serial, python-pyserial
-- numpy
-- Pillow (PIL)
-- tkinter-gl and PyOpenGL — required for the OpenGL 3D canvas
-- pyglm
-- Optionally:
-- opencv-python: for webcam/camera overlay and web pendant streaming
-  (on 32-bit ARM / Raspberry Pi use the distro package instead)
-
-Expand the directory or download it from github
-and run the bCNC command
+You will need to install all python packages listed in [setup.py](setup.py).
+Then you can run as `python -m bCNC` in root of this repository tree.
 
 # Installation (Linux package maintainers)
 - Copy `bCNC` subdirectory of this repo to `/usr/lib/python3.x/site-packages/`
@@ -82,7 +67,7 @@ and run the bCNC command
 
 Note that you might probably find some precompiled .exe files on github "releases" page:
 https://github.com/vlachoudis/bCNC/releases
-But they might not be up to date.
+But these are very old.
 
 This is basic example of how to compile bCNC to .exe file.
 (given that you have working bCNC in the first place, eg. using `pip install bCNC`).
@@ -106,46 +91,6 @@ That is solely for caching purposes and you should delete it before redistributi
 
 If you are going to report bugs in .exe version of bCNC,
 please check first if that bug occurs even when running directly in python (without .exe build).
-
-# IMPORTANT! Motion controller configuration
-- We strongly recommend you to use 32b microcontroller with FluidNC https://github.com/bdring/FluidNC http://wiki.fluidnc.com firmware for the new machine builds.
-- In case you are using grblHAL https://github.com/grblHAL (Original GRBL firmware is still supported, but it is currently reaching the end-of-life due to limitations of 8b microcontrollers)
-- GRBL should be configured to use **MPos** rather than **Wpos**. This means that `$10=` should be set to odd number. As of GRBL 1.1 we recommend setting `$10=3`. If you have troubles communicating with your machine, you can try to set failsafe value `$10=1`.
-- CADs, bCNC and GRBL all work in millimeters by default. Make sure that `$13=0` is set in GRBL, if you experience strange behavior. (unless you've configured your CAD and bCNC to use inches)
-- Before filing bug please make sure you use latest stable official release of GRBL. Older and unofficial releases might work, but we frequently see cases where they don't. So please upgrade firmware in your Arduinos to reasonably recent version if you can.
-- Also read about all possible GRBL settings and make sure your setup is correct: https://github.com/gnea/grbl/wiki/Grbl-v1.1-Configuration
-- GrblHAL also has "Compatibility level" settings which have to be correctly configured during firmware compilation: https://github.com/grblHAL/core/wiki/Compatibility-level
-
-# Configuration
-You can modify most of the parameters from the "CAM -> Config/Controller" page.
-You can also enable (up to) 6-axis mode in Config section,
-but bCNC restart is required for changes to take place.
-Only the changes/differences from the default configuration
-file will be saved in ~/.config/bCNC/bCNC.ini (%APPDATA%\bCNC\bCNC.ini on Windows)
-
-The default configuration is stored on bCNC.ini in the
-installation directory.
-
-*PLEASE DO NOT CHANGE THIS FILE, IT'S GOING TO BE OVERWRITTEN ON EACH UPGRADE OF BCNC*
-
-# Opening files from the command line
-`bCNC FILE...` opens the first G-code, drawing, Gerber or Excellon file and
-imports the others into it, as File > Import; probe and orient files are
-loaded alongside it, in any order.
-
-    bCNC board-Edge_Cuts.gm1 board-PTH.drl board.probe
-
-# Command line conversion
-`bCNC --convert IN... OUT` converts files without starting the GUI:
-the first input is opened, the others are imported before its footer, and the
-result is saved, each in the format its extension names. Units, header
-and footer come from your configuration. Z heights and feeds of imported
-drawings are defaults for the CAM tools to redo, and Gerber copper gets no
-isolation path, as that needs a chosen end mill.
-
-    bCNC --convert drawing.dxf drawing.ngc
-    bCNC --convert board-Edge_Cuts.gm1 board-F_Cu.gtl board-PTH.drl board.ngc
-    bCNC -i other.ini --convert part.svg part.ngc
 
 # Features:
 - simple and intuitive interface for small screens
@@ -186,8 +131,16 @@ isolation path, as that needs a chosen end mill.
     - reordering code and **rapid motion optimization**
     - moving, rotating, mirroring the g-code
 - Web pendant to be used via smart phones
+- Command line conversion
+    - `bCNC --convert IN [IN2 IN3 ...] OUT` converts files without starting the GUI
+    - the first input is opened, the others are imported to the same document
+    - ```bash
+       bCNC --convert drawing.dxf drawing.ngc
+       bCNC --convert board-Edge_Cuts.gm1 board-F_Cu.gtl board-PTH.drl board.ngc
+       bCNC -i other.ini --convert part.svg part.ngc
+       ```
 
-# Tested controllers
+# Supported/Tested motion controllers
 
 Firmwares tested on real hardware against the bCNC sender (streaming, feed
 hold/resume, stop, errors, overrides, check mode, reconnect).
@@ -209,6 +162,25 @@ hold/resume, stop, errors, overrides, check mode, reconnect).
 | ❓ | RepRapFW | ? | ? | RepRapFW | ? | never tested | looking for testers (or HW donation) |
 | ❌ | LinuxCNC | | | | | Not implemented | Not supported |
 | ❌ | Klipper | | | | | Not implemented | Not supported |
+
+# IMPORTANT! Motion controller configuration
+- We strongly recommend you to use 32b microcontroller with FluidNC https://github.com/bdring/FluidNC http://wiki.fluidnc.com firmware for the new machine builds.
+- In case you are using grblHAL https://github.com/grblHAL (Original GRBL firmware is still supported, but it is currently reaching the end-of-life due to limitations of 8b microcontrollers)
+- GRBL should be configured to use **MPos** rather than **Wpos**. This means that `$10=` should be set to odd number. As of GRBL 1.1 we recommend setting `$10=3`. If you have troubles communicating with your machine, you can try to set failsafe value `$10=1`.
+- CADs, bCNC and GRBL all work in millimeters by default. Make sure that `$13=0` is set in GRBL, if you experience strange behavior. (unless you've configured your CAD and bCNC to use inches)
+- Before filing bug please make sure you use latest stable official release of GRBL. Older and unofficial releases might work, but we frequently see cases where they don't. So please upgrade firmware in your Arduinos to reasonably recent version if you can.
+- Also read about all possible GRBL settings and make sure your setup is correct: https://github.com/gnea/grbl/wiki/Grbl-v1.1-Configuration
+- GrblHAL also has "Compatibility level" settings which have to be correctly configured during firmware compilation: https://github.com/grblHAL/core/wiki/Compatibility-level
+
+# Configuration
+You can modify most of the parameters from the "CAM -> Config/Controller" page.
+You can also enable (up to) 6-axis mode in Config section,
+but bCNC restart is required for changes to take place.
+Only the changes/differences from the default configuration
+file will be saved in `~/.config/bCNC/bCNC.ini` (`%APPDATA%\bCNC\bCNC.ini` on Windows)
+
+The default configuration is stored in `bCNC.ini` in the
+installation directory. *PLEASE DO NOT CHANGE THIS FILE, IT'S GOING TO BE OVERWRITTEN ON EACH UPGRADE OF BCNC*
 
 # Debugging
 You can log serial communication by changing the port to something like:
