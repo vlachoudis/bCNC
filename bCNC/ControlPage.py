@@ -1856,8 +1856,6 @@ class abcControlFrame(CNCRibbon.PageExLabelFrame):
     def moveBdownCup(self, event=None):
         if event is not None and not self.acceptKey():
             return
-        # XXX: Possible error in original code lead to %C string; fixed by guessing from methods below.
-        # Original: self.app.mcontrol.jog("B-%C%s"%(self.step.get(),self.step.get()))
         self.app.mcontrol.jog(f"B-{self.step.get()}C{self.step.get()}")
 
     def moveBupCup(self, event=None):
@@ -2352,6 +2350,9 @@ class StateFrame(CNCRibbon.PageExLabelFrame):
     def overrideChange(self, event=None):
         n = self.overrideCombo.get()
         c = self.override.get()
+        if n == "Rapid" and c == 75:  # GRBL has only 25, 50 and 100%
+            c = 100 if CNC.vars["_OvRapid"] < 75 else 50
+            self.override.set(c)
         CNC.vars["_Ov" + n] = c
         CNC.vars["_OvChanged"] = True
         # An override in force, maybe not the one shown (#1599)

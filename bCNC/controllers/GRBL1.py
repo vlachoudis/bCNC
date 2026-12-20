@@ -96,11 +96,6 @@ class Controller(_GenericGRBL):
             pass
         elif target == 100:
             self.master.serial_write(OV_RAPID_100)
-        # FIXME: GRBL protocol does not specify 75% override command at all
-        elif target == 75:
-            self.master.serial_write(
-                OV_RAPID_50
-            )
         elif target == 50:
             self.master.serial_write(OV_RAPID_50)
         elif target == 25:
@@ -120,7 +115,7 @@ class Controller(_GenericGRBL):
         elif diff <= -1:
             self.master.serial_write(OV_SPINDLE_d1)
         # Again after the next report until feed and spindle are reached
-        # (rapid has a single step, its 75% is never reached)
+        # (rapid has a single step)
         CNC.vars["_OvChanged"] = (
             CNC.vars["_OvFeed"] != CNC.vars["OvFeed"]
             or CNC.vars["_OvSpindle"] != CNC.vars["OvSpindle"])
