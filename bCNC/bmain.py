@@ -1643,7 +1643,6 @@ class Application(Tk, Sender):
                              parent=self)
 
     def cmdCamera(self, args, oline=None):
-        # FIXME will make crazy the button state
         if rexx.abbrev("SWITCH", args[1].upper(), 1):
             Page.groups["Probe:Camera"].switchCamera()
         elif rexx.abbrev("SPINDLE", args[1].upper(), 2):

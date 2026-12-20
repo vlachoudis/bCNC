@@ -4273,7 +4273,7 @@ class CNCCanvas(GLCanvas):
             glUniform1f(self.millProgram_toolRadius, toolRadius)
             glUniform1f(self.millProgram_toolSlope, toolSlope)
             glUniform1f(self.millProgram_tipRadius, tipRadius)
-            glUniform1i(self.millProgram_toolType, toolType) # TODO: tool type as argument
+            glUniform1i(self.millProgram_toolType, toolType)
             glUniform3f(self.millProgram_workMin, STOCK_MIN_X, STOCK_MIN_Y, STOCK_MIN_Z)
             glUniform3f(self.millProgram_workMax, STOCK_MAX_X, STOCK_MAX_Y, STOCK_MAX_Z)
 

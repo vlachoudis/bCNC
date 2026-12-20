@@ -2262,7 +2262,6 @@ class GCode:
                     if i in old:
                         old[i] = 0.0
 
-        # FIXME I should add it later, check all functions using it
         self.addUndo(undoinfo)
 
     # ----------------------------------------------------------------------
