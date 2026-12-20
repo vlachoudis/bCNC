@@ -70,6 +70,14 @@ class TestSandbox(unittest.TestCase):
         self.assertEqual(printed, [(2, "6.25")])
         self.assertNotIn("_a", CNC.vars)  # writes go to the first layer
 
+    def test_state(self):
+        class App:
+            class mcontrol:
+                stateQuery = staticmethod(lambda: "$G")
+
+        self.assertEqual(interpret("%state", scope(), App()), "$G")
+        self.assertIsNone(interpret("%state", None, App()))  # check only
+
     def test_flow_and_raw(self):
         self.assertIs(interpret("%wait", scope()), WAIT)
         self.assertIs(interpret("%%wait", scope()), WAIT)

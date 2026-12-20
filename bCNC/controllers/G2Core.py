@@ -214,5 +214,5 @@ class Controller(_GenericController):
     def viewParameters(self):
         self.master.sendGCode('{"sys":""}\n')
 
-    def viewState(self):
-        self.master.serial_write(b'{sr:{stat:t,n:t,line:t,vel:t,feed:t,unit:t,coor:t,momo:t,plan:t,path:t,dist:t,admo:t,macs:t,cycs:t,mots:t,hold:t,tool:t,g92e:t,tofx:t,tofy:t,tofz:t,posx:t,posy:t,posz:t,mpox:t,mpoy:t,mpoz:t,spc:t,sps:t}}\n')
+    def stateQuery(self):
+        return "{sr:{stat:t,n:t,line:t,vel:t,feed:t,unit:t,coor:t,momo:t,plan:t,path:t,dist:t,admo:t,macs:t,cycs:t,mots:t,hold:t,tool:t,g92e:t,tofx:t,tofy:t,tofz:t,posx:t,posy:t,posz:t,mpox:t,mpoy:t,mpoz:t,spc:t,sps:t}}"

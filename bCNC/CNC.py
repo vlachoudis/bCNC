@@ -1040,11 +1040,8 @@ class CNC:
             CNC.vars["TLO"] = CNC.vars["prbz"] - CNC.vars["toolmz"]
             return f"g43.1z{CNC.vars['TLO']}"
 
-        # remember state and populate variables,
-        # FIXME: move to ./controllers/_GenericController.py
-        lines.append(
-            "$g"
-        )
+        # remember state and populate variables (feed, spindle...)
+        lines.append("%state")
         lines.append("m5")  # stop spindle
         lines.append("%wait")
         lines.append(lambda: pos.extend(  # remember position
@@ -1064,10 +1061,10 @@ class CNC:
             lines.extend(CNC.toolProbe())
 
             if CNC.toolPolicy == 2:
-                # Adjust the current WCS to fit to the tool
-                # FIXME could be done dynamically in the code
-                p = WCS.index(CNC.vars["WCS"]) + 1
-                lines.append(f"g10l20p{int(p)} z[toolheight]")
+                # Adjust the current WCS to fit to the tool: the one active
+                # when the tool change runs (from %state), not when compiled
+                lines.append(lambda: f"g10l20p{WCS.index(CNC.vars['WCS']) + 1}"
+                             + CNC.fmt("z", CNC.vars["toolheight"]))
                 lines.append("%wait")
 
             elif CNC.toolPolicy == 3:

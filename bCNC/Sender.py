@@ -234,7 +234,8 @@ class Sender:
         job      exclusive, own variable layer, progress. Refused if
                  anything else runs or the controller is not Idle: an
                  error of the line submitting it, or a message.
-        #x=, [expr], G-code, %wait, %msg and realtime are always allowed.
+        #x=, [expr], G-code, %wait, %msg, %state and realtime are always
+        allowed.
 
         terminal, macro button:  submit(lines, sandbox=True, python=True,
                                         commands=app.commands)

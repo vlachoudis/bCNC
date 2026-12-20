@@ -247,7 +247,13 @@ class _GenericController:
         self.master.sendGCode("$#")
 
     def viewState(self):  # Maybe rename to viewParserState() ???
-        self.master.sendGCode("$G")
+        query = self.stateQuery()
+        if query:
+            self.master.sendGCode(query)
+
+    # The line asking the modes, feed, spindle... (%state), None if none
+    def stateQuery(self):
+        return "$G"
 
     # ----------------------------------------------------------------------
     # The units of bCNC for the moves of the user: the controller may be in

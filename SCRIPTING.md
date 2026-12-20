@@ -97,6 +97,9 @@ G0 X10
 %_x = wx                    ; ...so wx is the position after G0 X10
 
 %msg Insert the 6 mm end mill   ; message in the status bar
+
+%state                      ; ask the controller for its modes ($G of GRBL),
+%wait                       ; ...feed, spindle... are then in the variables
 ```
 
 After every `M6` (tool change sent to the controller) the program waits by

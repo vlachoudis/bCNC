@@ -17,7 +17,7 @@ import re
 import rexx
 from CNC import CNC
 
-AUXPAT = re.compile(r"^%%?(wait|msg)\b *(.*)$")
+AUXPAT = re.compile(r"^%%?(wait|msg|state)\b *(.*)$")
 ASSIGNPAT = re.compile(r"^#\w+\s*=")
 PARAMPAT = re.compile(r"([A-Za-z])\s*(-?#\w+)")  # X#1 = X[#1]
 GCODEPAT = re.compile(r"[A-Za-z]\s*[-+]?[\d.\[]")
@@ -166,12 +166,13 @@ def interpret(line, scope=None, app=None, sandbox=False, python=False,
     scope   variables: a mapping, written ones go to its first map (a
             ChainMap of the job/session layers and CNC.vars, read-only).
             None = check only: compile everything, run nothing.
-    app     the application, for entry(), print(), %msg, %%, commands.
+    app     the application, for entry(), print(), %msg, %%, commands,
+            %state (the query of app.mcontrol, returned as the line).
     sandbox %python lines allowed (always sandboxed)
     python  %%python lines allowed (full python)
     commands allowed command names (`in`), app.commands = all of them
 
-    #x=, [expr], G-code, %wait, %msg are always allowed.
+    #x=, [expr], G-code, %wait, %msg, %state are always allowed.
     Return what to do: a str to send, WAIT, or None (done, or nothing).
     Raise Refused if the line is not allowed, other exceptions on errors.
     """
@@ -189,6 +190,8 @@ def interpret(line, scope=None, app=None, sandbox=False, python=False,
         if pat.group(1) == "wait":
             return WAIT
         if scope is not None and app is not None:
+            if pat.group(1) == "state":  # sent as a line of the program
+                return app.mcontrol.stateQuery()  # $G of GRBL, None if none
             app._msg = pat.group(2) or None
         return None
 

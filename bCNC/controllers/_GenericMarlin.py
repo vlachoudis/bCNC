@@ -79,8 +79,8 @@ class _GenericMarlin(_GenericController):
     def viewParameters(self):
         pass
 
-    def viewState(self):
-        pass
+    def stateQuery(self):
+        return None
 
     def viewSettings(self):
         self.master.sendGCode("M503")

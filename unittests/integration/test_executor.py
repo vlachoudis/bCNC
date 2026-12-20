@@ -102,6 +102,25 @@ class TestExecutor(unittest.TestCase):
         self.s.idle()
         self.assertEqual(self.s.sent(), ["G0 Y1.0"])
 
+    def test_state_asks_the_controller(self):
+        # %state: the query of the controller plugin goes before the next
+        # line (the tool change remembers the feed and spindle). Marlin has
+        # none: "$g" was an error there, which ended the program
+        controller = CNC.vars["controller"]
+        self.addCleanup(CNC.vars.__setitem__, "controller", controller)
+        self.s.controllerSet("GRBL1")
+        self.s.mdi("%state", "G0 X1")
+        self.assertEqual(self.s.sent(), ["$G", "G0 X1"])
+        self.s.controllerSet("MARLIN")
+        self.s.mdi("%state", "G0 X2")
+        self.assertEqual(self.s.sent(), ["G0 X2"])
+        # a line of the job: its ok is counted in the progress (sent as a
+        # program of its own, the highlighted line ran one ahead)
+        self.s.controllerSet("GRBL1")
+        self.s.submit(["G0 X1", "%state", "G0 X2"], job=True)
+        self.assertEqual(self.s.sent(), ["G0 X1", "$G", "G0 X2"])
+        self.assertEqual(len(self.s._paths), 3)
+
     def test_m6_waits_for_the_tool_change(self):
         # nothing after M6 reaches the controller before the tool change is
         # done (grblHAL Tool state #1602), lines of the user go meanwhile

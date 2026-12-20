@@ -53,6 +53,22 @@ class TestToolChangeCompile(unittest.TestCase):
         self.assertEqual(out[-2:], ["S12000M3", "G0X2"])
         self.assertNotIn("T2M6S12000M3", out)
 
+    # Policy "Manual Tool Change (WCS)": the work offset adjusted is the one
+    # active when the tool change runs, not when the program was compiled
+    def test_wcs_at_run_time(self):
+        saved = dict(CNC.vars)
+        self.addCleanup(lambda: (CNC.vars.clear(), CNC.vars.update(saved)))
+        CNC.toolPolicy = 2
+        CNC.vars.update(WCS="G54", fastprbfeed=0, prbfeed=10)
+        lines = CNC().toolChange(2)
+        # the job selected G55 before the M6, %state reported it
+        CNC.vars.update(WCS="G55", toolheight=12.5, wx=0, wy=0, wz=0)
+        out = [x() for x in lines if callable(x)]
+        self.assertIn("g10l20p2z12.5", out)
+        # the state of the controller asked by its plugin, not GRBL's $g
+        self.assertIn("%state", lines)
+        self.assertNotIn("$g", lines)
+
 
 if __name__ == "__main__":
     unittest.main()
