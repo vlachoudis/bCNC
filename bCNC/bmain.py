@@ -2210,6 +2210,7 @@ class Application(Tk, Sender):
             self.setStatus(_("'{}' not saved").format(filename))
             return
         self.setStatus(_("'{}' saved").format(filename))
+        self.editor.drawGutter()  # the saved file has the block headers
         self.title(f"{Utils.__title__}: {self.gcode.filename}")
 
     # -----------------------------------------------------------------------

@@ -9,6 +9,7 @@ from tkinter import (
     END,
     ACTIVE,
     DISABLED,
+    E,
     LEFT,
     Listbox,
     Menu,
@@ -73,6 +74,7 @@ class CNCListbox(Listbox):
         self._double = False  # double clicked handled
         self._hadfocus = False
         self.filter = None
+        self.gutter = None  # canvas showing the line in the file of each row
 
     # ----------------------------------------------------------------------
     def commandFocus(self, event=None):
@@ -201,6 +203,35 @@ class CNCListbox(Listbox):
         self.yview_moveto(ypos)
         self.activate(act)
         self.see(act)
+
+    # ----------------------------------------------------------------------
+    # Draw in the gutter the line in the file of the visible rows
+    # TODO: the canvas gutter is a workaround for Listbox having no columns,
+    # during the TTK rewrite replace it with a column of a ttk.Treeview
+    # ----------------------------------------------------------------------
+    def drawGutter(self):
+        first = []  # line in the file of the header and first line of blocks
+        n = 0
+        for block in self.gcode.blocks:
+            # saved with the block headers?
+            h = self.gcode.blockHeaders and block.write_header().count("\n")
+            first.append((n + 1, n + 1 + h))
+            n += h + len(block)
+
+        self.gutter.delete("all")
+        width = self.font.measure(f" {n} ")
+        if int(self.gutter.cget("width")) != width:
+            self.gutter.config(width=width)
+        for i in range(max(self.nearest(0), 0), len(self._items)):
+            bbox = self.bbox(i)
+            if bbox is None:
+                break
+            bid, lid = self._items[i]
+            header, line = first[bid]
+            self.gutter.create_text(
+                width, bbox[1] + bbox[3] // 2, anchor=E,
+                text=f"{header if lid is None else line + lid} ",
+                font=self.font, fill=DISABLE_COLOR)
 
     # ----------------------------------------------------------------------
     # Copy selected items to clipboard
@@ -809,6 +840,7 @@ class CNCListbox(Listbox):
             self.gcode.addUndo(undoinfo)
             for bid in blocks:
                 self.gcode[bid].color = color
+            self.drawGutter()  # the color is a line of the block header
             self.winfo_toplevel().event_generate("<<Modified>>")
         self.winfo_toplevel().event_generate(
             "<<Status>>", data="Changed color of block"

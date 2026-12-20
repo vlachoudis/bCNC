@@ -910,6 +910,7 @@ class GCode:
         self.undoredo.reset()
         self._lastModified = 0
         self._modified = False
+        self.blockHeaders = True  # file has the block headers, as saved
 
     # ----------------------------------------------------------------------
     # Recalculate enabled path margins
@@ -1055,6 +1056,7 @@ class GCode:
         for line in f:
             self._addLine(line[:-1].replace("\x0d", ""))
         self._trim()
+        self.blockHeaders = self._blocksExist
         f.close()
         return True
 
@@ -1074,6 +1076,7 @@ class GCode:
         f.close()
         self._lastModified = os.stat(self.filename).st_mtime
         self._modified = False
+        self.blockHeaders = True
         return True
 
     # ----------------------------------------------------------------------

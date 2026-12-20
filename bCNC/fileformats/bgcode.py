@@ -402,6 +402,7 @@ class BgcodeFormat(FileFormat):
         for line in text.splitlines():
             gcode._addLine(line.replace("\x0d", ""))
         gcode._trim()
+        gcode.blockHeaders = gcode._blocksExist
 
     def save(self, gcode, filename):
         buf = io.StringIO()

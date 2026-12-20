@@ -9,6 +9,7 @@ from tkinter import (
     Y,
     BOTH,
     LEFT,
+    Canvas,
     TOP,
     RIGHT,
     VERTICAL,
@@ -759,6 +760,10 @@ class InfoGroup(CNCRibbon.ButtonGroup):
 class EditorFrame(CNCRibbon.PageFrame):
     def __init__(self, master, app):
         CNCRibbon.PageFrame.__init__(self, master, "Editor", app)
+        # line in the file of each row of the editor, see drawGutter()
+        gutter = Canvas(self, width=0, borderwidth=0, highlightthickness=0,
+                        background=tkExtra.GLOBAL_CONTROL_BACKGROUND)
+        gutter.pack(side=LEFT, fill=Y)
         self.editor = CNCList.CNCListbox(
             self,
             app,
@@ -767,11 +772,17 @@ class EditorFrame(CNCRibbon.PageFrame):
             background=tkExtra.GLOBAL_CONTROL_BACKGROUND,
         )
         self.editor.pack(side=LEFT, expand=TRUE, fill=BOTH)
+        self.editor.gutter = gutter
         self.addWidget(self.editor)
 
         sb = Scrollbar(self, orient=VERTICAL, command=self.editor.yview)
         sb.pack(side=RIGHT, fill=Y)
-        self.editor.config(yscrollcommand=sb.set)
+
+        def yscroll(first, last):
+            sb.set(first, last)
+            self.editor.drawGutter()
+
+        self.editor.config(yscrollcommand=yscroll)
 
 
 # =============================================================================
