@@ -127,11 +127,10 @@ class TestApplyDirection(unittest.TestCase):
         self.assertEqual([(b.name(), list(b)) for b in self.gcode.blocks],
                          [("a", SQUARE_CCW), ("b", SQUARE_CW)])
 
-    # Bug: every path replaces the block lines, only the last one is kept
-    @unittest.expectedFailure
     def test_block_with_two_paths(self):
         second = ["G0 X20 Y0", "G1 X30 Y0", "G1 X30 Y10", "G1 X20 Y0"]
         self.apply([("two", SQUARE_CCW + second)], CW)
+        self.assertEqual(self.gcode.blocks[0].name(), "two [cw]")
         paths = self.gcode.toPath(0)
         self.assertEqual(len(paths), 2)
         self.assertEqual([p.direction() for p in paths], [CW, CW])

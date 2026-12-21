@@ -66,14 +66,16 @@ def apply_direction(gcode, items, direction=-1):
             operation += "ccw"
 
         # Process paths
-        for path in gcode.toPath(bid):
+        paths = gcode.toPath(bid)
+        for path in paths:
             if not path.directionSet(opdir):
                 msg = "Error determining direction of path!"
-            if path:
-                block = gcode.fromPath(path)
-                undoinfo.append(
-                    gcode.addBlockOperationUndo(bid, operation, remove))
-                undoinfo.append(gcode.setBlockLinesUndo(bid, block))
+        paths = [path for path in paths if path]
+        if paths:
+            undoinfo.append(
+                gcode.addBlockOperationUndo(bid, operation, remove))
+            undoinfo.append(
+                gcode.setBlockLinesUndo(bid, gcode.fromPath(paths)))
     gcode.addUndo(undoinfo)
 
     return msg
