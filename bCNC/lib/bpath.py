@@ -1203,15 +1203,22 @@ class Path(list):
         # and index of the segment of path to start the next search from
         # --------------------------------------------------------------
         def isFar(P, last):
+            x, y = P[0], P[1]
+
+            def near(s):  # its bounding box first
+                return (s.minx - x < chkofs and x - s.maxx < chkofs
+                        and s.miny - y < chkofs and y - s.maxy < chkofs
+                        and s.distance(P) < chkofs)
+
             # search in the close vicinity first
             i0 = last - min(10, len(path))
             if i0 < 0:
                 i0 += len(path)
             for i in range(i0, len(path)):
-                if path[i].distance(P) < chkofs:
+                if near(path[i]):
                     return False, i
             for i in range(i0):
-                if path[i].distance(P) < chkofs:
+                if near(path[i]):
                     return False, i
             return True, last
 
@@ -1416,6 +1423,9 @@ class Path(list):
         if len(self) == 0:
             return 2
         for segpath in self:
+            if (segpath.minx > seg.maxx or segpath.maxx < seg.minx
+                    or segpath.miny > seg.maxy or segpath.maxy < seg.miny):
+                continue  # as intersect() checks first, without the call
             for P in segpath.intersect(seg):
                 if P is not None and not eq(P, seg.A) and not eq(P, seg.B):
                     return 0  # crosses or touches the path in the middle
@@ -1434,6 +1444,9 @@ class Path(list):
     def isPathInside(self, other):
         for seg in self:
             for oseg in other:
+                if (oseg.minx > seg.maxx or oseg.maxx < seg.minx
+                        or oseg.miny > seg.maxy or oseg.maxy < seg.miny):
+                    continue  # as intersect() checks first, without the call
                 if any(P is not None for P in seg.intersect(oseg)):
                     return 0
         return 1 if other.isInside(self[0].A) else -1

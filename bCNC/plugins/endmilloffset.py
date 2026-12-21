@@ -339,8 +339,10 @@ def halfPassGaps(half, nextContours, step, minlength):
             # split only where the decision changes
             length = seg.length()
             n = max(1, int(length / (step / 2.0)) + 1)
-            gaps = [all(other.distance(seg.distPoint(length * (k + 0.5) / n))
-                        >= far for other in near) for k in range(n)]
+            gaps = []
+            for k in range(n):
+                P = seg.distPoint(length * (k + 0.5) / n)
+                gaps.append(all(other.distance(P) >= far for other in near))
             cuts = [k for k in range(1, n) if gaps[k] != gaps[k - 1]]
             for piece, gap in zip(_splitAt(seg, cuts, n),
                                   [gaps[k] for k in [0] + cuts]):
