@@ -64,10 +64,25 @@ def samples(path, step=0.05):
             yield s.distPoint(s.length() * k / n)
 
 
+def distances(path, points):
+    """path.distance(p) of each point: the segments whose box is closer
+    than the nearest one so far, from the nearest one of the point before"""
+    nearest = path[0]
+    for p in points:
+        x, y = p[0], p[1]
+        d = nearest.distance(p)
+        for s in path:
+            if (s.minx - x < d and x - s.maxx < d
+                    and s.miny - y < d and y - s.maxy < d):
+                e = s.distance(p)
+                if e < d:
+                    d, nearest = e, s
+        yield d
+
+
 def hausdorff(a, b):
     """the furthest any point of one path is from the other path"""
-    return max(max(b.distance(p) for p in samples(a)),
-               max(a.distance(p) for p in samples(b)))
+    return max(max(distances(b, samples(a))), max(distances(a, samples(b))))
 
 
 def arc(C, r, a0, a1, n):

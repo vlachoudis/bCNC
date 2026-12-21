@@ -156,7 +156,11 @@ class Grid:
 
     def within(self, P, distance):
         """Is a segment closer to P than distance (<= cell)"""
-        return any(seg.distance(P) <= distance for seg in self.near(P))
+        x, y = P[0], P[1]
+        return any(seg.minx - x <= distance and x - seg.maxx <= distance
+                   and seg.miny - y <= distance and y - seg.maxy <= distance
+                   and seg.distance(P) <= distance  # its box first
+                   for seg in self.near(P))
 
     def distance(self, P):
         """To the nearest segment, inf when farther than a cell"""
