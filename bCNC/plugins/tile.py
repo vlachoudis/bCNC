@@ -20,6 +20,7 @@ class Tool(Plugin):
         Plugin.__init__(self, master, "Tile")
         self.icon = "tile"
         self.group = "CAM"
+        self.order = 170
         self.variables = [
             ("name", "db", "", _("Name")),
             ("nx", "int", 3, "Nx"),

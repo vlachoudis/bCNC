@@ -39,6 +39,7 @@ class Tool(Plugin):
         # It will be search in the "icons" subfolder
         self.icon = "helical"
         self.group = "CAM"  # <<< This is the name of group that plugin belongs
+        self.order = 50
         # Here we are creating the widgets presented to the user inside the
         # plugin
         # Name, Type , Default value, Description

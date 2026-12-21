@@ -26,6 +26,7 @@ class Tool(Plugin):
         Plugin.__init__(self, master, "Scaling")
         self.icon = "scale"
         self.group = "CAM"
+        self.order = 140
 
         self.variables = [
             ("name", "db", "", _("Name")),

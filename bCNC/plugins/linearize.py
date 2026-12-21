@@ -20,6 +20,7 @@ class Tool(Plugin):
         # <<< This is the name of file used as icon for the ribbon button. It will be search in the "icons" subfolder
         self.icon = "linearize"
         self.group = "CAM"  # <<< This is the name of group that plugin belongs
+        self.order = 110
         # Here we are creating the widgets presented to the user inside the plugin
         # Name, Type , Default value, Description
         self.variables = [  # <<< Define a list of components for the GUI

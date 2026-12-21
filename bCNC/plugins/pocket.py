@@ -65,7 +65,7 @@ class Tool(Plugin):
         Plugin.__init__(self, master, "Pocket")
         self.icon = "pocket"
         self.group = "CAM-core"
-        self.order = 10
+        self.order = 80
         self.variables = [
             ("name", "db", "", _("Name")),
             ("endmill", "db", "", _("End Mill")),

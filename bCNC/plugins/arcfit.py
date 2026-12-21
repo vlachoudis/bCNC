@@ -20,6 +20,7 @@ class Tool(Plugin):
         Plugin.__init__(self, master, "ArcFit")
         self.icon = "arcfit"  # <<< This is the name of file used as icon for the ribbon button. It will be search in the "icons" subfolder
         self.group = "CAM"  # <<< This is the name of group that plugin belongs
+        self.order = 120
         # self.oneshot = True
         # Here we are creating the widgets presented to the user inside the plugin
         # Name, Type , Default value, Description

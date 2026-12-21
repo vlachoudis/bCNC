@@ -47,6 +47,7 @@ class Tool(Plugin):
         #       It will be search in the "icons" subfolder
         self.icon = "closepath"
         self.group = "CAM"  # <<< This is the name of group that plugin belongs
+        self.order = 100
         self.oneshot = True
         self.commands = {"CLOSE": (self.cmdline, 4)}
 

@@ -78,7 +78,7 @@ class Tool(Plugin):
         Plugin.__init__(self, master, N_("Tabs"))
         self.icon = "tab"
         self.group = "CAM-core"
-        self.order = 30
+        self.order = 10
         self.variables = [
             ("name", "db", "", _("Name")),
             ("ntabs", "int", 6, _("Number of tabs"),

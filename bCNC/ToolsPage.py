@@ -557,7 +557,7 @@ class Plugin(DataBase):
         self.plugin = True
         self.group = "Macros"
         self.oneshot = False
-        self.order = 99  # ribbon position within group (lower = earlier)
+        self.order = 1000  # ribbon position within group (lower = earlier)
         self.help = None
 
     # ----------------------------------------------------------------------
@@ -1414,6 +1414,7 @@ class CAMGroup(CNCRibbon.ButtonMenuGroup):
                 command=lambda a=app, t=tool: a.tools[t.name.upper()].execute(a),
                 background=Ribbon._BACKGROUND,
             )
+            b.config(borderwidth=0, padx=1)  # icon aligned as the radiobuttons
         else:
             b = Ribbon.LabelRadiobutton(
                 self.frame,

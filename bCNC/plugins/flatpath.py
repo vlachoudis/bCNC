@@ -21,6 +21,7 @@ class Tool(Plugin):
         # <<< This is the name of file used as icon for the ribbon button. It will be search in the "icons" subfolder
         self.icon = "flatpath"
         self.group = "CAM"  # <<< This is the name of group that plugin belongs
+        self.order = 130
         self.oneshot = True
 
     # ----------------------------------------------------------------------
