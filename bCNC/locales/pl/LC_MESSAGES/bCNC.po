@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: bCNC\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 16:10+0100\n"
+"POT-Creation-Date: 2026-12-21 04:24+0100\n"
 "PO-Revision-Date: 2026-12-02 14:00+0100\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -41,6 +41,9 @@ msgid ""
 msgstr ""
 "Strony „{}” w pliku konfiguracyjnym bCNC są błędnie zapisane lub nie "
 "istnieją już w bCNC"
+
+msgid "[ESC to cancel] "
+msgstr "[ESC, aby anulować] "
 
 msgid "Running"
 msgstr "Działa"
@@ -109,8 +112,11 @@ msgstr "Czas:"
 msgid "All GCode"
 msgstr "Cały G-kod"
 
-msgid "Evaluation error"
-msgstr "Błąd obliczenia"
+msgid "Cancelling..."
+msgstr "Anulowanie..."
+
+msgid "Not allowed"
+msgstr "Niedozwolone"
 
 msgid "Feed appending turned on"
 msgstr "Dopisywanie posuwu włączone"
@@ -126,6 +132,9 @@ msgstr "Optymalizuj"
 
 msgid "Please select the blocks of gcode you want to optimize."
 msgstr "Wybierz bloki G-kodu do optymalizacji."
+
+msgid "OVERRIDE [FEED|RAPID|SPINDLE] [+n|-n|n]"
+msgstr "OVERRIDE [FEED|RAPID|SPINDLE] [+n|-n|n]"
 
 #, python-brace-format
 msgid "EndMill: {}"
@@ -199,6 +208,10 @@ msgstr "'{}' zapisano"
 msgid "Import Gcode/DXF file"
 msgstr "Importuj plik G-kodu/DXF"
 
+#, python-brace-format
+msgid "'{}' imported"
+msgstr "Zaimportowano '{}'"
+
 msgid "Warning"
 msgstr "Ostrzeżenie"
 
@@ -216,23 +229,25 @@ msgstr "Otwórz"
 msgid "Error opening serial"
 msgstr "Błąd otwarcia portu"
 
-msgid "Serial Error"
-msgstr "Błąd portu"
-
-msgid "Serial is not connected"
-msgstr "Port szeregowy nie jest podłączony"
-
-msgid "Already running"
-msgstr "Już działa"
-
-msgid "Please stop before"
-msgstr "Najpierw zatrzymaj"
-
 msgid "Empty gcode"
 msgstr "Pusty G-kod"
 
 msgid "Not gcode file was loaded"
 msgstr "Nie wczytano pliku G-kodu"
+
+msgid "Allow python?"
+msgstr "Zezwolić na python?"
+
+#, python-format, python-brace-format
+msgid ""
+"This file runs {} lines of unrestricted python (%%), with full access to "
+"your computer. Only allow files you trust. Allow and run?\n"
+"\n"
+msgstr ""
+"Ten plik uruchamia nieograniczony kod python (%%) z pełnym dostępem do "
+"komputera (liczba wierszy: {}). Zezwalaj tylko na pliki, którym ufasz. "
+"Zezwolić i uruchomić?\n"
+"\n"
 
 msgid "Running..."
 msgstr "Działa..."
@@ -314,12 +329,19 @@ msgstr ""
 "do płaszczyzny XY)"
 
 #, python-brace-format
-msgid "dx={:g}  dy={:g}  dz={:g}  length={:g}  dxy={:g}  angleXY={:g}"
-msgstr "dx={:g}  dy={:g}  dz={:g}  długość={:g}  dxy={:g}  kątXY={:g}"
+msgid "dX={:g}  dY={:g}  dZ={:g}  length={:g}  dXY={:g}  angleXY={:g}°"
+msgstr "dX={:g}  dY={:g}  dZ={:g}  długość={:g}  dXY={:g}  kątXY={:g}°"
 
 #, python-brace-format
 msgid "Move by {:g}, {:g}, {:g}"
 msgstr "Przesuń o {:g}, {:g}, {:g}"
+
+#, python-brace-format
+msgid "Camera image saved to {}"
+msgstr "Obraz z kamery zapisano do {}"
+
+msgid "No camera image to save, turn the camera on"
+msgstr "Brak obrazu z kamery do zapisania, włącz kamerę"
 
 #, python-brace-format
 msgid ">>> ERROR: {}\n"
@@ -329,11 +351,19 @@ msgstr ">>> BŁĄD: {}\n"
 msgid "     line: {}\n"
 msgstr "     wiersz: {}\n"
 
+#, python-brace-format
+msgid ""
+"Preview incomplete: drawing stopped at block {} of {} after {:g} s, increase "
+"the Timeout"
+msgstr ""
+"Podgląd niepełny: rysowanie zatrzymane na bloku {} z {} po {:g} s, zwiększ "
+"Limit czasu"
+
 msgid "Simulation: select a Square End, Ball End or V-cutting end mill"
 msgstr "Symulacja: wybierz frez Square End, Ball End lub V-cutting"
 
-msgid "Stock dimensions"
-msgstr "Wymiary materiału"
+msgid "Stock"
+msgstr "Materiał"
 
 msgid "Min"
 msgstr "Min"
@@ -374,23 +404,35 @@ msgstr "Względem zakresu G-kodu"
 msgid "Update"
 msgstr "Aktualizuj"
 
+msgid "Opacity:"
+msgstr "Krycie:"
+
 msgid "End Mill"
 msgstr "Frez"
 
 msgid "End mill from the database (Square End, Ball End or V-cutting)"
 msgstr "Frez z bazy danych (Square End, Ball End lub V-cutting)"
 
-msgid "Opacity:"
-msgstr "Krycie:"
+msgid "Enable Tx M6 tool change"
+msgstr "Włącz wymianę narzędzia Tx M6"
+
+msgid ""
+"Each T<n> M6 changes to end mill T<n> of the database. The one above mills "
+"before the first M6, and instead of end mills missing or of a shape the "
+"simulator can't mill"
+msgstr ""
+"Każde T<n> M6 zmienia frez na T<n> z bazy danych. Frez wybrany powyżej "
+"frezuje przed pierwszym M6 oraz zamiast frezów brakujących lub o kształcie, "
+"którego symulator nie potrafi frezować"
+
+msgid "Simulation"
+msgstr "Symulacja"
 
 msgid "Mill selected paths only"
 msgstr "Frezeruj tylko zaznaczone ścieżki"
 
 msgid "Run simulation"
 msgstr "Uruchom symulację"
-
-msgid "Animation"
-msgstr "Animacja"
 
 msgid "Drag to mill the toolpath up to this point [% of its length]"
 msgstr "Przeciągnij, aby frezować ścieżkę do tego punktu [% jej długości]"
@@ -554,6 +596,12 @@ msgstr "Kolejność w górę"
 
 msgid "Order down"
 msgstr "Kolejność w dół"
+
+msgid "Join blocks"
+msgstr "Połącz bloki"
+
+msgid "Split blocks"
+msgstr "Podziel bloki"
 
 msgid "Connection"
 msgstr "Połączenie"
@@ -1247,6 +1295,9 @@ msgstr "Otwórz ostatni plik"
 msgid "Import gcode/dxf file"
 msgstr "Importuj plik G-kodu/DXF"
 
+msgid "Import recent file"
+msgstr "Importuj ostatni plik"
+
 msgid "Save gcode/dxf file [Ctrl-S]"
 msgstr "Zapisz plik G-kodu/DXF [Ctrl-S]"
 
@@ -1328,8 +1379,41 @@ msgstr "Otwórz/zamknij port szeregowy"
 msgid "File I/O and configuration"
 msgstr "Pliki i konfiguracja"
 
+msgid ""
+"Arcs in the XZ or YZ plane (G18/G19) can be rotated only by a multiple of 90 "
+"degrees"
+msgstr ""
+"Łuki w płaszczyźnie XZ lub YZ (G18/G19) można obracać tylko o wielokrotność "
+"90 stopni"
+
 msgid "ERROR: Orientation information is not valid"
 msgstr "BŁĄD: Informacje o orientacji są nieprawidłowe"
+
+msgid ""
+"Arcs can be scaled only by the same factor on both axes of their plane, "
+"linearize them first"
+msgstr ""
+"Łuki można skalować tylko jednakowo w obu osiach ich płaszczyzny, najpierw "
+"je zlinearyzuj"
+
+msgid "must be sent alone"
+msgstr "musi być wysłane osobno"
+
+#, python-format
+msgid "%% python not allowed here"
+msgstr "%% python jest tu niedozwolony"
+
+msgid "% python not allowed here"
+msgstr "% python jest tu niedozwolony"
+
+msgid "command not allowed here"
+msgstr "polecenie jest tu niedozwolone"
+
+msgid "unknown command"
+msgstr "nieznane polecenie"
+
+msgid "Running, file not loaded"
+msgstr "Trwa wykonywanie, plik nie został wczytany"
 
 msgid "G38.2 stop on contact else error"
 msgstr "G38.2 stop przy kontakcie, inaczej błąd"
@@ -1802,14 +1886,21 @@ msgstr "Odległość skanowania po wymianie narzędzia od ProbeZ"
 msgid "Calibration:"
 msgstr "Kalibracja:"
 
-msgid "Tool probe height"
-msgstr "Wysokość pomiaru narzędzia"
+msgid "Tool probe height in work coordinates (used by WCS policy)"
+msgstr ""
+"Wysokość pomiaru narzędzia we współrzędnych roboczych (używana przez "
+"politykę WCS)"
 
 msgid "Perform a calibration probing to determine the height"
 msgstr "Wykonaj kalibracyjne sondowanie w celu ustalenia wysokości"
 
-msgid "Probe Tool Change Error"
-msgstr "Błąd sondowania przy wymianie narzędzia"
+msgid "Calibration MZ:"
+msgstr "Kalibracja MZ:"
+
+msgid "Tool probe height in machine coordinates (used by TLO policy)"
+msgstr ""
+"Wysokość pomiaru narzędzia we współrzędnych maszynowych (używana przez "
+"politykę TLO)"
 
 msgid "Invalid tool change position"
 msgstr "Nieprawidłowa pozycja wymiany narzędzia"
@@ -1822,6 +1913,9 @@ msgstr "Podano nieprawidłową odległość skanowania narzędzia"
 
 msgid "Invalid tool height or not calibrated"
 msgstr "Nieprawidłowa wysokość narzędzia lub brak kalibracji"
+
+msgid "Probe Tool Change Error"
+msgstr "Błąd sondowania przy wymianie narzędzia"
 
 msgid "Probe configuration and probing"
 msgstr "Konfiguracja sondy i sondowanie"
@@ -1844,22 +1938,37 @@ msgstr "Ponów [Ctrl-Y]"
 msgid "Help [F1]"
 msgstr "Pomoc [F1]"
 
-msgid "Tool change: touch off, then Start"
-msgstr "Wymiana narzędzia: zmierz długość, potem Start"
+#, python-brace-format
+msgid "Running, not sent: {}"
+msgstr "Trwa wykonywanie, nie wysłano: {}"
 
 #, python-brace-format
-msgid "Not sent after the tool change: {}"
-msgstr "Nie wysłano po wymianie narzędzia: {}"
+msgid "exit code {}"
+msgstr "kod wyjścia {}"
 
-msgid "unknown command"
-msgstr "nieznane polecenie"
+msgid "Serial is not connected"
+msgstr "Port szeregowy nie jest podłączony"
+
+msgid "Another program is running or the controller is stopping"
+msgstr "Działa inny program lub sterownik się zatrzymuje"
 
 #, python-brace-format
-msgid "Invalid command {}"
-msgstr "Nieprawidłowe polecenie {}"
+msgid "The controller is not Idle: {}"
+msgstr "Sterownik nie jest w stanie Idle: {}"
+
+#, python-brace-format
+msgid "Set workspace {} to {}"
+msgstr "Ustaw układ współrzędnych {} na {}"
+
+#, python-brace-format
+msgid "Run aborted: {}"
+msgstr "Przebieg przerwany: {}"
 
 msgid "Run ended"
 msgstr "Zakończono przebieg"
+
+msgid "Controller not responding"
+msgstr "Sterownik nie odpowiada"
 
 msgid "Terminal"
 msgstr "Terminal"
@@ -2004,6 +2113,15 @@ msgstr "Wysokość kamery"
 msgid "Web Camera Angle"
 msgstr "Kąt kamery internetowej"
 
+msgid "Restart pendant to apply"
+msgstr "Uruchom ponownie pilota, aby zastosować"
+
+msgid "Pendant port"
+msgstr "Port pilota"
+
+msgid "Pendant allow remote"
+msgstr "Zezwól na zdalny dostęp do pilota"
+
 msgid "Units (inches)"
 msgstr "Jednostki (cale)"
 
@@ -2099,35 +2217,41 @@ msgstr ""
 msgid "T number"
 msgstr "Numer T"
 
-msgid "Diameter"
-msgstr "Średnica"
-
-msgid "Type"
-msgstr "Typ"
+msgid "Geometry"
+msgstr "Geometria"
 
 msgid "Shape"
 msgstr "Kształt"
+
+msgid "Diameter"
+msgstr "Średnica"
+
+msgid "Shank diameter"
+msgstr "Średnica chwytu"
+
+msgid "Angle"
+msgstr "Kąt"
+
+msgid "Length"
+msgstr "Długość"
+
+msgid "Stepover %"
+msgstr "Zakrok %"
+
+msgid "Details"
+msgstr "Szczegóły"
+
+msgid "Flutes"
+msgstr "Liczba ostrzy"
+
+msgid "Type"
+msgstr "Typ"
 
 msgid "Material"
 msgstr "Materiał"
 
 msgid "Coating"
 msgstr "Powłoka"
-
-msgid "Mount Axis"
-msgstr "Oś mocowania"
-
-msgid "Flutes"
-msgstr "Liczba ostrzy"
-
-msgid "Length"
-msgstr "Długość"
-
-msgid "Angle"
-msgstr "Kąt"
-
-msgid "Stepover %"
-msgstr "Zakrok %"
 
 msgid "Tool number"
 msgstr "Numer narzędzia"
@@ -2265,9 +2389,6 @@ msgstr "$142 Z odsunięcie od bazy [mm]"
 
 msgid "Database"
 msgstr "Baza danych"
-
-msgid "Stock"
-msgstr "Materiał"
 
 msgid "Stock material currently on machine"
 msgstr "Materiał obecnie zamocowany na maszynie"
@@ -2446,10 +2567,6 @@ msgstr "Pokaż to okno przy wyjściu po błędach"
 
 msgid "Report on GitHub"
 msgstr "Zgłoś na GitHub"
-
-#, python-brace-format
-msgid "Set workspace {} to {}"
-msgstr "Ustaw układ współrzędnych {} na {}"
 
 msgid "bCNC is currently sending a gcode program to Grbl"
 msgstr "bCNC właśnie wysyła program G-kodu do Grbl"
@@ -2891,6 +3008,47 @@ msgstr ""
 "Drzwi zamknięte, wznawianie. Przywracanie z parkowania, jeśli dotyczy. Reset "
 "wywoła alarm."
 
+#, python-brace-format
+msgid "Tool length offset (G43.1) is not supported by {}"
+msgstr "{} nie obsługuje offsetu długości narzędzia (G43.1)"
+
+msgid "Tool change: touch off, then Start"
+msgstr "Wymiana narzędzia: zmierz długość, potem Start"
+
+msgid ""
+"Stopped sending. Prusa firmware: the moves already queued in the printer are "
+"still done"
+msgstr ""
+"Zatrzymano wysyłanie. Firmware Prusa: ruchy już zakolejkowane w drukarce "
+"zostaną jeszcze wykonane"
+
+msgid ""
+"Marlin without EMERGENCY_PARSER: stop and feed hold act after the lines sent "
+"before them"
+msgstr ""
+"Marlin bez EMERGENCY_PARSER: stop i zatrzymanie posuwu działają dopiero po "
+"wierszach wysłanych przed nimi"
+
+msgid "No answer to M555 P2, is it RepRapFirmware?"
+msgstr "Brak odpowiedzi na M555 P2, czy to RepRapFirmware?"
+
+msgid ""
+"Feed hold: no more lines sent, the moves queued in RepRapFirmware are still "
+"done"
+msgstr ""
+"Zatrzymanie posuwu: kolejne wiersze nie są wysyłane, ruchy w kolejce "
+"RepRapFirmware zostaną jeszcze wykonane"
+
+msgid "Emergency stop, RepRapFirmware is reset: connect again"
+msgstr "Stop awaryjny, RepRapFirmware zresetowany: połącz ponownie"
+
+msgid "Binary G-Code"
+msgstr "Binarny G-kod"
+
+#, python-brace-format
+msgid "DXF units: {}, scaled ×{:g}"
+msgstr "Jednostki DXF: {}, przeskalowano ×{:g}"
+
 msgid "G-Code"
 msgstr "G-kod"
 
@@ -2971,6 +3129,13 @@ msgstr "Nadpisać istniejący plik {}?"
 
 msgid "Choose Directory"
 msgstr "Wybierz katalog"
+
+msgid ""
+"Font has no TrueType outlines (probably an OpenType font with PostScript/CFF "
+"outlines), it can't be used"
+msgstr ""
+"Czcionka nie ma konturów TrueType (prawdopodobnie czcionka OpenType z "
+"konturami PostScript/CFF), nie można jej użyć"
 
 msgid "Adaptive"
 msgstr "Adaptacyjne"
@@ -3210,11 +3375,33 @@ msgstr "Razem z wyspami musisz zaznaczyć ścieżki narzędzia!"
 msgid "Cut for the full stock thickness selected code"
 msgstr "Cięcie zaznaczonego kodu na pełną grubość materiału"
 
+msgid "Depth"
+msgstr "Głębokość"
+
 msgid "Target Depth"
 msgstr "Głębokość docelowa"
 
+msgid "Feeds"
+msgstr "Posuwy"
+
+msgid "Strategy"
+msgstr "Strategia"
+
 msgid "Cutting strategy"
 msgstr "Strategia obróbki"
+
+msgid "Zigzag"
+msgstr "Zygzak"
+
+msgid ""
+"Flat strategy: cut open paths back and forth without retracting. Unchecked, "
+"every pass of an open path retracts and cuts in the same direction (keeps "
+"climb or conventional milling)."
+msgstr ""
+"Strategia flat: ścieżki otwarte są obrabiane tam i z powrotem bez "
+"podnoszenia narzędzia. Gdy odznaczone, każde przejście ścieżki otwartej "
+"podnosi narzędzie i tnie w tym samym kierunku (zachowuje frezowanie "
+"współbieżne lub przeciwbieżne)."
 
 msgid "Ramp length"
 msgstr "Długość rampy"
@@ -3246,6 +3433,9 @@ msgstr "Strategia wyjścia (przydatne do gwintów)"
 
 msgid "You should probably always use 'on path', unless you are threadmilling!"
 msgstr "Zawsze używaj „na ścieżce”, chyba że frezujesz gwinty!"
+
+msgid "Islands"
+msgstr "Wyspy"
 
 msgid "Leave islands uncut"
 msgstr "Pozostaw wyspy nieobrobione"
@@ -3449,8 +3639,20 @@ msgstr "Nieprawidłowa liczba otworów {}, musi być dodatnia."
 msgid "Insert a drill cycle on current objects/location"
 msgstr "Wstaw cykl wiercenia na bieżące obiekty/pozycję"
 
+msgid "Placement"
+msgstr "Rozmieszczenie"
+
 msgid "Holes at"
 msgstr "Otwory w"
+
+msgid "Spacing"
+msgstr "Odstęp"
+
+msgid "Count"
+msgstr "Liczba"
+
+msgid "Drilling"
+msgstr "Wiercenie"
 
 msgid "Peck depth"
 msgstr "Głębokość peck"
@@ -3458,11 +3660,8 @@ msgstr "Głębokość peck"
 msgid "Dwell (s)"
 msgstr "Postój (s)"
 
-msgid "Spacing"
-msgstr "Odstęp"
-
-msgid "Count"
-msgstr "Liczba"
+msgid "Laser"
+msgstr "Laser"
 
 msgid "Laser power (S)"
 msgstr "Moc lasera (S)"
@@ -3476,6 +3675,10 @@ msgstr "WIERĆ zaznaczone punkty"
 
 msgid "Offset"
 msgstr "Offset"
+
+#, python-brace-format
+msgid "Path: '{}' goes around more than once"
+msgstr "Ścieżka: '{}' okrąża więcej niż raz"
 
 msgid "Generate pocket path"
 msgstr "Generuj ścieżkę kieszeni"
@@ -3530,6 +3733,9 @@ msgid "Connect the passes with cutting moves where safe instead of retracting"
 msgstr ""
 "Łącz przejścia ruchami roboczymi tam, gdzie to bezpieczne, zamiast wycofywać "
 "narzędzie"
+
+msgid "Cancelled"
+msgstr "Anulowano"
 
 msgid "FlatPath"
 msgstr "Płaska ścieżka"
@@ -3819,9 +4025,6 @@ msgstr "Hilbert"
 msgid "Create a Hilbert path"
 msgstr "Utwórz krzywą Hilberta"
 
-msgid "Depth"
-msgstr "Głębokość"
-
 msgid "Hilbert abort: verify the size"
 msgstr "Hilbert przerwany: sprawdź rozmiar"
 
@@ -3845,6 +4048,9 @@ msgstr "Część wspólna"
 
 msgid "Intersection of two shapes"
 msgstr "Część wspólna dwóch kształtów"
+
+msgid "Intersect: the paths do not intersect"
+msgstr "Część wspólna: ścieżki się nie przecinają"
 
 msgid "Generated: Intersect"
 msgstr "Wygenerowano: część wspólna"
@@ -4090,8 +4296,8 @@ msgstr "Błąd kafelkowania"
 msgid "No g-code blocks selected"
 msgstr "Nie zaznaczono bloków G-kodu"
 
-msgid "Tiled selected blocks"
-msgstr "Utworzono kafelki z zaznaczonych bloków"
+msgid "Randomized selected blocks"
+msgstr "Losowo przesunięto zaznaczone bloki"
 
 msgid "Reverse cut direction"
 msgstr "Odwróć kierunek obróbki"
@@ -4114,11 +4320,11 @@ msgstr "Skala Z"
 msgid "X Y Center"
 msgstr "Środek X Y"
 
-msgid "RPM"
-msgstr "RPM"
-
 msgid "Scaling abort: Please select some path"
 msgstr "Skalowanie przerwane: wybierz jakąś ścieżkę"
+
+msgid "Scaling error"
+msgstr "Błąd skalowania"
 
 msgid "Scaling Generated"
 msgstr "Skalowanie wygenerowane"
@@ -4240,6 +4446,9 @@ msgstr "liczba powtórzeń z oryginałem"
 msgid "Keep original yes/no"
 msgstr "Zachować oryginał tak/nie"
 
+msgid "Rotate error"
+msgstr "Błąd obracania"
+
 msgid "Rotated selected blocks"
 msgstr "Obrócono zaznaczone bloki"
 
@@ -4359,12 +4568,6 @@ msgstr "Przekrój {} {:f} w {:f} -> {:f} z {}"
 
 msgid "Mesh sliced"
 msgstr "Siatka pocięta"
-
-#, python-brace-format
-msgid ""
-"Calculating distance {} of {} (SciPy not installed => using SLOW fallback "
-"method)"
-msgstr "Obliczanie odległości {} z {} (brak SciPy => WOLNA metoda zapasowa)"
 
 msgid "Spiral"
 msgstr "Spirala"
@@ -4571,11 +4774,40 @@ msgstr "Mostki"
 msgid "Number of tabs"
 msgstr "Liczba mostków"
 
+msgid "Tabs spread evenly along each path. 0 = use only the distance below."
+msgstr ""
+"Mostki rozmieszczone równomiernie wzdłuż każdej ścieżki. 0 = użyj tylko "
+"odległości poniżej."
+
 msgid "Min. Distance of tabs"
 msgstr "Min. odległość mostków"
 
-msgid "Height"
-msgstr "Wysokość"
+msgid ""
+"Minimal spacing of tabs along the path, so short paths get fewer tabs. 0 = "
+"use only the number above."
+msgstr ""
+"Minimalny odstęp mostków wzdłuż ścieżki, dzięki czemu krótkie ścieżki "
+"dostają mniej mostków. 0 = użyj tylko liczby powyżej."
+
+msgid ""
+"Diameter of the tab left on the part. Cut compensates it for endmill radius."
+msgstr ""
+"Średnica mostka pozostawionego na detalu. Wtyczka Przetnij kompensuje ją o "
+"promień freza."
+
+msgid ""
+"Absolute Z of the tab top. Empty = not used. If both Depth and Thickness are "
+"set, the higher one is used."
+msgstr ""
+"Bezwzględne Z wierzchu mostka. Puste = nieużywane. Jeśli ustawiono zarówno "
+"Głębokość, jak i Grubość, używana jest wyższa wartość."
+
+msgid ""
+"Tab top above the depth of the cut, so it follows partial depth cuts. Empty "
+"= not used."
+msgstr ""
+"Wierzch mostka ponad głębokością cięcia, dzięki czemu podąża za cięciami na "
+"częściową głębokość. Puste = nieużywane."
 
 msgid "Tabs error"
 msgstr "Błąd mostków"
@@ -4586,8 +4818,8 @@ msgstr "Liczba mostków i odległość nie mogą być jednocześnie zerowe"
 msgid "Create tabs on blocks"
 msgstr "Utwórz mostki na blokach"
 
-msgid "Create text using a ttf font"
-msgstr "Utwórz tekst czcionką TTF"
+msgid "Create text using a ttf, otf or shx font"
+msgstr "Utwórz tekst czcionką ttf, otf lub shx"
 
 msgid "Text"
 msgstr "Tekst"
@@ -4622,14 +4854,24 @@ msgstr "Tekst przerwany: podaj rozmiar czcionki > 0"
 msgid "Text abort: please select a font file"
 msgstr "Tekst przerwany: wybierz plik czcionki"
 
+msgid "Text abort: SHX fonts need the shxparser module"
+msgstr "Tekst przerwany: czcionki SHX wymagają modułu shxparser"
+
 msgid "Text abort: That's embarrassing, I can't read this font file!"
 msgstr "Tekst przerwany: nie udało się odczytać tego pliku czcionki!"
 
 msgid "Generated Text"
 msgstr "Wygenerowano tekst"
 
+#, python-brace-format
+msgid "Text abort: {}"
+msgstr "Tekst przerwany: {}"
+
 msgid "Tile"
 msgstr "Kafelki"
+
+msgid "Tiled selected blocks"
+msgstr "Utworzono kafelki z zaznaczonych bloków"
 
 msgid "Trochoidal"
 msgstr "Trochoidalny"
@@ -4681,6 +4923,9 @@ msgstr "Typ łączenia"
 
 msgid "Adaptative"
 msgstr "Adaptacyjny"
+
+msgid "RPM"
+msgstr "RPM"
 
 msgid "splice steps every 360 degrees"
 msgstr "kroki łączenia co 360 stopni"
@@ -4778,6 +5023,54 @@ msgstr "Zygzak przerwany: głębokość musi być ≤ 0"
 
 msgid "Generated: Zig-Zag"
 msgstr "Wygenerowano: zygzak"
+
+#~ msgid "Evaluation error"
+#~ msgstr "Błąd obliczenia"
+
+#~ msgid "Serial Error"
+#~ msgstr "Błąd portu"
+
+#~ msgid "Already running"
+#~ msgstr "Już działa"
+
+#~ msgid "Please stop before"
+#~ msgstr "Najpierw zatrzymaj"
+
+#, python-brace-format
+#~ msgid "dx={:g}  dy={:g}  dz={:g}  length={:g}  dxy={:g}  angleXY={:g}"
+#~ msgstr "dx={:g}  dy={:g}  dz={:g}  długość={:g}  dxy={:g}  kątXY={:g}"
+
+#~ msgid "Stock dimensions"
+#~ msgstr "Wymiary materiału"
+
+#~ msgid "Animation"
+#~ msgstr "Animacja"
+
+#~ msgid "Tool probe height"
+#~ msgstr "Wysokość pomiaru narzędzia"
+
+#, python-brace-format
+#~ msgid "Not sent after the tool change: {}"
+#~ msgstr "Nie wysłano po wymianie narzędzia: {}"
+
+#, python-brace-format
+#~ msgid "Invalid command {}"
+#~ msgstr "Nieprawidłowe polecenie {}"
+
+#~ msgid "Mount Axis"
+#~ msgstr "Oś mocowania"
+
+#, python-brace-format
+#~ msgid ""
+#~ "Calculating distance {} of {} (SciPy not installed => using SLOW fallback "
+#~ "method)"
+#~ msgstr "Obliczanie odległości {} z {} (brak SciPy => WOLNA metoda zapasowa)"
+
+#~ msgid "Height"
+#~ msgstr "Wysokość"
+
+#~ msgid "Create text using a ttf font"
+#~ msgstr "Utwórz tekst czcionką TTF"
 
 #, python-brace-format
 #~ msgid "EndMill: {} {}"

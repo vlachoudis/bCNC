@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: bCNC\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 16:10+0100\n"
+"POT-Creation-Date: 2026-12-21 04:24+0100\n"
 "PO-Revision-Date: 2026-12-02 13:46+0100\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -39,6 +39,9 @@ msgid ""
 msgstr ""
 "Konfigurační soubor bCNC obsahuje stránky „{}“, které jsou buď chybně "
 "zapsané, nebo v bCNC již neexistují"
+
+msgid "[ESC to cancel] "
+msgstr "[ESC pro zrušení] "
 
 msgid "Running"
 msgstr "Běží"
@@ -107,8 +110,11 @@ msgstr "Čas:"
 msgid "All GCode"
 msgstr "Celý G-kód"
 
-msgid "Evaluation error"
-msgstr "Chyba vyhodnocení"
+msgid "Cancelling..."
+msgstr "Ruší se..."
+
+msgid "Not allowed"
+msgstr "Nepovoleno"
 
 msgid "Feed appending turned on"
 msgstr "Doplňování posuvu zapnuto"
@@ -124,6 +130,9 @@ msgstr "Optimalizovat"
 
 msgid "Please select the blocks of gcode you want to optimize."
 msgstr "Vyberte bloky G-kódu, které chcete optimalizovat."
+
+msgid "OVERRIDE [FEED|RAPID|SPINDLE] [+n|-n|n]"
+msgstr "OVERRIDE [FEED|RAPID|SPINDLE] [+n|-n|n]"
 
 #, python-brace-format
 msgid "EndMill: {}"
@@ -197,6 +206,10 @@ msgstr "'{}' uložen"
 msgid "Import Gcode/DXF file"
 msgstr "Importovat soubor G-kódu/DXF"
 
+#, python-brace-format
+msgid "'{}' imported"
+msgstr "Importováno: '{}'"
+
 msgid "Warning"
 msgstr "Upozornění"
 
@@ -214,23 +227,25 @@ msgstr "Otevřít"
 msgid "Error opening serial"
 msgstr "Chyba otevření sériového portu"
 
-msgid "Serial Error"
-msgstr "Chyba sér. portu"
-
-msgid "Serial is not connected"
-msgstr "Sériový port není připojen"
-
-msgid "Already running"
-msgstr "Již běží"
-
-msgid "Please stop before"
-msgstr "Nejprve zastavte"
-
 msgid "Empty gcode"
 msgstr "Prázdný G-kód"
 
 msgid "Not gcode file was loaded"
 msgstr "Nebyl načten žádný soubor G-kódu"
+
+msgid "Allow python?"
+msgstr "Povolit python?"
+
+#, python-format, python-brace-format
+msgid ""
+"This file runs {} lines of unrestricted python (%%), with full access to "
+"your computer. Only allow files you trust. Allow and run?\n"
+"\n"
+msgstr ""
+"Tento soubor spouští neomezený python (%%) s plným přístupem k vašemu "
+"počítači (řádků: {}). Povolte jen soubory, kterým důvěřujete. Povolit a "
+"spustit?\n"
+"\n"
 
 msgid "Running..."
 msgstr "Běží..."
@@ -312,12 +327,19 @@ msgstr ""
 "rovinou XY)"
 
 #, python-brace-format
-msgid "dx={:g}  dy={:g}  dz={:g}  length={:g}  dxy={:g}  angleXY={:g}"
-msgstr "dx={:g}  dy={:g}  dz={:g}  délka={:g}  dxy={:g}  úhelXY={:g}"
+msgid "dX={:g}  dY={:g}  dZ={:g}  length={:g}  dXY={:g}  angleXY={:g}°"
+msgstr "dX={:g}  dY={:g}  dZ={:g}  délka={:g}  dXY={:g}  úhelXY={:g}°"
 
 #, python-brace-format
 msgid "Move by {:g}, {:g}, {:g}"
 msgstr "Posunout o {:g}, {:g}, {:g}"
+
+#, python-brace-format
+msgid "Camera image saved to {}"
+msgstr "Snímek kamery uložen do {}"
+
+msgid "No camera image to save, turn the camera on"
+msgstr "Žádný snímek kamery k uložení, zapněte kameru"
 
 #, python-brace-format
 msgid ">>> ERROR: {}\n"
@@ -327,11 +349,18 @@ msgstr ">>> CHYBA: {}\n"
 msgid "     line: {}\n"
 msgstr "     řádek: {}\n"
 
+#, python-brace-format
+msgid ""
+"Preview incomplete: drawing stopped at block {} of {} after {:g} s, increase "
+"the Timeout"
+msgstr ""
+"Náhled neúplný: kreslení zastaveno na bloku {} z {} po {:g} s, zvyšte Limit"
+
 msgid "Simulation: select a Square End, Ball End or V-cutting end mill"
 msgstr "Simulace: vyberte frézu Square End, Ball End nebo V-cutting"
 
-msgid "Stock dimensions"
-msgstr "Rozměry polotovaru"
+msgid "Stock"
+msgstr "Polotovar"
 
 msgid "Min"
 msgstr "Min"
@@ -372,23 +401,35 @@ msgstr "Vztaženo k rozsahu G-kódu"
 msgid "Update"
 msgstr "Aktualizovat"
 
+msgid "Opacity:"
+msgstr "Krytí:"
+
 msgid "End Mill"
 msgstr "Fréza"
 
 msgid "End mill from the database (Square End, Ball End or V-cutting)"
 msgstr "Fréza z databáze (Square End, Ball End nebo V-cutting)"
 
-msgid "Opacity:"
-msgstr "Krytí:"
+msgid "Enable Tx M6 tool change"
+msgstr "Povolit výměnu nástroje Tx M6"
+
+msgid ""
+"Each T<n> M6 changes to end mill T<n> of the database. The one above mills "
+"before the first M6, and instead of end mills missing or of a shape the "
+"simulator can't mill"
+msgstr ""
+"Každé T<n> M6 přepne na frézu T<n> z databáze. Fréza vybraná výše frézuje "
+"před prvním M6 a místo fréz, které chybí nebo mají tvar, který simulátor "
+"neumí frézovat"
+
+msgid "Simulation"
+msgstr "Simulace"
 
 msgid "Mill selected paths only"
 msgstr "Frézovat jen vybrané dráhy"
 
 msgid "Run simulation"
 msgstr "Spustit simulaci"
-
-msgid "Animation"
-msgstr "Animace"
 
 msgid "Drag to mill the toolpath up to this point [% of its length]"
 msgstr "Tažením se odfrézuje dráha až po tento bod [% její délky]"
@@ -552,6 +593,12 @@ msgstr "Posunout výš"
 
 msgid "Order down"
 msgstr "Posunout níž"
+
+msgid "Join blocks"
+msgstr "Spojit bloky"
+
+msgid "Split blocks"
+msgstr "Rozdělit bloky"
 
 msgid "Connection"
 msgstr "Připojení"
@@ -1248,6 +1295,9 @@ msgstr "Otevřít nedávný soubor"
 msgid "Import gcode/dxf file"
 msgstr "Importovat soubor G-kódu/DXF"
 
+msgid "Import recent file"
+msgstr "Importovat nedávný soubor"
+
 msgid "Save gcode/dxf file [Ctrl-S]"
 msgstr "Uložit soubor G-kódu/DXF [Ctrl-S]"
 
@@ -1329,8 +1379,40 @@ msgstr "Otevřít/zavřít sériový port"
 msgid "File I/O and configuration"
 msgstr "Soubory a konfigurace"
 
+msgid ""
+"Arcs in the XZ or YZ plane (G18/G19) can be rotated only by a multiple of 90 "
+"degrees"
+msgstr ""
+"Oblouky v rovině XZ nebo YZ (G18/G19) lze otáčet jen o násobek 90 stupňů"
+
 msgid "ERROR: Orientation information is not valid"
 msgstr "CHYBA: Informace o orientaci nejsou platné"
+
+msgid ""
+"Arcs can be scaled only by the same factor on both axes of their plane, "
+"linearize them first"
+msgstr ""
+"Oblouky lze škálovat jen stejným měřítkem v obou osách jejich roviny, "
+"nejprve je linearizujte"
+
+msgid "must be sent alone"
+msgstr "musí být odeslán samostatně"
+
+#, python-format
+msgid "%% python not allowed here"
+msgstr "%% python zde není povolen"
+
+msgid "% python not allowed here"
+msgstr "% python zde není povolen"
+
+msgid "command not allowed here"
+msgstr "příkaz zde není povolen"
+
+msgid "unknown command"
+msgstr "neznámý příkaz"
+
+msgid "Running, file not loaded"
+msgstr "Probíhá běh, soubor nenačten"
 
 msgid "G38.2 stop on contact else error"
 msgstr "G38.2 stop při dotyku, jinak chyba"
@@ -1802,14 +1884,17 @@ msgstr "Vzdálenost měření po výměně nástroje počínaje od ProbeZ"
 msgid "Calibration:"
 msgstr "Kalibrace:"
 
-msgid "Tool probe height"
-msgstr "Výška měření nástroje"
+msgid "Tool probe height in work coordinates (used by WCS policy)"
+msgstr "Výška měření nástroje v pracovních souřadnicích (používá postup WCS)"
 
 msgid "Perform a calibration probing to determine the height"
 msgstr "Provést kalibrační měření sondou pro zjištění výšky"
 
-msgid "Probe Tool Change Error"
-msgstr "Chyba měření při výměně nástroje"
+msgid "Calibration MZ:"
+msgstr "Kalibrace MZ:"
+
+msgid "Tool probe height in machine coordinates (used by TLO policy)"
+msgstr "Výška měření nástroje ve strojních souřadnicích (používá postup TLO)"
 
 msgid "Invalid tool change position"
 msgstr "Neplatná poloha výměny nástroje"
@@ -1822,6 +1907,9 @@ msgstr "Zadána neplatná vzdálenost měření nástroje"
 
 msgid "Invalid tool height or not calibrated"
 msgstr "Neplatná výška nástroje nebo nekalibrováno"
+
+msgid "Probe Tool Change Error"
+msgstr "Chyba měření při výměně nástroje"
 
 msgid "Probe configuration and probing"
 msgstr "Konfigurace sondy a měření"
@@ -1844,22 +1932,37 @@ msgstr "Znovu [Ctrl-Y]"
 msgid "Help [F1]"
 msgstr "Nápověda [F1]"
 
-msgid "Tool change: touch off, then Start"
-msgstr "Výměna nástroje: změřte délku, pak Start"
+#, python-brace-format
+msgid "Running, not sent: {}"
+msgstr "Probíhá běh, neodesláno: {}"
 
 #, python-brace-format
-msgid "Not sent after the tool change: {}"
-msgstr "Neodesláno po výměně nástroje: {}"
+msgid "exit code {}"
+msgstr "návratový kód {}"
 
-msgid "unknown command"
-msgstr "neznámý příkaz"
+msgid "Serial is not connected"
+msgstr "Sériový port není připojen"
+
+msgid "Another program is running or the controller is stopping"
+msgstr "Běží jiný program nebo se řídicí jednotka zastavuje"
 
 #, python-brace-format
-msgid "Invalid command {}"
-msgstr "Neplatný příkaz {}"
+msgid "The controller is not Idle: {}"
+msgstr "Řídicí jednotka není ve stavu Idle: {}"
+
+#, python-brace-format
+msgid "Set workspace {} to {}"
+msgstr "Nastavit souřadný systém {} na {}"
+
+#, python-brace-format
+msgid "Run aborted: {}"
+msgstr "Běh přerušen: {}"
 
 msgid "Run ended"
 msgstr "Běh dokončen"
+
+msgid "Controller not responding"
+msgstr "Řídicí jednotka neodpovídá"
 
 msgid "Terminal"
 msgstr "Terminál"
@@ -2004,6 +2107,15 @@ msgstr "Výška webkamery"
 msgid "Web Camera Angle"
 msgstr "Úhel webkamery"
 
+msgid "Restart pendant to apply"
+msgstr "Změny se projeví po restartu ovladače"
+
+msgid "Pendant port"
+msgstr "Port ovladače"
+
+msgid "Pendant allow remote"
+msgstr "Povolit vzdálený přístup k ovladači"
+
 msgid "Units (inches)"
 msgstr "Jednotky (palce)"
 
@@ -2099,35 +2211,41 @@ msgstr ""
 msgid "T number"
 msgstr "Číslo T"
 
-msgid "Diameter"
-msgstr "Průměr"
-
-msgid "Type"
-msgstr "Typ"
+msgid "Geometry"
+msgstr "Geometrie"
 
 msgid "Shape"
 msgstr "Tvar"
+
+msgid "Diameter"
+msgstr "Průměr"
+
+msgid "Shank diameter"
+msgstr "Průměr stopky"
+
+msgid "Angle"
+msgstr "Úhel"
+
+msgid "Length"
+msgstr "Délka"
+
+msgid "Stepover %"
+msgstr "Boční záběr %"
+
+msgid "Details"
+msgstr "Podrobnosti"
+
+msgid "Flutes"
+msgstr "Počet zubů"
+
+msgid "Type"
+msgstr "Typ"
 
 msgid "Material"
 msgstr "Materiál"
 
 msgid "Coating"
 msgstr "Povlak"
-
-msgid "Mount Axis"
-msgstr "Průměr stopky"
-
-msgid "Flutes"
-msgstr "Počet zubů"
-
-msgid "Length"
-msgstr "Délka"
-
-msgid "Angle"
-msgstr "Úhel"
-
-msgid "Stepover %"
-msgstr "Boční záběr %"
 
 msgid "Tool number"
 msgstr "Číslo nástroje"
@@ -2265,9 +2383,6 @@ msgstr "$142 Z odjetí od reference [mm]"
 
 msgid "Database"
 msgstr "Databáze"
-
-msgid "Stock"
-msgstr "Polotovar"
 
 msgid "Stock material currently on machine"
 msgstr "Polotovar aktuálně upnutý na stroji"
@@ -2445,10 +2560,6 @@ msgstr "Zobrazit tento dialog při ukončení po chybách"
 
 msgid "Report on GitHub"
 msgstr "Nahlásit na GitHub"
-
-#, python-brace-format
-msgid "Set workspace {} to {}"
-msgstr "Nastavit souřadný systém {} na {}"
 
 msgid "bCNC is currently sending a gcode program to Grbl"
 msgstr "bCNC právě odesílá program G-kódu do Grbl"
@@ -2879,6 +2990,47 @@ msgstr ""
 "Dveře zavřeny, pokračuje se. Případný návrat z parkovací polohy. Reset "
 "vyvolá alarm."
 
+#, python-brace-format
+msgid "Tool length offset (G43.1) is not supported by {}"
+msgstr "{} nepodporuje korekci délky nástroje (G43.1)"
+
+msgid "Tool change: touch off, then Start"
+msgstr "Výměna nástroje: změřte délku, pak Start"
+
+msgid ""
+"Stopped sending. Prusa firmware: the moves already queued in the printer are "
+"still done"
+msgstr ""
+"Odesílání zastaveno. Firmware Prusa: pohyby již zařazené v tiskárně se ještě "
+"provedou"
+
+msgid ""
+"Marlin without EMERGENCY_PARSER: stop and feed hold act after the lines sent "
+"before them"
+msgstr ""
+"Marlin bez EMERGENCY_PARSER: stop a zastavení posuvu se projeví až po "
+"řádcích odeslaných před nimi"
+
+msgid "No answer to M555 P2, is it RepRapFirmware?"
+msgstr "Žádná odpověď na M555 P2, je to RepRapFirmware?"
+
+msgid ""
+"Feed hold: no more lines sent, the moves queued in RepRapFirmware are still "
+"done"
+msgstr ""
+"Zastavení posuvu: další řádky se neodesílají, pohyby ve frontě "
+"RepRapFirmware se ještě provedou"
+
+msgid "Emergency stop, RepRapFirmware is reset: connect again"
+msgstr "Nouzové zastavení, RepRapFirmware je resetován: připojte se znovu"
+
+msgid "Binary G-Code"
+msgstr "Binární G-kód"
+
+#, python-brace-format
+msgid "DXF units: {}, scaled ×{:g}"
+msgstr "Jednotky DXF: {}, měřítko ×{:g}"
+
 msgid "G-Code"
 msgstr "G-kód"
 
@@ -2959,6 +3111,13 @@ msgstr "Přepsat existující soubor {}?"
 
 msgid "Choose Directory"
 msgstr "Vybrat adresář"
+
+msgid ""
+"Font has no TrueType outlines (probably an OpenType font with PostScript/CFF "
+"outlines), it can't be used"
+msgstr ""
+"Písmo nemá obrysy TrueType (pravděpodobně písmo OpenType s obrysy PostScript/"
+"CFF), nelze je použít"
 
 msgid "Adaptive"
 msgstr "Adaptivní"
@@ -3197,11 +3356,32 @@ msgstr "Spolu s ostrovy musíte vybrat i dráhy nástroje!"
 msgid "Cut for the full stock thickness selected code"
 msgstr "Frézovat vybraný kód na celou tloušťku polotovaru"
 
+msgid "Depth"
+msgstr "Hloubka"
+
 msgid "Target Depth"
 msgstr "Cílová hloubka"
 
+msgid "Feeds"
+msgstr "Posuvy"
+
+msgid "Strategy"
+msgstr "Strategie"
+
 msgid "Cutting strategy"
 msgstr "Strategie obrábění"
+
+msgid "Zigzag"
+msgstr "Cik-cak"
+
+msgid ""
+"Flat strategy: cut open paths back and forth without retracting. Unchecked, "
+"every pass of an open path retracts and cuts in the same direction (keeps "
+"climb or conventional milling)."
+msgstr ""
+"Strategie flat: otevřené dráhy obrábí tam a zpět bez vyjetí nástroje. "
+"Nezaškrtnuto: každý průchod otevřené dráhy vyjede a obrábí ve stejném směru "
+"(zachová sousledné nebo nesousledné frézování)."
 
 msgid "Ramp length"
 msgstr "Délka rampy"
@@ -3233,6 +3413,9 @@ msgstr "Strategie výjezdu (pro závity)"
 
 msgid "You should probably always use 'on path', unless you are threadmilling!"
 msgstr "Vždy použijte 'na dráze', pokud nefrézujete závity!"
+
+msgid "Islands"
+msgstr "Ostrovy"
 
 msgid "Leave islands uncut"
 msgstr "Ostrovy nefrézovat"
@@ -3437,8 +3620,20 @@ msgstr "Neplatný počet děr {}, musí být kladný."
 msgid "Insert a drill cycle on current objects/location"
 msgstr "Vložit vrtací cyklus na aktuální objekty/polohu"
 
+msgid "Placement"
+msgstr "Umístění"
+
 msgid "Holes at"
 msgstr "Díry v"
+
+msgid "Spacing"
+msgstr "Rozteč"
+
+msgid "Count"
+msgstr "Počet"
+
+msgid "Drilling"
+msgstr "Vrtání"
 
 msgid "Peck depth"
 msgstr "Krok vrtání"
@@ -3446,11 +3641,8 @@ msgstr "Krok vrtání"
 msgid "Dwell (s)"
 msgstr "Prodleva (s)"
 
-msgid "Spacing"
-msgstr "Rozteč"
-
-msgid "Count"
-msgstr "Počet"
+msgid "Laser"
+msgstr "Laser"
 
 msgid "Laser power (S)"
 msgstr "Výkon laseru (S)"
@@ -3464,6 +3656,10 @@ msgstr "VRTAT vybrané body"
 
 msgid "Offset"
 msgstr "Odsazení"
+
+#, python-brace-format
+msgid "Path: '{}' goes around more than once"
+msgstr "Dráha: '{}' obíhá více než jednou"
 
 msgid "Generate pocket path"
 msgstr "Generovat dráhu kapsy"
@@ -3516,6 +3712,9 @@ msgstr "Zajet do ostrých vnitřních rohů, dokud do nich nástroj nedosáhne"
 msgid "Connect the passes with cutting moves where safe instead of retracting"
 msgstr ""
 "Spojit průchody řeznými pohyby, kde je to bezpečné, místo vyjetí nástroje"
+
+msgid "Cancelled"
+msgstr "Zrušeno"
 
 msgid "FlatPath"
 msgstr "Plochá dráha"
@@ -3805,9 +4004,6 @@ msgstr "Hilbert"
 msgid "Create a Hilbert path"
 msgstr "Vytvořit Hilbertovu křivku"
 
-msgid "Depth"
-msgstr "Hloubka"
-
 msgid "Hilbert abort: verify the size"
 msgstr "Hilbert přerušen: zkontrolujte velikost"
 
@@ -3831,6 +4027,9 @@ msgstr "Průnik"
 
 msgid "Intersection of two shapes"
 msgstr "Průnik dvou tvarů"
+
+msgid "Intersect: the paths do not intersect"
+msgstr "Průnik: dráhy se neprotínají"
 
 msgid "Generated: Intersect"
 msgstr "Vygenerováno: průnik"
@@ -4075,8 +4274,8 @@ msgstr "Chyba pole"
 msgid "No g-code blocks selected"
 msgstr "Nejsou vybrány žádné bloky G-kódu"
 
-msgid "Tiled selected blocks"
-msgstr "Z vybraných bloků vytvořeno pole"
+msgid "Randomized selected blocks"
+msgstr "Vybrané bloky náhodně posunuty"
 
 msgid "Reverse cut direction"
 msgstr "Obrátit směr obrábění"
@@ -4099,11 +4298,11 @@ msgstr "Měřítko Z"
 msgid "X Y Center"
 msgstr "Střed X Y"
 
-msgid "RPM"
-msgstr "ot/min"
-
 msgid "Scaling abort: Please select some path"
 msgstr "Změna měřítka přerušena: vyberte nějakou dráhu"
+
+msgid "Scaling error"
+msgstr "Chyba změny měřítka"
 
 msgid "Scaling Generated"
 msgstr "Měřítko změněno"
@@ -4225,6 +4424,9 @@ msgstr "počet opakování vč. originálu"
 msgid "Keep original yes/no"
 msgstr "Ponechat originál ano/ne"
 
+msgid "Rotate error"
+msgstr "Chyba otáčení"
+
 msgid "Rotated selected blocks"
 msgstr "Vybrané bloky otočeny"
 
@@ -4345,14 +4547,6 @@ msgstr "Řez {} {:f} v {:f} -> {:f} z {}"
 
 msgid "Mesh sliced"
 msgstr "Síť rozřezána"
-
-#, python-brace-format
-msgid ""
-"Calculating distance {} of {} (SciPy not installed => using SLOW fallback "
-"method)"
-msgstr ""
-"Výpočet vzdálenosti {} z {} (SciPy není nainstalován => POMALÁ náhradní "
-"metoda)"
 
 msgid "Spiral"
 msgstr "Spirála"
@@ -4559,11 +4753,39 @@ msgstr "Můstky"
 msgid "Number of tabs"
 msgstr "Počet můstků"
 
+msgid "Tabs spread evenly along each path. 0 = use only the distance below."
+msgstr ""
+"Můstky se rozmístí rovnoměrně podél každé dráhy. 0 = použít jen rozteč níže."
+
 msgid "Min. Distance of tabs"
 msgstr "Min. rozteč můstků"
 
-msgid "Height"
-msgstr "Výška"
+msgid ""
+"Minimal spacing of tabs along the path, so short paths get fewer tabs. 0 = "
+"use only the number above."
+msgstr ""
+"Minimální rozteč můstků podél dráhy, takže krátké dráhy dostanou méně "
+"můstků. 0 = použít jen počet výše."
+
+msgid ""
+"Diameter of the tab left on the part. Cut compensates it for endmill radius."
+msgstr ""
+"Průměr můstku ponechaného na dílci. Plugin Zanořit jej koriguje o poloměr "
+"frézy."
+
+msgid ""
+"Absolute Z of the tab top. Empty = not used. If both Depth and Thickness are "
+"set, the higher one is used."
+msgstr ""
+"Absolutní Z vrcholu můstku. Prázdné = nepoužito. Jsou-li zadány Hloubka i "
+"Tloušťka, použije se vyšší z nich."
+
+msgid ""
+"Tab top above the depth of the cut, so it follows partial depth cuts. Empty "
+"= not used."
+msgstr ""
+"Vrchol můstku nad hloubkou řezu, takže sleduje i řezy s částečnou hloubkou. "
+"Prázdné = nepoužito."
 
 msgid "Tabs error"
 msgstr "Chyba můstků"
@@ -4574,8 +4796,8 @@ msgstr "Počet můstků ani rozteč nemohou být současně nulové"
 msgid "Create tabs on blocks"
 msgstr "Vytvořit můstky na blocích"
 
-msgid "Create text using a ttf font"
-msgstr "Vytvořit text pomocí písma TTF"
+msgid "Create text using a ttf, otf or shx font"
+msgstr "Vytvořit text pomocí písma ttf, otf nebo shx"
 
 msgid "Text"
 msgstr "Text"
@@ -4610,14 +4832,24 @@ msgstr "Text přerušen: zadejte velikost písma > 0"
 msgid "Text abort: please select a font file"
 msgstr "Text přerušen: vyberte soubor písma"
 
+msgid "Text abort: SHX fonts need the shxparser module"
+msgstr "Text přerušen: písma SHX vyžadují modul shxparser"
+
 msgid "Text abort: That's embarrassing, I can't read this font file!"
 msgstr "Text přerušen: to je trapné, tento soubor písma nedokážu přečíst!"
 
 msgid "Generated Text"
 msgstr "Text vygenerován"
 
+#, python-brace-format
+msgid "Text abort: {}"
+msgstr "Text přerušen: {}"
+
 msgid "Tile"
 msgstr "Pole"
+
+msgid "Tiled selected blocks"
+msgstr "Z vybraných bloků vytvořeno pole"
 
 msgid "Trochoidal"
 msgstr "Trochoidní"
@@ -4669,6 +4901,9 @@ msgstr "Typ napojení"
 
 msgid "Adaptative"
 msgstr "Adaptivní"
+
+msgid "RPM"
+msgstr "ot/min"
 
 msgid "splice steps every 360 degrees"
 msgstr "kroky napojení na každých 360 stupňů"
@@ -4766,6 +5001,56 @@ msgstr "Cik-cak přerušen: hloubka musí být menší nebo rovna nule"
 
 msgid "Generated: Zig-Zag"
 msgstr "Vygenerováno: cik-cak"
+
+#~ msgid "Evaluation error"
+#~ msgstr "Chyba vyhodnocení"
+
+#~ msgid "Serial Error"
+#~ msgstr "Chyba sér. portu"
+
+#~ msgid "Already running"
+#~ msgstr "Již běží"
+
+#~ msgid "Please stop before"
+#~ msgstr "Nejprve zastavte"
+
+#, python-brace-format
+#~ msgid "dx={:g}  dy={:g}  dz={:g}  length={:g}  dxy={:g}  angleXY={:g}"
+#~ msgstr "dx={:g}  dy={:g}  dz={:g}  délka={:g}  dxy={:g}  úhelXY={:g}"
+
+#~ msgid "Stock dimensions"
+#~ msgstr "Rozměry polotovaru"
+
+#~ msgid "Animation"
+#~ msgstr "Animace"
+
+#~ msgid "Tool probe height"
+#~ msgstr "Výška měření nástroje"
+
+#, python-brace-format
+#~ msgid "Not sent after the tool change: {}"
+#~ msgstr "Neodesláno po výměně nástroje: {}"
+
+#, python-brace-format
+#~ msgid "Invalid command {}"
+#~ msgstr "Neplatný příkaz {}"
+
+#~ msgid "Mount Axis"
+#~ msgstr "Průměr stopky"
+
+#, python-brace-format
+#~ msgid ""
+#~ "Calculating distance {} of {} (SciPy not installed => using SLOW fallback "
+#~ "method)"
+#~ msgstr ""
+#~ "Výpočet vzdálenosti {} z {} (SciPy není nainstalován => POMALÁ náhradní "
+#~ "metoda)"
+
+#~ msgid "Height"
+#~ msgstr "Výška"
+
+#~ msgid "Create text using a ttf font"
+#~ msgstr "Vytvořit text pomocí písma TTF"
 
 #, python-brace-format
 #~ msgid "EndMill: {} {}"

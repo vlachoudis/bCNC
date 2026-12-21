@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: bCNC Japanese\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 16:10+0100\n"
+"POT-Creation-Date: 2026-12-21 04:24+0100\n"
 "PO-Revision-Date: 2022-07-19 20:24+0200\n"
 "Last-Translator: @SteveMoto [GitHub]\n"
 "Language-Team: hoge\n"
@@ -43,6 +43,9 @@ msgid ""
 msgstr ""
 "bCNCの設定ファイルにあるページ\"{}\"は、綴りが間違っているか、bCNCに存在しな"
 "くなっています"
+
+msgid "[ESC to cancel] "
+msgstr "[ESCでキャンセル] "
 
 # machine translation, needs review
 msgid "Running"
@@ -125,9 +128,11 @@ msgstr "時間:"
 msgid "All GCode"
 msgstr "全Gコード"
 
-# machine translation, needs review
-msgid "Evaluation error"
-msgstr "評価エラー"
+msgid "Cancelling..."
+msgstr "キャンセル中..."
+
+msgid "Not allowed"
+msgstr "許可されていません"
 
 msgid "Feed appending turned on"
 msgstr "送り速度の付加: オン"
@@ -145,6 +150,9 @@ msgstr "最適化"
 # machine translation, needs review
 msgid "Please select the blocks of gcode you want to optimize."
 msgstr "最適化するGコードのブロックを選択してください。"
+
+msgid "OVERRIDE [FEED|RAPID|SPINDLE] [+n|-n|n]"
+msgstr "OVERRIDE [FEED|RAPID|SPINDLE] [+n|-n|n]"
 
 #, python-brace-format
 msgid "EndMill: {}"
@@ -235,6 +243,10 @@ msgstr "'{}' 保存完了"
 msgid "Import Gcode/DXF file"
 msgstr "Gコード/DXFをインポート"
 
+#, python-brace-format
+msgid "'{}' imported"
+msgstr "'{}' をインポートしました"
+
 # machine translation, needs review
 msgid "Warning"
 msgstr "警告"
@@ -256,28 +268,26 @@ msgid "Error opening serial"
 msgstr "シリアルを開けません"
 
 # machine translation, needs review
-msgid "Serial Error"
-msgstr "シリアルエラー"
-
-# machine translation, needs review
-msgid "Serial is not connected"
-msgstr "シリアル未接続"
-
-# machine translation, needs review
-msgid "Already running"
-msgstr "既に実行中"
-
-# machine translation, needs review
-msgid "Please stop before"
-msgstr "先に停止してください"
-
-# machine translation, needs review
 msgid "Empty gcode"
 msgstr "Gコードが空"
 
 # machine translation, needs review
 msgid "Not gcode file was loaded"
 msgstr "Gコードファイルが読み込まれていません"
+
+msgid "Allow python?"
+msgstr "pythonを許可しますか?"
+
+#, python-format, python-brace-format
+msgid ""
+"This file runs {} lines of unrestricted python (%%), with full access to "
+"your computer. Only allow files you trust. Allow and run?\n"
+"\n"
+msgstr ""
+"このファイルは制限のないpython (%%) を {} 行実行し、コンピューターに完全にア"
+"クセスできます。信頼できるファイルのみ許可してください。許可して実行します"
+"か?\n"
+"\n"
 
 # machine translation, needs review
 msgid "Running..."
@@ -372,15 +382,21 @@ msgid ""
 "ERROR: Cannot set Origin with the current view (Too parallel to the XY plane)"
 msgstr "エラー: 現在の視点では原点を設定できません (XY平面と平行に近すぎ)"
 
-# machine translation, needs review
 #, python-brace-format
-msgid "dx={:g}  dy={:g}  dz={:g}  length={:g}  dxy={:g}  angleXY={:g}"
-msgstr "dx={:g}  dy={:g}  dz={:g}  長さ={:g}  dxy={:g}  角度XY={:g}"
+msgid "dX={:g}  dY={:g}  dZ={:g}  length={:g}  dXY={:g}  angleXY={:g}°"
+msgstr "dX={:g}  dY={:g}  dZ={:g}  長さ={:g}  dXY={:g}  角度XY={:g}°"
 
 # machine translation, needs review
 #, python-brace-format
 msgid "Move by {:g}, {:g}, {:g}"
 msgstr "移動量 {:g}, {:g}, {:g}"
+
+#, python-brace-format
+msgid "Camera image saved to {}"
+msgstr "カメラ画像を {} に保存しました"
+
+msgid "No camera image to save, turn the camera on"
+msgstr "保存するカメラ画像がありません。カメラをオンにしてください"
 
 # machine translation, needs review
 #, python-brace-format
@@ -392,14 +408,21 @@ msgstr ">>> エラー: {}\n"
 msgid "     line: {}\n"
 msgstr "     行: {}\n"
 
+#, python-brace-format
+msgid ""
+"Preview incomplete: drawing stopped at block {} of {} after {:g} s, increase "
+"the Timeout"
+msgstr ""
+"プレビュー未完了: ブロック {} / {} で描画を停止しました ({:g} 秒経過)。タイム"
+"アウトを増やしてください"
+
 msgid "Simulation: select a Square End, Ball End or V-cutting end mill"
 msgstr ""
 "シミュレーション: Square End、Ball End または V-cutting のエンドミルを選択し"
 "てください"
 
-#, fuzzy
-msgid "Stock dimensions"
-msgstr "内部の寸法"
+msgid "Stock"
+msgstr "ストック"
 
 # machine translation, needs review
 msgid "Min"
@@ -454,15 +477,30 @@ msgid "Update"
 msgstr "更新"
 
 # machine translation, needs review
+msgid "Opacity:"
+msgstr "不透明度:"
+
+# machine translation, needs review
 msgid "End Mill"
 msgstr "エンドミル"
 
 msgid "End mill from the database (Square End, Ball End or V-cutting)"
 msgstr "データベースのエンドミル (Square End、Ball End または V-cutting)"
 
-# machine translation, needs review
-msgid "Opacity:"
-msgstr "不透明度:"
+msgid "Enable Tx M6 tool change"
+msgstr "Tx M6 工具交換を有効にする"
+
+msgid ""
+"Each T<n> M6 changes to end mill T<n> of the database. The one above mills "
+"before the first M6, and instead of end mills missing or of a shape the "
+"simulator can't mill"
+msgstr ""
+"各 T<n> M6 でデータベースのエンドミル T<n> に交換します。上のエンドミルは最初"
+"の M6 より前で使われ、データベースにないエンドミルやシミュレーターで削れない"
+"形状のエンドミルの代わりにも使われます"
+
+msgid "Simulation"
+msgstr "シミュレーション"
 
 # machine translation, needs review
 msgid "Mill selected paths only"
@@ -471,9 +509,6 @@ msgstr "選択パスのみ切削"
 # machine translation, needs review
 msgid "Run simulation"
 msgstr "シミュレーション実行"
-
-msgid "Animation"
-msgstr "アニメーション"
 
 msgid "Drag to mill the toolpath up to this point [% of its length]"
 msgstr "ドラッグするとこの位置までツールパスを切削します [長さの %]"
@@ -674,6 +709,12 @@ msgstr "上へ"
 # machine translation, needs review
 msgid "Order down"
 msgstr "下へ"
+
+msgid "Join blocks"
+msgstr "ブロックを結合"
+
+msgid "Split blocks"
+msgstr "ブロックを分割"
 
 # machine translation, needs review
 msgid "Connection"
@@ -1562,6 +1603,9 @@ msgstr "履歴から開く"
 msgid "Import gcode/dxf file"
 msgstr "gcode/dxfファイルをインポート"
 
+msgid "Import recent file"
+msgstr "履歴からインポート"
+
 # machine translation, needs review
 msgid "Save gcode/dxf file [Ctrl-S]"
 msgstr "gcode/dxfファイルを保存 [Ctrl-S]"
@@ -1654,8 +1698,39 @@ msgstr "シリアルポート 開く/閉じる"
 msgid "File I/O and configuration"
 msgstr "ファイル入出力と設定"
 
+msgid ""
+"Arcs in the XZ or YZ plane (G18/G19) can be rotated only by a multiple of 90 "
+"degrees"
+msgstr "XZ または YZ 平面 (G18/G19) の円弧は 90 度の倍数でのみ回転できます"
+
 msgid "ERROR: Orientation information is not valid"
 msgstr "エラー: 方向合わせの情報が無効です"
+
+msgid ""
+"Arcs can be scaled only by the same factor on both axes of their plane, "
+"linearize them first"
+msgstr ""
+"円弧は平面の両軸に同じ倍率でのみ拡大縮小できます。先に直線化してください"
+
+msgid "must be sent alone"
+msgstr "単独で送信する必要があります"
+
+#, python-format
+msgid "%% python not allowed here"
+msgstr "%% python はここでは許可されていません"
+
+msgid "% python not allowed here"
+msgstr "% python はここでは許可されていません"
+
+msgid "command not allowed here"
+msgstr "コマンドはここでは許可されていません"
+
+# machine translation, needs review
+msgid "unknown command"
+msgstr "不明なコマンド"
+
+msgid "Running, file not loaded"
+msgstr "実行中のため、ファイルを読み込みませんでした"
 
 # machine translation, needs review
 msgid "G38.2 stop on contact else error"
@@ -2277,17 +2352,18 @@ msgstr "工具交換後、ProbeZからスキャンする距離"
 msgid "Calibration:"
 msgstr "校正:"
 
-# machine translation, needs review
-msgid "Tool probe height"
-msgstr "工具プローブ高さ"
+msgid "Tool probe height in work coordinates (used by WCS policy)"
+msgstr "ワーク座標での工具プローブ高さ (WCS 方式で使用)"
 
 # machine translation, needs review
 msgid "Perform a calibration probing to determine the height"
 msgstr "校正プロービングを実行して高さを決定"
 
-# machine translation, needs review
-msgid "Probe Tool Change Error"
-msgstr "工具交換プローブエラー"
+msgid "Calibration MZ:"
+msgstr "校正 MZ:"
+
+msgid "Tool probe height in machine coordinates (used by TLO policy)"
+msgstr "機械座標での工具プローブ高さ (TLO 方式で使用)"
 
 # machine translation, needs review
 msgid "Invalid tool change position"
@@ -2304,6 +2380,10 @@ msgstr "無効な工具スキャン距離が入力されました"
 # machine translation, needs review
 msgid "Invalid tool height or not calibrated"
 msgstr "工具高さが無効または未校正"
+
+# machine translation, needs review
+msgid "Probe Tool Change Error"
+msgstr "工具交換プローブエラー"
 
 # machine translation, needs review
 msgid "Probe configuration and probing"
@@ -2327,24 +2407,38 @@ msgstr "進む [Ctrl-Y]"
 msgid "Help [F1]"
 msgstr "ヘルプ [F1]"
 
-msgid "Tool change: touch off, then Start"
-msgstr "工具交換: 工具長を測定してから開始"
+#, python-brace-format
+msgid "Running, not sent: {}"
+msgstr "実行中のため送信しません: {}"
 
 #, python-brace-format
-msgid "Not sent after the tool change: {}"
-msgstr "工具交換後に送信されませんでした: {}"
+msgid "exit code {}"
+msgstr "終了コード {}"
 
 # machine translation, needs review
-msgid "unknown command"
-msgstr "不明なコマンド"
+msgid "Serial is not connected"
+msgstr "シリアル未接続"
 
-# machine translation, needs review
+msgid "Another program is running or the controller is stopping"
+msgstr "別のプログラムが実行中か、コントローラーが停止処理中です"
+
 #, python-brace-format
-msgid "Invalid command {}"
-msgstr "無効なコマンド {}"
+msgid "The controller is not Idle: {}"
+msgstr "コントローラーが Idle ではありません: {}"
+
+#, fuzzy, python-brace-format
+msgid "Set workspace {} to {}"
+msgstr "ワークスペースを {} から {} に切り替える"
+
+#, python-brace-format
+msgid "Run aborted: {}"
+msgstr "実行中止: {}"
 
 msgid "Run ended"
 msgstr "実行終了"
+
+msgid "Controller not responding"
+msgstr "コントローラーが応答しません"
 
 # machine translation, needs review
 msgid "Terminal"
@@ -2534,6 +2628,15 @@ msgstr "Webカメラ高さ"
 msgid "Web Camera Angle"
 msgstr "Webカメラ角度"
 
+msgid "Restart pendant to apply"
+msgstr "適用するにはペンダントを再起動してください"
+
+msgid "Pendant port"
+msgstr "ペンダントのポート"
+
+msgid "Pendant allow remote"
+msgstr "ペンダントのリモート接続を許可"
+
 # machine translation, needs review
 msgid "Units (inches)"
 msgstr "単位 (インチ)"
@@ -2643,17 +2746,42 @@ msgstr ""
 msgid "T number"
 msgstr "T 番号"
 
-# machine translation, needs review
-msgid "Diameter"
-msgstr "直径"
-
-# machine translation, needs review
-msgid "Type"
-msgstr "種類"
+msgid "Geometry"
+msgstr "形状"
 
 # machine translation, needs review
 msgid "Shape"
 msgstr "形状"
+
+# machine translation, needs review
+msgid "Diameter"
+msgstr "直径"
+
+msgid "Shank diameter"
+msgstr "シャンク径"
+
+# machine translation, needs review
+msgid "Angle"
+msgstr "角度"
+
+# machine translation, needs review
+msgid "Length"
+msgstr "長さ"
+
+# machine translation, needs review
+msgid "Stepover %"
+msgstr "ピック量 %"
+
+msgid "Details"
+msgstr "詳細"
+
+# machine translation, needs review
+msgid "Flutes"
+msgstr "刃数"
+
+# machine translation, needs review
+msgid "Type"
+msgstr "種類"
 
 # machine translation, needs review
 msgid "Material"
@@ -2662,26 +2790,6 @@ msgstr "材質"
 # machine translation, needs review
 msgid "Coating"
 msgstr "コーティング"
-
-# machine translation, needs review
-msgid "Mount Axis"
-msgstr "取付軸"
-
-# machine translation, needs review
-msgid "Flutes"
-msgstr "刃数"
-
-# machine translation, needs review
-msgid "Length"
-msgstr "長さ"
-
-# machine translation, needs review
-msgid "Angle"
-msgstr "角度"
-
-# machine translation, needs review
-msgid "Stepover %"
-msgstr "ピック量 %"
 
 msgid "Tool number"
 msgstr "工具番号"
@@ -2859,9 +2967,6 @@ msgstr "$142 Z 原点復帰退避 [mm]"
 
 msgid "Database"
 msgstr "データベース"
-
-msgid "Stock"
-msgstr "ストック"
 
 msgid "Stock material currently on machine"
 msgstr "現在の材料設定を保存する"
@@ -3049,10 +3154,6 @@ msgstr "エラー後の終了時にこのダイアログを表示"
 # machine translation, needs review
 msgid "Report on GitHub"
 msgstr "GitHubで報告"
-
-#, fuzzy, python-brace-format
-msgid "Set workspace {} to {}"
-msgstr "ワークスペースを {} から {} に切り替える"
 
 msgid "bCNC is currently sending a gcode program to Grbl"
 msgstr "GrblにGコードを送っています"
@@ -3526,6 +3627,47 @@ msgstr ""
 "扉が閉じ、再開中。必要に応じてパーキングから復帰中。リセットするとアラームに"
 "なります。"
 
+#, python-brace-format
+msgid "Tool length offset (G43.1) is not supported by {}"
+msgstr "工具長補正 (G43.1) は {} ではサポートされていません"
+
+msgid "Tool change: touch off, then Start"
+msgstr "工具交換: 工具長を測定してから開始"
+
+msgid ""
+"Stopped sending. Prusa firmware: the moves already queued in the printer are "
+"still done"
+msgstr ""
+"送信を停止しました。Prusa ファームウェア: プリンターに既にキューされた移動は"
+"実行されます"
+
+msgid ""
+"Marlin without EMERGENCY_PARSER: stop and feed hold act after the lines sent "
+"before them"
+msgstr ""
+"EMERGENCY_PARSER なしの Marlin: 停止と送り保持は、それ以前に送信された行の後"
+"に効きます"
+
+msgid "No answer to M555 P2, is it RepRapFirmware?"
+msgstr "M555 P2 に応答がありません。RepRapFirmware ですか?"
+
+msgid ""
+"Feed hold: no more lines sent, the moves queued in RepRapFirmware are still "
+"done"
+msgstr ""
+"送り保持: これ以上行を送信しません。RepRapFirmware にキューされた移動は実行さ"
+"れます"
+
+msgid "Emergency stop, RepRapFirmware is reset: connect again"
+msgstr "非常停止、RepRapFirmware がリセットされました: 再接続してください"
+
+msgid "Binary G-Code"
+msgstr "バイナリGコード"
+
+#, python-brace-format
+msgid "DXF units: {}, scaled ×{:g}"
+msgstr "DXF 単位: {}、倍率 ×{:g}"
+
 # machine translation, needs review
 msgid "G-Code"
 msgstr "Gコード"
@@ -3630,6 +3772,13 @@ msgstr "既存のファイル {} を上書きしますか?"
 # machine translation, needs review
 msgid "Choose Directory"
 msgstr "ディレクトリを選択"
+
+msgid ""
+"Font has no TrueType outlines (probably an OpenType font with PostScript/CFF "
+"outlines), it can't be used"
+msgstr ""
+"フォントに TrueType アウトラインがありません (おそらく PostScript/CFF アウト"
+"ラインの OpenType フォント)。使用できません"
 
 msgid "Adaptive"
 msgstr "アダプティブ"
@@ -3894,12 +4043,33 @@ msgid "Cut for the full stock thickness selected code"
 msgstr "選択された部分を切り取る"
 
 # machine translation, needs review
+msgid "Depth"
+msgstr "深さ"
+
+# machine translation, needs review
 msgid "Target Depth"
 msgstr "目標深さ"
+
+msgid "Feeds"
+msgstr "送り"
+
+msgid "Strategy"
+msgstr "切削方法"
 
 # machine translation, needs review
 msgid "Cutting strategy"
 msgstr "切削方法"
+
+msgid "Zigzag"
+msgstr "ジグザグ"
+
+msgid ""
+"Flat strategy: cut open paths back and forth without retracting. Unchecked, "
+"every pass of an open path retracts and cuts in the same direction (keeps "
+"climb or conventional milling)."
+msgstr ""
+"フラット方式: 開いたパスを退避せずに往復で切削します。オフの場合、開いたパス"
+"の各パスで退避し、同じ方向に切削します (下向き削りまたは上向き削りを維持)。"
 
 # machine translation, needs review
 msgid "Ramp length"
@@ -3936,6 +4106,9 @@ msgstr "退出方法 (ねじ用)"
 # machine translation, needs review
 msgid "You should probably always use 'on path', unless you are threadmilling!"
 msgstr "ねじ切りフライス加工以外は常に 'on path' を使うのが良いでしょう!"
+
+msgid "Islands"
+msgstr "島"
 
 # machine translation, needs review
 msgid "Leave islands uncut"
@@ -4180,8 +4353,20 @@ msgstr "穴の数{}が無効です。正の値でなければなりません。"
 msgid "Insert a drill cycle on current objects/location"
 msgstr "現在のオブジェクト/位置に穴あけサイクルを挿入"
 
+msgid "Placement"
+msgstr "配置"
+
 msgid "Holes at"
 msgstr "穴の位置"
+
+msgid "Spacing"
+msgstr "間隔"
+
+msgid "Count"
+msgstr "個数"
+
+msgid "Drilling"
+msgstr "穴あけ"
 
 # machine translation, needs review
 msgid "Peck depth"
@@ -4191,11 +4376,8 @@ msgstr "ペック深さ"
 msgid "Dwell (s)"
 msgstr "ドウェル (s)"
 
-msgid "Spacing"
-msgstr "間隔"
-
-msgid "Count"
-msgstr "個数"
+msgid "Laser"
+msgstr "レーザー"
 
 msgid "Laser power (S)"
 msgstr "レーザー出力 (S)"
@@ -4211,6 +4393,10 @@ msgstr "選択点を穴あけ"
 #, fuzzy
 msgid "Offset"
 msgstr "半径のオフセット"
+
+#, python-brace-format
+msgid "Path: '{}' goes around more than once"
+msgstr "パス '{}' が複数回周回しています"
 
 # machine translation, needs review
 msgid "Generate pocket path"
@@ -4271,6 +4457,9 @@ msgstr "工具が届くまで鋭い内側コーナーに切り込む"
 
 msgid "Connect the passes with cutting moves where safe instead of retracting"
 msgstr "安全な箇所ではリトラクトせずに切削送りでパスをつなぐ"
+
+msgid "Cancelled"
+msgstr "キャンセルしました"
 
 # machine translation, needs review
 msgid "FlatPath"
@@ -4650,10 +4839,6 @@ msgid "Create a Hilbert path"
 msgstr "ヒルベルト曲線パスを作成"
 
 # machine translation, needs review
-msgid "Depth"
-msgstr "深さ"
-
-# machine translation, needs review
 msgid "Hilbert abort: verify the size"
 msgstr "ヒルベルト中止: サイズを確認してください"
 
@@ -4684,6 +4869,9 @@ msgstr "交差"
 # machine translation, needs review
 msgid "Intersection of two shapes"
 msgstr "2つの形状の交差"
+
+msgid "Intersect: the paths do not intersect"
+msgstr "交差: パスが交差していません"
 
 # machine translation, needs review
 msgid "Generated: Intersect"
@@ -4997,8 +5185,8 @@ msgstr "タイルエラー"
 msgid "No g-code blocks selected"
 msgstr "Gコードのブロックが選択されていません"
 
-msgid "Tiled selected blocks"
-msgstr "選択範囲にタイルを貼る"
+msgid "Randomized selected blocks"
+msgstr "選択ブロックをランダム化しました"
 
 # machine translation, needs review
 msgid "Reverse cut direction"
@@ -5029,12 +5217,11 @@ msgid "X Y Center"
 msgstr "XY中心"
 
 # machine translation, needs review
-msgid "RPM"
-msgstr "RPM"
-
-# machine translation, needs review
 msgid "Scaling abort: Please select some path"
 msgstr "拡大縮小中止: パスを選択してください"
+
+msgid "Scaling error"
+msgstr "拡大縮小エラー"
 
 # machine translation, needs review
 msgid "Scaling Generated"
@@ -5191,6 +5378,9 @@ msgstr "繰返し数 (元を含む)"
 msgid "Keep original yes/no"
 msgstr "元を残す はい/いいえ"
 
+msgid "Rotate error"
+msgstr "回転エラー"
+
 #, fuzzy
 msgid "Rotated selected blocks"
 msgstr "選択範囲にタイルを貼る"
@@ -5345,13 +5535,6 @@ msgstr "スライス中 {} {:f} in {:f} -> {:f} / {}"
 # machine translation, needs review
 msgid "Mesh sliced"
 msgstr "スライス完了"
-
-# machine translation, needs review
-#, python-brace-format
-msgid ""
-"Calculating distance {} of {} (SciPy not installed => using SLOW fallback "
-"method)"
-msgstr "距離を計算中 {} / {} (SciPy未インストールのため低速な代替方式を使用)"
 
 #, fuzzy
 msgid "Spiral"
@@ -5612,13 +5795,37 @@ msgstr "タブ"
 msgid "Number of tabs"
 msgstr "タブの数"
 
+msgid "Tabs spread evenly along each path. 0 = use only the distance below."
+msgstr "各パスに沿って均等に配置するタブの数。0 = 下の距離のみ使用。"
+
 # machine translation, needs review
 msgid "Min. Distance of tabs"
 msgstr "タブの最小間隔"
 
-# machine translation, needs review
-msgid "Height"
-msgstr "高さ"
+msgid ""
+"Minimal spacing of tabs along the path, so short paths get fewer tabs. 0 = "
+"use only the number above."
+msgstr ""
+"パスに沿ったタブの最小間隔。短いパスほどタブが少なくなります。0 = 上の数のみ"
+"使用。"
+
+msgid ""
+"Diameter of the tab left on the part. Cut compensates it for endmill radius."
+msgstr "部品に残すタブの直径。カットがエンドミル半径を補正します。"
+
+msgid ""
+"Absolute Z of the tab top. Empty = not used. If both Depth and Thickness are "
+"set, the higher one is used."
+msgstr ""
+"タブ上面の絶対 Z。空欄 = 使用しない。深さと厚さの両方が設定されている場合は高"
+"い方を使用します。"
+
+msgid ""
+"Tab top above the depth of the cut, so it follows partial depth cuts. Empty "
+"= not used."
+msgstr ""
+"切削深さからのタブ上面の高さ。部分的な深さの切削にも追従します。空欄 = 使用し"
+"ない。"
 
 # machine translation, needs review
 msgid "Tabs error"
@@ -5632,8 +5839,8 @@ msgstr "タブの数と間隔の両方をゼロにはできません"
 msgid "Create tabs on blocks"
 msgstr "ブロックにタブを作成"
 
-msgid "Create text using a ttf font"
-msgstr "ttfフォントを使って, テキストを生成する"
+msgid "Create text using a ttf, otf or shx font"
+msgstr "ttf、otf または shx フォントでテキストを作成"
 
 msgid "Text"
 msgstr "テキスト"
@@ -5670,6 +5877,9 @@ msgstr "テキストは無視: 0より大きいフォントサイズを指定し
 msgid "Text abort: please select a font file"
 msgstr "テキストは無視:　フォントファイルを選択してください."
 
+msgid "Text abort: SHX fonts need the shxparser module"
+msgstr "テキスト中止: SHX フォントには shxparser モジュールが必要です"
+
 #, fuzzy
 msgid "Text abort: That's embarrassing, I can't read this font file!"
 msgstr "テキストは無視: 困りましたねえ... このフォントファイル読めないわ..."
@@ -5677,9 +5887,16 @@ msgstr "テキストは無視: 困りましたねえ... このフォントファ
 msgid "Generated Text"
 msgstr "テキストを生成しました"
 
+#, python-brace-format
+msgid "Text abort: {}"
+msgstr "テキスト中止: {}"
+
 # machine translation, needs review
 msgid "Tile"
 msgstr "タイル"
+
+msgid "Tiled selected blocks"
+msgstr "選択範囲にタイルを貼る"
 
 # machine translation, needs review
 msgid "Trochoidal"
@@ -5747,6 +5964,10 @@ msgstr "接続の種類"
 # machine translation, needs review
 msgid "Adaptative"
 msgstr "適応"
+
+# machine translation, needs review
+msgid "RPM"
+msgstr "RPM"
 
 # machine translation, needs review
 msgid "splice steps every 360 degrees"
@@ -5859,6 +6080,66 @@ msgstr "中止 ジグザグ加工: 深さは,0以上である必要がありま�
 
 msgid "Generated: Zig-Zag"
 msgstr "生成済み: ジグザグ"
+
+# machine translation, needs review
+#~ msgid "Evaluation error"
+#~ msgstr "評価エラー"
+
+# machine translation, needs review
+#~ msgid "Serial Error"
+#~ msgstr "シリアルエラー"
+
+# machine translation, needs review
+#~ msgid "Already running"
+#~ msgstr "既に実行中"
+
+# machine translation, needs review
+#~ msgid "Please stop before"
+#~ msgstr "先に停止してください"
+
+# machine translation, needs review
+#, python-brace-format
+#~ msgid "dx={:g}  dy={:g}  dz={:g}  length={:g}  dxy={:g}  angleXY={:g}"
+#~ msgstr "dx={:g}  dy={:g}  dz={:g}  長さ={:g}  dxy={:g}  角度XY={:g}"
+
+#, fuzzy
+#~ msgid "Stock dimensions"
+#~ msgstr "内部の寸法"
+
+#~ msgid "Animation"
+#~ msgstr "アニメーション"
+
+# machine translation, needs review
+#~ msgid "Tool probe height"
+#~ msgstr "工具プローブ高さ"
+
+#, python-brace-format
+#~ msgid "Not sent after the tool change: {}"
+#~ msgstr "工具交換後に送信されませんでした: {}"
+
+# machine translation, needs review
+#, python-brace-format
+#~ msgid "Invalid command {}"
+#~ msgstr "無効なコマンド {}"
+
+# machine translation, needs review
+#~ msgid "Mount Axis"
+#~ msgstr "取付軸"
+
+# machine translation, needs review
+#, python-brace-format
+#~ msgid ""
+#~ "Calculating distance {} of {} (SciPy not installed => using SLOW fallback "
+#~ "method)"
+#~ msgstr ""
+#~ "距離を計算中 {} / {} (SciPy未インストールのため低速な代替方式を使用)"
+
+# machine translation, needs review
+#~ msgid "Height"
+#~ msgstr "高さ"
+
+#~ msgid "Create text using a ttf font"
+#~ msgstr "ttfフォントを使って, テキストを生成する"
 
 # machine translation, needs review
 #, python-brace-format

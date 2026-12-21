@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 16:10+0100\n"
+"POT-Creation-Date: 2026-12-21 04:24+0100\n"
 "PO-Revision-Date: 2022-07-19 20:30+0200\n"
 "Last-Translator: @SteveMoto [GitHub]\n"
 "Language-Team: \n"
@@ -42,6 +42,9 @@ msgid ""
 msgstr ""
 "De pagina's \"{}\" in uw bCNC-configuratiebestand zijn verkeerd gespeld of "
 "bestaan niet meer in bCNC"
+
+msgid "[ESC to cancel] "
+msgstr "[ESC om te annuleren] "
 
 msgid "Running"
 msgstr "Uitvoeren"
@@ -110,8 +113,11 @@ msgstr "Tijd:"
 msgid "All GCode"
 msgstr "Alle GCode"
 
-msgid "Evaluation error"
-msgstr "Evaluatiefout"
+msgid "Cancelling..."
+msgstr "Annuleren..."
+
+msgid "Not allowed"
+msgstr "Niet toegestaan"
 
 msgid "Feed appending turned on"
 msgstr "Toevoegen van voeding ingeschakeld"
@@ -127,6 +133,9 @@ msgstr "Optimaliseren"
 
 msgid "Please select the blocks of gcode you want to optimize."
 msgstr "Selecteer alstublieft de blokken gcode die u wil optimaliseren."
+
+msgid "OVERRIDE [FEED|RAPID|SPINDLE] [+n|-n|n]"
+msgstr "OVERRIDE [FEED|RAPID|SPINDLE] [+n|-n|n]"
 
 #, python-brace-format
 msgid "EndMill: {}"
@@ -201,6 +210,10 @@ msgstr "'{}' opgeslagen"
 msgid "Import Gcode/DXF file"
 msgstr "Importeer Gcode/DXF bestand"
 
+#, python-brace-format
+msgid "'{}' imported"
+msgstr "'{}' geïmporteerd"
+
 msgid "Warning"
 msgstr "Waarschuwing"
 
@@ -218,23 +231,25 @@ msgstr "Open"
 msgid "Error opening serial"
 msgstr "Fout bij het openen van seriële poort"
 
-msgid "Serial Error"
-msgstr "Serial fout"
-
-msgid "Serial is not connected"
-msgstr "Serial niet verbonden"
-
-msgid "Already running"
-msgstr "Al aan het uitvoeren"
-
-msgid "Please stop before"
-msgstr "Stop alstublieft voordat"
-
 msgid "Empty gcode"
 msgstr "Lege gcode"
 
 msgid "Not gcode file was loaded"
 msgstr "Geen gcode bestand werd geladen"
+
+msgid "Allow python?"
+msgstr "Python toestaan?"
+
+#, python-format, python-brace-format
+msgid ""
+"This file runs {} lines of unrestricted python (%%), with full access to "
+"your computer. Only allow files you trust. Allow and run?\n"
+"\n"
+msgstr ""
+"Dit bestand voert {} regels onbeperkte python (%%) uit, met volledige "
+"toegang tot uw computer. Sta alleen bestanden toe die u vertrouwt. Toestaan "
+"en uitvoeren?\n"
+"\n"
 
 msgid "Running..."
 msgstr "Uitvoeren..."
@@ -319,13 +334,20 @@ msgid ""
 "ERROR: Cannot set Origin with the current view (Too parallel to the XY plane)"
 msgstr "FOUT: Kan de X-Y markering niet instellen met de huidige weergave"
 
-#, fuzzy, python-brace-format
-msgid "dx={:g}  dy={:g}  dz={:g}  length={:g}  dxy={:g}  angleXY={:g}"
-msgstr "dx={:g}  dy={:g}  dz={:g}  lengte={:g}  hoek={:g}"
+#, python-brace-format
+msgid "dX={:g}  dY={:g}  dZ={:g}  length={:g}  dXY={:g}  angleXY={:g}°"
+msgstr "dX={:g}  dY={:g}  dZ={:g}  lengte={:g}  dXY={:g}  hoekXY={:g}°"
 
 #, fuzzy, python-brace-format
 msgid "Move by {:g}, {:g}, {:g}"
 msgstr "Verplaats met {:g}, {:g}, {:g}"
+
+#, python-brace-format
+msgid "Camera image saved to {}"
+msgstr "Camerabeeld opgeslagen in {}"
+
+msgid "No camera image to save, turn the camera on"
+msgstr "Geen camerabeeld om op te slaan, zet de camera aan"
 
 #, fuzzy, python-brace-format
 msgid ">>> ERROR: {}\n"
@@ -335,12 +357,19 @@ msgstr ">>> FOUT: {}\n"
 msgid "     line: {}\n"
 msgstr "     regel: {}\n"
 
+#, python-brace-format
+msgid ""
+"Preview incomplete: drawing stopped at block {} of {} after {:g} s, increase "
+"the Timeout"
+msgstr ""
+"Voorbeeld onvolledig: tekenen gestopt bij blok {} van {} na {:g} s, verhoog "
+"de Tijd"
+
 msgid "Simulation: select a Square End, Ball End or V-cutting end mill"
 msgstr "Simulatie: selecteer een Square End, Ball End of V-cutting frees"
 
-#, fuzzy
-msgid "Stock dimensions"
-msgstr "Interne dimensies"
+msgid "Stock"
+msgstr "Voorraad"
 
 msgid "Min"
 msgstr "Minimale"
@@ -388,15 +417,30 @@ msgstr "Relatief t.o.v. G-code-grenzen"
 msgid "Update"
 msgstr "Updates"
 
+# machine translation, needs review
+msgid "Opacity:"
+msgstr "Dekking:"
+
 msgid "End Mill"
 msgstr "Frees"
 
 msgid "End mill from the database (Square End, Ball End or V-cutting)"
 msgstr "Frees uit de database (Square End, Ball End of V-cutting)"
 
-# machine translation, needs review
-msgid "Opacity:"
-msgstr "Dekking:"
+msgid "Enable Tx M6 tool change"
+msgstr "Tx M6-gereedschapswissel inschakelen"
+
+msgid ""
+"Each T<n> M6 changes to end mill T<n> of the database. The one above mills "
+"before the first M6, and instead of end mills missing or of a shape the "
+"simulator can't mill"
+msgstr ""
+"Elke T<n> M6 wisselt naar frees T<n> uit de database. De frees hierboven "
+"freest vóór de eerste M6, en in plaats van ontbrekende frezen of frezen met "
+"een vorm die de simulator niet kan frezen"
+
+msgid "Simulation"
+msgstr "Simulatie"
 
 #, fuzzy
 msgid "Mill selected paths only"
@@ -405,9 +449,6 @@ msgstr "Verwijder geselecteerde paden"
 # machine translation, needs review
 msgid "Run simulation"
 msgstr "Simulatie starten"
-
-msgid "Animation"
-msgstr "Animatie"
 
 msgid "Drag to mill the toolpath up to this point [% of its length]"
 msgstr "Sleep om het gereedschapspad tot dit punt te frezen [% van de lengte]"
@@ -585,6 +626,12 @@ msgstr "Volgorde"
 #, fuzzy
 msgid "Order down"
 msgstr "Volgorde"
+
+msgid "Join blocks"
+msgstr "Blokken verbinden"
+
+msgid "Split blocks"
+msgstr "Blokken splitsen"
 
 msgid "Connection"
 msgstr "Verbinding"
@@ -1351,6 +1398,9 @@ msgstr "Open recent bestand"
 msgid "Import gcode/dxf file"
 msgstr "Gcode/dxf-bestand importeren"
 
+msgid "Import recent file"
+msgstr "Recent bestand importeren"
+
 msgid "Save gcode/dxf file [Ctrl-S]"
 msgstr "Sla gcode/dxf bestand op [Ctrl-S]"
 
@@ -1437,8 +1487,42 @@ msgstr "Open/Sluit seriële poort"
 msgid "File I/O and configuration"
 msgstr "Bestand I/O en configuratie"
 
+msgid ""
+"Arcs in the XZ or YZ plane (G18/G19) can be rotated only by a multiple of 90 "
+"degrees"
+msgstr ""
+"Bogen in het XZ- of YZ-vlak (G18/G19) kunnen alleen over een veelvoud van 90 "
+"graden worden gedraaid"
+
 msgid "ERROR: Orientation information is not valid"
 msgstr "FOUT: De oriëntatie-informatie is ongeldig"
+
+msgid ""
+"Arcs can be scaled only by the same factor on both axes of their plane, "
+"linearize them first"
+msgstr ""
+"Bogen kunnen alleen met dezelfde factor op beide assen van hun vlak worden "
+"geschaald, lineariseer ze eerst"
+
+msgid "must be sent alone"
+msgstr "moet afzonderlijk worden verzonden"
+
+#, python-format
+msgid "%% python not allowed here"
+msgstr "%% python hier niet toegestaan"
+
+msgid "% python not allowed here"
+msgstr "% python hier niet toegestaan"
+
+msgid "command not allowed here"
+msgstr "commando hier niet toegestaan"
+
+#, fuzzy
+msgid "unknown command"
+msgstr "onbekend commando"
+
+msgid "Running, file not loaded"
+msgstr "Wordt uitgevoerd, bestand niet geladen"
 
 msgid "G38.2 stop on contact else error"
 msgstr "G38.2 stop bij contact else fout"
@@ -1939,14 +2023,18 @@ msgstr "Scanafstand vanaf ProbeZ na gereedschapswissel"
 msgid "Calibration:"
 msgstr "Kalibratie:"
 
-msgid "Tool probe height"
-msgstr "Gereedschap sonde hoogte"
+msgid "Tool probe height in work coordinates (used by WCS policy)"
+msgstr "Gereedschap sonde hoogte in werkcoördinaten (gebruikt door WCS-beleid)"
 
 msgid "Perform a calibration probing to determine the height"
 msgstr "Voer met de sonde een kalibratie uit om de hoogte te bepalen"
 
-msgid "Probe Tool Change Error"
-msgstr "Fout bij wisselen van gereedschap van sonde"
+msgid "Calibration MZ:"
+msgstr "Kalibratie MZ:"
+
+msgid "Tool probe height in machine coordinates (used by TLO policy)"
+msgstr ""
+"Gereedschap sonde hoogte in machinecoördinaten (gebruikt door TLO-beleid)"
 
 msgid "Invalid tool change position"
 msgstr "Ongeldige gereedschap verander positie"
@@ -1960,6 +2048,9 @@ msgstr "Ongeldige gereedschap scan afstand ingevoerd"
 
 msgid "Invalid tool height or not calibrated"
 msgstr "Ongeldige gereedschapshoogte of niet gekalibreerd"
+
+msgid "Probe Tool Change Error"
+msgstr "Fout bij wisselen van gereedschap van sonde"
 
 msgid "Probe configuration and probing"
 msgstr "Sonde configuratie en sondering"
@@ -1982,23 +2073,37 @@ msgstr "Opnieuw doen [Ctrl-Y]"
 msgid "Help [F1]"
 msgstr "Help [F1]"
 
-msgid "Tool change: touch off, then Start"
-msgstr "Gereedschapswissel: lengte meten, dan Start"
+#, python-brace-format
+msgid "Running, not sent: {}"
+msgstr "Wordt uitgevoerd, niet verzonden: {}"
 
 #, python-brace-format
-msgid "Not sent after the tool change: {}"
-msgstr "Niet verzonden na de gereedschapswissel: {}"
+msgid "exit code {}"
+msgstr "exitcode {}"
 
-#, fuzzy
-msgid "unknown command"
-msgstr "onbekend commando"
+msgid "Serial is not connected"
+msgstr "Serial niet verbonden"
+
+msgid "Another program is running or the controller is stopping"
+msgstr "Een ander programma draait of de controller is aan het stoppen"
+
+#, python-brace-format
+msgid "The controller is not Idle: {}"
+msgstr "De controller is niet Idle: {}"
 
 #, fuzzy, python-brace-format
-msgid "Invalid command {}"
-msgstr "Ongeldig commando {}"
+msgid "Set workspace {} to {}"
+msgstr "Stel werkruimte {} in op {}"
+
+#, python-brace-format
+msgid "Run aborted: {}"
+msgstr "Uitvoeren afgebroken: {}"
 
 msgid "Run ended"
 msgstr "Uitvoeren beëindigd"
+
+msgid "Controller not responding"
+msgstr "Controller reageert niet"
 
 msgid "Terminal"
 msgstr "Terminal"
@@ -2148,6 +2253,15 @@ msgstr "Web Camera Hoogte"
 msgid "Web Camera Angle"
 msgstr "Web Camera Hoek"
 
+msgid "Restart pendant to apply"
+msgstr "Herstart pendant om toe te passen"
+
+msgid "Pendant port"
+msgstr "Pendant-poort"
+
+msgid "Pendant allow remote"
+msgstr "Pendant op afstand toestaan"
+
 msgid "Units (inches)"
 msgstr "Eenheden (inches)"
 
@@ -2253,37 +2367,42 @@ msgstr ""
 msgid "T number"
 msgstr "T-nummer"
 
-msgid "Diameter"
-msgstr "Diameter"
-
-msgid "Type"
-msgstr "Type"
+msgid "Geometry"
+msgstr "Geometrie"
 
 msgid "Shape"
 msgstr "Vorm"
+
+msgid "Diameter"
+msgstr "Diameter"
+
+msgid "Shank diameter"
+msgstr "Schachtdiameter"
+
+msgid "Angle"
+msgstr "Hoek"
+
+msgid "Length"
+msgstr "Lengte"
+
+# machine translation, needs review
+msgid "Stepover %"
+msgstr "Zijaanzet %"
+
+msgid "Details"
+msgstr "Details"
+
+msgid "Flutes"
+msgstr "Groeven"
+
+msgid "Type"
+msgstr "Type"
 
 msgid "Material"
 msgstr "Materiaal"
 
 msgid "Coating"
 msgstr "Coating"
-
-# machine translation, needs review
-msgid "Mount Axis"
-msgstr "Montage-as"
-
-msgid "Flutes"
-msgstr "Groeven"
-
-msgid "Length"
-msgstr "Lengte"
-
-msgid "Angle"
-msgstr "Hoek"
-
-# machine translation, needs review
-msgid "Stepover %"
-msgstr "Zijaanzet %"
 
 msgid "Tool number"
 msgstr "Gereedschapsnummer"
@@ -2442,9 +2561,6 @@ msgstr "$142 Z homing-terugtrekafstand [mm]"
 
 msgid "Database"
 msgstr "Gegevensbank"
-
-msgid "Stock"
-msgstr "Voorraad"
 
 msgid "Stock material currently on machine"
 msgstr "Voorraadmateriaal wordt momenteel door de machine gebruikt"
@@ -2629,10 +2745,6 @@ msgstr "Dit venster tonen bij afsluiten na fouten"
 # machine translation, needs review
 msgid "Report on GitHub"
 msgstr "Melden op GitHub"
-
-#, fuzzy, python-brace-format
-msgid "Set workspace {} to {}"
-msgstr "Stel werkruimte {} in op {}"
 
 msgid "bCNC is currently sending a gcode program to Grbl"
 msgstr "bCNC is momenteel een gcode programma aan het verzenden naar Grbl"
@@ -3111,6 +3223,47 @@ msgstr ""
 "Deur gesloten en hervatten voltooid. Herstellen van park indien van "
 "toepassing. De reset zal een alarm geven."
 
+#, python-brace-format
+msgid "Tool length offset (G43.1) is not supported by {}"
+msgstr "Gereedschapslengtecorrectie (G43.1) wordt niet ondersteund door {}"
+
+msgid "Tool change: touch off, then Start"
+msgstr "Gereedschapswissel: lengte meten, dan Start"
+
+msgid ""
+"Stopped sending. Prusa firmware: the moves already queued in the printer are "
+"still done"
+msgstr ""
+"Verzenden gestopt. Prusa-firmware: de bewegingen die al in de wachtrij van "
+"de printer staan, worden nog uitgevoerd"
+
+msgid ""
+"Marlin without EMERGENCY_PARSER: stop and feed hold act after the lines sent "
+"before them"
+msgstr ""
+"Marlin zonder EMERGENCY_PARSER: stop en voedingsstop werken pas na de eerder "
+"verzonden regels"
+
+msgid "No answer to M555 P2, is it RepRapFirmware?"
+msgstr "Geen antwoord op M555 P2, is het RepRapFirmware?"
+
+msgid ""
+"Feed hold: no more lines sent, the moves queued in RepRapFirmware are still "
+"done"
+msgstr ""
+"Voedingsstop: geen regels meer verzonden, de bewegingen in de wachtrij van "
+"RepRapFirmware worden nog uitgevoerd"
+
+msgid "Emergency stop, RepRapFirmware is reset: connect again"
+msgstr "Noodstop, RepRapFirmware is gereset: maak opnieuw verbinding"
+
+msgid "Binary G-Code"
+msgstr "Binaire G-code"
+
+#, python-brace-format
+msgid "DXF units: {}, scaled ×{:g}"
+msgstr "DXF-eenheden: {}, geschaald ×{:g}"
+
 msgid "G-Code"
 msgstr "G-Code"
 
@@ -3193,6 +3346,13 @@ msgstr "Bestaand bestand {} overschrijven?"
 
 msgid "Choose Directory"
 msgstr "Kies een Map"
+
+msgid ""
+"Font has no TrueType outlines (probably an OpenType font with PostScript/CFF "
+"outlines), it can't be used"
+msgstr ""
+"Lettertype heeft geen TrueType-contouren (waarschijnlijk een OpenType-"
+"lettertype met PostScript/CFF-contouren), het kan niet worden gebruikt"
 
 msgid "Adaptive"
 msgstr "Adaptief"
@@ -3460,12 +3620,33 @@ msgstr "U moet gereedschapsbanen samen met de eilanden selecteren!"
 msgid "Cut for the full stock thickness selected code"
 msgstr "Geselecteerde code over volle werkstukdikte snijden"
 
+msgid "Depth"
+msgstr "Diepte"
+
 msgid "Target Depth"
 msgstr "Diepte van het doel"
+
+msgid "Feeds"
+msgstr "Voedingen"
+
+msgid "Strategy"
+msgstr "Strategie"
 
 # machine translation, needs review
 msgid "Cutting strategy"
 msgstr "Snijstrategie"
+
+msgid "Zigzag"
+msgstr "Zigzag"
+
+msgid ""
+"Flat strategy: cut open paths back and forth without retracting. Unchecked, "
+"every pass of an open path retracts and cuts in the same direction (keeps "
+"climb or conventional milling)."
+msgstr ""
+"Strategie flat: snijd open paden heen en weer zonder terug te trekken. "
+"Uitgevinkt trekt elke doorgang van een open pad terug en snijdt in dezelfde "
+"richting (behoudt meelopend of conventioneel frezen)."
 
 # machine translation, needs review
 msgid "Ramp length"
@@ -3504,6 +3685,9 @@ msgstr "Uitloopstrategie (handig voor schroefdraad)"
 # machine translation, needs review
 msgid "You should probably always use 'on path', unless you are threadmilling!"
 msgstr "Gebruik waarschijnlijk altijd 'on path', tenzij u schroefdraad freest!"
+
+msgid "Islands"
+msgstr "Eilanden"
 
 # machine translation, needs review
 msgid "Leave islands uncut"
@@ -3750,8 +3934,20 @@ msgstr "Ongeldig aantal gaten {}, het moet positief zijn."
 msgid "Insert a drill cycle on current objects/location"
 msgstr "Voeg een drill-cyclus toe in de huidige objecten/locatie"
 
+msgid "Placement"
+msgstr "Plaatsing"
+
 msgid "Holes at"
 msgstr "Gaten op"
+
+msgid "Spacing"
+msgstr "Afstand"
+
+msgid "Count"
+msgstr "Aantal"
+
+msgid "Drilling"
+msgstr "Boren"
 
 msgid "Peck depth"
 msgstr "Pik diepte"
@@ -3760,11 +3956,8 @@ msgstr "Pik diepte"
 msgid "Dwell (s)"
 msgstr "Wachttijd (s)"
 
-msgid "Spacing"
-msgstr "Afstand"
-
-msgid "Count"
-msgstr "Aantal"
+msgid "Laser"
+msgstr "Laser"
 
 msgid "Laser power (S)"
 msgstr "Laservermogen (S)"
@@ -3779,6 +3972,10 @@ msgstr "Geselecteerde DRILL punten"
 #, fuzzy
 msgid "Offset"
 msgstr "Compensatie:"
+
+#, python-brace-format
+msgid "Path: '{}' goes around more than once"
+msgstr "Pad '{}' gaat meer dan één keer rond"
 
 # machine translation, needs review
 msgid "Generate pocket path"
@@ -3846,6 +4043,9 @@ msgid "Connect the passes with cutting moves where safe instead of retracting"
 msgstr ""
 "De doorgangen waar het veilig is met snijbewegingen verbinden in plaats van "
 "terug te trekken"
+
+msgid "Cancelled"
+msgstr "Geannuleerd"
 
 # machine translation, needs review
 msgid "FlatPath"
@@ -4185,9 +4385,6 @@ msgstr "Hilbert"
 msgid "Create a Hilbert path"
 msgstr "Maak een Hilbert pad"
 
-msgid "Depth"
-msgstr "Diepte"
-
 msgid "Hilbert abort: verify the size"
 msgstr "Hilbert fout: controleer de grootte"
 
@@ -4215,6 +4412,9 @@ msgstr "Doorsnede"
 # machine translation, needs review
 msgid "Intersection of two shapes"
 msgstr "Doorsnede van twee vormen"
+
+msgid "Intersect: the paths do not intersect"
+msgstr "Doorsnede: de paden snijden elkaar niet"
 
 # machine translation, needs review
 msgid "Generated: Intersect"
@@ -4503,9 +4703,8 @@ msgstr "Tegel fout"
 msgid "No g-code blocks selected"
 msgstr "Geen g-code blokken geselecteerd"
 
-# machine translation, needs review
-msgid "Tiled selected blocks"
-msgstr "Geselecteerde blokken getegeld"
+msgid "Randomized selected blocks"
+msgstr "Geselecteerde blokken willekeurig geplaatst"
 
 #, fuzzy
 msgid "Reverse cut direction"
@@ -4536,12 +4735,11 @@ msgid "X Y Center"
 msgstr "Centrum"
 
 # machine translation, needs review
-msgid "RPM"
-msgstr "Toerental"
-
-# machine translation, needs review
 msgid "Scaling abort: Please select some path"
 msgstr "Schalen fout: Selecteer een pad"
+
+msgid "Scaling error"
+msgstr "Schaalfout"
 
 # machine translation, needs review
 msgid "Scaling Generated"
@@ -4698,6 +4896,9 @@ msgstr "aantal herhalingen incl. origineel"
 msgid "Keep original yes/no"
 msgstr "Origineel behouden ja/nee"
 
+msgid "Rotate error"
+msgstr "Draaifout"
+
 #, fuzzy
 msgid "Rotated selected blocks"
 msgstr "Maak gaten langs geselecteerde blokken"
@@ -4844,14 +5045,6 @@ msgstr "Slicen {} {:f} in {:f} -> {:f} van {}"
 # machine translation, needs review
 msgid "Mesh sliced"
 msgstr "Mesh gesliced"
-
-# machine translation, needs review
-#, python-brace-format
-msgid ""
-"Calculating distance {} of {} (SciPy not installed => using SLOW fallback "
-"method)"
-msgstr ""
-"Afstand berekenen {} van {} (SciPy niet geïnstalleerd => TRAGE methode)"
 
 #, fuzzy
 msgid "Spiral"
@@ -5114,12 +5307,41 @@ msgstr "Houdbruggetjes"
 msgid "Number of tabs"
 msgstr "Hoeveelheid tabs"
 
+msgid "Tabs spread evenly along each path. 0 = use only the distance below."
+msgstr ""
+"Houdbruggetjes gelijkmatig verdeeld langs elk pad. 0 = alleen de afstand "
+"hieronder gebruiken."
+
 #, fuzzy
 msgid "Min. Distance of tabs"
 msgstr "Minimale afstand van tabs"
 
-msgid "Height"
-msgstr "Hoogte"
+msgid ""
+"Minimal spacing of tabs along the path, so short paths get fewer tabs. 0 = "
+"use only the number above."
+msgstr ""
+"Minimale afstand tussen houdbruggetjes langs het pad, zodat korte paden "
+"minder houdbruggetjes krijgen. 0 = alleen het aantal hierboven gebruiken."
+
+msgid ""
+"Diameter of the tab left on the part. Cut compensates it for endmill radius."
+msgstr ""
+"Diameter van het houdbruggetje dat aan het werkstuk blijft. Snijden "
+"compenseert dit voor de freesradius."
+
+msgid ""
+"Absolute Z of the tab top. Empty = not used. If both Depth and Thickness are "
+"set, the higher one is used."
+msgstr ""
+"Absolute Z van de bovenkant van het houdbruggetje. Leeg = niet gebruikt. Als "
+"zowel Diepte als Dikte zijn ingesteld, wordt de hoogste gebruikt."
+
+msgid ""
+"Tab top above the depth of the cut, so it follows partial depth cuts. Empty "
+"= not used."
+msgstr ""
+"Bovenkant van het houdbruggetje boven de snijdiepte, zodat het gedeeltelijke "
+"dieptesneden volgt. Leeg = niet gebruikt."
 
 #, fuzzy
 msgid "Tabs error"
@@ -5131,8 +5353,8 @@ msgstr "U kunt niet zowel het aantal tabs als de afstand gelijk aan nul hebben"
 msgid "Create tabs on blocks"
 msgstr "Maak tabs op blokken"
 
-msgid "Create text using a ttf font"
-msgstr "Maak tekst met behulp van een TFF-lettertype"
+msgid "Create text using a ttf, otf or shx font"
+msgstr "Maak tekst met een ttf-, otf- of shx-lettertype"
 
 msgid "Text"
 msgstr "Tekst"
@@ -5169,6 +5391,9 @@ msgstr "Tekst fout: lettertype moet hoger zijn dan 0"
 msgid "Text abort: please select a font file"
 msgstr "Tekst fout: selecteer alstublieft een lettertype bestand"
 
+msgid "Text abort: SHX fonts need the shxparser module"
+msgstr "Tekst fout: SHX-lettertypes hebben de module shxparser nodig"
+
 #, fuzzy
 msgid "Text abort: That's embarrassing, I can't read this font file!"
 msgstr "Tekst fout: ik kan dit lettertype bestand niet lezen!"
@@ -5176,8 +5401,16 @@ msgstr "Tekst fout: ik kan dit lettertype bestand niet lezen!"
 msgid "Generated Text"
 msgstr "Tekst gegenereerd"
 
+#, python-brace-format
+msgid "Text abort: {}"
+msgstr "Tekst fout: {}"
+
 msgid "Tile"
 msgstr "Tegel"
+
+# machine translation, needs review
+msgid "Tiled selected blocks"
+msgstr "Geselecteerde blokken getegeld"
 
 # machine translation, needs review
 msgid "Trochoidal"
@@ -5245,6 +5478,10 @@ msgstr "Type verbinding"
 # machine translation, needs review
 msgid "Adaptative"
 msgstr "Adaptief"
+
+# machine translation, needs review
+msgid "RPM"
+msgstr "Toerental"
 
 # machine translation, needs review
 msgid "splice steps every 360 degrees"
@@ -5357,6 +5594,58 @@ msgstr "Zig-Zag fout: diepte moet kleiner of gelijk aan 0 zijn"
 
 msgid "Generated: Zig-Zag"
 msgstr "Zig-Zag gegenereerd"
+
+#~ msgid "Evaluation error"
+#~ msgstr "Evaluatiefout"
+
+#~ msgid "Serial Error"
+#~ msgstr "Serial fout"
+
+#~ msgid "Already running"
+#~ msgstr "Al aan het uitvoeren"
+
+#~ msgid "Please stop before"
+#~ msgstr "Stop alstublieft voordat"
+
+#, fuzzy, python-brace-format
+#~ msgid "dx={:g}  dy={:g}  dz={:g}  length={:g}  dxy={:g}  angleXY={:g}"
+#~ msgstr "dx={:g}  dy={:g}  dz={:g}  lengte={:g}  hoek={:g}"
+
+#, fuzzy
+#~ msgid "Stock dimensions"
+#~ msgstr "Interne dimensies"
+
+#~ msgid "Animation"
+#~ msgstr "Animatie"
+
+#~ msgid "Tool probe height"
+#~ msgstr "Gereedschap sonde hoogte"
+
+#, python-brace-format
+#~ msgid "Not sent after the tool change: {}"
+#~ msgstr "Niet verzonden na de gereedschapswissel: {}"
+
+#, fuzzy, python-brace-format
+#~ msgid "Invalid command {}"
+#~ msgstr "Ongeldig commando {}"
+
+# machine translation, needs review
+#~ msgid "Mount Axis"
+#~ msgstr "Montage-as"
+
+# machine translation, needs review
+#, python-brace-format
+#~ msgid ""
+#~ "Calculating distance {} of {} (SciPy not installed => using SLOW fallback "
+#~ "method)"
+#~ msgstr ""
+#~ "Afstand berekenen {} van {} (SciPy niet geïnstalleerd => TRAGE methode)"
+
+#~ msgid "Height"
+#~ msgstr "Hoogte"
+
+#~ msgid "Create text using a ttf font"
+#~ msgstr "Maak tekst met behulp van een TFF-lettertype"
 
 #, fuzzy, python-brace-format
 #~ msgid "EndMill: {} {}"

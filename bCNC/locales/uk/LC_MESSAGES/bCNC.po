@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: bCNC\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 16:10+0100\n"
+"POT-Creation-Date: 2026-12-21 04:24+0100\n"
 "PO-Revision-Date: 2026-12-02 14:30+0100\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -40,6 +40,9 @@ msgid ""
 msgstr ""
 "Сторінки «{}» у вашому файлі налаштувань bCNC написані з помилкою або більше "
 "не існують у bCNC"
+
+msgid "[ESC to cancel] "
+msgstr "[ESC — скасувати] "
 
 msgid "Running"
 msgstr "Виконується"
@@ -108,8 +111,11 @@ msgstr "Час:"
 msgid "All GCode"
 msgstr "Увесь G-код"
 
-msgid "Evaluation error"
-msgstr "Помилка обчислення"
+msgid "Cancelling..."
+msgstr "Скасування..."
+
+msgid "Not allowed"
+msgstr "Заборонено"
 
 msgid "Feed appending turned on"
 msgstr "Додавання подачі увімкнено"
@@ -125,6 +131,9 @@ msgstr "Оптимізувати"
 
 msgid "Please select the blocks of gcode you want to optimize."
 msgstr "Виберіть блоки G-коду, які потрібно оптимізувати."
+
+msgid "OVERRIDE [FEED|RAPID|SPINDLE] [+n|-n|n]"
+msgstr "OVERRIDE [FEED|RAPID|SPINDLE] [+n|-n|n]"
 
 #, python-brace-format
 msgid "EndMill: {}"
@@ -198,6 +207,10 @@ msgstr "'{}' збережено"
 msgid "Import Gcode/DXF file"
 msgstr "Імпорт файлу G-коду/DXF"
 
+#, python-brace-format
+msgid "'{}' imported"
+msgstr "'{}' імпортовано"
+
 msgid "Warning"
 msgstr "Попередження"
 
@@ -215,23 +228,25 @@ msgstr "Відкрити"
 msgid "Error opening serial"
 msgstr "Помилка відкриття порту"
 
-msgid "Serial Error"
-msgstr "Помилка порту"
-
-msgid "Serial is not connected"
-msgstr "Послідовний порт не підключено"
-
-msgid "Already running"
-msgstr "Вже виконується"
-
-msgid "Please stop before"
-msgstr "Спочатку зупиніть"
-
 msgid "Empty gcode"
 msgstr "Порожній G-код"
 
 msgid "Not gcode file was loaded"
 msgstr "Файл G-коду не завантажено"
+
+msgid "Allow python?"
+msgstr "Дозволити python?"
+
+#, python-format, python-brace-format
+msgid ""
+"This file runs {} lines of unrestricted python (%%), with full access to "
+"your computer. Only allow files you trust. Allow and run?\n"
+"\n"
+msgstr ""
+"Цей файл виконує необмежений python (%%) з повним доступом до вашого "
+"комп’ютера (рядків: {}). Дозволяйте лише файли, яким довіряєте. Дозволити й "
+"виконати?\n"
+"\n"
 
 msgid "Running..."
 msgstr "Виконується..."
@@ -314,12 +329,19 @@ msgstr ""
 "до площини XY)"
 
 #, python-brace-format
-msgid "dx={:g}  dy={:g}  dz={:g}  length={:g}  dxy={:g}  angleXY={:g}"
-msgstr "dx={:g}  dy={:g}  dz={:g}  довжина={:g}  dxy={:g}  кутXY={:g}"
+msgid "dX={:g}  dY={:g}  dZ={:g}  length={:g}  dXY={:g}  angleXY={:g}°"
+msgstr "dX={:g}  dY={:g}  dZ={:g}  довжина={:g}  dXY={:g}  кутXY={:g}°"
 
 #, python-brace-format
 msgid "Move by {:g}, {:g}, {:g}"
 msgstr "Зсув на {:g}, {:g}, {:g}"
+
+#, python-brace-format
+msgid "Camera image saved to {}"
+msgstr "Зображення з камери збережено в {}"
+
+msgid "No camera image to save, turn the camera on"
+msgstr "Немає зображення з камери для збереження, увімкніть камеру"
 
 #, python-brace-format
 msgid ">>> ERROR: {}\n"
@@ -329,11 +351,19 @@ msgstr ">>> ПОМИЛКА: {}\n"
 msgid "     line: {}\n"
 msgstr "     рядок: {}\n"
 
+#, python-brace-format
+msgid ""
+"Preview incomplete: drawing stopped at block {} of {} after {:g} s, increase "
+"the Timeout"
+msgstr ""
+"Попередній перегляд неповний: малювання зупинено на блоці {} з {} після {:g} "
+"с, збільште Тайм-аут"
+
 msgid "Simulation: select a Square End, Ball End or V-cutting end mill"
 msgstr "Симуляція: виберіть фрезу Square End, Ball End або V-cutting"
 
-msgid "Stock dimensions"
-msgstr "Розміри заготовки"
+msgid "Stock"
+msgstr "Заготовка"
 
 msgid "Min"
 msgstr "Мін"
@@ -374,23 +404,35 @@ msgstr "Відносно меж G-коду"
 msgid "Update"
 msgstr "Оновити"
 
+msgid "Opacity:"
+msgstr "Непрозорість:"
+
 msgid "End Mill"
 msgstr "Фреза"
 
 msgid "End mill from the database (Square End, Ball End or V-cutting)"
 msgstr "Фреза з бази даних (Square End, Ball End або V-cutting)"
 
-msgid "Opacity:"
-msgstr "Непрозорість:"
+msgid "Enable Tx M6 tool change"
+msgstr "Увімкнути зміну інструмента Tx M6"
+
+msgid ""
+"Each T<n> M6 changes to end mill T<n> of the database. The one above mills "
+"before the first M6, and instead of end mills missing or of a shape the "
+"simulator can't mill"
+msgstr ""
+"Кожна T<n> M6 змінює фрезу на T<n> з бази даних. Фреза, вибрана вище, "
+"фрезерує до першої M6, а також замість відсутніх фрез або фрез такої форми, "
+"якою симулятор не вміє фрезерувати"
+
+msgid "Simulation"
+msgstr "Симуляція"
 
 msgid "Mill selected paths only"
 msgstr "Обробка лише вибраних траєкторій"
 
 msgid "Run simulation"
 msgstr "Запустити симуляцію"
-
-msgid "Animation"
-msgstr "Анімація"
 
 msgid "Drag to mill the toolpath up to this point [% of its length]"
 msgstr ""
@@ -556,6 +598,12 @@ msgstr "Вище в порядку"
 
 msgid "Order down"
 msgstr "Нижче в порядку"
+
+msgid "Join blocks"
+msgstr "Об’єднати блоки"
+
+msgid "Split blocks"
+msgstr "Розділити блоки"
 
 msgid "Connection"
 msgstr "З’єднання"
@@ -1249,6 +1297,9 @@ msgstr "Відкрити останній файл"
 msgid "Import gcode/dxf file"
 msgstr "Імпортувати файл G-коду/DXF"
 
+msgid "Import recent file"
+msgstr "Імпортувати останній файл"
+
 msgid "Save gcode/dxf file [Ctrl-S]"
 msgstr "Зберегти файл G-коду/DXF [Ctrl-S]"
 
@@ -1330,8 +1381,41 @@ msgstr "Відкрити/закрити послідовний порт"
 msgid "File I/O and configuration"
 msgstr "Файли та конфігурація"
 
+msgid ""
+"Arcs in the XZ or YZ plane (G18/G19) can be rotated only by a multiple of 90 "
+"degrees"
+msgstr ""
+"Дуги в площині XZ або YZ (G18/G19) можна повертати лише на кут, кратний 90 "
+"градусам"
+
 msgid "ERROR: Orientation information is not valid"
 msgstr "ПОМИЛКА: Дані орієнтації недійсні"
+
+msgid ""
+"Arcs can be scaled only by the same factor on both axes of their plane, "
+"linearize them first"
+msgstr ""
+"Дуги можна масштабувати лише однаково по обох осях їхньої площини, спершу "
+"лінеаризуйте їх"
+
+msgid "must be sent alone"
+msgstr "має надсилатися окремо"
+
+#, python-format
+msgid "%% python not allowed here"
+msgstr "%% python тут заборонено"
+
+msgid "% python not allowed here"
+msgstr "% python тут заборонено"
+
+msgid "command not allowed here"
+msgstr "команду тут заборонено"
+
+msgid "unknown command"
+msgstr "невідома команда"
+
+msgid "Running, file not loaded"
+msgstr "Виконується, файл не завантажено"
 
 msgid "G38.2 stop on contact else error"
 msgstr "G38.2 зупинка при контакті, інакше помилка"
@@ -1806,14 +1890,21 @@ msgstr "Відстань сканування після заміни інстр
 msgid "Calibration:"
 msgstr "Калібрування:"
 
-msgid "Tool probe height"
-msgstr "Висота вимірювання"
+msgid "Tool probe height in work coordinates (used by WCS policy)"
+msgstr ""
+"Висота вимірювання інструмента в робочих координатах (використовується "
+"правилом WCS)"
 
 msgid "Perform a calibration probing to determine the height"
 msgstr "Виконати калібрувальне зондування для визначення висоти"
 
-msgid "Probe Tool Change Error"
-msgstr "Помилка зондування при заміні інструмента"
+msgid "Calibration MZ:"
+msgstr "Калібрування MZ:"
+
+msgid "Tool probe height in machine coordinates (used by TLO policy)"
+msgstr ""
+"Висота вимірювання інструмента в машинних координатах (використовується "
+"правилом TLO)"
 
 msgid "Invalid tool change position"
 msgstr "Недійсне положення заміни інструмента"
@@ -1826,6 +1917,9 @@ msgstr "Введено недійсну відстань сканування і
 
 msgid "Invalid tool height or not calibrated"
 msgstr "Недійсна висота інструмента або немає калібрування"
+
+msgid "Probe Tool Change Error"
+msgstr "Помилка зондування при заміні інструмента"
 
 msgid "Probe configuration and probing"
 msgstr "Налаштування зонда та зондування"
@@ -1848,22 +1942,37 @@ msgstr "Повторити [Ctrl-Y]"
 msgid "Help [F1]"
 msgstr "Довідка [F1]"
 
-msgid "Tool change: touch off, then Start"
-msgstr "Зміна інструмента: виміряйте довжину, потім Пуск"
+#, python-brace-format
+msgid "Running, not sent: {}"
+msgstr "Виконується, не надіслано: {}"
 
 #, python-brace-format
-msgid "Not sent after the tool change: {}"
-msgstr "Не надіслано після зміни інструмента: {}"
+msgid "exit code {}"
+msgstr "код виходу {}"
 
-msgid "unknown command"
-msgstr "невідома команда"
+msgid "Serial is not connected"
+msgstr "Послідовний порт не підключено"
+
+msgid "Another program is running or the controller is stopping"
+msgstr "Виконується інша програма або контролер зупиняється"
 
 #, python-brace-format
-msgid "Invalid command {}"
-msgstr "Недійсна команда {}"
+msgid "The controller is not Idle: {}"
+msgstr "Контролер не в стані Idle: {}"
+
+#, python-brace-format
+msgid "Set workspace {} to {}"
+msgstr "Установити систему координат {} на {}"
+
+#, python-brace-format
+msgid "Run aborted: {}"
+msgstr "Виконання перервано: {}"
 
 msgid "Run ended"
 msgstr "Виконання завершено"
+
+msgid "Controller not responding"
+msgstr "Контролер не відповідає"
 
 msgid "Terminal"
 msgstr "Термінал"
@@ -2008,6 +2117,15 @@ msgstr "Висота вебкамери"
 msgid "Web Camera Angle"
 msgstr "Кут веб-камери"
 
+msgid "Restart pendant to apply"
+msgstr "Перезапустіть пульт, щоб застосувати"
+
+msgid "Pendant port"
+msgstr "Порт пульта"
+
+msgid "Pendant allow remote"
+msgstr "Дозволити віддалений доступ до пульта"
+
 msgid "Units (inches)"
 msgstr "Одиниці (дюйми)"
 
@@ -2103,35 +2221,41 @@ msgstr ""
 msgid "T number"
 msgstr "Номер T"
 
-msgid "Diameter"
-msgstr "Діаметр"
-
-msgid "Type"
-msgstr "Тип"
+msgid "Geometry"
+msgstr "Геометрія"
 
 msgid "Shape"
 msgstr "Форма"
+
+msgid "Diameter"
+msgstr "Діаметр"
+
+msgid "Shank diameter"
+msgstr "Діаметр хвостовика"
+
+msgid "Angle"
+msgstr "Кут"
+
+msgid "Length"
+msgstr "Довжина"
+
+msgid "Stepover %"
+msgstr "Крок %"
+
+msgid "Details"
+msgstr "Подробиці"
+
+msgid "Flutes"
+msgstr "Кількість канавок"
+
+msgid "Type"
+msgstr "Тип"
 
 msgid "Material"
 msgstr "Матеріал"
 
 msgid "Coating"
 msgstr "Покриття"
-
-msgid "Mount Axis"
-msgstr "Вісь кріплення"
-
-msgid "Flutes"
-msgstr "Кількість канавок"
-
-msgid "Length"
-msgstr "Довжина"
-
-msgid "Angle"
-msgstr "Кут"
-
-msgid "Stepover %"
-msgstr "Крок %"
 
 msgid "Tool number"
 msgstr "Номер інструмента"
@@ -2269,9 +2393,6 @@ msgstr "$142 Відхід від бази по Z [мм]"
 
 msgid "Database"
 msgstr "База даних"
-
-msgid "Stock"
-msgstr "Заготовка"
 
 msgid "Stock material currently on machine"
 msgstr "Заготовка, зараз установлена на верстаті"
@@ -2449,10 +2570,6 @@ msgstr "Показувати це вікно при виході після по
 
 msgid "Report on GitHub"
 msgstr "Повідомити на GitHub"
-
-#, python-brace-format
-msgid "Set workspace {} to {}"
-msgstr "Установити систему координат {} на {}"
 
 msgid "bCNC is currently sending a gcode program to Grbl"
 msgstr "bCNC зараз надсилає програму G-коду до Grbl"
@@ -2882,6 +2999,47 @@ msgstr ""
 "Двері закрито, робота відновлюється. Повернення з паркування, якщо "
 "застосовно. Скидання спричинить тривогу."
 
+#, python-brace-format
+msgid "Tool length offset (G43.1) is not supported by {}"
+msgstr "{} не підтримує зміщення довжини інструмента (G43.1)"
+
+msgid "Tool change: touch off, then Start"
+msgstr "Зміна інструмента: виміряйте довжину, потім Пуск"
+
+msgid ""
+"Stopped sending. Prusa firmware: the moves already queued in the printer are "
+"still done"
+msgstr ""
+"Надсилання зупинено. Прошивка Prusa: рухи, що вже в черзі принтера, усе ще "
+"будуть виконані"
+
+msgid ""
+"Marlin without EMERGENCY_PARSER: stop and feed hold act after the lines sent "
+"before them"
+msgstr ""
+"Marlin без EMERGENCY_PARSER: стоп і утримання подачі діють лише після "
+"рядків, надісланих перед ними"
+
+msgid "No answer to M555 P2, is it RepRapFirmware?"
+msgstr "Немає відповіді на M555 P2, це RepRapFirmware?"
+
+msgid ""
+"Feed hold: no more lines sent, the moves queued in RepRapFirmware are still "
+"done"
+msgstr ""
+"Утримання подачі: рядки більше не надсилаються, рухи в черзі RepRapFirmware "
+"усе ще будуть виконані"
+
+msgid "Emergency stop, RepRapFirmware is reset: connect again"
+msgstr "Аварійне зупинення, RepRapFirmware скинуто: підключіться знову"
+
+msgid "Binary G-Code"
+msgstr "Двійковий G-код"
+
+#, python-brace-format
+msgid "DXF units: {}, scaled ×{:g}"
+msgstr "Одиниці DXF: {}, масштаб ×{:g}"
+
 msgid "G-Code"
 msgstr "G-код"
 
@@ -2962,6 +3120,13 @@ msgstr "Перезаписати наявний файл {}?"
 
 msgid "Choose Directory"
 msgstr "Вибрати каталог"
+
+msgid ""
+"Font has no TrueType outlines (probably an OpenType font with PostScript/CFF "
+"outlines), it can't be used"
+msgstr ""
+"Шрифт не має контурів TrueType (імовірно, шрифт OpenType з контурами "
+"PostScript/CFF), його не можна використати"
 
 msgid "Adaptive"
 msgstr "Адаптивне"
@@ -3202,11 +3367,33 @@ msgstr "Разом з островами потрібно вибрати тра�
 msgid "Cut for the full stock thickness selected code"
 msgstr "Фрезерувати вибраний код на всю товщину заготовки"
 
+msgid "Depth"
+msgstr "Глибина"
+
 msgid "Target Depth"
 msgstr "Цільова глибина"
 
+msgid "Feeds"
+msgstr "Подачі"
+
+msgid "Strategy"
+msgstr "Стратегія"
+
 msgid "Cutting strategy"
 msgstr "Стратегія обробки"
+
+msgid "Zigzag"
+msgstr "Зигзаг"
+
+msgid ""
+"Flat strategy: cut open paths back and forth without retracting. Unchecked, "
+"every pass of an open path retracts and cuts in the same direction (keeps "
+"climb or conventional milling)."
+msgstr ""
+"Стратегія flat: відкриті траєкторії обробляються туди й назад без відведення "
+"інструмента. Якщо вимкнено, кожен прохід відкритої траєкторії відводить "
+"інструмент і ріже в тому самому напрямку (зберігає попутне або зустрічне "
+"фрезерування)."
 
 msgid "Ramp length"
 msgstr "Довжина рампи"
@@ -3238,6 +3425,9 @@ msgstr "Стратегія виходу (корисно для різей)"
 
 msgid "You should probably always use 'on path', unless you are threadmilling!"
 msgstr "Зазвичай завжди використовуйте «on path», хіба що фрезеруєте різь!"
+
+msgid "Islands"
+msgstr "Острови"
 
 msgid "Leave islands uncut"
 msgstr "Острови не фрезерувати"
@@ -3443,8 +3633,20 @@ msgstr "Недійсна кількість отворів {}, вона має �
 msgid "Insert a drill cycle on current objects/location"
 msgstr "Вставити цикл свердління на поточні об’єкти/позицію"
 
+msgid "Placement"
+msgstr "Розміщення"
+
 msgid "Holes at"
 msgstr "Отвори в"
+
+msgid "Spacing"
+msgstr "Крок"
+
+msgid "Count"
+msgstr "Кількість"
+
+msgid "Drilling"
+msgstr "Свердління"
 
 msgid "Peck depth"
 msgstr "Глибина peck"
@@ -3452,11 +3654,8 @@ msgstr "Глибина peck"
 msgid "Dwell (s)"
 msgstr "Затримка (с)"
 
-msgid "Spacing"
-msgstr "Крок"
-
-msgid "Count"
-msgstr "Кількість"
+msgid "Laser"
+msgstr "Лазер"
 
 msgid "Laser power (S)"
 msgstr "Потужність лазера (S)"
@@ -3470,6 +3669,10 @@ msgstr "СВЕРДЛИТИ вибрані точки"
 
 msgid "Offset"
 msgstr "Зміщення"
+
+#, python-brace-format
+msgid "Path: '{}' goes around more than once"
+msgstr "Траєкторія: '{}' обходить більше одного разу"
 
 msgid "Generate pocket path"
 msgstr "Згенерувати траєкторію кишені"
@@ -3525,6 +3728,9 @@ msgid "Connect the passes with cutting moves where safe instead of retracting"
 msgstr ""
 "З'єднувати проходи робочими рухами там, де це безпечно, замість відведення "
 "інструмента"
+
+msgid "Cancelled"
+msgstr "Скасовано"
 
 msgid "FlatPath"
 msgstr "Плоска траєкторія"
@@ -3814,9 +4020,6 @@ msgstr "Гільберт"
 msgid "Create a Hilbert path"
 msgstr "Створити криву Гільберта"
 
-msgid "Depth"
-msgstr "Глибина"
-
 msgid "Hilbert abort: verify the size"
 msgstr "Гільберт перервано: перевірте розмір"
 
@@ -3840,6 +4043,9 @@ msgstr "Перетин"
 
 msgid "Intersection of two shapes"
 msgstr "Перетин двох форм"
+
+msgid "Intersect: the paths do not intersect"
+msgstr "Перетин: траєкторії не перетинаються"
 
 msgid "Generated: Intersect"
 msgstr "Згенеровано: перетин"
@@ -4083,8 +4289,8 @@ msgstr "Помилка плитки"
 msgid "No g-code blocks selected"
 msgstr "Не вибрано блоків G-коду"
 
-msgid "Tiled selected blocks"
-msgstr "Створено плитки з вибраних блоків"
+msgid "Randomized selected blocks"
+msgstr "Вибрані блоки випадково зміщено"
 
 msgid "Reverse cut direction"
 msgstr "Обернути напрямок обробки"
@@ -4107,11 +4313,11 @@ msgstr "Масштаб Z"
 msgid "X Y Center"
 msgstr "Центр X Y"
 
-msgid "RPM"
-msgstr "RPM"
-
 msgid "Scaling abort: Please select some path"
 msgstr "Масштабування перервано: виберіть траєкторію"
+
+msgid "Scaling error"
+msgstr "Помилка масштабування"
 
 msgid "Scaling Generated"
 msgstr "Масштабування виконано"
@@ -4233,6 +4439,9 @@ msgstr "кількість повторів включно з оригінало
 msgid "Keep original yes/no"
 msgstr "Залишити оригінал так/ні"
 
+msgid "Rotate error"
+msgstr "Помилка обертання"
+
 msgid "Rotated selected blocks"
 msgstr "Вибрані блоки обернуто"
 
@@ -4353,14 +4562,6 @@ msgstr "Нарізка {} {:f} у {:f} -> {:f} з {}"
 
 msgid "Mesh sliced"
 msgstr "Сітку нарізано"
-
-#, python-brace-format
-msgid ""
-"Calculating distance {} of {} (SciPy not installed => using SLOW fallback "
-"method)"
-msgstr ""
-"Обчислення відстані {} з {} (SciPy не встановлено => ПОВІЛЬНИЙ запасний "
-"метод)"
 
 msgid "Spiral"
 msgstr "Спіраль"
@@ -4567,11 +4768,41 @@ msgstr "Перемички"
 msgid "Number of tabs"
 msgstr "Кількість перемичок"
 
+msgid "Tabs spread evenly along each path. 0 = use only the distance below."
+msgstr ""
+"Перемички розподіляються рівномірно вздовж кожної траєкторії. 0 = "
+"використовувати лише відстань нижче."
+
 msgid "Min. Distance of tabs"
 msgstr "Мін. відстань перемичок"
 
-msgid "Height"
-msgstr "Висота"
+msgid ""
+"Minimal spacing of tabs along the path, so short paths get fewer tabs. 0 = "
+"use only the number above."
+msgstr ""
+"Мінімальна відстань між перемичками вздовж траєкторії, тож короткі "
+"траєкторії отримують менше перемичок. 0 = використовувати лише кількість "
+"вище."
+
+msgid ""
+"Diameter of the tab left on the part. Cut compensates it for endmill radius."
+msgstr ""
+"Діаметр перемички, що залишається на деталі. Плагін Прорізати компенсує його "
+"на радіус фрези."
+
+msgid ""
+"Absolute Z of the tab top. Empty = not used. If both Depth and Thickness are "
+"set, the higher one is used."
+msgstr ""
+"Абсолютна Z верху перемички. Порожньо = не використовується. Якщо задані і "
+"Глибина, і Товщина, використовується вище значення."
+
+msgid ""
+"Tab top above the depth of the cut, so it follows partial depth cuts. Empty "
+"= not used."
+msgstr ""
+"Верх перемички над глибиною різу, тож він враховує різи на часткову глибину. "
+"Порожньо = не використовується."
 
 msgid "Tabs error"
 msgstr "Помилка перемичок"
@@ -4582,8 +4813,8 @@ msgstr "Кількість перемичок і відстань не можу�
 msgid "Create tabs on blocks"
 msgstr "Створити перемички на блоках"
 
-msgid "Create text using a ttf font"
-msgstr "Створити текст шрифтом TTF"
+msgid "Create text using a ttf, otf or shx font"
+msgstr "Створити текст шрифтом ttf, otf або shx"
 
 msgid "Text"
 msgstr "Текст"
@@ -4618,14 +4849,24 @@ msgstr "Текст перервано: укажіть розмір шрифту 
 msgid "Text abort: please select a font file"
 msgstr "Текст перервано: виберіть файл шрифту"
 
+msgid "Text abort: SHX fonts need the shxparser module"
+msgstr "Текст перервано: шрифти SHX потребують модуля shxparser"
+
 msgid "Text abort: That's embarrassing, I can't read this font file!"
 msgstr "Текст перервано: прикро, цей файл шрифту не вдається прочитати!"
 
 msgid "Generated Text"
 msgstr "Текст згенеровано"
 
+#, python-brace-format
+msgid "Text abort: {}"
+msgstr "Текст перервано: {}"
+
 msgid "Tile"
 msgstr "Плитки"
+
+msgid "Tiled selected blocks"
+msgstr "Створено плитки з вибраних блоків"
 
 msgid "Trochoidal"
 msgstr "Трохоїдне"
@@ -4677,6 +4918,9 @@ msgstr "Тип стикування"
 
 msgid "Adaptative"
 msgstr "Адаптивний"
+
+msgid "RPM"
+msgstr "RPM"
 
 msgid "splice steps every 360 degrees"
 msgstr "кроки стикування кожні 360 градусів"
@@ -4774,6 +5018,56 @@ msgstr "Зигзаг перервано: глибина має бути менш
 
 msgid "Generated: Zig-Zag"
 msgstr "Згенеровано: зигзаг"
+
+#~ msgid "Evaluation error"
+#~ msgstr "Помилка обчислення"
+
+#~ msgid "Serial Error"
+#~ msgstr "Помилка порту"
+
+#~ msgid "Already running"
+#~ msgstr "Вже виконується"
+
+#~ msgid "Please stop before"
+#~ msgstr "Спочатку зупиніть"
+
+#, python-brace-format
+#~ msgid "dx={:g}  dy={:g}  dz={:g}  length={:g}  dxy={:g}  angleXY={:g}"
+#~ msgstr "dx={:g}  dy={:g}  dz={:g}  довжина={:g}  dxy={:g}  кутXY={:g}"
+
+#~ msgid "Stock dimensions"
+#~ msgstr "Розміри заготовки"
+
+#~ msgid "Animation"
+#~ msgstr "Анімація"
+
+#~ msgid "Tool probe height"
+#~ msgstr "Висота вимірювання"
+
+#, python-brace-format
+#~ msgid "Not sent after the tool change: {}"
+#~ msgstr "Не надіслано після зміни інструмента: {}"
+
+#, python-brace-format
+#~ msgid "Invalid command {}"
+#~ msgstr "Недійсна команда {}"
+
+#~ msgid "Mount Axis"
+#~ msgstr "Вісь кріплення"
+
+#, python-brace-format
+#~ msgid ""
+#~ "Calculating distance {} of {} (SciPy not installed => using SLOW fallback "
+#~ "method)"
+#~ msgstr ""
+#~ "Обчислення відстані {} з {} (SciPy не встановлено => ПОВІЛЬНИЙ запасний "
+#~ "метод)"
+
+#~ msgid "Height"
+#~ msgstr "Висота"
+
+#~ msgid "Create text using a ttf font"
+#~ msgstr "Створити текст шрифтом TTF"
 
 #, python-brace-format
 #~ msgid "EndMill: {} {}"

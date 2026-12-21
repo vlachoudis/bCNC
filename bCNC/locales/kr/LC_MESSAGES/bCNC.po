@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 16:10+0100\n"
+"POT-Creation-Date: 2026-12-21 04:24+0100\n"
 "PO-Revision-Date: 2022-07-19 20:25+0200\n"
 "Last-Translator: @SteveMoto [GitHub]\n"
 "Language-Team: \n"
@@ -42,6 +42,9 @@ msgid ""
 msgstr ""
 "bCNC 설정 파일의 페이지 \"{}\"는 철자가 잘못되었거나 bCNC에 더 이상 존재하지 "
 "않습니다"
+
+msgid "[ESC to cancel] "
+msgstr "[ESC로 취소] "
 
 msgid "Running"
 msgstr "실행중"
@@ -110,8 +113,11 @@ msgstr "속도: "
 msgid "All GCode"
 msgstr "모든 GCode "
 
-msgid "Evaluation error"
-msgstr "평가 오류"
+msgid "Cancelling..."
+msgstr "취소 중..."
+
+msgid "Not allowed"
+msgstr "허용되지 않음"
 
 msgid "Feed appending turned on"
 msgstr "이송 속도 추가 켜짐"
@@ -127,6 +133,9 @@ msgstr "최적화 "
 
 msgid "Please select the blocks of gcode you want to optimize."
 msgstr "최적화 할 gcode 블록을 선택하십시오."
+
+msgid "OVERRIDE [FEED|RAPID|SPINDLE] [+n|-n|n]"
+msgstr "OVERRIDE [FEED|RAPID|SPINDLE] [+n|-n|n]"
 
 #, python-brace-format
 msgid "EndMill: {}"
@@ -201,6 +210,10 @@ msgstr "'{}'가 저장되었습니다."
 msgid "Import Gcode/DXF file"
 msgstr "Gcode / DXF 파일 가져 오기"
 
+#, python-brace-format
+msgid "'{}' imported"
+msgstr "'{}' 가져옴"
+
 msgid "Warning"
 msgstr "경고"
 
@@ -218,23 +231,24 @@ msgstr "열기"
 msgid "Error opening serial"
 msgstr "직렬 열기 오류"
 
-msgid "Serial Error"
-msgstr "시리얼 오류"
-
-msgid "Serial is not connected"
-msgstr "시리얼이 연결되지 않았습니다."
-
-msgid "Already running"
-msgstr "이미 실행중입니다. "
-
-msgid "Please stop before"
-msgstr "먼저 중지해주시기 바랍니다."
-
 msgid "Empty gcode"
 msgstr "빈 gcode "
 
 msgid "Not gcode file was loaded"
 msgstr "gcode 파일이 로드되지 않았습니다."
+
+msgid "Allow python?"
+msgstr "python을 허용하시겠습니까?"
+
+#, python-format, python-brace-format
+msgid ""
+"This file runs {} lines of unrestricted python (%%), with full access to "
+"your computer. Only allow files you trust. Allow and run?\n"
+"\n"
+msgstr ""
+"이 파일은 제한 없는 python (%%) {}줄을 실행하며 컴퓨터에 완전히 접근할 수 있"
+"습니다. 신뢰하는 파일만 허용하십시오. 허용하고 실행하시겠습니까?\n"
+"\n"
 
 msgid "Running..."
 msgstr "실행중..."
@@ -313,15 +327,20 @@ msgid ""
 "ERROR: Cannot set Origin with the current view (Too parallel to the XY plane)"
 msgstr "에러 : 현재 시점에서는 X-Y표식을 놓을 수 없습니다"
 
-#, fuzzy, python-brace-format
-msgid "dx={:g}  dy={:g}  dz={:g}  length={:g}  dxy={:g}  angleXY={:g}"
-msgstr ""
-"dx={:g}  dy={:g}  dz={:g}  길이={:g}  각도\n"
-"={:g}"
+#, python-brace-format
+msgid "dX={:g}  dY={:g}  dZ={:g}  length={:g}  dXY={:g}  angleXY={:g}°"
+msgstr "dX={:g}  dY={:g}  dZ={:g}  길이={:g}  dXY={:g}  각도XY={:g}°"
 
 #, fuzzy, python-brace-format
 msgid "Move by {:g}, {:g}, {:g}"
 msgstr "{:g}, {:g}, {:g}로 이동"
+
+#, python-brace-format
+msgid "Camera image saved to {}"
+msgstr "카메라 이미지를 {}에 저장했습니다"
+
+msgid "No camera image to save, turn the camera on"
+msgstr "저장할 카메라 이미지가 없습니다. 카메라를 켜십시오"
 
 #, fuzzy, python-brace-format
 msgid ">>> ERROR: {}\n"
@@ -331,12 +350,19 @@ msgstr ">>>에러:{}\n"
 msgid "     line: {}\n"
 msgstr "줄:{}\n"
 
+#, python-brace-format
+msgid ""
+"Preview incomplete: drawing stopped at block {} of {} after {:g} s, increase "
+"the Timeout"
+msgstr ""
+"미리보기 미완료: 블록 {} / {}에서 {:g}초 후 그리기가 중지되었습니다. 시간 제"
+"한을 늘리십시오"
+
 msgid "Simulation: select a Square End, Ball End or V-cutting end mill"
 msgstr "시뮬레이션: Square End, Ball End 또는 V-cutting 엔드밀을 선택하세요"
 
-#, fuzzy
-msgid "Stock dimensions"
-msgstr "내부 치수"
+msgid "Stock"
+msgstr "스톡"
 
 msgid "Min"
 msgstr "최소"
@@ -384,15 +410,30 @@ msgstr "G코드 범위 기준"
 msgid "Update"
 msgstr "업데이트"
 
+# machine translation, needs review
+msgid "Opacity:"
+msgstr "불투명도:"
+
 msgid "End Mill"
 msgstr "밀 끝내기"
 
 msgid "End mill from the database (Square End, Ball End or V-cutting)"
 msgstr "데이터베이스의 엔드밀 (Square End, Ball End 또는 V-cutting)"
 
-# machine translation, needs review
-msgid "Opacity:"
-msgstr "불투명도:"
+msgid "Enable Tx M6 tool change"
+msgstr "Tx M6 공구 교환 사용"
+
+msgid ""
+"Each T<n> M6 changes to end mill T<n> of the database. The one above mills "
+"before the first M6, and instead of end mills missing or of a shape the "
+"simulator can't mill"
+msgstr ""
+"각 T<n> M6은 데이터베이스의 엔드밀 T<n>로 교환합니다. 위의 엔드밀은 첫 M6 이"
+"전에 사용되며, 데이터베이스에 없는 엔드밀이나 시뮬레이터가 절삭할 수 없는 형"
+"상의 엔드밀 대신에도 사용됩니다"
+
+msgid "Simulation"
+msgstr "시뮬레이션"
 
 #, fuzzy
 msgid "Mill selected paths only"
@@ -401,9 +442,6 @@ msgstr "선택된 경로 삭제"
 # machine translation, needs review
 msgid "Run simulation"
 msgstr "시뮬레이션 실행"
-
-msgid "Animation"
-msgstr "애니메이션"
 
 msgid "Drag to mill the toolpath up to this point [% of its length]"
 msgstr "드래그하면 이 지점까지 공구 경로를 절삭합니다 [길이의 %]"
@@ -580,6 +618,12 @@ msgstr "명령"
 #, fuzzy
 msgid "Order down"
 msgstr "명령"
+
+msgid "Join blocks"
+msgstr "블록 결합"
+
+msgid "Split blocks"
+msgstr "블록 분할"
 
 msgid "Connection"
 msgstr "연결"
@@ -1344,6 +1388,9 @@ msgstr "최신 파일 열기"
 msgid "Import gcode/dxf file"
 msgstr "G코드/DXF 파일 가져오기"
 
+msgid "Import recent file"
+msgstr "최근 파일 가져오기"
+
 msgid "Save gcode/dxf file [Ctrl-S]"
 msgstr "gcode/dxf 파일 저장 [Ctrl-S]"
 
@@ -1428,8 +1475,39 @@ msgstr "시리얼 포트 열기 / 닫기"
 msgid "File I/O and configuration"
 msgstr "파일 I / O 및 구성"
 
+msgid ""
+"Arcs in the XZ or YZ plane (G18/G19) can be rotated only by a multiple of 90 "
+"degrees"
+msgstr "XZ 또는 YZ 평면(G18/G19)의 원호는 90도의 배수로만 회전할 수 있습니다"
+
 msgid "ERROR: Orientation information is not valid"
 msgstr "오류: 방향 정보가 유효하지 않습니다"
+
+msgid ""
+"Arcs can be scaled only by the same factor on both axes of their plane, "
+"linearize them first"
+msgstr ""
+"원호는 평면의 두 축에 같은 배율로만 크기를 조정할 수 있습니다. 먼저 선형화하"
+"십시오"
+
+msgid "must be sent alone"
+msgstr "단독으로 전송해야 합니다"
+
+#, python-format
+msgid "%% python not allowed here"
+msgstr "%% python은 여기서 허용되지 않습니다"
+
+msgid "% python not allowed here"
+msgstr "% python은 여기서 허용되지 않습니다"
+
+msgid "command not allowed here"
+msgstr "명령은 여기서 허용되지 않습니다"
+
+msgid "unknown command"
+msgstr "알 수 없는 명령"
+
+msgid "Running, file not loaded"
+msgstr "실행 중이므로 파일을 불러오지 않았습니다"
 
 msgid "G38.2 stop on contact else error"
 msgstr "G38.2 접속 중지 오류"
@@ -1920,14 +1998,17 @@ msgstr "ProbeZ에서 시작하여 스캔 할 공구 교환 거리가 끝난 후"
 msgid "Calibration:"
 msgstr "구경측정: "
 
-msgid "Tool probe height"
-msgstr "도구 프로브 높이"
+msgid "Tool probe height in work coordinates (used by WCS policy)"
+msgstr "작업 좌표의 공구 프로브 높이 (WCS 정책에서 사용)"
 
 msgid "Perform a calibration probing to determine the height"
 msgstr "캘리브레이션 프로빙을 수행하여 높이 결정"
 
-msgid "Probe Tool Change Error"
-msgstr "프로브 도구 변경 오류"
+msgid "Calibration MZ:"
+msgstr "구경측정 MZ:"
+
+msgid "Tool probe height in machine coordinates (used by TLO policy)"
+msgstr "기계 좌표의 공구 프로브 높이 (TLO 정책에서 사용)"
 
 msgid "Invalid tool change position"
 msgstr "무효한 도구 변경 포지션"
@@ -1940,6 +2021,9 @@ msgstr "툴 스캐닝 거리가 잘못 입력되었습니다."
 
 msgid "Invalid tool height or not calibrated"
 msgstr "공구 높이가 잘못되었거나 보정되지 않았습니다."
+
+msgid "Probe Tool Change Error"
+msgstr "프로브 도구 변경 오류"
 
 msgid "Probe configuration and probing"
 msgstr "프로브 구성 및 프로빙"
@@ -1962,22 +2046,37 @@ msgstr "다시 실행 [Ctrl-Y]"
 msgid "Help [F1]"
 msgstr "도움말 [F1]"
 
-msgid "Tool change: touch off, then Start"
-msgstr "공구 교환: 공구 길이를 측정한 후 시작"
+#, python-brace-format
+msgid "Running, not sent: {}"
+msgstr "실행 중이므로 전송하지 않음: {}"
 
 #, python-brace-format
-msgid "Not sent after the tool change: {}"
-msgstr "공구 교환 후 전송되지 않음: {}"
+msgid "exit code {}"
+msgstr "종료 코드 {}"
 
-msgid "unknown command"
-msgstr "알 수 없는 명령"
+msgid "Serial is not connected"
+msgstr "시리얼이 연결되지 않았습니다."
+
+msgid "Another program is running or the controller is stopping"
+msgstr "다른 프로그램이 실행 중이거나 컨트롤러가 정지하는 중입니다"
+
+#, python-brace-format
+msgid "The controller is not Idle: {}"
+msgstr "컨트롤러가 Idle 상태가 아닙니다: {}"
 
 #, fuzzy, python-brace-format
-msgid "Invalid command {}"
-msgstr "잘못된 명령 {}"
+msgid "Set workspace {} to {}"
+msgstr "작업 공간 {}을 {}로 설정하십시오"
+
+#, python-brace-format
+msgid "Run aborted: {}"
+msgstr "실행 중단됨: {}"
 
 msgid "Run ended"
 msgstr "실행 종료됨"
+
+msgid "Controller not responding"
+msgstr "컨트롤러가 응답하지 않습니다"
 
 msgid "Terminal"
 msgstr "터미널"
@@ -2123,6 +2222,15 @@ msgstr "웹 카메라 높이"
 msgid "Web Camera Angle"
 msgstr "웹 카메라 각도"
 
+msgid "Restart pendant to apply"
+msgstr "적용하려면 펜던트를 다시 시작하십시오"
+
+msgid "Pendant port"
+msgstr "펜던트 포트"
+
+msgid "Pendant allow remote"
+msgstr "펜던트 원격 접속 허용"
+
 msgid "Units (inches)"
 msgstr "단위(인치)"
 
@@ -2220,35 +2328,41 @@ msgstr ""
 msgid "T number"
 msgstr "T 번호"
 
-msgid "Diameter"
-msgstr "직경"
-
-msgid "Type"
-msgstr "형태"
+msgid "Geometry"
+msgstr "형상"
 
 msgid "Shape"
 msgstr "모양"
+
+msgid "Diameter"
+msgstr "직경"
+
+msgid "Shank diameter"
+msgstr "섕크 직경"
+
+msgid "Angle"
+msgstr "각도"
+
+msgid "Length"
+msgstr "길이"
+
+msgid "Stepover %"
+msgstr "스텝오버 %"
+
+msgid "Details"
+msgstr "세부 사항"
+
+msgid "Flutes"
+msgstr "플루트"
+
+msgid "Type"
+msgstr "형태"
 
 msgid "Material"
 msgstr "재료"
 
 msgid "Coating"
 msgstr "코팅"
-
-msgid "Mount Axis"
-msgstr "마운트 축"
-
-msgid "Flutes"
-msgstr "플루트"
-
-msgid "Length"
-msgstr "길이"
-
-msgid "Angle"
-msgstr "각도"
-
-msgid "Stepover %"
-msgstr "스텝오버 %"
 
 msgid "Tool number"
 msgstr "공구 번호"
@@ -2389,9 +2503,6 @@ msgstr "$142 Z 원점 후퇴 [mm]"
 
 msgid "Database"
 msgstr "데이터베이스"
-
-msgid "Stock"
-msgstr "스톡"
 
 msgid "Stock material currently on machine"
 msgstr "현재 기계 재고 있음"
@@ -2576,10 +2687,6 @@ msgstr "오류 발생 시 종료할 때 이 대화상자 표시"
 # machine translation, needs review
 msgid "Report on GitHub"
 msgstr "GitHub에 보고"
-
-#, fuzzy, python-brace-format
-msgid "Set workspace {} to {}"
-msgstr "작업 공간 {}을 {}로 설정하십시오"
 
 msgid "bCNC is currently sending a gcode program to Grbl"
 msgstr "bCNC는 최근 Grbl로 gcode 프로그램을 보내고 있습니다."
@@ -3025,6 +3132,47 @@ msgstr ""
 "문 닫힘 및 다시 시작됩니다. 해당되는 경우 주차장에서 복원합니다. 리셋하면 알"
 "람이 울립니다."
 
+#, python-brace-format
+msgid "Tool length offset (G43.1) is not supported by {}"
+msgstr "공구 길이 보정(G43.1)은 {}에서 지원되지 않습니다"
+
+msgid "Tool change: touch off, then Start"
+msgstr "공구 교환: 공구 길이를 측정한 후 시작"
+
+msgid ""
+"Stopped sending. Prusa firmware: the moves already queued in the printer are "
+"still done"
+msgstr ""
+"전송을 중지했습니다. Prusa 펌웨어: 프린터 대기열에 이미 있는 이동은 계속 실행"
+"됩니다"
+
+msgid ""
+"Marlin without EMERGENCY_PARSER: stop and feed hold act after the lines sent "
+"before them"
+msgstr ""
+"EMERGENCY_PARSER 없는 Marlin: 정지와 피드 보류는 그 전에 전송된 줄이 실행된 "
+"후에 적용됩니다"
+
+msgid "No answer to M555 P2, is it RepRapFirmware?"
+msgstr "M555 P2에 응답이 없습니다. RepRapFirmware입니까?"
+
+msgid ""
+"Feed hold: no more lines sent, the moves queued in RepRapFirmware are still "
+"done"
+msgstr ""
+"피드 보류: 더 이상 줄을 전송하지 않습니다. RepRapFirmware 대기열의 이동은 계"
+"속 실행됩니다"
+
+msgid "Emergency stop, RepRapFirmware is reset: connect again"
+msgstr "비상 정지, RepRapFirmware가 리셋되었습니다: 다시 연결하십시오"
+
+msgid "Binary G-Code"
+msgstr "바이너리 G-Code"
+
+#, python-brace-format
+msgid "DXF units: {}, scaled ×{:g}"
+msgstr "DXF 단위: {}, ×{:g} 배율 적용"
+
 msgid "G-Code"
 msgstr "G-Code"
 
@@ -3107,6 +3255,13 @@ msgstr "기존 파일 {}ㅇ 덮어 쓰시겠습니까?"
 
 msgid "Choose Directory"
 msgstr "디렉토리를 선택하세요."
+
+msgid ""
+"Font has no TrueType outlines (probably an OpenType font with PostScript/CFF "
+"outlines), it can't be used"
+msgstr ""
+"글꼴에 TrueType 윤곽선이 없습니다 (PostScript/CFF 윤곽선의 OpenType 글꼴일 "
+"수 있음). 사용할 수 없습니다"
 
 msgid "Adaptive"
 msgstr "어댑티브"
@@ -3364,12 +3519,32 @@ msgstr "아일랜드와 함께 공구 경로를 선택해야 합니다!"
 msgid "Cut for the full stock thickness selected code"
 msgstr "선택된 코드의 전체 스톡 구께 절단"
 
+msgid "Depth"
+msgstr "깊이"
+
 msgid "Target Depth"
 msgstr "목표 깊이"
+
+msgid "Feeds"
+msgstr "이송"
+
+msgid "Strategy"
+msgstr "전략"
 
 # machine translation, needs review
 msgid "Cutting strategy"
 msgstr "절삭 전략"
+
+msgid "Zigzag"
+msgstr "지그재그"
+
+msgid ""
+"Flat strategy: cut open paths back and forth without retracting. Unchecked, "
+"every pass of an open path retracts and cuts in the same direction (keeps "
+"climb or conventional milling)."
+msgstr ""
+"평면 전략: 열린 경로를 후퇴 없이 왕복으로 절삭합니다. 해제하면 열린 경로의 "
+"각 패스마다 후퇴하고 같은 방향으로 절삭합니다 (하향 또는 상향 절삭 유지)."
 
 # machine translation, needs review
 msgid "Ramp length"
@@ -3406,6 +3581,9 @@ msgstr "이탈 전략 (나사 가공용)"
 # machine translation, needs review
 msgid "You should probably always use 'on path', unless you are threadmilling!"
 msgstr "나사 밀링이 아니라면 항상 'on path'를 사용하십시오!"
+
+msgid "Islands"
+msgstr "아일랜드"
 
 # machine translation, needs review
 msgid "Leave islands uncut"
@@ -3648,8 +3826,20 @@ msgstr "잘못된 구멍 수 {}, 양수여야 합니다."
 msgid "Insert a drill cycle on current objects/location"
 msgstr "현재 오브젝트/위치에 드릴 사이클 삽입"
 
+msgid "Placement"
+msgstr "배치"
+
 msgid "Holes at"
 msgstr "구멍 위치"
+
+msgid "Spacing"
+msgstr "간격"
+
+msgid "Count"
+msgstr "개수"
+
+msgid "Drilling"
+msgstr "드릴링"
 
 msgid "Peck depth"
 msgstr "펙 깊이"
@@ -3657,11 +3847,8 @@ msgstr "펙 깊이"
 msgid "Dwell (s)"
 msgstr "일시정지"
 
-msgid "Spacing"
-msgstr "간격"
-
-msgid "Count"
-msgstr "개수"
+msgid "Laser"
+msgstr "레이저"
 
 msgid "Laser power (S)"
 msgstr "레이저 출력 (S)"
@@ -3676,6 +3863,10 @@ msgstr "드릴 선택된 지점"
 #, fuzzy
 msgid "Offset"
 msgstr "오프셋: "
+
+#, python-brace-format
+msgid "Path: '{}' goes around more than once"
+msgstr "경로 '{}'이(가) 두 번 이상 돌아갑니다"
 
 msgid "Generate pocket path"
 msgstr "포켓 경로 생성"
@@ -3736,6 +3927,9 @@ msgstr "공구가 닿을 때까지 날카로운 안쪽 모서리로 진입"
 
 msgid "Connect the passes with cutting moves where safe instead of retracting"
 msgstr "안전한 곳에서는 후퇴하지 않고 절삭 이송으로 패스를 연결"
+
+msgid "Cancelled"
+msgstr "취소됨"
 
 # machine translation, needs review
 msgid "FlatPath"
@@ -4069,9 +4263,6 @@ msgstr "힐버트"
 msgid "Create a Hilbert path"
 msgstr "힐버트 경로 만들기"
 
-msgid "Depth"
-msgstr "깊이"
-
 msgid "Hilbert abort: verify the size"
 msgstr "힐버트 중단 : 크기를 확인하세요."
 
@@ -4099,6 +4290,9 @@ msgstr "교집합"
 # machine translation, needs review
 msgid "Intersection of two shapes"
 msgstr "두 형상의 교집합"
+
+msgid "Intersect: the paths do not intersect"
+msgstr "교차: 경로가 교차하지 않습니다"
 
 # machine translation, needs review
 msgid "Generated: Intersect"
@@ -4376,8 +4570,8 @@ msgstr "타일 오류"
 msgid "No g-code blocks selected"
 msgstr "선택된 G코드 블록이 없습니다."
 
-msgid "Tiled selected blocks"
-msgstr "바둑판식으로 선택된 블록"
+msgid "Randomized selected blocks"
+msgstr "선택된 블록을 무작위로 섞었습니다"
 
 #, fuzzy
 msgid "Reverse cut direction"
@@ -4408,12 +4602,11 @@ msgid "X Y Center"
 msgstr "센터"
 
 # machine translation, needs review
-msgid "RPM"
-msgstr "RPM"
-
-# machine translation, needs review
 msgid "Scaling abort: Please select some path"
 msgstr "배율 중단 : 경로를 선택하세요."
+
+msgid "Scaling error"
+msgstr "크기 조정 오류"
 
 # machine translation, needs review
 msgid "Scaling Generated"
@@ -4570,6 +4763,9 @@ msgstr "반복 수 (원본 포함)"
 msgid "Keep original yes/no"
 msgstr "원본 유지 예/아니요"
 
+msgid "Rotate error"
+msgstr "회전 오류"
+
 #, fuzzy
 msgid "Rotated selected blocks"
 msgstr "바둑판식으로 선택된 블록"
@@ -4714,13 +4910,6 @@ msgstr "슬라이스 중 {} {:f} / {:f} -> {:f} / {}"
 # machine translation, needs review
 msgid "Mesh sliced"
 msgstr "슬라이스 완료"
-
-# machine translation, needs review
-#, python-brace-format
-msgid ""
-"Calculating distance {} of {} (SciPy not installed => using SLOW fallback "
-"method)"
-msgstr "거리 계산 중 {} / {} (SciPy 미설치 => 느린 대체 방식 사용)"
 
 #, fuzzy
 msgid "Spiral"
@@ -4979,11 +5168,36 @@ msgstr "탭 "
 msgid "Number of tabs"
 msgstr "탭의 숫자"
 
+msgid "Tabs spread evenly along each path. 0 = use only the distance below."
+msgstr "각 경로를 따라 균등하게 배치되는 탭 수. 0 = 아래 거리만 사용."
+
 msgid "Min. Distance of tabs"
 msgstr "탭의 최단 경로"
 
-msgid "Height"
-msgstr "높이"
+msgid ""
+"Minimal spacing of tabs along the path, so short paths get fewer tabs. 0 = "
+"use only the number above."
+msgstr ""
+"경로를 따른 탭의 최소 간격으로, 짧은 경로에는 탭이 적게 생깁니다. 0 = 위의 수"
+"만 사용."
+
+msgid ""
+"Diameter of the tab left on the part. Cut compensates it for endmill radius."
+msgstr "부품에 남는 탭의 직경. 절삭이 엔드밀 반경을 보정합니다."
+
+msgid ""
+"Absolute Z of the tab top. Empty = not used. If both Depth and Thickness are "
+"set, the higher one is used."
+msgstr ""
+"탭 상단의 절대 Z. 비어 있음 = 사용 안 함. 깊이와 두께가 모두 설정되면 더 높"
+"은 값을 사용합니다."
+
+msgid ""
+"Tab top above the depth of the cut, so it follows partial depth cuts. Empty "
+"= not used."
+msgstr ""
+"절삭 깊이 위로의 탭 상단 높이로, 부분 깊이 절삭을 따라갑니다. 비어 있음 = 사"
+"용 안 함."
 
 msgid "Tabs error"
 msgstr "탭 에러"
@@ -4994,8 +5208,8 @@ msgstr "탭 수나 거리를 모두 0으로 설정할 수는 없습니다"
 msgid "Create tabs on blocks"
 msgstr "블록에 탭 만들기"
 
-msgid "Create text using a ttf font"
-msgstr "ttf 글꼴을 사용하여 텍스트 만들기"
+msgid "Create text using a ttf, otf or shx font"
+msgstr "ttf, otf 또는 shx 글꼴로 텍스트 생성"
 
 msgid "Text"
 msgstr "텍스트"
@@ -5032,6 +5246,9 @@ msgstr "텍스트 중단 : 글꼴 크기가 0보다 커야합니다."
 msgid "Text abort: please select a font file"
 msgstr "텍스트 중단 : 글꼴 파일을 선택하세요."
 
+msgid "Text abort: SHX fonts need the shxparser module"
+msgstr "텍스트 중단: SHX 글꼴에는 shxparser 모듈이 필요합니다"
+
 #, fuzzy
 msgid "Text abort: That's embarrassing, I can't read this font file!"
 msgstr "텍스트 중단 : 당황스럽네요, 이 글꼴 파일을 읽을 수 없습니다."
@@ -5039,8 +5256,15 @@ msgstr "텍스트 중단 : 당황스럽네요, 이 글꼴 파일을 읽을 수 �
 msgid "Generated Text"
 msgstr "텍스트 생성됨"
 
+#, python-brace-format
+msgid "Text abort: {}"
+msgstr "텍스트 중단: {}"
+
 msgid "Tile"
 msgstr "타일"
+
+msgid "Tiled selected blocks"
+msgstr "바둑판식으로 선택된 블록"
 
 # machine translation, needs review
 msgid "Trochoidal"
@@ -5108,6 +5332,10 @@ msgstr "연결 유형"
 # machine translation, needs review
 msgid "Adaptative"
 msgstr "적응형"
+
+# machine translation, needs review
+msgid "RPM"
+msgstr "RPM"
 
 # machine translation, needs review
 msgid "splice steps every 360 degrees"
@@ -5220,6 +5448,58 @@ msgstr "지그재그 중단 : 깊이는 0보다 작거나 같아야 합니다."
 
 msgid "Generated: Zig-Zag"
 msgstr "생성완료 : 지그재그"
+
+#~ msgid "Evaluation error"
+#~ msgstr "평가 오류"
+
+#~ msgid "Serial Error"
+#~ msgstr "시리얼 오류"
+
+#~ msgid "Already running"
+#~ msgstr "이미 실행중입니다. "
+
+#~ msgid "Please stop before"
+#~ msgstr "먼저 중지해주시기 바랍니다."
+
+#, fuzzy, python-brace-format
+#~ msgid "dx={:g}  dy={:g}  dz={:g}  length={:g}  dxy={:g}  angleXY={:g}"
+#~ msgstr ""
+#~ "dx={:g}  dy={:g}  dz={:g}  길이={:g}  각도\n"
+#~ "={:g}"
+
+#, fuzzy
+#~ msgid "Stock dimensions"
+#~ msgstr "내부 치수"
+
+#~ msgid "Animation"
+#~ msgstr "애니메이션"
+
+#~ msgid "Tool probe height"
+#~ msgstr "도구 프로브 높이"
+
+#, python-brace-format
+#~ msgid "Not sent after the tool change: {}"
+#~ msgstr "공구 교환 후 전송되지 않음: {}"
+
+#, fuzzy, python-brace-format
+#~ msgid "Invalid command {}"
+#~ msgstr "잘못된 명령 {}"
+
+#~ msgid "Mount Axis"
+#~ msgstr "마운트 축"
+
+# machine translation, needs review
+#, python-brace-format
+#~ msgid ""
+#~ "Calculating distance {} of {} (SciPy not installed => using SLOW fallback "
+#~ "method)"
+#~ msgstr "거리 계산 중 {} / {} (SciPy 미설치 => 느린 대체 방식 사용)"
+
+#~ msgid "Height"
+#~ msgstr "높이"
+
+#~ msgid "Create text using a ttf font"
+#~ msgstr "ttf 글꼴을 사용하여 텍스트 만들기"
 
 #, fuzzy, python-brace-format
 #~ msgid "EndMill: {} {}"

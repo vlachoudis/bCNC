@@ -6,13 +6,13 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 16:10+0100\n"
+"POT-Creation-Date: 2026-12-21 04:24+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: \n"
 "MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=CHARSET\n"
+"Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
 msgid "Controller buffer fill"
@@ -33,6 +33,9 @@ msgstr ""
 msgid ""
 "The following pages \"{}\" are found in your bCNC config file, which are "
 "either spelled wrongly or no longer exist in bCNC"
+msgstr ""
+
+msgid "[ESC to cancel] "
 msgstr ""
 
 msgid "Running"
@@ -93,7 +96,10 @@ msgstr ""
 msgid "All GCode"
 msgstr ""
 
-msgid "Evaluation error"
+msgid "Cancelling..."
+msgstr ""
+
+msgid "Not allowed"
 msgstr ""
 
 msgid "Feed appending turned on"
@@ -109,6 +115,9 @@ msgid "Optimize"
 msgstr ""
 
 msgid "Please select the blocks of gcode you want to optimize."
+msgstr ""
+
+msgid "OVERRIDE [FEED|RAPID|SPINDLE] [+n|-n|n]"
 msgstr ""
 
 #, python-brace-format
@@ -181,6 +190,10 @@ msgstr ""
 msgid "Import Gcode/DXF file"
 msgstr ""
 
+#, python-brace-format
+msgid "'{}' imported"
+msgstr ""
+
 msgid "Warning"
 msgstr ""
 
@@ -196,22 +209,20 @@ msgstr ""
 msgid "Error opening serial"
 msgstr ""
 
-msgid "Serial Error"
-msgstr ""
-
-msgid "Serial is not connected"
-msgstr ""
-
-msgid "Already running"
-msgstr ""
-
-msgid "Please stop before"
-msgstr ""
-
 msgid "Empty gcode"
 msgstr ""
 
 msgid "Not gcode file was loaded"
+msgstr ""
+
+msgid "Allow python?"
+msgstr ""
+
+#, python-format, python-brace-format
+msgid ""
+"This file runs {} lines of unrestricted python (%%), with full access to "
+"your computer. Only allow files you trust. Allow and run?\n"
+"\n"
 msgstr ""
 
 msgid "Running..."
@@ -284,11 +295,18 @@ msgid ""
 msgstr ""
 
 #, python-brace-format
-msgid "dx={:g}  dy={:g}  dz={:g}  length={:g}  dxy={:g}  angleXY={:g}"
+msgid "dX={:g}  dY={:g}  dZ={:g}  length={:g}  dXY={:g}  angleXY={:g}°"
 msgstr ""
 
 #, python-brace-format
 msgid "Move by {:g}, {:g}, {:g}"
+msgstr ""
+
+#, python-brace-format
+msgid "Camera image saved to {}"
+msgstr ""
+
+msgid "No camera image to save, turn the camera on"
 msgstr ""
 
 #, python-brace-format
@@ -299,10 +317,16 @@ msgstr ""
 msgid "     line: {}\n"
 msgstr ""
 
+#, python-brace-format
+msgid ""
+"Preview incomplete: drawing stopped at block {} of {} after {:g} s, increase "
+"the Timeout"
+msgstr ""
+
 msgid "Simulation: select a Square End, Ball End or V-cutting end mill"
 msgstr ""
 
-msgid "Stock dimensions"
+msgid "Stock"
 msgstr ""
 
 msgid "Min"
@@ -344,22 +368,31 @@ msgstr ""
 msgid "Update"
 msgstr ""
 
+msgid "Opacity:"
+msgstr ""
+
 msgid "End Mill"
 msgstr ""
 
 msgid "End mill from the database (Square End, Ball End or V-cutting)"
 msgstr ""
 
-msgid "Opacity:"
+msgid "Enable Tx M6 tool change"
+msgstr ""
+
+msgid ""
+"Each T<n> M6 changes to end mill T<n> of the database. The one above mills "
+"before the first M6, and instead of end mills missing or of a shape the "
+"simulator can't mill"
+msgstr ""
+
+msgid "Simulation"
 msgstr ""
 
 msgid "Mill selected paths only"
 msgstr ""
 
 msgid "Run simulation"
-msgstr ""
-
-msgid "Animation"
 msgstr ""
 
 msgid "Drag to mill the toolpath up to this point [% of its length]"
@@ -520,6 +553,12 @@ msgid "Order up"
 msgstr ""
 
 msgid "Order down"
+msgstr ""
+
+msgid "Join blocks"
+msgstr ""
+
+msgid "Split blocks"
 msgstr ""
 
 msgid "Connection"
@@ -1205,6 +1244,9 @@ msgstr ""
 msgid "Import gcode/dxf file"
 msgstr ""
 
+msgid "Import recent file"
+msgstr ""
+
 msgid "Save gcode/dxf file [Ctrl-S]"
 msgstr ""
 
@@ -1286,7 +1328,36 @@ msgstr ""
 msgid "File I/O and configuration"
 msgstr ""
 
+msgid ""
+"Arcs in the XZ or YZ plane (G18/G19) can be rotated only by a multiple of 90 "
+"degrees"
+msgstr ""
+
 msgid "ERROR: Orientation information is not valid"
+msgstr ""
+
+msgid ""
+"Arcs can be scaled only by the same factor on both axes of their plane, "
+"linearize them first"
+msgstr ""
+
+msgid "must be sent alone"
+msgstr ""
+
+#, python-format
+msgid "%% python not allowed here"
+msgstr ""
+
+msgid "% python not allowed here"
+msgstr ""
+
+msgid "command not allowed here"
+msgstr ""
+
+msgid "unknown command"
+msgstr ""
+
+msgid "Running, file not loaded"
 msgstr ""
 
 msgid "G38.2 stop on contact else error"
@@ -1752,13 +1823,16 @@ msgstr ""
 msgid "Calibration:"
 msgstr ""
 
-msgid "Tool probe height"
+msgid "Tool probe height in work coordinates (used by WCS policy)"
 msgstr ""
 
 msgid "Perform a calibration probing to determine the height"
 msgstr ""
 
-msgid "Probe Tool Change Error"
+msgid "Calibration MZ:"
+msgstr ""
+
+msgid "Tool probe height in machine coordinates (used by TLO policy)"
 msgstr ""
 
 msgid "Invalid tool change position"
@@ -1771,6 +1845,9 @@ msgid "Invalid tool scanning distance entered"
 msgstr ""
 
 msgid "Invalid tool height or not calibrated"
+msgstr ""
+
+msgid "Probe Tool Change Error"
 msgstr ""
 
 msgid "Probe configuration and probing"
@@ -1794,21 +1871,36 @@ msgstr ""
 msgid "Help [F1]"
 msgstr ""
 
-msgid "Tool change: touch off, then Start"
+#, python-brace-format
+msgid "Running, not sent: {}"
 msgstr ""
 
 #, python-brace-format
-msgid "Not sent after the tool change: {}"
+msgid "exit code {}"
 msgstr ""
 
-msgid "unknown command"
+msgid "Serial is not connected"
+msgstr ""
+
+msgid "Another program is running or the controller is stopping"
 msgstr ""
 
 #, python-brace-format
-msgid "Invalid command {}"
+msgid "The controller is not Idle: {}"
+msgstr ""
+
+#, python-brace-format
+msgid "Set workspace {} to {}"
+msgstr ""
+
+#, python-brace-format
+msgid "Run aborted: {}"
 msgstr ""
 
 msgid "Run ended"
+msgstr ""
+
+msgid "Controller not responding"
 msgstr ""
 
 msgid "Terminal"
@@ -1950,6 +2042,15 @@ msgstr ""
 msgid "Web Camera Angle"
 msgstr ""
 
+msgid "Restart pendant to apply"
+msgstr ""
+
+msgid "Pendant port"
+msgstr ""
+
+msgid "Pendant allow remote"
+msgstr ""
+
 msgid "Units (inches)"
 msgstr ""
 
@@ -2041,34 +2142,40 @@ msgstr ""
 msgid "T number"
 msgstr ""
 
-msgid "Diameter"
-msgstr ""
-
-msgid "Type"
+msgid "Geometry"
 msgstr ""
 
 msgid "Shape"
+msgstr ""
+
+msgid "Diameter"
+msgstr ""
+
+msgid "Shank diameter"
+msgstr ""
+
+msgid "Angle"
+msgstr ""
+
+msgid "Length"
+msgstr ""
+
+msgid "Stepover %"
+msgstr ""
+
+msgid "Details"
+msgstr ""
+
+msgid "Flutes"
+msgstr ""
+
+msgid "Type"
 msgstr ""
 
 msgid "Material"
 msgstr ""
 
 msgid "Coating"
-msgstr ""
-
-msgid "Mount Axis"
-msgstr ""
-
-msgid "Flutes"
-msgstr ""
-
-msgid "Length"
-msgstr ""
-
-msgid "Angle"
-msgstr ""
-
-msgid "Stepover %"
 msgstr ""
 
 msgid "Tool number"
@@ -2204,9 +2311,6 @@ msgid "$142 Z homing pull-off [mm]"
 msgstr ""
 
 msgid "Database"
-msgstr ""
-
-msgid "Stock"
 msgstr ""
 
 msgid "Stock material currently on machine"
@@ -2380,10 +2484,6 @@ msgid "Show this dialog on exit after errors"
 msgstr ""
 
 msgid "Report on GitHub"
-msgstr ""
-
-#, python-brace-format
-msgid "Set workspace {} to {}"
 msgstr ""
 
 msgid "bCNC is currently sending a gcode program to Grbl"
@@ -2727,6 +2827,41 @@ msgid ""
 "throw an alarm."
 msgstr ""
 
+#, python-brace-format
+msgid "Tool length offset (G43.1) is not supported by {}"
+msgstr ""
+
+msgid "Tool change: touch off, then Start"
+msgstr ""
+
+msgid ""
+"Stopped sending. Prusa firmware: the moves already queued in the printer are "
+"still done"
+msgstr ""
+
+msgid ""
+"Marlin without EMERGENCY_PARSER: stop and feed hold act after the lines sent "
+"before them"
+msgstr ""
+
+msgid "No answer to M555 P2, is it RepRapFirmware?"
+msgstr ""
+
+msgid ""
+"Feed hold: no more lines sent, the moves queued in RepRapFirmware are still "
+"done"
+msgstr ""
+
+msgid "Emergency stop, RepRapFirmware is reset: connect again"
+msgstr ""
+
+msgid "Binary G-Code"
+msgstr ""
+
+#, python-brace-format
+msgid "DXF units: {}, scaled ×{:g}"
+msgstr ""
+
 msgid "G-Code"
 msgstr ""
 
@@ -2804,6 +2939,11 @@ msgid "Overwrite existing file {}?"
 msgstr ""
 
 msgid "Choose Directory"
+msgstr ""
+
+msgid ""
+"Font has no TrueType outlines (probably an OpenType font with PostScript/CFF "
+"outlines), it can't be used"
 msgstr ""
 
 msgid "Adaptive"
@@ -3030,10 +3170,28 @@ msgstr ""
 msgid "Cut for the full stock thickness selected code"
 msgstr ""
 
+msgid "Depth"
+msgstr ""
+
 msgid "Target Depth"
 msgstr ""
 
+msgid "Feeds"
+msgstr ""
+
+msgid "Strategy"
+msgstr ""
+
 msgid "Cutting strategy"
+msgstr ""
+
+msgid "Zigzag"
+msgstr ""
+
+msgid ""
+"Flat strategy: cut open paths back and forth without retracting. Unchecked, "
+"every pass of an open path retracts and cuts in the same direction (keeps "
+"climb or conventional milling)."
 msgstr ""
 
 msgid "Ramp length"
@@ -3060,6 +3218,9 @@ msgid "Exit strategy (useful for threads)"
 msgstr ""
 
 msgid "You should probably always use 'on path', unless you are threadmilling!"
+msgstr ""
+
+msgid "Islands"
 msgstr ""
 
 msgid "Leave islands uncut"
@@ -3244,7 +3405,19 @@ msgstr ""
 msgid "Insert a drill cycle on current objects/location"
 msgstr ""
 
+msgid "Placement"
+msgstr ""
+
 msgid "Holes at"
+msgstr ""
+
+msgid "Spacing"
+msgstr ""
+
+msgid "Count"
+msgstr ""
+
+msgid "Drilling"
 msgstr ""
 
 msgid "Peck depth"
@@ -3253,10 +3426,7 @@ msgstr ""
 msgid "Dwell (s)"
 msgstr ""
 
-msgid "Spacing"
-msgstr ""
-
-msgid "Count"
+msgid "Laser"
 msgstr ""
 
 msgid "Laser power (S)"
@@ -3270,6 +3440,10 @@ msgid "DRILL selected points"
 msgstr ""
 
 msgid "Offset"
+msgstr ""
+
+#, python-brace-format
+msgid "Path: '{}' goes around more than once"
 msgstr ""
 
 msgid "Generate pocket path"
@@ -3317,6 +3491,9 @@ msgid "Move into sharp inside corners until the tool reaches them"
 msgstr ""
 
 msgid "Connect the passes with cutting moves where safe instead of retracting"
+msgstr ""
+
+msgid "Cancelled"
 msgstr ""
 
 msgid "FlatPath"
@@ -3606,9 +3783,6 @@ msgstr ""
 msgid "Create a Hilbert path"
 msgstr ""
 
-msgid "Depth"
-msgstr ""
-
 msgid "Hilbert abort: verify the size"
 msgstr ""
 
@@ -3631,6 +3805,9 @@ msgid "Intersection"
 msgstr ""
 
 msgid "Intersection of two shapes"
+msgstr ""
+
+msgid "Intersect: the paths do not intersect"
 msgstr ""
 
 msgid "Generated: Intersect"
@@ -3872,7 +4049,7 @@ msgstr ""
 msgid "No g-code blocks selected"
 msgstr ""
 
-msgid "Tiled selected blocks"
+msgid "Randomized selected blocks"
 msgstr ""
 
 msgid "Reverse cut direction"
@@ -3896,10 +4073,10 @@ msgstr ""
 msgid "X Y Center"
 msgstr ""
 
-msgid "RPM"
+msgid "Scaling abort: Please select some path"
 msgstr ""
 
-msgid "Scaling abort: Please select some path"
+msgid "Scaling error"
 msgstr ""
 
 msgid "Scaling Generated"
@@ -4022,6 +4199,9 @@ msgstr ""
 msgid "Keep original yes/no"
 msgstr ""
 
+msgid "Rotate error"
+msgstr ""
+
 msgid "Rotated selected blocks"
 msgstr ""
 
@@ -4139,12 +4319,6 @@ msgid "Slicing {} {:f} in {:f} -> {:f} of {}"
 msgstr ""
 
 msgid "Mesh sliced"
-msgstr ""
-
-#, python-brace-format
-msgid ""
-"Calculating distance {} of {} (SciPy not installed => using SLOW fallback "
-"method)"
 msgstr ""
 
 msgid "Spiral"
@@ -4348,10 +4522,29 @@ msgstr ""
 msgid "Number of tabs"
 msgstr ""
 
+msgid "Tabs spread evenly along each path. 0 = use only the distance below."
+msgstr ""
+
 msgid "Min. Distance of tabs"
 msgstr ""
 
-msgid "Height"
+msgid ""
+"Minimal spacing of tabs along the path, so short paths get fewer tabs. 0 = "
+"use only the number above."
+msgstr ""
+
+msgid ""
+"Diameter of the tab left on the part. Cut compensates it for endmill radius."
+msgstr ""
+
+msgid ""
+"Absolute Z of the tab top. Empty = not used. If both Depth and Thickness are "
+"set, the higher one is used."
+msgstr ""
+
+msgid ""
+"Tab top above the depth of the cut, so it follows partial depth cuts. Empty "
+"= not used."
 msgstr ""
 
 msgid "Tabs error"
@@ -4363,7 +4556,7 @@ msgstr ""
 msgid "Create tabs on blocks"
 msgstr ""
 
-msgid "Create text using a ttf font"
+msgid "Create text using a ttf, otf or shx font"
 msgstr ""
 
 msgid "Text"
@@ -4399,13 +4592,23 @@ msgstr ""
 msgid "Text abort: please select a font file"
 msgstr ""
 
+msgid "Text abort: SHX fonts need the shxparser module"
+msgstr ""
+
 msgid "Text abort: That's embarrassing, I can't read this font file!"
 msgstr ""
 
 msgid "Generated Text"
 msgstr ""
 
+#, python-brace-format
+msgid "Text abort: {}"
+msgstr ""
+
 msgid "Tile"
+msgstr ""
+
+msgid "Tiled selected blocks"
 msgstr ""
 
 msgid "Trochoidal"
@@ -4457,6 +4660,9 @@ msgid "Type of Splice"
 msgstr ""
 
 msgid "Adaptative"
+msgstr ""
+
+msgid "RPM"
 msgstr ""
 
 msgid "splice steps every 360 degrees"

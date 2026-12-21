@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 16:10+0100\n"
+"POT-Creation-Date: 2026-12-21 04:24+0100\n"
 "PO-Revision-Date: 2022-07-19 20:34+0200\n"
 "Last-Translator: @SteveMoto [GitHub]\n"
 "Language-Team: \n"
@@ -38,6 +38,9 @@ msgid ""
 "The following pages \"{}\" are found in your bCNC config file, which are "
 "either spelled wrongly or no longer exist in bCNC"
 msgstr "您的 bCNC 配置文件中的页面\"{}\"拼写错误或在 bCNC 中已不存在"
+
+msgid "[ESC to cancel] "
+msgstr "[按 ESC 取消] "
 
 msgid "Running"
 msgstr "在运行"
@@ -106,8 +109,11 @@ msgstr "时间:"
 msgid "All GCode"
 msgstr "所有G代码"
 
-msgid "Evaluation error"
-msgstr "评价错误"
+msgid "Cancelling..."
+msgstr "正在取消..."
+
+msgid "Not allowed"
+msgstr "不允许"
 
 msgid "Feed appending turned on"
 msgstr "已开启追加进给"
@@ -123,6 +129,9 @@ msgstr "优化"
 
 msgid "Please select the blocks of gcode you want to optimize."
 msgstr "请选择要优化的G代码区块"
+
+msgid "OVERRIDE [FEED|RAPID|SPINDLE] [+n|-n|n]"
+msgstr "OVERRIDE [FEED|RAPID|SPINDLE] [+n|-n|n]"
 
 #, python-brace-format
 msgid "EndMill: {}"
@@ -197,6 +206,10 @@ msgstr "'{}' 已存储"
 msgid "Import Gcode/DXF file"
 msgstr "导入Gcode / DXF文件"
 
+#, python-brace-format
+msgid "'{}' imported"
+msgstr "已导入 '{}'"
+
 msgid "Warning"
 msgstr "警告"
 
@@ -212,23 +225,24 @@ msgstr "打开"
 msgid "Error opening serial"
 msgstr "打开串口错误"
 
-msgid "Serial Error"
-msgstr "串口错误"
-
-msgid "Serial is not connected"
-msgstr "串口未连接"
-
-msgid "Already running"
-msgstr "已经运行"
-
-msgid "Please stop before"
-msgstr "请先停止"
-
 msgid "Empty gcode"
 msgstr "清空G代码"
 
 msgid "Not gcode file was loaded"
 msgstr "未加载G代码文件"
+
+msgid "Allow python?"
+msgstr "允许 python？"
+
+#, python-format, python-brace-format
+msgid ""
+"This file runs {} lines of unrestricted python (%%), with full access to "
+"your computer. Only allow files you trust. Allow and run?\n"
+"\n"
+msgstr ""
+"此文件运行 {} 行不受限制的 python (%%)，可完全访问您的计算机。请只允许您信任"
+"的文件。允许并运行？\n"
+"\n"
 
 msgid "Running..."
 msgstr "在运行...."
@@ -307,13 +321,20 @@ msgid ""
 "ERROR: Cannot set Origin with the current view (Too parallel to the XY plane)"
 msgstr "错误：无法在当前视图设置X-Y标记"
 
-#, fuzzy, python-brace-format
-msgid "dx={:g}  dy={:g}  dz={:g}  length={:g}  dxy={:g}  angleXY={:g}"
-msgstr "dx={:g}  dy={:g}  dz={:g}  length={:g}  angle={:g}"
+#, python-brace-format
+msgid "dX={:g}  dY={:g}  dZ={:g}  length={:g}  dXY={:g}  angleXY={:g}°"
+msgstr "dX={:g}  dY={:g}  dZ={:g}  长度={:g}  dXY={:g}  角度XY={:g}°"
 
 #, fuzzy, python-brace-format
 msgid "Move by {:g}, {:g}, {:g}"
 msgstr "移动 {:g}, {:g}, {:g}"
+
+#, python-brace-format
+msgid "Camera image saved to {}"
+msgstr "相机图像已保存到 {}"
+
+msgid "No camera image to save, turn the camera on"
+msgstr "没有可保存的相机图像，请打开相机"
 
 #, fuzzy, python-brace-format
 msgid ">>> ERROR: {}\n"
@@ -323,12 +344,17 @@ msgstr ">>> 错误: {}\n"
 msgid "     line: {}\n"
 msgstr "     行: {}\n"
 
+#, python-brace-format
+msgid ""
+"Preview incomplete: drawing stopped at block {} of {} after {:g} s, increase "
+"the Timeout"
+msgstr "预览不完整：绘制停在第 {} 块（共 {} 块），用时 {:g} 秒，请增大超时时间"
+
 msgid "Simulation: select a Square End, Ball End or V-cutting end mill"
 msgstr "仿真: 请选择 Square End、Ball End 或 V-cutting 铣刀"
 
-#, fuzzy
-msgid "Stock dimensions"
-msgstr "内部坐标"
+msgid "Stock"
+msgstr "工件"
 
 msgid "Min"
 msgstr "最小"
@@ -376,15 +402,29 @@ msgstr "相对于 G 代码边界"
 msgid "Update"
 msgstr "更新"
 
+# machine translation, needs review
+msgid "Opacity:"
+msgstr "不透明度:"
+
 msgid "End Mill"
 msgstr "铣刀"
 
 msgid "End mill from the database (Square End, Ball End or V-cutting)"
 msgstr "数据库中的铣刀 (Square End、Ball End 或 V-cutting)"
 
-# machine translation, needs review
-msgid "Opacity:"
-msgstr "不透明度:"
+msgid "Enable Tx M6 tool change"
+msgstr "启用 Tx M6 换刀"
+
+msgid ""
+"Each T<n> M6 changes to end mill T<n> of the database. The one above mills "
+"before the first M6, and instead of end mills missing or of a shape the "
+"simulator can't mill"
+msgstr ""
+"每个 T<n> M6 都会换成数据库中的铣刀 T<n>。上方选择的铣刀用于第一个 M6 之前的"
+"加工，并替代数据库中缺失或仿真无法铣削的形状的铣刀"
+
+msgid "Simulation"
+msgstr "仿真"
 
 #, fuzzy
 msgid "Mill selected paths only"
@@ -393,9 +433,6 @@ msgstr "已选切割路径"
 # machine translation, needs review
 msgid "Run simulation"
 msgstr "运行仿真"
-
-msgid "Animation"
-msgstr "动画"
 
 msgid "Drag to mill the toolpath up to this point [% of its length]"
 msgstr "拖动以将刀路铣削到此位置 [长度的 %]"
@@ -572,6 +609,12 @@ msgstr "序号"
 #, fuzzy
 msgid "Order down"
 msgstr "序号"
+
+msgid "Join blocks"
+msgstr "合并块"
+
+msgid "Split blocks"
+msgstr "拆分块"
 
 msgid "Connection"
 msgstr "连接"
@@ -1328,6 +1371,9 @@ msgstr "打开最近的文件"
 msgid "Import gcode/dxf file"
 msgstr "导入 gcode/dxf 文件"
 
+msgid "Import recent file"
+msgstr "导入最近的文件"
+
 msgid "Save gcode/dxf file [Ctrl-S]"
 msgstr "保存gcode / dxf文件 [Ctrl-S]"
 
@@ -1412,8 +1458,37 @@ msgstr "打开/关闭串口"
 msgid "File I/O and configuration"
 msgstr "文件I / O和配置"
 
+msgid ""
+"Arcs in the XZ or YZ plane (G18/G19) can be rotated only by a multiple of 90 "
+"degrees"
+msgstr "XZ 或 YZ 平面 (G18/G19) 中的圆弧只能旋转 90 度的整数倍"
+
 msgid "ERROR: Orientation information is not valid"
 msgstr "错误:方向信息无效"
+
+msgid ""
+"Arcs can be scaled only by the same factor on both axes of their plane, "
+"linearize them first"
+msgstr "圆弧只能在其平面的两个轴上按相同比例缩放，请先将其线性化"
+
+msgid "must be sent alone"
+msgstr "必须单独发送"
+
+#, python-format
+msgid "%% python not allowed here"
+msgstr "此处不允许 %% python"
+
+msgid "% python not allowed here"
+msgstr "此处不允许 % python"
+
+msgid "command not allowed here"
+msgstr "此处不允许该命令"
+
+msgid "unknown command"
+msgstr "未知的命令"
+
+msgid "Running, file not loaded"
+msgstr "正在运行，文件未加载"
 
 msgid "G38.2 stop on contact else error"
 msgstr "G38.2 stop on contact else error"
@@ -1901,14 +1976,17 @@ msgstr "刀具切换后探测Z扫描距离"
 msgid "Calibration:"
 msgstr "校准:"
 
-msgid "Tool probe height"
-msgstr "刀具探测高度"
+msgid "Tool probe height in work coordinates (used by WCS policy)"
+msgstr "工件坐标系下的刀具探测高度（用于 WCS 策略）"
 
 msgid "Perform a calibration probing to determine the height"
 msgstr "执行校准探测以确定高度"
 
-msgid "Probe Tool Change Error"
-msgstr "探针切换错误"
+msgid "Calibration MZ:"
+msgstr "校准 MZ:"
+
+msgid "Tool probe height in machine coordinates (used by TLO policy)"
+msgstr "机床坐标系下的刀具探测高度（用于 TLO 策略）"
 
 msgid "Invalid tool change position"
 msgstr "刀具切换位置无效"
@@ -1921,6 +1999,9 @@ msgstr "输入的刀具扫描距离无效"
 
 msgid "Invalid tool height or not calibrated"
 msgstr "刀具高度无效或未校准"
+
+msgid "Probe Tool Change Error"
+msgstr "探针切换错误"
 
 msgid "Probe configuration and probing"
 msgstr "探针配置与探测"
@@ -1943,22 +2024,37 @@ msgstr "重做 [Ctrl-Y]"
 msgid "Help [F1]"
 msgstr "帮助 [F1]"
 
-msgid "Tool change: touch off, then Start"
-msgstr "换刀: 对刀后点击启动"
+#, python-brace-format
+msgid "Running, not sent: {}"
+msgstr "正在运行，未发送: {}"
 
 #, python-brace-format
-msgid "Not sent after the tool change: {}"
-msgstr "换刀后未发送: {}"
+msgid "exit code {}"
+msgstr "退出代码 {}"
 
-msgid "unknown command"
-msgstr "未知的命令"
+msgid "Serial is not connected"
+msgstr "串口未连接"
+
+msgid "Another program is running or the controller is stopping"
+msgstr "另一个程序正在运行或控制器正在停止"
+
+#, python-brace-format
+msgid "The controller is not Idle: {}"
+msgstr "控制器不处于 Idle 状态: {}"
 
 #, fuzzy, python-brace-format
-msgid "Invalid command {}"
-msgstr "{} 命令无效"
+msgid "Set workspace {} to {}"
+msgstr "将工作区{}设置为{}"
+
+#, python-brace-format
+msgid "Run aborted: {}"
+msgstr "运行已中止: {}"
 
 msgid "Run ended"
 msgstr "运行结束"
+
+msgid "Controller not responding"
+msgstr "控制器无响应"
 
 msgid "Terminal"
 msgstr "终端"
@@ -2104,6 +2200,15 @@ msgstr "网页相机高度"
 msgid "Web Camera Angle"
 msgstr "网页相机角度"
 
+msgid "Restart pendant to apply"
+msgstr "重启挂接以生效"
+
+msgid "Pendant port"
+msgstr "挂接端口"
+
+msgid "Pendant allow remote"
+msgstr "挂接允许远程访问"
+
 msgid "Units (inches)"
 msgstr "单位（英寸）"
 
@@ -2201,35 +2306,41 @@ msgstr ""
 msgid "T number"
 msgstr "T 号"
 
-msgid "Diameter"
-msgstr "直径"
-
-msgid "Type"
-msgstr "类型"
+msgid "Geometry"
+msgstr "几何"
 
 msgid "Shape"
 msgstr "形状"
+
+msgid "Diameter"
+msgstr "直径"
+
+msgid "Shank diameter"
+msgstr "刀柄直径"
+
+msgid "Angle"
+msgstr "角度"
+
+msgid "Length"
+msgstr "长度"
+
+msgid "Stepover %"
+msgstr "步进超出%"
+
+msgid "Details"
+msgstr "详情"
+
+msgid "Flutes"
+msgstr "槽"
+
+msgid "Type"
+msgstr "类型"
 
 msgid "Material"
 msgstr "材料"
 
 msgid "Coating"
 msgstr "塗层"
-
-msgid "Mount Axis"
-msgstr "安裝轴"
-
-msgid "Flutes"
-msgstr "槽"
-
-msgid "Length"
-msgstr "长度"
-
-msgid "Angle"
-msgstr "角度"
-
-msgid "Stepover %"
-msgstr "步进超出%"
 
 msgid "Tool number"
 msgstr "刀具号"
@@ -2370,9 +2481,6 @@ msgstr "$142 Z 回零回退距离 [mm]"
 
 msgid "Database"
 msgstr "数据库"
-
-msgid "Stock"
-msgstr "工件"
 
 msgid "Stock material currently on machine"
 msgstr "机器上的工件材料"
@@ -2552,10 +2660,6 @@ msgstr "出错后退出时显示此对话框"
 # machine translation, needs review
 msgid "Report on GitHub"
 msgstr "在 GitHub 上报告"
-
-#, fuzzy, python-brace-format
-msgid "Set workspace {} to {}"
-msgstr "将工作区{}设置为{}"
 
 msgid "bCNC is currently sending a gcode program to Grbl"
 msgstr "bCNC正在向Grbl发送一个G代码程序"
@@ -2948,6 +3052,43 @@ msgid ""
 "throw an alarm."
 msgstr "门关闭后正在恢复。若可用，将从暂停中恢复，复位出现报警。"
 
+#, python-brace-format
+msgid "Tool length offset (G43.1) is not supported by {}"
+msgstr "{} 不支持刀具长度补偿 (G43.1)"
+
+msgid "Tool change: touch off, then Start"
+msgstr "换刀: 对刀后点击启动"
+
+msgid ""
+"Stopped sending. Prusa firmware: the moves already queued in the printer are "
+"still done"
+msgstr "已停止发送。Prusa 固件：打印机中已排队的移动仍会执行完"
+
+msgid ""
+"Marlin without EMERGENCY_PARSER: stop and feed hold act after the lines sent "
+"before them"
+msgstr ""
+"Marlin 未启用 EMERGENCY_PARSER：停止和保持给进要在之前已发送的行执行完后才生"
+"效"
+
+msgid "No answer to M555 P2, is it RepRapFirmware?"
+msgstr "M555 P2 无应答，是 RepRapFirmware 吗？"
+
+msgid ""
+"Feed hold: no more lines sent, the moves queued in RepRapFirmware are still "
+"done"
+msgstr "保持给进：不再发送行，RepRapFirmware 中已排队的移动仍会执行完"
+
+msgid "Emergency stop, RepRapFirmware is reset: connect again"
+msgstr "急停，RepRapFirmware 已复位：请重新连接"
+
+msgid "Binary G-Code"
+msgstr "二进制 G-Code"
+
+#, python-brace-format
+msgid "DXF units: {}, scaled ×{:g}"
+msgstr "DXF 单位: {}，缩放 ×{:g}"
+
 msgid "G-Code"
 msgstr "G代码"
 
@@ -3028,6 +3169,13 @@ msgstr "覆盖现有文件{}？"
 
 msgid "Choose Directory"
 msgstr "选择目录"
+
+msgid ""
+"Font has no TrueType outlines (probably an OpenType font with PostScript/CFF "
+"outlines), it can't be used"
+msgstr ""
+"字体没有 TrueType 轮廓（可能是带 PostScript/CFF 轮廓的 OpenType 字体），无法"
+"使用"
 
 msgid "Adaptive"
 msgstr "自适应"
@@ -3283,12 +3431,32 @@ msgstr "必须同时选择刀具路径和岛屿!"
 msgid "Cut for the full stock thickness selected code"
 msgstr "以所选代码对工件进行厚度切割"
 
+msgid "Depth"
+msgstr "深度"
+
 msgid "Target Depth"
 msgstr "目标深度"
+
+msgid "Feeds"
+msgstr "给进"
+
+msgid "Strategy"
+msgstr "策略"
 
 # machine translation, needs review
 msgid "Cutting strategy"
 msgstr "切削策略"
+
+msgid "Zigzag"
+msgstr "往复"
+
+msgid ""
+"Flat strategy: cut open paths back and forth without retracting. Unchecked, "
+"every pass of an open path retracts and cuts in the same direction (keeps "
+"climb or conventional milling)."
+msgstr ""
+"flat 策略：开放路径往复切削，不抬刀。不勾选时，开放路径的每一刀都会抬刀并沿同"
+"一方向切削（保持顺铣或逆铣）。"
 
 # machine translation, needs review
 msgid "Ramp length"
@@ -3323,6 +3491,9 @@ msgstr "退刀策略（用于螺纹）"
 # machine translation, needs review
 msgid "You should probably always use 'on path', unless you are threadmilling!"
 msgstr "除非是铣螺纹，否则建议始终使用 'on path'！"
+
+msgid "Islands"
+msgstr "岛屿"
 
 # machine translation, needs review
 msgid "Leave islands uncut"
@@ -3558,8 +3729,20 @@ msgstr "无效的孔数 {},必须为正数。"
 msgid "Insert a drill cycle on current objects/location"
 msgstr "在当前对象/位置上插入钻孔过程"
 
+msgid "Placement"
+msgstr "布置"
+
 msgid "Holes at"
 msgstr "钻孔位置"
+
+msgid "Spacing"
+msgstr "间距"
+
+msgid "Count"
+msgstr "数量"
+
+msgid "Drilling"
+msgstr "钻孔"
 
 msgid "Peck depth"
 msgstr "深度增量"
@@ -3567,11 +3750,8 @@ msgstr "深度增量"
 msgid "Dwell (s)"
 msgstr "驻留"
 
-msgid "Spacing"
-msgstr "间距"
-
-msgid "Count"
-msgstr "数量"
+msgid "Laser"
+msgstr "激光"
 
 msgid "Laser power (S)"
 msgstr "激光功率 (S)"
@@ -3586,6 +3766,10 @@ msgstr "所选钻点"
 #, fuzzy
 msgid "Offset"
 msgstr "偏移:"
+
+#, python-brace-format
+msgid "Path: '{}' goes around more than once"
+msgstr "路径 '{}' 绕行超过一圈"
 
 msgid "Generate pocket path"
 msgstr "生成数据路径"
@@ -3643,6 +3827,9 @@ msgstr "切入尖锐的内角,直到刀具到达"
 
 msgid "Connect the passes with cutting moves where safe instead of retracting"
 msgstr "在安全处用切削进给连接各刀路,而不是抬刀"
+
+msgid "Cancelled"
+msgstr "已取消"
 
 # machine translation, needs review
 msgid "FlatPath"
@@ -3974,9 +4161,6 @@ msgstr "Hilbert算法"
 msgid "Create a Hilbert path"
 msgstr "建立一个Hilbert路径"
 
-msgid "Depth"
-msgstr "深度"
-
 msgid "Hilbert abort: verify the size"
 msgstr "Hilbert 终止: 校验尺寸"
 
@@ -4004,6 +4188,9 @@ msgstr "交集"
 # machine translation, needs review
 msgid "Intersection of two shapes"
 msgstr "两个形状的交集"
+
+msgid "Intersect: the paths do not intersect"
+msgstr "交集: 路径不相交"
 
 # machine translation, needs review
 msgid "Generated: Intersect"
@@ -4281,8 +4468,8 @@ msgstr "平整錯誤"
 msgid "No g-code blocks selected"
 msgstr "未选择G代码块"
 
-msgid "Tiled selected blocks"
-msgstr "平整所选块"
+msgid "Randomized selected blocks"
+msgstr "已随机化所选块"
 
 #, fuzzy
 msgid "Reverse cut direction"
@@ -4313,12 +4500,11 @@ msgid "X Y Center"
 msgstr "中心"
 
 # machine translation, needs review
-msgid "RPM"
-msgstr "转速"
-
-# machine translation, needs review
 msgid "Scaling abort: Please select some path"
 msgstr "缩放中止: 请选择路径"
+
+msgid "Scaling error"
+msgstr "缩放错误"
 
 # machine translation, needs review
 msgid "Scaling Generated"
@@ -4475,6 +4661,9 @@ msgstr "重复次数（含原始）"
 msgid "Keep original yes/no"
 msgstr "保留原始 是/否"
 
+msgid "Rotate error"
+msgstr "旋转错误"
+
 #, fuzzy
 msgid "Rotated selected blocks"
 msgstr "平整所选块"
@@ -4617,13 +4806,6 @@ msgstr "正在切片 {} {:f}，范围 {:f} -> {:f}，共 {}"
 # machine translation, needs review
 msgid "Mesh sliced"
 msgstr "网格切片完成"
-
-# machine translation, needs review
-#, python-brace-format
-msgid ""
-"Calculating distance {} of {} (SciPy not installed => using SLOW fallback "
-"method)"
-msgstr "正在计算距离 {}/{}（未安装 SciPy => 使用慢速备用方法）"
 
 #, fuzzy
 msgid "Spiral"
@@ -4878,11 +5060,31 @@ msgstr "标记"
 msgid "Number of tabs"
 msgstr "标签数"
 
+msgid "Tabs spread evenly along each path. 0 = use only the distance below."
+msgstr "标签沿每条路径均匀分布。0 = 仅使用下方的距离。"
+
 msgid "Min. Distance of tabs"
 msgstr "标签最小距离"
 
-msgid "Height"
-msgstr "高度"
+msgid ""
+"Minimal spacing of tabs along the path, so short paths get fewer tabs. 0 = "
+"use only the number above."
+msgstr "沿路径的标签最小间距，因此短路径的标签较少。0 = 仅使用上方的数量。"
+
+msgid ""
+"Diameter of the tab left on the part. Cut compensates it for endmill radius."
+msgstr "留在零件上的标签直径。“切割”会按铣刀半径对其进行补偿。"
+
+msgid ""
+"Absolute Z of the tab top. Empty = not used. If both Depth and Thickness are "
+"set, the higher one is used."
+msgstr ""
+"标签顶部的绝对 Z。留空 = 不使用。若同时设置了“深度”和“厚度”，则使用较高者。"
+
+msgid ""
+"Tab top above the depth of the cut, so it follows partial depth cuts. Empty "
+"= not used."
+msgstr "标签顶部高出切削深度的值，因此会跟随分层切削。留空 = 不使用。"
 
 msgid "Tabs error"
 msgstr "标签错误"
@@ -4893,8 +5095,8 @@ msgstr "标签数量或距离不能同时为零"
 msgid "Create tabs on blocks"
 msgstr "创建块标签"
 
-msgid "Create text using a ttf font"
-msgstr "用TTF字体创建文本"
+msgid "Create text using a ttf, otf or shx font"
+msgstr "使用 ttf、otf 或 shx 字体创建文本"
 
 msgid "Text"
 msgstr "文本"
@@ -4931,6 +5133,9 @@ msgstr "文本中止: 请输入字体大小> 0"
 msgid "Text abort: please select a font file"
 msgstr "文本中止: 请选择字体文件"
 
+msgid "Text abort: SHX fonts need the shxparser module"
+msgstr "文本中止: SHX 字体需要 shxparser 模块"
+
 #, fuzzy
 msgid "Text abort: That's embarrassing, I can't read this font file!"
 msgstr "文本中止: 不能读这个字体文件！"
@@ -4938,8 +5143,15 @@ msgstr "文本中止: 不能读这个字体文件！"
 msgid "Generated Text"
 msgstr "已生成文本"
 
+#, python-brace-format
+msgid "Text abort: {}"
+msgstr "文本中止: {}"
+
 msgid "Tile"
 msgstr "平整"
+
+msgid "Tiled selected blocks"
+msgstr "平整所选块"
 
 # machine translation, needs review
 msgid "Trochoidal"
@@ -5007,6 +5219,10 @@ msgstr "衔接方式"
 # machine translation, needs review
 msgid "Adaptative"
 msgstr "自适应"
+
+# machine translation, needs review
+msgid "RPM"
+msgstr "转速"
 
 # machine translation, needs review
 msgid "splice steps every 360 degrees"
@@ -5117,6 +5333,56 @@ msgstr "中止折线处理：深度必须小于或等于零"
 
 msgid "Generated: Zig-Zag"
 msgstr "产生：折线"
+
+#~ msgid "Evaluation error"
+#~ msgstr "评价错误"
+
+#~ msgid "Serial Error"
+#~ msgstr "串口错误"
+
+#~ msgid "Already running"
+#~ msgstr "已经运行"
+
+#~ msgid "Please stop before"
+#~ msgstr "请先停止"
+
+#, fuzzy, python-brace-format
+#~ msgid "dx={:g}  dy={:g}  dz={:g}  length={:g}  dxy={:g}  angleXY={:g}"
+#~ msgstr "dx={:g}  dy={:g}  dz={:g}  length={:g}  angle={:g}"
+
+#, fuzzy
+#~ msgid "Stock dimensions"
+#~ msgstr "内部坐标"
+
+#~ msgid "Animation"
+#~ msgstr "动画"
+
+#~ msgid "Tool probe height"
+#~ msgstr "刀具探测高度"
+
+#, python-brace-format
+#~ msgid "Not sent after the tool change: {}"
+#~ msgstr "换刀后未发送: {}"
+
+#, fuzzy, python-brace-format
+#~ msgid "Invalid command {}"
+#~ msgstr "{} 命令无效"
+
+#~ msgid "Mount Axis"
+#~ msgstr "安裝轴"
+
+# machine translation, needs review
+#, python-brace-format
+#~ msgid ""
+#~ "Calculating distance {} of {} (SciPy not installed => using SLOW fallback "
+#~ "method)"
+#~ msgstr "正在计算距离 {}/{}（未安装 SciPy => 使用慢速备用方法）"
+
+#~ msgid "Height"
+#~ msgstr "高度"
+
+#~ msgid "Create text using a ttf font"
+#~ msgstr "用TTF字体创建文本"
 
 #, fuzzy, python-brace-format
 #~ msgid "EndMill: {} {}"
