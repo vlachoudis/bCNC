@@ -185,7 +185,8 @@ class Controller(_GenericGRBL):
             word = SPLITPAT.split(line[1:-1])
             # [PRB:x,y,z:0] is the stale position of a failed probe
             if word[0] == "PRB" and word[-1] != "0":
-                self.master.probed(*map(float, word[1:4]))
+                x, y, z = map(float, word[1:4])
+                self.master.probed(x, y, z)
                 CNC.vars[word[0]] = word[1:]
             if word[0] == "G92":
                 CNC.vars["G92X"] = float(word[1])

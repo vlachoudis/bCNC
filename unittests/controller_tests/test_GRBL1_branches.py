@@ -77,7 +77,8 @@ class TestGRBL1Branches(unittest.TestCase):
         self.assertTrue(self.sender._gUpdate)
 
     def test_bracket_square_garbage(self):
-        for line in ("[G92:1.000,x,3.000]", "[G28:1.000]", "[PRB:1.0,x,3.0:1]"):
+        for line in ("[G92:1.000,x,3.000]", "[G28:1.000]", "[PRB:1.0,x,3.0:1]",
+                     "[PRB:1.0:1]"):
             with self.subTest(line=line):
                 self.assertFalse(self.controller.parseBracketSquare(line))
         self.assertEqual(self.sender.gcode.probe.points, [])
