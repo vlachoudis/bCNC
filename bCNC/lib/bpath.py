@@ -1117,14 +1117,20 @@ class Path(list):
     def intersectSelf(self):
         n = len(self)
         crossings = []
-        for i in range(n - 1):
-            si = self[i]
-            # neighbouring lines can't cross, but a line and an arc can
-            if si.type == Segment.LINE and self[i + 1].type == Segment.LINE:
-                first = i + 2
-            else:
-                first = i + 1
-            for j in range(first, n):
+        # Only the pairs overlapping in x can cross (see intersect()):
+        # sorted by minx, the others are skipped
+        order = sorted(range(n), key=lambda k: self[k].minx)
+        for a in range(n):
+            maxx = self[order[a]].maxx
+            for b in range(a + 1, n):
+                if self[order[b]].minx > maxx:
+                    break
+                i, j = min(order[a], order[b]), max(order[a], order[b])
+                si = self[i]
+                # neighbouring lines can't cross, but a line and an arc can
+                if (j == i + 1 and si.type == Segment.LINE
+                        and self[j].type == Segment.LINE):
+                    continue
                 for P in si.intersect(self[j]):
                     if P is None:
                         continue
