@@ -14,7 +14,7 @@ help:
 pot: ${POT}
 
 ${POT}: ${SOURCES}
-	xgettext --from-code=UTF-8 --keyword=_ --keyword=N_ -d ${NAME} -o $@ $^
+	xgettext --from-code=UTF-8 --no-location --keyword=_ --keyword=N_ -d ${NAME} -o $@ $^
 
 tags:
 	ctags bCNC/*.py bCNC/controllers/*.py bCNC/fileformats/*.py bCNC/lib/*.py bCNC/plugins/*.py

@@ -18,15 +18,12 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Generator: Poedit 3.0.1\n"
 
-#: bCNC/bmain.py:170
 msgid "Controller buffer fill"
 msgstr "Controller buffer vullen"
 
-#: bCNC/bmain.py:183 bCNC/ControlPage.py:263
 msgid "Command:"
 msgstr "Commando:"
 
-#: bCNC/bmain.py:199
 msgid ""
 "MDI Command line: Accept g-code commands or macro commands (RESET/HOME...) "
 "or editor commands (move,inkscape, round...) [Space or Ctrl-Space]"
@@ -35,11 +32,9 @@ msgstr ""
 "HOME) of bewerkingsprogramma commando's (move,inkscape,round...) [Space of "
 "Ctrl-Space]"
 
-#: bCNC/bmain.py:260
 msgid "bCNC configuration"
 msgstr "bCNC-configuratie"
 
-#: bCNC/bmain.py:261
 #, python-brace-format
 msgid ""
 "The following pages \"{}\" are found in your bCNC config file, which are "
@@ -48,19 +43,15 @@ msgstr ""
 "De pagina's \"{}\" in uw bCNC-configuratiebestand zijn verkeerd gespeld of "
 "bestaan niet meer in bCNC"
 
-#: bCNC/bmain.py:602
 msgid "Running"
 msgstr "Uitvoeren"
 
-#: bCNC/bmain.py:603
 msgid "CNC is currently running, please stop it before."
 msgstr "CNC is momenteel aan het uitvoeren, stop het a.u.b. van tevoren."
 
-#: bCNC/bmain.py:684
 msgid "python serial missing"
 msgstr "python serial mist"
 
-#: bCNC/bmain.py:686
 msgid ""
 "ERROR: Please install the python pyserial module\n"
 "Windows:\n"
@@ -78,12 +69,10 @@ msgstr ""
 "\tof yum install python-serial\n"
 "\tof dnf install python-pyserial"
 
-#: bCNC/bmain.py:839
 #, fuzzy, python-brace-format
 msgid "About {} v{}"
 msgstr "Over {}"
 
-#: bCNC/bmain.py:867
 msgid ""
 "bCNC/\tAn advanced fully featured\n"
 "\tg-code sender for GRBL."
@@ -91,123 +80,93 @@ msgstr ""
 "bCNC/\tEen geavanceerd en volledig\n"
 "\tg-code zender voor GRBL."
 
-#: bCNC/bmain.py:1043
 msgid "last change:"
 msgstr "laatste wijziging:"
 
-#: bCNC/bmain.py:1064 bCNC/bmain.py:1288 bCNC/bmain.py:2180
-#: bCNC/FilePage.py:257 bCNC/Updates.py:135 bCNC/Utils.py:587
 msgid "Close"
 msgstr "Sluiten"
 
-#: bCNC/bmain.py:1101 bCNC/EditorPage.py:730
 msgid "Statistics"
 msgstr "Statistieken"
 
-#: bCNC/bmain.py:1122
 msgid "Enabled GCode"
 msgstr "Ingeschakelde GCode"
 
-#: bCNC/bmain.py:1127 bCNC/bmain.py:1208
 msgid "Margins X:"
 msgstr "Marges X:"
 
-#: bCNC/bmain.py:1163 bCNC/bmain.py:1244
 msgid "# Blocks:"
 msgstr "# Blokken:"
 
-#: bCNC/bmain.py:1172 bCNC/bmain.py:1258
 msgid "Length:"
 msgstr "Lengte:"
 
-#: bCNC/bmain.py:1181
 msgid "Rapid:"
 msgstr "Snel:"
 
-#: bCNC/bmain.py:1190 bCNC/bmain.py:1269
 msgid "Time:"
 msgstr "Tijd:"
 
-#: bCNC/bmain.py:1203
 msgid "All GCode"
 msgstr "Alle GCode"
 
-#: bCNC/bmain.py:1521
 msgid "Evaluation error"
 msgstr "Evaluatiefout"
 
-#: bCNC/bmain.py:1559
 msgid "Feed appending turned on"
 msgstr "Toevoegen van voeding ingeschakeld"
 
-#: bCNC/bmain.py:1560
 msgid "Feed appending turned off"
 msgstr "Toevoegen van voeding uitgeschakeld"
 
-#: bCNC/bmain.py:1565
 msgid "Message"
 msgstr "Bericht"
 
-#: bCNC/bmain.py:1667 bCNC/EditorPage.py:474
 msgid "Optimize"
 msgstr "Optimaliseren"
 
-#: bCNC/bmain.py:1668
 msgid "Please select the blocks of gcode you want to optimize."
 msgstr "Selecteer alstublieft de blokken gcode die u wil optimaliseren."
 
-#: bCNC/bmain.py:1759
 #, python-brace-format
 msgid "EndMill: {}"
 msgstr "Vingerfrees: {}"
 
-#: bCNC/bmain.py:1779
 #, fuzzy, python-brace-format
 msgid "Invalid user command {}"
 msgstr "Ongeldig gebruikerscommando {}"
 
-#: bCNC/bmain.py:1843
 msgid "Nothing to do"
 msgstr "Niets te doen"
 
-#: bCNC/bmain.py:1844
 #, fuzzy
 msgid "Operation requires some gcode to be selected"
 msgstr "Handeling {} vereist dat enige gcode geselecteerd is"
 
-#: bCNC/bmain.py:1854
 msgid "Operation error"
 msgstr "Handelingsfout"
 
-#: bCNC/bmain.py:1973
 msgid "Open file"
 msgstr "Open bestand"
 
-#: bCNC/bmain.py:1994 bCNC/bmain.py:2092
 msgid "Save file"
 msgstr "Sla bestand op"
 
-#: bCNC/bmain.py:2006
 msgid "File modified"
 msgstr "Bestand is gewijzigd"
 
-#: bCNC/bmain.py:2007
 msgid "Gcode was modified do you want to save it first?"
 msgstr "Gcode is gewijzigd, wilt u het eerst opslaan?"
 
-#: bCNC/bmain.py:2018
 msgid "Probe File modified"
 msgstr "Sonde bestand is gewijzigd"
 
-#: bCNC/bmain.py:2019
 msgid "Probe was modified do you want to save it first?"
 msgstr "Sonde is gewijzigd, wilt u het eerst opslaan?"
 
-#: bCNC/bmain.py:2043
 msgid "Existing Autolevel"
 msgstr "Bestaande Autolevel"
 
-#: bCNC/bmain.py:2044
 msgid ""
 "Autolevel/probe information already exists.\n"
 "Delete it?"
@@ -215,46 +174,36 @@ msgstr ""
 "Autolevel/sonde informatie bestaat al.\n"
 "Verwijderen?"
 
-#: bCNC/bmain.py:2050
 #, fuzzy, python-brace-format
 msgid "Loading: {} ..."
 msgstr "Laden: {} ..."
 
-#: bCNC/bmain.py:2075
 #, python-brace-format
 msgid "'{}' not loaded"
 msgstr "'{}' niet geladen"
 
-#: bCNC/bmain.py:2080
 #, fuzzy, python-brace-format
 msgid "'{}' reloaded at '{}'"
 msgstr "'{}' was herladen bij '{}'"
 
-#: bCNC/bmain.py:2084
 #, fuzzy, python-brace-format
 msgid "'{}' loaded"
 msgstr "'{}' geladen"
 
-#: bCNC/bmain.py:2095
 #, python-brace-format
 msgid "'{}' not saved"
 msgstr "'{}' niet opgeslagen"
 
-#: bCNC/bmain.py:2097
 #, fuzzy, python-brace-format
 msgid "'{}' saved"
 msgstr "'{}' opgeslagen"
 
-#: bCNC/bmain.py:2117
 msgid "Import Gcode/DXF file"
 msgstr "Importeer Gcode/DXF bestand"
 
-#: bCNC/bmain.py:2150 bCNC/CNCCanvas.py:4718 bCNC/CNCCanvas.py:4749
-#: bCNC/CNCCanvas.py:4754 bCNC/CNCCanvas.py:4759
 msgid "Warning"
 msgstr "Waarschuwing"
 
-#: bCNC/bmain.py:2152
 #, fuzzy, python-brace-format
 msgid ""
 "Gcode file {} was changed since editing started\n"
@@ -263,61 +212,45 @@ msgstr ""
 "Gcode bestand {} was gewijzigd sinds bewerken was gestart\n"
 "Nieuwe versie laden?"
 
-#: bCNC/bmain.py:2172 bCNC/FilePage.py:114 bCNC/FilePage.py:365
-#: bCNC/lib/bFileDialog.py:335 bCNC/lib/bFileDialog.py:931
-#: bCNC/lib/bFileDialog.py:1055
 msgid "Open"
 msgstr "Open"
 
-#: bCNC/bmain.py:2194
 msgid "Error opening serial"
 msgstr "Fout bij het openen van seriële poort"
 
-#: bCNC/bmain.py:2225
 msgid "Serial Error"
 msgstr "Serial fout"
 
-#: bCNC/bmain.py:2225
 msgid "Serial is not connected"
 msgstr "Serial niet verbonden"
 
-#: bCNC/bmain.py:2233
 msgid "Already running"
 msgstr "Al aan het uitvoeren"
 
-#: bCNC/bmain.py:2233
 msgid "Please stop before"
 msgstr "Stop alstublieft voordat"
 
-#: bCNC/bmain.py:2267
 msgid "Empty gcode"
 msgstr "Lege gcode"
 
-#: bCNC/bmain.py:2268
 msgid "Not gcode file was loaded"
 msgstr "Geen gcode bestand werd geladen"
 
-#: bCNC/bmain.py:2291
 msgid "Running..."
 msgstr "Uitvoeren..."
 
-#: bCNC/bmain.py:2309 bCNC/bmain.py:2315 bCNC/bmain.py:2329
-#: bCNC/FilePage.py:222
 #, fuzzy
 msgid "Pendant"
 msgstr "Pendant"
 
-#: bCNC/bmain.py:2310
 #, fuzzy
 msgid "Pendant started:\n"
 msgstr "Pendant gestart:\n"
 
-#: bCNC/bmain.py:2316
 #, fuzzy
 msgid "Pendant already started:\n"
 msgstr "Pendant al gestart:\n"
 
-#: bCNC/bmain.py:2318
 msgid ""
 "\n"
 "Would you like open it locally?"
@@ -325,60 +258,48 @@ msgstr ""
 "\n"
 "Wilt u het lokaal openen?"
 
-#: bCNC/bmain.py:2330
 #, fuzzy
 msgid "Pendant stopped"
 msgstr "Pendant gestopt"
 
-#: bCNC/CNCCanvas.py:1426
 msgid "Select objects with mouse"
 msgstr "Selecteer objecten met de muis"
 
-#: bCNC/CNCCanvas.py:1431
 msgid "Pan viewport"
 msgstr "Draai kader"
 
-#: bCNC/CNCCanvas.py:1437
 msgid "Click to set the origin (zero)"
 msgstr "Klik op oorsprong in te stellen (nul)"
 
 # machine translation, needs review
-#: bCNC/CNCCanvas.py:1442
 msgid "Move selected objects horizontally (Hold SHIFT Key to move in Z)"
 msgstr ""
 "Verplaats geselecteerde objecten horizontaal (houd SHIFT ingedrukt voor Z)"
 
 # machine translation, needs review
-#: bCNC/CNCCanvas.py:1447
 msgid "Move CNC gantry to mouse location"
 msgstr "Beweeg portiek naar muispositie"
 
-#: bCNC/CNCCanvas.py:1453
 msgid "Set mouse location as current machine position (X/Y only)"
 msgstr "Stel muispositie in als huidige machinepositie (Alleen X/Y)"
 
-#: bCNC/CNCCanvas.py:1458
 msgid "Drag a ruler to measure distances"
 msgstr "Gebruik een liniaal om afstanden te meten"
 
-#: bCNC/CNCCanvas.py:1463
 msgid "Add an orientation marker"
 msgstr "Voeg een oriëntatiemarkering toe"
 
-#: bCNC/CNCCanvas.py:1475
 #, fuzzy
 msgid ""
 "ERROR: Cannot set Gantry location with the current view (Too parallel to the "
 "XY plane)"
 msgstr "FOUT: Kan de X-Y markering niet instellen met de huidige weergave"
 
-#: bCNC/CNCCanvas.py:1489
 #, fuzzy
 msgid ""
 "ERROR: Cannot set WPOS with the current view (Too parallel to the XY plane)"
 msgstr "FOUT: Kan de X-Y markering niet instellen met de huidige weergave"
 
-#: bCNC/CNCCanvas.py:1507
 #, fuzzy
 msgid ""
 "ERROR: Cannot set X-Y marker with the current view (Too parallel to the XY "
@@ -386,275 +307,210 @@ msgid ""
 msgstr "FOUT: Kan de X-Y markering niet instellen met de huidige weergave"
 
 # machine translation, needs review
-#: bCNC/CNCCanvas.py:1516
 msgid "X-Y marker created."
 msgstr "X-Y-markering aangemaakt."
 
-#: bCNC/CNCCanvas.py:1648
 #, fuzzy, python-brace-format
 msgid "origin {:g} {:g} {:g}"
 msgstr "oorsprong {:g} {:g} {:g}"
 
-#: bCNC/CNCCanvas.py:1652
 #, fuzzy
 msgid ""
 "ERROR: Cannot set Origin with the current view (Too parallel to the XY plane)"
 msgstr "FOUT: Kan de X-Y markering niet instellen met de huidige weergave"
 
-#: bCNC/CNCCanvas.py:1791 bCNC/CNCCanvas.py:1837
 #, fuzzy, python-brace-format
 msgid "dx={:g}  dy={:g}  dz={:g}  length={:g}  dxy={:g}  angleXY={:g}"
 msgstr "dx={:g}  dy={:g}  dz={:g}  lengte={:g}  hoek={:g}"
 
-#: bCNC/CNCCanvas.py:2006
 #, fuzzy, python-brace-format
 msgid "Move by {:g}, {:g}, {:g}"
 msgstr "Verplaats met {:g}, {:g}, {:g}"
 
-#: bCNC/CNCCanvas.py:3961
 #, fuzzy, python-brace-format
 msgid ">>> ERROR: {}\n"
 msgstr ">>> FOUT: {}\n"
 
-#: bCNC/CNCCanvas.py:3963
 #, fuzzy, python-brace-format
 msgid "     line: {}\n"
 msgstr "     regel: {}\n"
 
-#: bCNC/CNCCanvas.py:4334
 msgid "Simulation: select a Square End, Ball End or V-cutting end mill"
 msgstr "Simulatie: selecteer een Square End, Ball End of V-cutting frees"
 
-#: bCNC/CNCCanvas.py:4492
 #, fuzzy
 msgid "Stock dimensions"
 msgstr "Interne dimensies"
 
-#: bCNC/CNCCanvas.py:4498 bCNC/ProbePage.py:1229
 msgid "Min"
 msgstr "Minimale"
 
-#: bCNC/CNCCanvas.py:4500 bCNC/ProbePage.py:1231
 msgid "Max"
 msgstr "Maximale"
 
 # machine translation, needs review
-#: bCNC/CNCCanvas.py:4505 bCNC/ProbePage.py:1240
 msgid "X:"
 msgstr "X:"
 
-#: bCNC/CNCCanvas.py:4509 bCNC/ProbePage.py:1246
 msgid "X minimum"
 msgstr "X minimum"
 
-#: bCNC/CNCCanvas.py:4515 bCNC/ProbePage.py:1254
 msgid "X maximum"
 msgstr "X maximum"
 
 # machine translation, needs review
-#: bCNC/CNCCanvas.py:4521 bCNC/ProbePage.py:1280
 msgid "Y:"
 msgstr "Y:"
 
-#: bCNC/CNCCanvas.py:4525 bCNC/ProbePage.py:1286
 msgid "Y minimum"
 msgstr "Y minimum"
 
-#: bCNC/CNCCanvas.py:4531 bCNC/ProbePage.py:1294
 msgid "Y maximum"
 msgstr "Y maximum"
 
 # machine translation, needs review
-#: bCNC/CNCCanvas.py:4537 bCNC/ProbePage.py:1321
 msgid "Z:"
 msgstr "Z:"
 
-#: bCNC/CNCCanvas.py:4541
 #, fuzzy
 msgid "Z minimum"
 msgstr "X minimum"
 
-#: bCNC/CNCCanvas.py:4547
 #, fuzzy
 msgid "Z maximum"
 msgstr "X maximum"
 
 # machine translation, needs review
-#: bCNC/CNCCanvas.py:4554
 msgid "Relative to G-code bounds"
 msgstr "Relatief t.o.v. G-code-grenzen"
 
-#: bCNC/CNCCanvas.py:4561
 #, fuzzy
 msgid "Update"
 msgstr "Updates"
 
-#: bCNC/CNCCanvas.py:4570 bCNC/ToolsPage.py:809 bCNC/ToolsPage.py:1218
-#: bCNC/plugins/adaptive.py:587 bCNC/plugins/camProfile.py:105
-#: bCNC/plugins/endmilloffset.py:480 bCNC/plugins/Helical_Descent.py:82
-#: bCNC/plugins/pocket.py:70 bCNC/plugins/stlSlicer.py:688
-#: bCNC/plugins/trochoidal_3D.py:48 bCNC/plugins/trochoidPath.py:227
 msgid "End Mill"
 msgstr "Frees"
 
-#: bCNC/CNCCanvas.py:4579
 msgid "End mill from the database (Square End, Ball End or V-cutting)"
 msgstr "Frees uit de database (Square End, Ball End of V-cutting)"
 
 # machine translation, needs review
-#: bCNC/CNCCanvas.py:4582
 msgid "Opacity:"
 msgstr "Dekking:"
 
-#: bCNC/CNCCanvas.py:4594
 #, fuzzy
 msgid "Mill selected paths only"
 msgstr "Verwijder geselecteerde paden"
 
 # machine translation, needs review
-#: bCNC/CNCCanvas.py:4597
 msgid "Run simulation"
 msgstr "Simulatie starten"
 
-#: bCNC/CNCCanvas.py:4601
 msgid "Animation"
 msgstr "Animatie"
 
-#: bCNC/CNCCanvas.py:4618
 msgid "Drag to mill the toolpath up to this point [% of its length]"
 msgstr "Sleep om het gereedschapspad tot dit punt te frezen [% van de lengte]"
 
-#: bCNC/CNCCanvas.py:4620 bCNC/CNCCanvas.py:4672
 msgid "Play"
 msgstr "Afspelen"
 
-#: bCNC/CNCCanvas.py:4623
 msgid "Speed [%/s]:"
 msgstr "Snelheid [%/s]:"
 
-#: bCNC/CNCCanvas.py:4664 bCNC/ControlPage.py:366
 msgid "Pause"
 msgstr "Pauzeer"
 
-#: bCNC/CNCCanvas.py:4704
 msgid "Select end mill"
 msgstr "Frees selecteren"
 
-#: bCNC/CNCCanvas.py:4718
 msgid "Please fill in all the stock dimensions"
 msgstr "Vul alle afmetingen van het werkstuk in"
 
-#: bCNC/CNCCanvas.py:4749
 msgid "Xmax must be greater than Xmin"
 msgstr "Xmax moet groter zijn dan Xmin"
 
-#: bCNC/CNCCanvas.py:4754
 msgid "Ymax must be greater than Ymin"
 msgstr "Ymax moet groter zijn dan Ymin"
 
-#: bCNC/CNCCanvas.py:4759
 msgid "Zmax must be greater than Zmin"
 msgstr "Zmax moet groter zijn dan Zmin"
 
-#: bCNC/CNCCanvas.py:4852
 msgid "Change viewing angle"
 msgstr "Wijzig kijkhoek"
 
-#: bCNC/CNCCanvas.py:4858
 msgid "Zoom In [Ctrl-=]"
 msgstr "Inzoomen [Ctrl-=]"
 
-#: bCNC/CNCCanvas.py:4865
 msgid "Zoom Out [Ctrl--]"
 msgstr "Uitzoomen [Ctrl--]"
 
-#: bCNC/CNCCanvas.py:4872
 msgid "Fit to screen [F]"
 msgstr "Aanpassen aan scherm [F]"
 
-#: bCNC/CNCCanvas.py:4875 bCNC/ControlPage.py:2101
 msgid "Tool:"
 msgstr "Gereedschap:"
 
-#: bCNC/CNCCanvas.py:4890
 msgid "Select tool [S]"
 msgstr "Selecteer gereedschap [S]"
 
-#: bCNC/CNCCanvas.py:4902
 msgid "Pan viewport [X]"
 msgstr "Draai kader [X]"
 
-#: bCNC/CNCCanvas.py:4913
 msgid "Ruler [R]"
 msgstr "Liniaal [R]"
 
-#: bCNC/CNCCanvas.py:4919
 msgid "Draw:"
 msgstr "Teken:"
 
-#: bCNC/CNCCanvas.py:4931
 msgid "Toggle display of axes"
 msgstr "Schakel tussen weergave van assen"
 
-#: bCNC/CNCCanvas.py:4941
 msgid "Toggle display of grid lines"
 msgstr "Schakel tussen weergave van rasterlijnen"
 
-#: bCNC/CNCCanvas.py:4951
 msgid "Toggle display of margins"
 msgstr "Schakel tussen weergave van marges"
 
-#: bCNC/CNCCanvas.py:4962
 msgid "Toggle display of probe"
 msgstr "Schakel tussen weergave van sonde"
 
-#: bCNC/CNCCanvas.py:4972
 msgid "Toggle display of paths (G1,G2,G3)"
 msgstr "Schakel tussen weergave van paden (G1,G2,G3)"
 
-#: bCNC/CNCCanvas.py:4982
 #, fuzzy
 msgid "Toggle display of rapid motion (G0)"
 msgstr "Schakel tussen weergave van rapid motion (G0)"
 
-#: bCNC/CNCCanvas.py:4992
 msgid "Toggle display of workarea"
 msgstr "Schakel tussen weergave van werkgebied"
 
-#: bCNC/CNCCanvas.py:5002
 msgid "Toggle display of camera"
 msgstr "Schakel tussen weergave van camera"
 
-#: bCNC/CNCCanvas.py:5009
 msgid "Redraw display [Ctrl-R]"
 msgstr "Weergave opnieuw tekenen [Ctrl-R]"
 
-#: bCNC/CNCCanvas.py:5014
 #, fuzzy
 msgid "Set Canvas colors"
 msgstr "Kleuren Omkeren"
 
 # machine translation, needs review
-#: bCNC/CNCCanvas.py:5026
 msgid "Show 3D simulation. --- REQUIRES ABOUT 500MB OF FREE GPU MEMORY ---"
 msgstr "Toon 3D-simulatie. --- VEREIST CA. 500MB VRIJ GPU-GEHEUGEN ---"
 
-#: bCNC/CNCCanvas.py:5033
 msgid "Draw timeout in seconds"
 msgstr "Teken timeout in seconden"
 
-#: bCNC/CNCCanvas.py:5038
 #, fuzzy
 msgid "Timeout:"
 msgstr "Tijd:"
 
 # machine translation, needs review
-#: bCNC/CNCCanvas.py:5047
 msgid "3D Simulation"
 msgstr "3D-simulatie"
 
 # machine translation, needs review
-#: bCNC/CNCCanvas.py:5048
 #, python-brace-format
 msgid ""
 "Failed to initialize 3D simulation.\n"
@@ -665,194 +521,147 @@ msgstr ""
 "\n"
 "{}"
 
-#: bCNC/CNCList.py:97 bCNC/EditorPage.py:64
 msgid "Clip"
 msgstr "Knippen"
 
-#: bCNC/CNCList.py:98 bCNC/EditorPage.py:80
 msgid "Copy"
 msgstr "Copy"
 
-#: bCNC/CNCList.py:99 bCNC/EditorPage.py:49
 msgid "Paste"
 msgstr "Plak"
 
-#: bCNC/CNCList.py:101 bCNC/EditorPage.py:244 bCNC/ProbePage.py:701
-#: bCNC/ToolsPage.py:1253
 msgid "Add"
 msgstr "Voeg toe"
 
-#: bCNC/CNCList.py:102 bCNC/EditorPage.py:262 bCNC/ToolsPage.py:1270
 msgid "Clone"
 msgstr "Kloon"
 
-#: bCNC/CNCList.py:103 bCNC/EditorPage.py:278 bCNC/ProbePage.py:749
-#: bCNC/ToolsPage.py:1287
 msgid "Delete"
 msgstr "Verwijder"
 
-#: bCNC/CNCList.py:105 bCNC/EditorPage.py:306
 msgid "Enable"
 msgstr "Inschakelen"
 
-#: bCNC/CNCList.py:106 bCNC/EditorPage.py:311
 msgid "Disable"
 msgstr "Uitschakelen"
 
-#: bCNC/CNCList.py:107 bCNC/EditorPage.py:335
 msgid "Expand"
 msgstr "Uitvouwen"
 
-#: bCNC/CNCList.py:108 bCNC/EditorPage.py:354 bCNC/ToolsPage.py:777
-#: bCNC/ToolsPage.py:813 bCNC/ToolsPage.py:940
 msgid "Comment"
 msgstr "Opmerking"
 
 # machine translation, needs review
-#: bCNC/CNCList.py:109 bCNC/EditorPage.py:370
 msgid "Join"
 msgstr "Verbinden"
 
 # machine translation, needs review
-#: bCNC/CNCList.py:110 bCNC/EditorPage.py:385
 msgid "Split"
 msgstr "Splitsen"
 
-#: bCNC/CNCList.py:111 bCNC/CNCList.py:806 bCNC/EditorPage.py:203
 msgid "Color"
 msgstr "Kleur"
 
-#: bCNC/CNCList.py:113
 #, fuzzy
 msgid "Select all"
 msgstr "Selecteer"
 
-#: bCNC/CNCList.py:114
 #, fuzzy
 msgid "Select none"
 msgstr "Selecteer"
 
-#: bCNC/CNCList.py:115
 #, fuzzy
 msgid "Invert selection"
 msgstr "Keer selectie om [Ctrl-I]"
 
-#: bCNC/CNCList.py:116
 #, fuzzy
 msgid "Select layer"
 msgstr "Selecteer"
 
-#: bCNC/CNCList.py:118
 #, fuzzy
 msgid "Order up"
 msgstr "Volgorde"
 
-#: bCNC/CNCList.py:119
 #, fuzzy
 msgid "Order down"
 msgstr "Volgorde"
 
-#: bCNC/ControlPage.py:84 bCNC/ControlPage.py:124
 msgid "Connection"
 msgstr "Verbinding"
 
-#: bCNC/ControlPage.py:86
 msgid "Hard Reset"
 msgstr "Harde Reset"
 
-#: bCNC/ControlPage.py:95
 msgid "Home"
 msgstr "Thuis"
 
-#: bCNC/ControlPage.py:102
 #, fuzzy
 msgid "Perform a homing cycle [$H] now"
 msgstr "Voer een homing cyclus uit [$H]"
 
-#: bCNC/ControlPage.py:110
 msgid "Unlock"
 msgstr "Ontgrendel"
 
-#: bCNC/ControlPage.py:117
 msgid "Unlock controller [$X]"
 msgstr "Ontgrendel controller [$X]"
 
-#: bCNC/ControlPage.py:131
 #, fuzzy
 msgid "Open/Close connection"
 msgstr "Open/Sluit seriële poort"
 
-#: bCNC/ControlPage.py:138 bCNC/ControlPage.py:2231
 msgid "Reset"
 msgstr "Reset"
 
-#: bCNC/ControlPage.py:145
 msgid "Software reset of controller [ctrl-x]"
 msgstr "Software reset van controller [ctrl-x]"
 
-#: bCNC/ControlPage.py:225
 msgid "User configurable button"
 msgstr "Door gebruiker instelbare knop"
 
-#: bCNC/ControlPage.py:231
 msgid "Name:"
 msgstr "Naam:"
 
-#: bCNC/ControlPage.py:235
 msgid "Name to appear on button"
 msgstr "Naam die op de knop moet verschijnen"
 
-#: bCNC/ControlPage.py:239
 msgid "Icon:"
 msgstr "Icoon:"
 
-#: bCNC/ControlPage.py:250
 msgid "Icon to appear on button"
 msgstr "Icoon dat op de knop moet verschijnen"
 
-#: bCNC/ControlPage.py:254
 msgid "Tool Tip:"
 msgstr "Hint:"
 
-#: bCNC/ControlPage.py:259
 msgid "Tooltip for button"
 msgstr "Hint voor knop"
 
-#: bCNC/ControlPage.py:278 bCNC/lib/bFileDialog.py:359
 msgid "Cancel"
 msgstr "Annuleer"
 
-#: bCNC/ControlPage.py:279
 msgid "Ok"
 msgstr "Akkoord"
 
-#: bCNC/ControlPage.py:352 bCNC/FilePage.py:228
 msgid "Start"
 msgstr "Start"
 
-#: bCNC/ControlPage.py:358
 msgid "Run g-code commands from editor to controller"
 msgstr "Voer g-code commando's uit van bewerkingsprogramma naar controller"
 
-#: bCNC/ControlPage.py:373
 msgid "Pause running program. Sends either FEED_HOLD ! or CYCLE_START ~"
 msgstr "Pauzeer het programma. Dit verstuurt FEED_HOLD ! of CYCLE_START ~"
 
-#: bCNC/ControlPage.py:382 bCNC/FilePage.py:241
 msgid "Stop"
 msgstr "Stop"
 
-#: bCNC/ControlPage.py:388
 msgid "Pause running program and soft reset controller to empty the buffer."
 msgstr ""
 "Pauzeer het programma en voer een soft reset uit op de controller om de "
 "buffer te legen."
 
-#: bCNC/ControlPage.py:410
 msgid "Status:"
 msgstr "Status:"
 
-#: bCNC/ControlPage.py:425
 msgid ""
 "Show current state of the machine\n"
 "Click to see details\n"
@@ -862,253 +671,199 @@ msgstr ""
 "Klik op de details te zien\n"
 "Klik met de rechtermuisknop om alarm en fouten te wissen"
 
-#: bCNC/ControlPage.py:434 bCNC/ProbePage.py:764
 #, fuzzy
 msgid "WPos:"
 msgstr "WPos:"
 
-#: bCNC/ControlPage.py:447
 msgid "X work position (click to set)"
 msgstr "X werkpositie (klik op in te stellen)"
 
-#: bCNC/ControlPage.py:463
 msgid "Y work position (click to set)"
 msgstr "Y werkpositie (klik op in te stellen)"
 
-#: bCNC/ControlPage.py:479
 msgid "Z work position (click to set)"
 msgstr "Z werkpositie (klik op in te stellen)"
 
-#: bCNC/ControlPage.py:487 bCNC/ControlPage.py:858
 #, fuzzy
 msgid "MPos:"
 msgstr "MPos:"
 
 # machine translation, needs review
-#: bCNC/ControlPage.py:522
 msgid "X=0"
 msgstr "X=0"
 
-#: bCNC/ControlPage.py:530
 msgid "Set X coordinate to zero (or to typed coordinate in WPos)"
 msgstr "Stel X-coördinaat in op nul (of getypte coordinaat in WPos)"
 
 # machine translation, needs review
-#: bCNC/ControlPage.py:538
 msgid "Y=0"
 msgstr "Y=0"
 
-#: bCNC/ControlPage.py:546
 msgid "Set Y coordinate to zero (or to typed coordinate in WPos)"
 msgstr "Stel Y-coördinaat in op nul (of getypte coordinaat in WPos)"
 
 # machine translation, needs review
-#: bCNC/ControlPage.py:554
 msgid "Z=0"
 msgstr "Z=0"
 
-#: bCNC/ControlPage.py:562
 msgid "Set Z coordinate to zero (or to typed coordinate in WPos)"
 msgstr "Stel Z-coördinaat in op nul (of getypte coordinaat in WPos)"
 
 # machine translation, needs review
-#: bCNC/ControlPage.py:572
 msgid "XY=0"
 msgstr "XY=0"
 
 # machine translation, needs review
-#: bCNC/ControlPage.py:580
 msgid "Set XY coordinate to zero (or to typed coordinate in WPos)"
 msgstr "Zet XY-coördinaat op nul (of op ingevoerde coördinaat in WPos)"
 
 # machine translation, needs review
-#: bCNC/ControlPage.py:588
 msgid "XYZ=0"
 msgstr "XYZ=0"
 
 # machine translation, needs review
-#: bCNC/ControlPage.py:597
 msgid "Set XYZ coordinate to zero (or to typed coordinate in WPos)"
 msgstr "Zet XYZ-coördinaat op nul (of op ingevoerde coördinaat in WPos)"
 
-#: bCNC/ControlPage.py:609
 msgid "Set WPOS"
 msgstr "Stel WPOS in"
 
-#: bCNC/ControlPage.py:618
 msgid "Set WPOS to mouse location"
 msgstr "Stel WPOS in op muislocatie"
 
-#: bCNC/ControlPage.py:623
 msgid "Move Gantry"
 msgstr "Beweeg het portiek"
 
-#: bCNC/ControlPage.py:632
 msgid "Move gantry to mouse location [g]"
 msgstr "Beweeg het portiek naar huidige muislocatie [g]"
 
-#: bCNC/ControlPage.py:644
 msgid "Show Info"
 msgstr "Laat Informatie zien"
 
-#: bCNC/ControlPage.py:650
 msgid "Clear Message"
 msgstr "Wis Bericht"
 
 # machine translation, needs review
-#: bCNC/ControlPage.py:658
 msgid "Feed hold"
 msgstr "Voedingsstop"
 
-#: bCNC/ControlPage.py:664
 msgid "Resume"
 msgstr "Hervat"
 
-#: bCNC/ControlPage.py:768 bCNC/ControlPage.py:1070
 #, fuzzy, python-brace-format
 msgid "Last error: {}\n"
 msgstr "Laatste fout: {}\n"
 
-#: bCNC/ControlPage.py:774 bCNC/ControlPage.py:1076
 msgid ""
 "No info available.\n"
 "Please contact the author."
 msgstr ""
 "Geen informatie beschikbaar. Neem alstublieft contact op met de auteur."
 
-#: bCNC/ControlPage.py:776 bCNC/ControlPage.py:1078
 #, fuzzy, python-brace-format
 msgid "State: {}"
 msgstr "Staat: {}"
 
 # machine translation, needs review
-#: bCNC/ControlPage.py:790
 msgid "abcDRO"
 msgstr "abcDRO"
 
-#: bCNC/ControlPage.py:802
 #, fuzzy
 msgid "abcWPos:"
 msgstr "WPos:"
 
-#: bCNC/ControlPage.py:816
 #, fuzzy
 msgid "A work position (click to set)"
 msgstr "X werkpositie (klik op in te stellen)"
 
-#: bCNC/ControlPage.py:833
 #, fuzzy
 msgid "B work position (click to set)"
 msgstr "X werkpositie (klik op in te stellen)"
 
-#: bCNC/ControlPage.py:850
 #, fuzzy
 msgid "C work position (click to set)"
 msgstr "X werkpositie (klik op in te stellen)"
 
 # machine translation, needs review
-#: bCNC/ControlPage.py:892
 msgid "A=0"
 msgstr "A=0"
 
-#: bCNC/ControlPage.py:900
 #, fuzzy
 msgid "Set A coordinate to zero (or to typed coordinate in WPos)"
 msgstr "Stel X-coördinaat in op nul (of getypte coordinaat in WPos)"
 
 # machine translation, needs review
-#: bCNC/ControlPage.py:908
 msgid "B=0"
 msgstr "B=0"
 
-#: bCNC/ControlPage.py:916
 #, fuzzy
 msgid "Set B coordinate to zero (or to typed coordinate in WPos)"
 msgstr "Stel X-coördinaat in op nul (of getypte coordinaat in WPos)"
 
 # machine translation, needs review
-#: bCNC/ControlPage.py:924
 msgid "C=0"
 msgstr "C=0"
 
-#: bCNC/ControlPage.py:932
 #, fuzzy
 msgid "Set C coordinate to zero (or to typed coordinate in WPos)"
 msgstr "Stel X-coördinaat in op nul (of getypte coordinaat in WPos)"
 
 # machine translation, needs review
-#: bCNC/ControlPage.py:942
 msgid "BC=0"
 msgstr "BC=0"
 
-#: bCNC/ControlPage.py:950
 #, fuzzy
 msgid "Set BC coordinate to zero (or to typed coordinate in WPos)"
 msgstr "Stel X-coördinaat in op nul (of getypte coordinaat in WPos)"
 
 # machine translation, needs review
-#: bCNC/ControlPage.py:958
 msgid "ABC=0"
 msgstr "ABC=0"
 
-#: bCNC/ControlPage.py:966
 #, fuzzy
 msgid "Set ABC coordinate to zero (or to typed coordinate in WPos)"
 msgstr "Stel X-coördinaat in op nul (of getypte coordinaat in WPos)"
 
-#: bCNC/ControlPage.py:1087 bCNC/ControlPage.py:2513
 msgid "Control"
 msgstr "Controle"
 
 # machine translation, needs review
-#: bCNC/ControlPage.py:1093 bCNC/ProbePage.py:462
 msgid "Z"
 msgstr "Z"
 
 # machine translation, needs review
-#: bCNC/ControlPage.py:1096 bCNC/plugins/simpleDrill.py:69
 msgid "Y"
 msgstr "Y"
 
-#: bCNC/ControlPage.py:1114
 msgid "Move +Z"
 msgstr "Beweeg +Z"
 
-#: bCNC/ControlPage.py:1127
 msgid "Move -X +Y"
 msgstr "Beweeg -X +Y"
 
-#: bCNC/ControlPage.py:1140
 msgid "Move +Y"
 msgstr "Beweeg +Y"
 
-#: bCNC/ControlPage.py:1152
 msgid "Move +X +Y"
 msgstr "Beweeg +X +Y"
 
-#: bCNC/ControlPage.py:1161 bCNC/ControlPage.py:1633
 msgid "Multiply step by 10"
 msgstr "Vermenigvuldig stap 10 keer"
 
 # machine translation, needs review
-#: bCNC/ControlPage.py:1165 bCNC/ControlPage.py:1638
 msgid "+"
 msgstr "+"
 
-#: bCNC/ControlPage.py:1168 bCNC/ControlPage.py:1640
 msgid "Increase step by 1 unit"
 msgstr "Verhoog stap met 1 eenheid"
 
 # machine translation, needs review
-#: bCNC/ControlPage.py:1175 bCNC/plugins/simpleDrill.py:68
 msgid "X"
 msgstr "X"
 
-#: bCNC/ControlPage.py:1188
 msgid "Move -X"
 msgstr "Beweeg -X"
 
-#: bCNC/ControlPage.py:1205
 msgid ""
 "Move to Origin.\n"
 "User configurable button.\n"
@@ -1118,836 +873,637 @@ msgstr ""
 "Door gebruiker instelbare knop\n"
 "Klik met rechtermuisknop om in te stellen."
 
-#: bCNC/ControlPage.py:1220
 msgid "Move +X"
 msgstr "Beweeg +X"
 
-#: bCNC/ControlPage.py:1235 bCNC/ControlPage.py:1702
 msgid "Step for every move operation"
 msgstr "Stap voor elke verplaatsingshandeling"
 
-#: bCNC/ControlPage.py:1250
 msgid "Step for Z move operation"
 msgstr "Stap voor Z verplaatsingshandeling"
 
-#: bCNC/ControlPage.py:1284
 msgid "Move -Z"
 msgstr "Beweeg -Z"
 
-#: bCNC/ControlPage.py:1297
 msgid "Move -X -Y"
 msgstr "Beweeg -X -Y"
 
-#: bCNC/ControlPage.py:1310
 msgid "Move -Y"
 msgstr "Beweeg -Y"
 
-#: bCNC/ControlPage.py:1323
 msgid "Move +X -Y"
 msgstr "Beweeg +X -Y"
 
-#: bCNC/ControlPage.py:1330 bCNC/ControlPage.py:1798
 msgid "Divide step by 10"
 msgstr "Deel stap door 10"
 
 # machine translation, needs review
-#: bCNC/ControlPage.py:1334 bCNC/ControlPage.py:1802
 msgid "-"
 msgstr "-"
 
-#: bCNC/ControlPage.py:1336 bCNC/ControlPage.py:1804
 msgid "Decrease step by 1 unit"
 msgstr "Verminder stap met 1 eenheid"
 
-#: bCNC/ControlPage.py:1423 bCNC/ControlPage.py:1892
 #, fuzzy, python-brace-format
 msgid "Step: {:g}"
 msgstr "Stap: {:g}"
 
-#: bCNC/ControlPage.py:1427
 #, fuzzy, python-brace-format
 msgid "Step: {:g}  Zstep: {:g} "
 msgstr "Stap: {:g}    Zstap:{:g} "
 
-#: bCNC/ControlPage.py:1556
 #, fuzzy
 msgid "abcControl"
 msgstr "Controle"
 
 # machine translation, needs review
-#: bCNC/ControlPage.py:1563
 msgid "A"
 msgstr "A"
 
-#: bCNC/ControlPage.py:1566
 #, fuzzy
 msgid "C"
 msgstr "CW"
 
-#: bCNC/ControlPage.py:1584
 #, fuzzy
 msgid "Move +A"
 msgstr "Beweeg +X"
 
-#: bCNC/ControlPage.py:1598
 #, fuzzy
 msgid "Move -B +C"
 msgstr "Beweeg -X +Y"
 
-#: bCNC/ControlPage.py:1611
 #, fuzzy
 msgid "Move +C"
 msgstr "Beweeg +X"
 
-#: bCNC/ControlPage.py:1624
 #, fuzzy
 msgid "Move +B +C"
 msgstr "Beweeg +X +Y"
 
 # machine translation, needs review
-#: bCNC/ControlPage.py:1647
 msgid "B"
 msgstr "B"
 
-#: bCNC/ControlPage.py:1660
 #, fuzzy
 msgid "Move -B"
 msgstr "Beweeg -X"
 
 # machine translation, needs review
-#: bCNC/ControlPage.py:1673
 msgid "Return ABC to 0."
 msgstr "ABC terug naar 0."
 
-#: bCNC/ControlPage.py:1686
 #, fuzzy
 msgid "Move +B"
 msgstr "Beweeg +X"
 
-#: bCNC/ControlPage.py:1718
 #, fuzzy
 msgid "Step for A move operation"
 msgstr "Stap voor Z verplaatsingshandeling"
 
-#: bCNC/ControlPage.py:1752
 #, fuzzy
 msgid "Move -A"
 msgstr "Beweeg -X"
 
-#: bCNC/ControlPage.py:1765
 #, fuzzy
 msgid "Move -B -C"
 msgstr "Beweeg -X -Y"
 
-#: bCNC/ControlPage.py:1778
 #, fuzzy
 msgid "Move -C"
 msgstr "Beweeg -X"
 
-#: bCNC/ControlPage.py:1791
 #, fuzzy
 msgid "Move +B -C"
 msgstr "Beweeg +X -Y"
 
-#: bCNC/ControlPage.py:1896
 #, fuzzy, python-brace-format
 msgid "Step: {:g}   Astep:{:g} "
 msgstr "Stap: {:g}    Zstap:{:g} "
 
-#: bCNC/ControlPage.py:2028 bCNC/TerminalPage.py:110
 msgid "State"
 msgstr "Staat"
 
-#: bCNC/ControlPage.py:2055
 #, fuzzy, python-brace-format
 msgid "Switch to workspace {}"
 msgstr "Schakel over naar werkruimte {}"
 
-#: bCNC/ControlPage.py:2061 bCNC/ProbePage.py:2083
 msgid "Distance:"
 msgstr "Afstand:"
 
-#: bCNC/ControlPage.py:2072
 msgid "Distance Mode [G90,G91]"
 msgstr "Afstandsmodus [G90,G91]"
 
-#: bCNC/ControlPage.py:2082
 msgid "Units:"
 msgstr "Eenheden:"
 
-#: bCNC/ControlPage.py:2093
 msgid "Units [G20, G21]"
 msgstr "Eenheden [G20, G21]"
 
-#: bCNC/ControlPage.py:2108
 msgid "Tool number [T#]"
 msgstr "Gereedschap nummer [T#]"
 
-#: bCNC/ControlPage.py:2112 bCNC/ControlPage.py:2154 bCNC/ControlPage.py:2196
-#: bCNC/ProbePage.py:365
 msgid "set"
 msgstr "stel in"
 
-#: bCNC/ControlPage.py:2118
 msgid "Plane:"
 msgstr "Vlak:"
 
-#: bCNC/ControlPage.py:2129
 msgid "Plane [G17,G18,G19]"
 msgstr "Vlak [G17,G18,G19]"
 
-#: bCNC/ControlPage.py:2138
 msgid "Feed:"
 msgstr "Voeding:"
 
-#: bCNC/ControlPage.py:2150
 msgid "Feed Rate [F#]"
 msgstr "Voedingssnelheid [F#]"
 
-#: bCNC/ControlPage.py:2160
 msgid "Mode:"
 msgstr "Modus:"
 
-#: bCNC/ControlPage.py:2172
 msgid "Feed Mode [G93, G94, G95]"
 msgstr "Voedingsmodus [G93,G94,G95]"
 
 # machine translation, needs review
-#: bCNC/ControlPage.py:2180
 msgid "TLO:"
 msgstr "TLO:"
 
 # machine translation, needs review
-#: bCNC/ControlPage.py:2192
 msgid "Tool length offset [G43.1#]"
 msgstr "Gereedschapslengtecorrectie [G43.1#]"
 
 # machine translation, needs review
-#: bCNC/ControlPage.py:2202
 msgid "G92:"
 msgstr "G92:"
 
 # machine translation, needs review
-#: bCNC/ControlPage.py:2207
 msgid "Set position [G92 X# Y# Z#]"
 msgstr "Positie instellen [G92 X# Y# Z#]"
 
-#: bCNC/ControlPage.py:2229
 msgid "Select override type."
 msgstr "Selecteer overschrijvingstype."
 
-#: bCNC/ControlPage.py:2233
 msgid "Reset override to 100%"
 msgstr "Reset overschrijving naar 100%"
 
-#: bCNC/ControlPage.py:2252
 #, fuzzy
 msgid "Set Feed/Rapid/Spindle Override. Right or Double click to reset."
 msgstr ""
 "Stel Feed/Rapid/Spindle overschrijving in. Rechtermuisklik op dubbelklikken "
 "om te resetten."
 
-#: bCNC/ControlPage.py:2263
 msgid "Spindle"
 msgstr "Spoel"
 
-#: bCNC/ControlPage.py:2272
 msgid "Start/Stop spindle (M3/M5)"
 msgstr "Start/Stop spoel (M3/M5)"
 
-#: bCNC/ControlPage.py:2286
 msgid "Set spindle RPM"
 msgstr "Stel spoel RPM in"
 
 # machine translation, needs review
-#: bCNC/ControlPage.py:2300
 msgid "Coolant:"
 msgstr "Koeling:"
 
 # machine translation, needs review
-#: bCNC/ControlPage.py:2305
 msgid "OFF"
 msgstr "UIT"
 
 # machine translation, needs review
-#: bCNC/ControlPage.py:2312
 msgid "Stop cooling (M9)"
 msgstr "Koeling stoppen (M9)"
 
 # machine translation, needs review
-#: bCNC/ControlPage.py:2319
 msgid "Flood"
 msgstr "Vloeistof"
 
 # machine translation, needs review
-#: bCNC/ControlPage.py:2326
 msgid "Start flood (M8)"
 msgstr "Vloeistofkoeling aan (M8)"
 
 # machine translation, needs review
-#: bCNC/ControlPage.py:2333
 msgid "Mist"
 msgstr "Nevel"
 
 # machine translation, needs review
-#: bCNC/ControlPage.py:2340
 msgid "Start mist (M7)"
 msgstr "Nevelkoeling aan (M7)"
 
-#: bCNC/ControlPage.py:2512
 msgid "CNC communication and control"
 msgstr "CNC communicatie en controle"
 
-#: bCNC/EditorPage.py:40
 msgid "Clipboard"
 msgstr "Klembord"
 
-#: bCNC/EditorPage.py:55
 msgid "Paste [Ctrl-V]"
 msgstr "Plak [Ctrl-V]"
 
-#: bCNC/EditorPage.py:70
 msgid "Cut [Ctrl-X]"
 msgstr "Knip [Ctrl-X]"
 
-#: bCNC/EditorPage.py:86
 msgid "Copy [Ctrl-C]"
 msgstr "Copy [Ctrl-C]"
 
-#: bCNC/EditorPage.py:96
 msgid "Select"
 msgstr "Selecteer"
 
-#: bCNC/EditorPage.py:106 bCNC/fileformats/__init__.py:65
-#: bCNC/plugins/text.py:56
 msgid "All"
 msgstr "Alle"
 
-#: bCNC/EditorPage.py:112
 msgid "Select all blocks [Ctrl-A]"
 msgstr "Selecteer alle blokken [Ctrl-A]"
 
-#: bCNC/EditorPage.py:122
 msgid "None"
 msgstr "Geen"
 
-#: bCNC/EditorPage.py:128
 msgid "Unselect all blocks [Ctrl-Shift-A]"
 msgstr "Deselecteer alle blokken [Ctrl-Shift-A]"
 
-#: bCNC/EditorPage.py:138 bCNC/EditorPage.py:527 bCNC/plugins/heightmap.py:76
 msgid "Invert"
 msgstr "Omkeren"
 
-#: bCNC/EditorPage.py:144
 msgid "Invert selection [Ctrl-I]"
 msgstr "Keer selectie om [Ctrl-I]"
 
-#: bCNC/EditorPage.py:154
 msgid "Layer"
 msgstr "Laag"
 
-#: bCNC/EditorPage.py:160
 msgid "Select all blocks from current layer"
 msgstr "Selecteer alle blokken van huidige laag"
 
 # machine translation, needs review
-#: bCNC/EditorPage.py:167
 msgid "Filter"
 msgstr "Filter"
 
-#: bCNC/EditorPage.py:175
 msgid "Filter blocks"
 msgstr "Filter blokken"
 
-#: bCNC/EditorPage.py:194
 msgid "Edit"
 msgstr "Wijzig"
 
-#: bCNC/EditorPage.py:198 bCNC/ProbePage.py:134 bCNC/ProbePage.py:260
-#: bCNC/ProbePage.py:1220
 msgid "Autolevel"
 msgstr "Autolevel"
 
-#: bCNC/EditorPage.py:207 bCNC/FilePage.py:130
 msgid "Import"
 msgstr "Importeer"
 
-#: bCNC/EditorPage.py:208
 msgid "Round"
 msgstr "Roond"
 
-#: bCNC/EditorPage.py:225 bCNC/EditorPage.py:252
 msgid "Insert a new block or line of code [Ins or Ctrl-Enter]"
 msgstr "Voeg nieuw blok of regel of code toe [Ins of Ctrl-Enter]"
 
-#: bCNC/EditorPage.py:231
 msgid "Line"
 msgstr "Regel"
 
-#: bCNC/EditorPage.py:236
 msgid "Block"
 msgstr "Blok"
 
-#: bCNC/EditorPage.py:268
 msgid "Clone selected lines or blocks [Ctrl-D]"
 msgstr "Kloon geselecteerde regels of blokken [Ctrl-D]"
 
-#: bCNC/EditorPage.py:284
 msgid "Delete selected lines or blocks [Del]"
 msgstr "Verwijder geselecteerde regels of blokken [Del]"
 
-#: bCNC/EditorPage.py:300
 msgid "Toggle enable/disable block of g-code [Ctrl-L]"
 msgstr "Schakel gcode blok in/uit"
 
-#: bCNC/EditorPage.py:319
 msgid "Active"
 msgstr "Actief"
 
-#: bCNC/EditorPage.py:326
 msgid "Enable or disable blocks of gcode"
 msgstr "Blokken gcode in- of uitschakelen"
 
-#: bCNC/EditorPage.py:343
 msgid "Toggle expand/collapse blocks of gcode [Ctrl-E]"
 msgstr "Blokken gcode uitschakelen/samenvouwen  [Ctrl-E]"
 
 # machine translation, needs review
-#: bCNC/EditorPage.py:360
 msgid "(Un)Comment selected lines"
 msgstr "Regels (de)commentariëren"
 
 # machine translation, needs review
-#: bCNC/EditorPage.py:376
 msgid "Join selected blocks"
 msgstr "Geselecteerde blokken verbinden"
 
 # machine translation, needs review
-#: bCNC/EditorPage.py:391
 msgid "Split selected blocks"
 msgstr "Geselecteerde blokken splitsen"
 
-#: bCNC/EditorPage.py:400 bCNC/EditorPage.py:408
 msgid "Move"
 msgstr "Beweeg"
 
-#: bCNC/EditorPage.py:417
 msgid "Move objects [M]"
 msgstr "Beweeg objecten [M]"
 
-#: bCNC/EditorPage.py:425
 msgid "Origin"
 msgstr "Oorsprong"
 
-#: bCNC/EditorPage.py:435
 msgid "Move all gcode such as origin is on mouse location [O]"
 msgstr "Verplaats alle gcode zodat oorsprong op muislocatie is [O]"
 
-#: bCNC/EditorPage.py:443
 msgid "Top-Left"
 msgstr "Linksboven"
 
-#: bCNC/EditorPage.py:444
 msgid "Left"
 msgstr "Links"
 
-#: bCNC/EditorPage.py:445
 msgid "Bottom-Left"
 msgstr "Linksonder"
 
-#: bCNC/EditorPage.py:446
 msgid "Top"
 msgstr "Boven"
 
-#: bCNC/EditorPage.py:447 bCNC/ProbePage.py:645 bCNC/ProbePage.py:661
-#: bCNC/plugins/center.py:12
 msgid "Center"
 msgstr "Centrum"
 
-#: bCNC/EditorPage.py:448
 msgid "Bottom"
 msgstr "Onder"
 
-#: bCNC/EditorPage.py:449
 msgid "Top-Right"
 msgstr "Rechtsboven"
 
-#: bCNC/EditorPage.py:450
 msgid "Right"
 msgstr "Rechts"
 
-#: bCNC/EditorPage.py:451
 msgid "Bottom-Right"
 msgstr "Rechtsonder"
 
-#: bCNC/EditorPage.py:470 bCNC/plugins/hilbert.py:112
 msgid "Order"
 msgstr "Volgorde"
 
-#: bCNC/EditorPage.py:489
 msgid "Up"
 msgstr "Omhoog"
 
-#: bCNC/EditorPage.py:497
 msgid "Move selected g-code up [Ctrl-Up, Ctrl-PgUp]"
 msgstr "Verschuif geselecteerde gcode omhoog [Ctrl-Up, Ctrl-PgUp]"
 
-#: bCNC/EditorPage.py:508
 msgid "Down"
 msgstr "Omlaag"
 
-#: bCNC/EditorPage.py:516
 msgid "Move selected g-code down [Ctrl-Down, Ctrl-PgDn]"
 msgstr "Verschuif geselecteerde gcode omlaag [Ctrl-Down, Ctrl-PgDn]"
 
-#: bCNC/EditorPage.py:533
 msgid "Invert cutting order of selected blocks"
 msgstr "Knipvolgorde van geselecteerde blokken omkeren"
 
-#: bCNC/EditorPage.py:542
 msgid "Transform"
 msgstr "Transformeren"
 
-#: bCNC/EditorPage.py:550
 msgid "CW"
 msgstr "CW"
 
-#: bCNC/EditorPage.py:557
 msgid "Rotate selected gcode clock-wise (-90deg)"
 msgstr "Draai geselecteerde gcode met de klok mee (-90 graden)"
 
-#: bCNC/EditorPage.py:565
 msgid "Flip"
 msgstr "Omdraaien"
 
-#: bCNC/EditorPage.py:572
 msgid "Rotate selected gcode by 180deg"
 msgstr "Draai geselecteerde gcode 180 graden"
 
-#: bCNC/EditorPage.py:580
 msgid "CCW"
 msgstr "CCW"
 
-#: bCNC/EditorPage.py:588
 msgid "Rotate selected gcode counter-clock-wise (90deg)"
 msgstr "Draai geselecteerde gcode tegen de klok in (90 graden)"
 
-#: bCNC/EditorPage.py:596
 msgid "Horizontal"
 msgstr "Horizontaal"
 
-#: bCNC/EditorPage.py:603
 msgid "Mirror horizontally X=-X selected gcode"
 msgstr "Spiegel horizontale geselecteerde X=-X gcode"
 
-#: bCNC/EditorPage.py:611
 msgid "Vertical"
 msgstr "Verticaal"
 
-#: bCNC/EditorPage.py:618
 msgid "Mirror vertically Y=-Y selected gcode"
 msgstr "Spiegel verticale geselecteerde X=-X gcode"
 
-#: bCNC/EditorPage.py:627
 msgid "Route"
 msgstr "Route"
 
-#: bCNC/EditorPage.py:635
 msgid "Conventional"
 msgstr "Conventioneel"
 
 # machine translation, needs review
-#: bCNC/EditorPage.py:645
 msgid "Change cut direction to conventional for selected gcode blocks"
 msgstr "Freesrichting tegenlopend maken voor geselecteerde G-code-blokken"
 
-#: bCNC/EditorPage.py:654
 msgid "Climb"
 msgstr "Klim"
 
 # machine translation, needs review
-#: bCNC/EditorPage.py:662
 msgid "Change cut direction to climb for selected gcode blocks"
 msgstr "Freesrichting meelopend maken voor geselecteerde G-code-blokken"
 
-#: bCNC/EditorPage.py:671
 msgid "Reverse"
 msgstr "Omkeren"
 
-#: bCNC/EditorPage.py:679
 msgid "Reverse cut direction for selected gcode blocks"
 msgstr "Keer snijrichting om voor geselecteerde gcode blokken"
 
 # machine translation, needs review
-#: bCNC/EditorPage.py:687
 msgid "Cut CW"
 msgstr "Snijd CW"
 
 # machine translation, needs review
-#: bCNC/EditorPage.py:695
 msgid "Change cut direction to CW for selected gcode blocks"
 msgstr "Freesrichting CW maken voor geselecteerde G-code-blokken"
 
 # machine translation, needs review
-#: bCNC/EditorPage.py:704
 msgid "Cut CCW"
 msgstr "Snijd CCW"
 
 # machine translation, needs review
-#: bCNC/EditorPage.py:712
 msgid "Change cut direction to CCW for selected gcode blocks"
 msgstr "Freesrichting CCW maken voor geselecteerde G-code-blokken"
 
-#: bCNC/EditorPage.py:722 bCNC/EditorPage.py:745
 msgid "Info"
 msgstr "Informatie"
 
-#: bCNC/EditorPage.py:737
 msgid "Show statistics for enabled gcode"
 msgstr "Laat statistieken zien voor ingeschakelde gcode"
 
-#: bCNC/EditorPage.py:753
 msgid "Show cutting information on selected blocks [Ctrl-n]"
 msgstr "Laat snijinformatie zien voor geselecteerde blokken [Ctrl-n]"
 
-#: bCNC/EditorPage.py:783
 msgid "GCode editor"
 msgstr "Gcode bewerker"
 
-#: bCNC/EditorPage.py:784
 msgid "Editor"
 msgstr "Bewerker"
 
-#: bCNC/FilePage.py:79 bCNC/FilePage.py:464
 msgid "File"
 msgstr "Bestand"
 
-#: bCNC/FilePage.py:89
 msgid "New"
 msgstr "Nieuw"
 
-#: bCNC/FilePage.py:94
 msgid "New gcode/dxf file"
 msgstr "Nieuw gcode/dxf bestand"
 
-#: bCNC/FilePage.py:107
 msgid "Open existing gcode/dxf file [Ctrl-O]"
 msgstr "Open bestaand gcode/dxf bestand [Ctrl-O]"
 
-#: bCNC/FilePage.py:120
 msgid "Open recent file"
 msgstr "Open recent bestand"
 
 # machine translation, needs review
-#: bCNC/FilePage.py:135
 msgid "Import gcode/dxf file"
 msgstr "Gcode/dxf-bestand importeren"
 
-#: bCNC/FilePage.py:149
 msgid "Save gcode/dxf file [Ctrl-S]"
 msgstr "Sla gcode/dxf bestand op [Ctrl-S]"
 
-#: bCNC/FilePage.py:157 bCNC/lib/bFileDialog.py:970
 msgid "Save"
 msgstr "Opslaan"
 
-#: bCNC/FilePage.py:163
 msgid "Save gcode/dxf AS"
 msgstr "Sla gcode/dxf op als"
 
-#: bCNC/FilePage.py:172
 msgid "Options"
 msgstr "Opties"
 
-#: bCNC/FilePage.py:179 bCNC/Utils.py:558
 msgid "Report"
 msgstr "Melden"
 
-#: bCNC/FilePage.py:187
 msgid "Send Error Report"
 msgstr "Verstuur foutrapport"
 
-#: bCNC/FilePage.py:193
 msgid "Updates"
 msgstr "Updates"
 
-#: bCNC/FilePage.py:201
 msgid "Check Updates"
 msgstr "Controleer voor updates"
 
-#: bCNC/FilePage.py:206
 msgid "About"
 msgstr "Over"
 
-#: bCNC/FilePage.py:214
 msgid "About the program"
 msgstr "Over het programma"
 
-#: bCNC/FilePage.py:236
 #, fuzzy
 msgid "Start pendant"
 msgstr "Start pendant"
 
-#: bCNC/FilePage.py:249
 #, fuzzy
 msgid "Stop pendant"
 msgstr "Stop pendant"
 
-#: bCNC/FilePage.py:262
 msgid "Exit"
 msgstr "Afsluiten"
 
-#: bCNC/FilePage.py:270
 msgid "Close program [Ctrl-Q]"
 msgstr "Sluit programma af [Ctrl-Q]"
 
 # machine translation, needs review
-#: bCNC/FilePage.py:279
 msgid "Serial"
 msgstr "Serieel"
 
-#: bCNC/FilePage.py:284
 msgid "Port:"
 msgstr "Poort:"
 
-#: bCNC/FilePage.py:298
 msgid "Select (or manual enter) port to connect"
 msgstr "Selecteer (of geef op) een poort om te verbinden"
 
-#: bCNC/FilePage.py:307
 msgid "Baud:"
 msgstr "Baud:"
 
-#: bCNC/FilePage.py:314
 msgid "Select connection baud rate"
 msgstr "Selecteer verbinding baud rate"
 
-#: bCNC/FilePage.py:321
 msgid "Controller:"
 msgstr "Controller:"
 
-#: bCNC/FilePage.py:331
 msgid "Select controller board"
 msgstr "Selecteer controllerkaart"
 
-#: bCNC/FilePage.py:338
 msgid "Connect on startup"
 msgstr "Verbind bij opstarten"
 
-#: bCNC/FilePage.py:342
 msgid "Connect to serial on startup of the program"
 msgstr "Verbind met seriële bij het opstarten van het programma"
 
 # machine translation, needs review
-#: bCNC/FilePage.py:351
 msgid "Refresh"
 msgstr "Vernieuwen"
 
-#: bCNC/FilePage.py:357
 #, fuzzy
 msgid "Refresh list of serial ports"
 msgstr "Open/Sluit seriële poort"
 
-#: bCNC/FilePage.py:373
 msgid "Open/Close serial port"
 msgstr "Open/Sluit seriële poort"
 
-#: bCNC/FilePage.py:463
 msgid "File I/O and configuration"
 msgstr "Bestand I/O en configuratie"
 
-#: bCNC/GCode.py:2256
 msgid "ERROR: Orientation information is not valid"
 msgstr "FOUT: De oriëntatie-informatie is ongeldig"
 
-#: bCNC/ProbePage.py:58
 msgid "G38.2 stop on contact else error"
 msgstr "G38.2 stop bij contact else fout"
 
-#: bCNC/ProbePage.py:59
 msgid "G38.3 stop on contact"
 msgstr "G38.3 stop bij contact"
 
-#: bCNC/ProbePage.py:60
 msgid "G38.4 stop on loss contact else error"
 msgstr "G38.4 stop bij verlies contact fout"
 
-#: bCNC/ProbePage.py:61
 msgid "G38.5 stop on loss contact"
 msgstr "G38.5 stop bij verlies contact"
 
-#: bCNC/ProbePage.py:72
 msgid "Send M6 commands"
 msgstr "Verstuur M6 commando"
 
-#: bCNC/ProbePage.py:73
 msgid "Ignore M6 commands"
 msgstr "Negeer M6 commando"
 
-#: bCNC/ProbePage.py:74
 msgid "Manual Tool Change (WCS)"
 msgstr "Handmatig Gereedschap Wijzigen (WCS)"
 
-#: bCNC/ProbePage.py:75
 msgid "Manual Tool Change (TLO)"
 msgstr "Handmatig Gereedschap Wijzigen (TLO)"
 
-#: bCNC/ProbePage.py:76
 msgid "Manual Tool Change (NoProbe)"
 msgstr "Handmatig Gereedschap Wijzigen (NoProbe)"
 
-#: bCNC/ProbePage.py:79
 msgid "ONLY before probing"
 msgstr "ALLEEN voor het sonderen"
 
-#: bCNC/ProbePage.py:79
 msgid "BEFORE & AFTER probing"
 msgstr "VOOR  & NA het sonderen"
 
-#: bCNC/ProbePage.py:112 bCNC/ProbePage.py:120 bCNC/ProbePage.py:539
-#: bCNC/ProbePage.py:627 bCNC/fileformats/probe.py:8
 msgid "Probe"
 msgstr "Sonde"
 
-#: bCNC/ProbePage.py:127
 msgid "Simple probing along a direction"
 msgstr "Simpel sonderen langs een richting"
 
-#: bCNC/ProbePage.py:141
 msgid "Autolevel Z surface"
 msgstr "Autolevel Z vlak"
 
-#: bCNC/ProbePage.py:148 bCNC/ProbePage.py:1657 bCNC/ToolsPage.py:1499
 msgid "Camera"
 msgstr "Camera"
 
-#: bCNC/ProbePage.py:155
 msgid "Work surface camera view and alignment"
 msgstr "Werkvlak camera weergave en uitlijning"
 
-#: bCNC/ProbePage.py:164
 msgid "Tool"
 msgstr "Gereedschap"
 
-#: bCNC/ProbePage.py:171
 msgid "Setup probing for manual tool change"
 msgstr "Stel sonderen in voor het handmatig gereedschap wijzigen"
 
-#: bCNC/ProbePage.py:192
 msgid "Margins"
 msgstr "Marges"
 
-#: bCNC/ProbePage.py:198
 msgid "Get margins from gcode file"
 msgstr "Verkrijg marges van gcode bestand"
 
-#: bCNC/ProbePage.py:208
 msgid "Zero"
 msgstr "Nul"
 
 # machine translation, needs review
-#: bCNC/ProbePage.py:217
 msgid ""
 "Set current XY location as autoleveling Z-zero (recalculate probed data to "
 "be relative to this XY origin point)"
@@ -1955,168 +1511,130 @@ msgstr ""
 "Huidige XY-positie als autolevel-Z-nulpunt instellen (gesondeerde data "
 "herberekenen t.o.v. dit XY-nulpunt)"
 
-#: bCNC/ProbePage.py:230 bCNC/ProbePage.py:793 bCNC/TerminalPage.py:45
 msgid "Clear"
 msgstr "Wis"
 
-#: bCNC/ProbePage.py:236
 msgid "Clear probe data"
 msgstr "Wis sonder gegevens"
 
-#: bCNC/ProbePage.py:247 bCNC/ProbePage.py:277 bCNC/plugins/heightmap.py:67
 msgid "Scan"
 msgstr "Scan"
 
 # machine translation, needs review
-#: bCNC/ProbePage.py:253
 msgid "Scan Autolevel Margins"
 msgstr "Autolevel-marges scannen"
 
 # machine translation, needs review
-#: bCNC/ProbePage.py:267
 msgid "Modify selected G-Code to match autolevel"
 msgstr "Geselecteerde G-code aanpassen aan autolevel"
 
-#: bCNC/ProbePage.py:286
 msgid "Scan probed area for level information on Z plane"
 msgstr "Scan gesondeerd gebied voor niveau informatie op het Z-vlak"
 
-#: bCNC/ProbePage.py:301
 msgid "Common"
 msgstr "Algemeen"
 
-#: bCNC/ProbePage.py:312
 msgid "Fast Probe Feed:"
 msgstr "Snelle Sondevoeding:"
 
-#: bCNC/ProbePage.py:325
 msgid "Set initial probe feed rate for tool change and calibration"
 msgstr ""
 "Stel de beginsnelheid voor de sondetoevoer in voor wisseling van gereedschap "
 "en kalibratie"
 
-#: bCNC/ProbePage.py:333
 msgid "Probe Feed:"
 msgstr "Sondevoeding:"
 
-#: bCNC/ProbePage.py:345
 msgid "Set probe feed rate"
 msgstr "Stel sondevoeding snelheid in"
 
-#: bCNC/ProbePage.py:352
 msgid "TLO"
 msgstr "TLO"
 
-#: bCNC/ProbePage.py:359
 msgid "Set tool offset for probing"
 msgstr "Stel gereedschapscorrectie in voor sondering"
 
-#: bCNC/ProbePage.py:374
 msgid "Probe Command"
 msgstr "Sonde Commando"
 
 # machine translation, needs review
-#: bCNC/ProbePage.py:456
 msgid "Record"
 msgstr "Opnemen"
 
 # machine translation, needs review
-#: bCNC/ProbePage.py:468
 msgid "Record Z coordinate?"
 msgstr "Z-coördinaat opnemen?"
 
 # machine translation, needs review
-#: bCNC/ProbePage.py:474
 msgid "RAPID"
 msgstr "IJLGANG"
 
 # machine translation, needs review
-#: bCNC/ProbePage.py:485
 msgid "FEED"
 msgstr "VOEDING"
 
 # machine translation, needs review
-#: bCNC/ProbePage.py:496
 msgid "POINT"
 msgstr "PUNT"
 
 # machine translation, needs review
-#: bCNC/ProbePage.py:507
 msgid "CIRCLE"
 msgstr "CIRKEL"
 
 # machine translation, needs review
-#: bCNC/ProbePage.py:518
 msgid "FINISH"
 msgstr "KLAAR"
 
 # machine translation, needs review
-#: bCNC/ProbePage.py:530
 msgid "Circle radius"
 msgstr "Cirkelradius"
 
-#: bCNC/ProbePage.py:543 bCNC/ProbePage.py:2037
 msgid "Probe:"
 msgstr "Sonde:"
 
 # machine translation, needs review
-#: bCNC/ProbePage.py:575
 msgid "Automatic GOTO after probing"
 msgstr "Automatisch GOTO na sonderen"
 
-#: bCNC/ProbePage.py:584
 msgid "Goto"
 msgstr "Ga naar"
 
-#: bCNC/ProbePage.py:592
 msgid "Rapid goto to last probe location"
 msgstr "Ga snel naar de laatste sonde locatie"
 
-#: bCNC/ProbePage.py:596
 msgid "Pos:"
 msgstr "Positie:"
 
-#: bCNC/ProbePage.py:603
 msgid "Probe along X direction"
 msgstr "Sonde in X-richting"
 
-#: bCNC/ProbePage.py:611
 msgid "Probe along Y direction"
 msgstr "Sonde in Y-richting"
 
-#: bCNC/ProbePage.py:619
 msgid "Probe along Z direction"
 msgstr "Sonde in Z-richting"
 
-#: bCNC/ProbePage.py:635
 msgid "Perform a single probe cycle"
 msgstr "Voer een enkele probecyclus uit"
 
-#: bCNC/ProbePage.py:648
 msgid "Diameter:"
 msgstr "Diameter:"
 
-#: bCNC/ProbePage.py:654
 msgid "Probing ring internal diameter"
 msgstr "Sonde ring interne diameter"
 
-#: bCNC/ProbePage.py:670
 msgid "Center probing using a ring"
 msgstr "Centrum sonde die een ring gebruikt"
 
-#: bCNC/ProbePage.py:676 bCNC/ProbePage.py:821 bCNC/fileformats/orient.py:7
 msgid "Orient"
 msgstr "Orienteer"
 
-#: bCNC/ProbePage.py:682
 msgid "Markers:"
 msgstr "Markeringen:"
 
-#: bCNC/ProbePage.py:695
 msgid "Select orientation marker"
 msgstr "Selecteer oriëntatie marker"
 
-#: bCNC/ProbePage.py:713
 msgid ""
 "Add an orientation marker. Jog first the machine to the marker position and "
 "then click on canvas to add the marker."
@@ -2124,55 +1642,42 @@ msgstr ""
 "Voeg een oriëntatiemarker toe. Jog de machine eerst naar de marker positie "
 "en klik dan op het canvas om de marker toe te voegen."
 
-#: bCNC/ProbePage.py:722
 msgid "Gcode:"
 msgstr "Gcode:"
 
-#: bCNC/ProbePage.py:732
 msgid "GCode X coordinate of orientation point"
 msgstr "GCode X-coördinaat van oriëntatiepunt"
 
-#: bCNC/ProbePage.py:743
 msgid "GCode Y coordinate of orientation point"
 msgstr "GCode Y-coördinaat van oriëntatiepunt"
 
-#: bCNC/ProbePage.py:758
 msgid "Delete current marker"
 msgstr "Verwijder huidige marker"
 
-#: bCNC/ProbePage.py:774
 msgid "Machine X coordinate of orientation point"
 msgstr "Machine X-coördinaat van oriëntatiepunt"
 
-#: bCNC/ProbePage.py:786
 msgid "Machine Y coordinate of orientation point"
 msgstr "Machine Y-coördinaat van oriëntatiepunt"
 
-#: bCNC/ProbePage.py:802 bCNC/ProbePage.py:1061
 msgid "Delete all markers"
 msgstr "Verwijder alle markeringen"
 
-#: bCNC/ProbePage.py:807
 msgid "Angle:"
 msgstr "Hoek:"
 
-#: bCNC/ProbePage.py:830
 msgid "Align GCode with the machine markers"
 msgstr "Lijn GCode uit met de machine's markeringen"
 
-#: bCNC/ProbePage.py:835 bCNC/ProbePage.py:1737
 msgid "Offset:"
 msgstr "Compensatie:"
 
-#: bCNC/ProbePage.py:852
 msgid "Error:"
 msgstr "Fout:"
 
-#: bCNC/ProbePage.py:903
 msgid "Probe connected?"
 msgstr "Sonde verbonden?"
 
-#: bCNC/ProbePage.py:905
 msgid ""
 "Please verify that the probe is connected.\n"
 "\n"
@@ -2182,513 +1687,389 @@ msgstr ""
 "\n"
 "Dit bericht nog een keer tonen?"
 
-#: bCNC/ProbePage.py:922 bCNC/ProbePage.py:955 bCNC/ProbePage.py:1438
-#: bCNC/ProbePage.py:1447 bCNC/ProbePage.py:1462 bCNC/ProbePage.py:1471
-#: bCNC/ProbePage.py:1483 bCNC/ProbePage.py:1492 bCNC/ProbePage.py:1501
 msgid "Probe Error"
 msgstr "Sonde fout"
 
-#: bCNC/ProbePage.py:923 bCNC/ProbePage.py:1502
 msgid "Invalid probe feed rate"
 msgstr "Ongeldige sonde voedingssnelheid"
 
-#: bCNC/ProbePage.py:956
 msgid "At least one probe direction should be specified"
 msgstr "Ten minste één sonde richting zou gedefinieerd moeten worden"
 
-#: bCNC/ProbePage.py:987
 msgid "Probe Center Error"
 msgstr "Sonde Centrum Fout"
 
-#: bCNC/ProbePage.py:988
 msgid "Invalid diameter entered"
 msgstr "Ongeldige diameter ingevoerd"
 
-#: bCNC/ProbePage.py:1062
 msgid "Do you want to delete all orientation markers?"
 msgstr "Wilt u alle oriëntatiemarkeringen verwijderen?"
 
 # machine translation, needs review
-#: bCNC/ProbePage.py:1166
 msgid "Pointrec"
 msgstr "Puntopname"
 
 # machine translation, needs review
-#: bCNC/ProbePage.py:1210
 msgid "Finished recording"
 msgstr "Opname voltooid"
 
-#: bCNC/ProbePage.py:1233
 msgid "Step"
 msgstr "Stap"
 
 # machine translation, needs review
-#: bCNC/ProbePage.py:1235
 msgid "N"
 msgstr "N"
 
-#: bCNC/ProbePage.py:1262
 msgid "X step"
 msgstr "X stap"
 
-#: bCNC/ProbePage.py:1274
 msgid "X bins"
 msgstr "X bins"
 
-#: bCNC/ProbePage.py:1302
 msgid "Y step"
 msgstr "Y stap"
 
-#: bCNC/ProbePage.py:1314
 msgid "Y bins"
 msgstr "Y bins"
 
-#: bCNC/ProbePage.py:1327
 msgid "Z Minimum depth to scan"
 msgstr "Minimum Z diepte om te scannen"
 
-#: bCNC/ProbePage.py:1335
 msgid "Z safe to move"
 msgstr "Z veilig om te bewegen"
 
 # machine translation, needs review
-#: bCNC/ProbePage.py:1345
 msgid "Color Map height scale:"
 msgstr "Hoogteschaal kleurenkaart:"
 
 # machine translation, needs review
-#: bCNC/ProbePage.py:1352
 msgid "Height scale of the Color Map. It only affects visualization."
 msgstr "Hoogteschaal van de kleurenkaart. Alleen voor weergave."
 
-#: bCNC/ProbePage.py:1439
 msgid "Invalid X probing region"
 msgstr "Ongeldig X meetgebied"
 
-#: bCNC/ProbePage.py:1448
 msgid "Invalid X range [xmin>=xmax]"
 msgstr "Ongeldig X meetbereik [xmin>=xmax]"
 
-#: bCNC/ProbePage.py:1463
 msgid "Invalid Y probing region"
 msgstr "Ongeldig Y meetgebied"
 
-#: bCNC/ProbePage.py:1472
 msgid "Invalid Y range [ymin>=ymax]"
 msgstr "Ongeldig Y meetbereik [ymin>=ymax]"
 
-#: bCNC/ProbePage.py:1484
 msgid "Invalid Z probing region"
 msgstr "Ongeldig Z meetgebied"
 
-#: bCNC/ProbePage.py:1493
 msgid "Invalid Z range [zmin>=zmax]"
 msgstr "Ongeldig Z meetbereik [zmin>=zmax]"
 
-#: bCNC/ProbePage.py:1524
 msgid "Delete autolevel information"
 msgstr "Verwijder autolevel informatie"
 
-#: bCNC/ProbePage.py:1525
 msgid "Do you want to delete all autolevel in formation?"
 msgstr "Wilt u alle autolevel informatie verwijderen?"
 
-#: bCNC/ProbePage.py:1570
 msgid "Switch To"
 msgstr "Schakel naar"
 
-#: bCNC/ProbePage.py:1580
 msgid "Switch between camera and spindle"
 msgstr "Schakel tussen camera en spoel"
 
-#: bCNC/ProbePage.py:1587
 msgid "Edge Detection"
 msgstr "Rand Detectie"
 
-#: bCNC/ProbePage.py:1595
 msgid "Turn on/off edge detection"
 msgstr "Schakel rand detectie aan/uit"
 
-#: bCNC/ProbePage.py:1602
 msgid "Freeze"
 msgstr "Bevries"
 
-#: bCNC/ProbePage.py:1610
 msgid "Turn on/off freeze image"
 msgstr "Schakel beeld bevriezing aan/uit"
 
-#: bCNC/ProbePage.py:1662
 msgid "Location:"
 msgstr "Locatie:"
 
-#: bCNC/ProbePage.py:1670
 msgid "Camera location inside canvas"
 msgstr "Camera locatie in het canvas"
 
-#: bCNC/ProbePage.py:1674
 msgid "Rotation:"
 msgstr "Omwenteling:"
 
-#: bCNC/ProbePage.py:1682
 msgid "Camera rotation [degrees]"
 msgstr "Camera omwenteling [graden]"
 
-#: bCNC/ProbePage.py:1686
 msgid "Haircross Offset:"
 msgstr "Aanwijzer compensatie:"
 
-#: bCNC/ProbePage.py:1694
 msgid "Haircross X offset [unit]"
 msgstr "Aanwijzer X compensatie [eenheid]"
 
-#: bCNC/ProbePage.py:1703
 msgid "Haircross Y offset [unit]"
 msgstr "Aanwijzer Y compensatie [eenheid]"
 
-#: bCNC/ProbePage.py:1707
 msgid "Scale:"
 msgstr "Schaal:"
 
-#: bCNC/ProbePage.py:1715
 msgid "Camera scale [pixels / unit]"
 msgstr "Camera schaal [pixels / eenheid]"
 
-#: bCNC/ProbePage.py:1719
 msgid "Crosshair:"
 msgstr "Aanwijzer:"
 
-#: bCNC/ProbePage.py:1728
 msgid "Camera cross hair diameter [units]"
 msgstr "Camera aanwijzer diameter [eenheden]"
 
-#: bCNC/ProbePage.py:1731
 msgid "Get"
 msgstr "Verkrijg"
 
-#: bCNC/ProbePage.py:1733
 #, fuzzy
 msgid "Get diameter from active endmill"
 msgstr "Verkrijg diameter van actieve endmill"
 
-#: bCNC/ProbePage.py:1745 bCNC/ProbePage.py:1754
 msgid "Camera offset from gantry"
 msgstr "Camera compensatie van portiek"
 
-#: bCNC/ProbePage.py:1764
 msgid "Spindle Z position when camera was registered"
 msgstr "Spoel Z positie"
 
-#: bCNC/ProbePage.py:1767
 msgid "Register:"
 msgstr "Registreer:"
 
-#: bCNC/ProbePage.py:1769
 msgid "1. Spindle"
 msgstr "1. Spoel"
 
-#: bCNC/ProbePage.py:1772
 msgid "Mark spindle position for calculating offset"
 msgstr "Markeer spoel positie voor het berekenen van compensatie"
 
-#: bCNC/ProbePage.py:1775
 msgid "2. Camera"
 msgstr "2. Camera"
 
-#: bCNC/ProbePage.py:1779
 msgid "Mark camera position for calculating offset"
 msgstr "Markeer camera positie voor het berekenen van compensatie"
 
-#: bCNC/ProbePage.py:1873
 msgid "Spindle position is registered"
 msgstr "Spoel positie is geregistreerd"
 
-#: bCNC/ProbePage.py:1881
 msgid "Spindle position is not registered"
 msgstr "Spoel positie is niet geregistreerd"
 
-#: bCNC/ProbePage.py:1882
 msgid "Spindle position must be registered before camera"
 msgstr "Spoel positie moet geregistreerd zijn voor de camera"
 
-#: bCNC/ProbePage.py:1889
 msgid "Camera offset is updated"
 msgstr "Camera compensatie is geupdate"
 
-#: bCNC/ProbePage.py:1906 bCNC/ProbePage.py:2112
 msgid "Calibrate"
 msgstr "Kalibreer"
 
-#: bCNC/ProbePage.py:1915
 #, fuzzy
 msgid "Perform a single a tool change cycle to set the calibration field"
 msgstr ""
 "Voer een enkele gereedschapswijzigingscyclus uit om het kalibratieveld in te "
 "stellen"
 
-#: bCNC/ProbePage.py:1924
 msgid "Change"
 msgstr "Verander"
 
-#: bCNC/ProbePage.py:1931
 msgid "Perform a tool change cycle"
 msgstr "Voer een gereedschapswijzigingscyclus uit"
 
-#: bCNC/ProbePage.py:1942
 msgid "Manual Tool Change"
 msgstr "Handmatige gereedschapswijziging"
 
-#: bCNC/ProbePage.py:1947
 msgid "Policy:"
 msgstr "Beleid:"
 
-#: bCNC/ProbePage.py:1959
 msgid "Tool change policy"
 msgstr "Gereedschapswijzigingsbeleid"
 
-#: bCNC/ProbePage.py:1965
 msgid "Pause:"
 msgstr "Pauzeer:"
 
 # machine translation, needs review
-#: bCNC/ProbePage.py:1982
 msgid "MX"
 msgstr "MX"
 
 # machine translation, needs review
-#: bCNC/ProbePage.py:1984
 msgid "MY"
 msgstr "MY"
 
 # machine translation, needs review
-#: bCNC/ProbePage.py:1986
 msgid "MZ"
 msgstr "MZ"
 
-#: bCNC/ProbePage.py:1991
 msgid "Change:"
 msgstr "Verander:"
 
-#: bCNC/ProbePage.py:1998
 msgid "Manual tool change Machine X location"
 msgstr "Handmatige gereedschapswijziging voor machine's X locatie"
 
-#: bCNC/ProbePage.py:2009
 msgid "Manual tool change Machine Y location"
 msgstr "Handmatige gereedschapswijziging voor machine's Ylocatie"
 
-#: bCNC/ProbePage.py:2020
 msgid "Manual tool change Machine Z location"
 msgstr "Handmatige gereedschapswijziging voor machine's Z locatie"
 
-#: bCNC/ProbePage.py:2027 bCNC/ProbePage.py:2072
 msgid "get"
 msgstr "verkrijg"
 
-#: bCNC/ProbePage.py:2030
 msgid "Get current gantry position as machine tool change location"
 msgstr ""
 "Verkrijg huidige portiek positie als machine's gereedschapswijzingslocatie"
 
-#: bCNC/ProbePage.py:2044
 msgid "Manual tool change Probing MX location"
 msgstr "Handmatige gereedschapswijziging voor sonde's MX locatie"
 
-#: bCNC/ProbePage.py:2055
 msgid "Manual tool change Probing MY location"
 msgstr "Handmatige gereedschapswijziging voor sonde's MY locatie"
 
-#: bCNC/ProbePage.py:2066
 msgid "Manual tool change Probing MZ location"
 msgstr "Handmatige gereedschapswijziging voor sonde's MZ locatie"
 
 # machine translation, needs review
-#: bCNC/ProbePage.py:2076
 msgid "Get current gantry position as machine tool probe location"
 msgstr "Huidige portiekpositie als sondepositie voor gereedschap gebruiken"
 
 # machine translation, needs review
-#: bCNC/ProbePage.py:2091
 msgid "After a tool change distance to scan starting from ProbeZ"
 msgstr "Scanafstand vanaf ProbeZ na gereedschapswissel"
 
-#: bCNC/ProbePage.py:2101
 msgid "Calibration:"
 msgstr "Kalibratie:"
 
-#: bCNC/ProbePage.py:2107
 msgid "Tool probe height"
 msgstr "Gereedschap sonde hoogte"
 
-#: bCNC/ProbePage.py:2115
 msgid "Perform a calibration probing to determine the height"
 msgstr "Voer met de sonde een kalibratie uit om de hoogte te bepalen"
 
-#: bCNC/ProbePage.py:2176 bCNC/ProbePage.py:2188 bCNC/ProbePage.py:2198
-#: bCNC/ProbePage.py:2208 bCNC/ProbePage.py:2218
 msgid "Probe Tool Change Error"
 msgstr "Fout bij wisselen van gereedschap van sonde"
 
-#: bCNC/ProbePage.py:2177
 msgid "Invalid tool change position"
 msgstr "Ongeldige gereedschap verander positie"
 
 # machine translation, needs review
-#: bCNC/ProbePage.py:2189
 msgid "Invalid tool probe location"
 msgstr "Ongeldige sondepositie voor gereedschap"
 
-#: bCNC/ProbePage.py:2199 bCNC/ProbePage.py:2219
 msgid "Invalid tool scanning distance entered"
 msgstr "Ongeldige gereedschap scan afstand ingevoerd"
 
-#: bCNC/ProbePage.py:2209
 msgid "Invalid tool height or not calibrated"
 msgstr "Ongeldige gereedschapshoogte of niet gekalibreerd"
 
-#: bCNC/ProbePage.py:2325
 msgid "Probe configuration and probing"
 msgstr "Sonde configuratie en sondering"
 
-#: bCNC/Ribbon.py:555
 msgid "New file"
 msgstr "Nieuw bestand"
 
-#: bCNC/Ribbon.py:565
 msgid "Open file [Ctrl-O]"
 msgstr "Open bestand [Ctrl-O]"
 
-#: bCNC/Ribbon.py:575
 msgid "Save all [Ctrl-S]"
 msgstr "Sla alles op [Ctrl-S]"
 
-#: bCNC/Ribbon.py:585
 msgid "Undo [Ctrl-Z]"
 msgstr "Ongedaan maken [Ctrl-Z]"
 
-#: bCNC/Ribbon.py:605
 msgid "Redo [Ctrl-Y]"
 msgstr "Opnieuw doen [Ctrl-Y]"
 
-#: bCNC/Ribbon.py:622
 msgid "Help [F1]"
 msgstr "Help [F1]"
 
-#: bCNC/Sender.py:102
 msgid "Tool change: touch off, then Start"
 msgstr "Gereedschapswissel: lengte meten, dan Start"
 
-#: bCNC/Sender.py:115
 #, python-brace-format
 msgid "Not sent after the tool change: {}"
 msgstr "Niet verzonden na de gereedschapswissel: {}"
 
-#: bCNC/Sender.py:321
 #, fuzzy
 msgid "unknown command"
 msgstr "onbekend commando"
 
-#: bCNC/Sender.py:321
 #, fuzzy, python-brace-format
 msgid "Invalid command {}"
 msgstr "Ongeldig commando {}"
 
-#: bCNC/Sender.py:647
 msgid "Run ended"
 msgstr "Uitvoeren beëindigd"
 
-#: bCNC/TerminalPage.py:38 bCNC/TerminalPage.py:189
 msgid "Terminal"
 msgstr "Terminal"
 
-#: bCNC/TerminalPage.py:50
 msgid "Clear terminal"
 msgstr "Wis terminal"
 
-#: bCNC/TerminalPage.py:61
 msgid "Commands"
 msgstr "Commando's"
 
-#: bCNC/TerminalPage.py:64
 msgid "Restore Settings"
 msgstr "Instellingen Herstellen"
 
-#: bCNC/TerminalPage.py:66
 msgid "Restore Workspace"
 msgstr "Werkomgeving Herstellen"
 
-#: bCNC/TerminalPage.py:67
 msgid "Restore All"
 msgstr "Alles Herstellen"
 
-#: bCNC/TerminalPage.py:80
 msgid "Settings"
 msgstr "Instellingen"
 
-#: bCNC/TerminalPage.py:88
 msgid "$$ Display settings of Grbl"
 msgstr "$$ Laat instellingen van Grbl zien"
 
-#: bCNC/TerminalPage.py:96
 msgid "Parameters"
 msgstr "Parameters"
 
-#: bCNC/TerminalPage.py:103
 msgid "$# Display parameters of Grbl"
 msgstr "$# Laat parameters van Grbl zien"
 
-#: bCNC/TerminalPage.py:117
 msgid "$G Display state of Grbl"
 msgstr "$G Laat staat van Grbl zien"
 
-#: bCNC/TerminalPage.py:126
 msgid "Build"
 msgstr "Build"
 
-#: bCNC/TerminalPage.py:133
 msgid "$I Display build information of Grbl"
 msgstr "$I Laat build informatie van Grbl zien"
 
-#: bCNC/TerminalPage.py:140
 msgid "Startup"
 msgstr "Opstarten"
 
-#: bCNC/TerminalPage.py:148
 msgid "$N Display startup configuration of Grbl"
 msgstr "$N Laat opstartconfiguratie van Grbl zien"
 
-#: bCNC/TerminalPage.py:157
 msgid "Check gcode"
 msgstr "Controleer gcode"
 
-#: bCNC/TerminalPage.py:165
 msgid "$C Enable/Disable checking of gcode"
 msgstr "$C Schakel controleren van gcode aan/uit"
 
-#: bCNC/TerminalPage.py:175
 msgid "Help"
 msgstr "Help"
 
-#: bCNC/TerminalPage.py:182
 msgid "$ Display build information of Grbl"
 msgstr "$ Laat build informatie van Grbl zien"
 
 # machine translation, needs review
-#: bCNC/TerminalPage.py:205
 msgid "Terminal communication with controller"
 msgstr "Terminalcommunicatie met de controller"
 
 # machine translation, needs review
-#: bCNC/TerminalPage.py:215
 msgid "Buffered commands"
 msgstr "Gebufferde commando's"
 
 # machine translation, needs review
-#: bCNC/TerminalPage.py:241
 msgid "Serial Terminal"
 msgstr "Seriële terminal"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:604
 msgid ""
 "Canvas and simulator display colors.\n"
 "Click a color cell to pick a color.\n"
@@ -2700,244 +2081,164 @@ msgstr ""
 "Rechtsklik wist wisbare kleuren (bijv. ijlgang).\n"
 "Uitvoeren herstelt de standaardkleuren."
 
-#: bCNC/ToolsPage.py:662 bCNC/ToolsPage.py:674 bCNC/ToolsPage.py:686
 msgid "F1"
 msgstr "F1"
 
-#: bCNC/ToolsPage.py:663 bCNC/ToolsPage.py:675 bCNC/ToolsPage.py:687
 msgid "F2"
 msgstr "F2"
 
-#: bCNC/ToolsPage.py:664 bCNC/ToolsPage.py:676 bCNC/ToolsPage.py:688
 msgid "F3"
 msgstr "F3"
 
-#: bCNC/ToolsPage.py:665 bCNC/ToolsPage.py:677 bCNC/ToolsPage.py:689
 msgid "F4"
 msgstr "F4"
 
-#: bCNC/ToolsPage.py:666 bCNC/ToolsPage.py:678 bCNC/ToolsPage.py:690
 msgid "F5"
 msgstr "F5"
 
-#: bCNC/ToolsPage.py:667 bCNC/ToolsPage.py:679 bCNC/ToolsPage.py:691
 msgid "F6"
 msgstr "F6"
 
-#: bCNC/ToolsPage.py:668 bCNC/ToolsPage.py:680 bCNC/ToolsPage.py:692
 msgid "F7"
 msgstr "F7"
 
-#: bCNC/ToolsPage.py:669 bCNC/ToolsPage.py:681 bCNC/ToolsPage.py:693
 msgid "F8"
 msgstr "F8"
 
-#: bCNC/ToolsPage.py:670 bCNC/ToolsPage.py:682 bCNC/ToolsPage.py:694
 msgid "F9"
 msgstr "F9"
 
-#: bCNC/ToolsPage.py:671 bCNC/ToolsPage.py:683 bCNC/ToolsPage.py:695
 msgid "F10"
 msgstr "F10"
 
-#: bCNC/ToolsPage.py:672 bCNC/ToolsPage.py:684 bCNC/ToolsPage.py:696
 msgid "F11"
 msgstr "F11"
 
-#: bCNC/ToolsPage.py:673 bCNC/ToolsPage.py:685 bCNC/ToolsPage.py:697
 msgid "F12"
 msgstr "F12"
 
-#: bCNC/ToolsPage.py:674 bCNC/ToolsPage.py:675 bCNC/ToolsPage.py:676
-#: bCNC/ToolsPage.py:677 bCNC/ToolsPage.py:678 bCNC/ToolsPage.py:679
-#: bCNC/ToolsPage.py:680 bCNC/ToolsPage.py:681 bCNC/ToolsPage.py:682
-#: bCNC/ToolsPage.py:683 bCNC/ToolsPage.py:684 bCNC/ToolsPage.py:685
 msgid "Shift-"
 msgstr "Shift-"
 
-#: bCNC/ToolsPage.py:686 bCNC/ToolsPage.py:687 bCNC/ToolsPage.py:688
-#: bCNC/ToolsPage.py:689 bCNC/ToolsPage.py:690 bCNC/ToolsPage.py:691
-#: bCNC/ToolsPage.py:692 bCNC/ToolsPage.py:693 bCNC/ToolsPage.py:694
-#: bCNC/ToolsPage.py:695 bCNC/ToolsPage.py:696 bCNC/ToolsPage.py:697
 msgid "Control-"
 msgstr "Ctrl-"
 
-#: bCNC/ToolsPage.py:712
 msgid "Align Camera"
 msgstr "Camera uitlijnen"
 
-#: bCNC/ToolsPage.py:713
 msgid "Align Camera Width"
 msgstr "Camerabreedte uitlijnen"
 
-#: bCNC/ToolsPage.py:714
 msgid "Align Camera Height"
 msgstr "Camerahoogte uitlijnen"
 
-#: bCNC/ToolsPage.py:715
 msgid "Align Camera Angle"
 msgstr "Camerahoek uitlijnen"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:716
 msgid "Web Camera"
 msgstr "Webcamera"
 
-#: bCNC/ToolsPage.py:717
 msgid "Web Camera Width"
 msgstr "Web Camera Breedte"
 
-#: bCNC/ToolsPage.py:718
 msgid "Web Camera Height"
 msgstr "Web Camera Hoogte"
 
-#: bCNC/ToolsPage.py:719
 msgid "Web Camera Angle"
 msgstr "Web Camera Hoek"
 
-#: bCNC/ToolsPage.py:731
 msgid "Units (inches)"
 msgstr "Eenheden (inches)"
 
-#: bCNC/ToolsPage.py:732
 msgid "Laser Cutter"
 msgstr "Lasersnijder"
 
-#: bCNC/ToolsPage.py:733
 #, fuzzy
 msgid "Laser Adaptive Power"
 msgstr "Laser kracht"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:734
 msgid "Double Size Icon"
 msgstr "Dubbele pictogramgrootte"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:735
 msgid "Enable 6 Axis Displays"
 msgstr "6-assige weergave aan"
 
-#: bCNC/ToolsPage.py:736
 msgid "Acceleration x"
 msgstr "Versnelling x"
 
-#: bCNC/ToolsPage.py:737
 msgid "Acceleration y"
 msgstr "Versnelling y"
 
-#: bCNC/ToolsPage.py:738
 msgid "Acceleration z"
 msgstr "Versnelling x"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:739
 msgid "Feed max x"
 msgstr "Max. voeding x"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:740
 msgid "Feed max y"
 msgstr "Max. voeding y"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:741
 msgid "Feed max z"
 msgstr "Max. voeding z"
 
-#: bCNC/ToolsPage.py:742
 msgid "Travel x"
 msgstr "Beweging x"
 
-#: bCNC/ToolsPage.py:743
 msgid "Travel y"
 msgstr "Beweging y"
 
-#: bCNC/ToolsPage.py:744
 msgid "Travel z"
 msgstr "Beweging z"
 
-#: bCNC/ToolsPage.py:745
 msgid "Decimal digits"
 msgstr "Decimale cijfers"
 
-#: bCNC/ToolsPage.py:746
 msgid "Plotting Arc accuracy"
 msgstr "Nauwkeurigheid van het plotten van een boog"
 
-#: bCNC/ToolsPage.py:747
 msgid "Start up"
 msgstr "Beginnen"
 
-#: bCNC/ToolsPage.py:748
 msgid "Spindle min (RPM)"
 msgstr "Spoel minimale RPM"
 
-#: bCNC/ToolsPage.py:749
 msgid "Spindle max (RPM)"
 msgstr "Spoel maximale RPM"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:750
 msgid "DRO Zero padding"
 msgstr "DRO-nulopvulling"
 
-#: bCNC/ToolsPage.py:751
 msgid "Header gcode"
 msgstr "Header gcode"
 
-#: bCNC/ToolsPage.py:752
 msgid "Footer gcode"
 msgstr "Footer gcode"
 
-#: bCNC/ToolsPage.py:753
 #, fuzzy
 msgid "Connection init string"
 msgstr "Verbind bij opstarten"
 
-#: bCNC/ToolsPage.py:776 bCNC/ToolsPage.py:811 bCNC/ToolsPage.py:939
-#: bCNC/ToolsPage.py:1596 bCNC/lib/bFileDialog.py:303
-#: bCNC/plugins/adaptive.py:586 bCNC/plugins/arcfit.py:31
-#: bCNC/plugins/bowl.py:112 bCNC/plugins/box.py:376
-#: bCNC/plugins/camProfile.py:100 bCNC/plugins/center.py:35
-#: bCNC/plugins/cut.py:336 bCNC/plugins/difference.py:39
-#: bCNC/plugins/dragknife.py:40 bCNC/plugins/drillmark.py:39
-#: bCNC/plugins/drill.py:167 bCNC/plugins/endmilloffset.py:479
-#: bCNC/plugins/flatten.py:287 bCNC/plugins/function_plot.py:23
-#: bCNC/plugins/halftone.py:37 bCNC/plugins/heightmap.py:64
-#: bCNC/plugins/Helical_Descent.py:75 bCNC/plugins/hilbert.py:110
-#: bCNC/plugins/intersection.py:40 bCNC/plugins/involuteGear.py:234
-#: bCNC/plugins/jigsaw.py:377 bCNC/plugins/LaserCut.py:100
-#: bCNC/plugins/linearize.py:31 bCNC/plugins/midi2cnc.py:61
-#: bCNC/plugins/pocket.py:69 bCNC/plugins/pyrograph.py:37
-#: bCNC/plugins/Random.py:28 bCNC/plugins/scaling.py:35
-#: bCNC/plugins/sketch.py:36 bCNC/plugins/slicemesh.py:42
-#: bCNC/plugins/spiral.py:467 bCNC/plugins/spirograph.py:117
-#: bCNC/plugins/stlSlicer.py:686 bCNC/plugins/tabs.py:78
-#: bCNC/plugins/text.py:40 bCNC/plugins/tile.py:26
-#: bCNC/plugins/trochoidal.py:42 bCNC/plugins/trochoidal_3D.py:46
-#: bCNC/plugins/trochoidPath.py:221 bCNC/plugins/zigzag.py:105
 msgid "Name"
 msgstr "Naam"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:778 bCNC/plugins/cut.py:340 bCNC/plugins/scaling.py:40
-#: bCNC/plugins/trochoidal_3D.py:94
 msgid "Feed"
 msgstr "Voeding"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:779 bCNC/plugins/cut.py:341 bCNC/plugins/scaling.py:41
-#: bCNC/plugins/trochoidal_3D.py:95
 msgid "Plunge Feed"
 msgstr "Insteekvoeding"
 
-#: bCNC/ToolsPage.py:780 bCNC/plugins/cut.py:339
-#: bCNC/plugins/trochoidal_3D.py:89 bCNC/plugins/trochoidPath.py:238
 msgid "Depth Increment"
 msgstr "Toename van diepte"
 
-#: bCNC/ToolsPage.py:804
 msgid ""
 "Every end mill has a unique T number\n"
 "for tool changes (e.g. T2 M6).\n"
@@ -2949,61 +2250,47 @@ msgstr ""
 "Nieuwe frezen krijgen het laagste vrije.\n"
 "Elders wordt ernaar verwezen met het T-nummer."
 
-#: bCNC/ToolsPage.py:810
 msgid "T number"
 msgstr "T-nummer"
 
-#: bCNC/ToolsPage.py:812 bCNC/plugins/bowl.py:113
 msgid "Diameter"
 msgstr "Diameter"
 
-#: bCNC/ToolsPage.py:814 bCNC/lib/bFileDialog.py:304
 msgid "Type"
 msgstr "Type"
 
-#: bCNC/ToolsPage.py:815
 msgid "Shape"
 msgstr "Vorm"
 
-#: bCNC/ToolsPage.py:816 bCNC/ToolsPage.py:941 bCNC/ToolsPage.py:1202
 msgid "Material"
 msgstr "Materiaal"
 
-#: bCNC/ToolsPage.py:817
 msgid "Coating"
 msgstr "Coating"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:818
 msgid "Mount Axis"
 msgstr "Montage-as"
 
-#: bCNC/ToolsPage.py:819
 msgid "Flutes"
 msgstr "Groeven"
 
-#: bCNC/ToolsPage.py:820
 msgid "Length"
 msgstr "Lengte"
 
-#: bCNC/ToolsPage.py:821
 msgid "Angle"
 msgstr "Hoek"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:822
 msgid "Stepover %"
 msgstr "Zijaanzet %"
 
-#: bCNC/ToolsPage.py:892 bCNC/ToolsPage.py:898
 msgid "Tool number"
 msgstr "Gereedschapsnummer"
 
-#: bCNC/ToolsPage.py:893
 msgid "The tool number must be a positive integer."
 msgstr "Het gereedschapsnummer moet een positief geheel getal zijn."
 
-#: bCNC/ToolsPage.py:899
 #, python-brace-format
 msgid ""
 "T{0} is already used by '{1}'.\n"
@@ -3012,237 +2299,184 @@ msgstr ""
 "T{0} wordt al gebruikt door '{1}'.\n"
 "De nummers omwisselen, zodat het T{2} wordt?"
 
-#: bCNC/ToolsPage.py:942
 msgid "Safe Z"
 msgstr "Veilige Z"
 
-#: bCNC/ToolsPage.py:943 bCNC/plugins/cut.py:337
 msgid "Surface Z"
 msgstr "Oppervlak Z"
 
-#: bCNC/ToolsPage.py:944
 msgid "Thickness"
 msgstr "Dikte"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:967
 msgid "$0 Step pulse time [us]"
 msgstr "$0 Stappulstijd [us]"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:968
 msgid "$1 Step idle delay [ms]"
 msgstr "$1 Stap-rustvertraging [ms]"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:969
 msgid "$2 Step port invert [mask]"
 msgstr "$2 Stappoort inverteren [masker]"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:970
 msgid "$3 Direction port invert [mask]"
 msgstr "$3 Richtingpoort inverteren [masker]"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:971
 msgid "$4 Step enable invert"
 msgstr "$4 Stap-enable inverteren"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:972
 msgid "$5 Limit pins invert"
 msgstr "$5 Limietpinnen inverteren"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:973
 msgid "$6 Probe pin invert"
 msgstr "$6 Sondepin inverteren"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:974
 msgid "$10 Status report [mask]"
 msgstr "$10 Statusrapport [masker]"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:975
 msgid "$11 Junction deviation [mm]"
 msgstr "$11 Bochtafwijking [mm]"
 
-#: bCNC/ToolsPage.py:976
 msgid "$12 Arc tolerance [mm]"
 msgstr "$12 Boog tolerantie [mm]"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:977
 msgid "$13 Report inches"
 msgstr "$13 Rapporteren in inches"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:978
 msgid "$20 Soft limits"
 msgstr "$20 Softwarelimieten"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:979
 msgid "$21 Hard limits"
 msgstr "$21 Hardwarelimieten"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:980
 msgid "$22 Homing cycle"
 msgstr "$22 Homingcyclus"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:981
 msgid "$23 Homing direction invert [mask]"
 msgstr "$23 Homingrichting inverteren [masker]"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:982
 msgid "$24 Homing feed [mm/min]"
 msgstr "$24 Homingvoeding [mm/min]"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:983
 msgid "$25 Homing seek [mm/min]"
 msgstr "$25 Homing-zoeksnelheid [mm/min]"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:984
 msgid "$26 Homing debounce [ms]"
 msgstr "$26 Homing-ontdendering [ms]"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:985
 msgid "$27 Homing pull-off [mm]"
 msgstr "$27 Homing-terugtrekafstand [mm]"
 
-#: bCNC/ToolsPage.py:986
 msgid "$30 Max spindle speed [RPM]"
 msgstr "$30 Maximale spoel snelheid [RPM]"
 
-#: bCNC/ToolsPage.py:987
 msgid "$31 Min spindle speed [RPM]"
 msgstr "$31 Minimale spoel snelheid [RPM]"
 
-#: bCNC/ToolsPage.py:988
 msgid "$32 Laser mode enable"
 msgstr "$32 Lasermodus ingeschakeld"
 
-#: bCNC/ToolsPage.py:989
 msgid "$100 X steps/mm"
 msgstr "$100 X stappen/mm"
 
-#: bCNC/ToolsPage.py:990
 msgid "$101 Y steps/mm"
 msgstr "$101 Y stappen/mm"
 
-#: bCNC/ToolsPage.py:991
 msgid "$102 Z steps/mm"
 msgstr "$102 Z stappen/mm"
 
-#: bCNC/ToolsPage.py:992
 msgid "$110 X max rate [mm/min]"
 msgstr "$110 X maximale snelheid [mm/min]"
 
-#: bCNC/ToolsPage.py:993
 msgid "$111 Y max rate [mm/min]"
 msgstr "$111 Y maximale snelheid [mm/min]"
 
-#: bCNC/ToolsPage.py:994
 msgid "$112 Z max rate [mm/min]"
 msgstr "$112 Z maximale snelheid [mm/min]"
 
-#: bCNC/ToolsPage.py:995
 msgid "$120 X acceleration [mm/sec^2]"
 msgstr "$120 X versnelling [mm/sec^2]"
 
-#: bCNC/ToolsPage.py:996
 msgid "$121 Y acceleration [mm/sec^2]"
 msgstr "$121 Y versnelling [mm/sec^2]"
 
-#: bCNC/ToolsPage.py:997
 msgid "$122 Z acceleration [mm/sec^2]"
 msgstr "$122 Z versnelling [mm/sec^2]"
 
-#: bCNC/ToolsPage.py:998
 msgid "$130 X max travel [mm]"
 msgstr "$130 X maximale afstand [mm]"
 
-#: bCNC/ToolsPage.py:999
 msgid "$131 Y max travel [mm]"
 msgstr "$131 Y maximale afstand [mm]"
 
-#: bCNC/ToolsPage.py:1000
 msgid "$132 Z max travel [mm]"
 msgstr "$132 Z maximale afstand [mm]"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:1001
 msgid "$140 X homing pull-off [mm]"
 msgstr "$140 X homing-terugtrekafstand [mm]"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:1002
 msgid "$141 Y homing pull-off [mm]"
 msgstr "$141 Y homing-terugtrekafstand [mm]"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:1003
 msgid "$142 Z homing pull-off [mm]"
 msgstr "$142 Z homing-terugtrekafstand [mm]"
 
-#: bCNC/ToolsPage.py:1178
 msgid "Database"
 msgstr "Gegevensbank"
 
-#: bCNC/ToolsPage.py:1186
 msgid "Stock"
 msgstr "Voorraad"
 
-#: bCNC/ToolsPage.py:1194
 msgid "Stock material currently on machine"
 msgstr "Voorraadmateriaal wordt momenteel door de machine gebruikt"
 
-#: bCNC/ToolsPage.py:1210
 msgid "Editable database of material properties"
 msgstr "Wijzigbare gegevensbank van materiaaleigenschappen"
 
-#: bCNC/ToolsPage.py:1226
 msgid "Editable database of EndMills properties"
 msgstr "Wijzigbare gegevensbank van vingerfrees eigenschappen"
 
-#: bCNC/ToolsPage.py:1236
 msgid "Rename"
 msgstr "Naam wijzigen"
 
-#: bCNC/ToolsPage.py:1242
 msgid "Edit name of current operation/object"
 msgstr "Verander naam van de huidige opdracht/object"
 
-#: bCNC/ToolsPage.py:1259
 msgid "Add a new operation/object"
 msgstr "Voeg een nieuwe opdracht/object toe"
 
-#: bCNC/ToolsPage.py:1276
 msgid "Clone selected operation/object"
 msgstr "Kloon de geselecteerde opdracht/object"
 
-#: bCNC/ToolsPage.py:1293
 msgid "Delete selected operation/object"
 msgstr "Verwijder geselecteerde opdracht/object toe"
 
 # machine translation, needs review
-#: bCNC/ToolsPage.py:1307 bCNC/ToolsPage.py:1717
 msgid "CAM"
 msgstr "CAM"
 
-#: bCNC/ToolsPage.py:1333
 msgid "REPLACE"
 msgstr "VERVANGEN"
 
-#: bCNC/ToolsPage.py:1344
 msgid ""
 "Delete the original blocks after a CAM operation instead of disabling them. "
 "Islands and tabs are always kept."
@@ -3250,181 +2484,137 @@ msgstr ""
 "De originele blokken na een CAM-bewerking verwijderen in plaats van ze uit "
 "te schakelen. Eilanden en houdbruggetjes blijven altijd behouden."
 
-#: bCNC/ToolsPage.py:1424 bCNC/ToolsPage.py:1450
 msgid "Config"
 msgstr "Configuratie"
 
-#: bCNC/ToolsPage.py:1439
 msgid "Change program language restart is required"
 msgstr "Verander interface taal (herstart vereist)"
 
-#: bCNC/ToolsPage.py:1458
 msgid "Machine configuration for bCNC"
 msgstr "Machine configuratie voor bCNC"
 
-#: bCNC/ToolsPage.py:1466
 msgid "Shortcuts"
 msgstr "Snelkoppelingen"
 
-#: bCNC/ToolsPage.py:1474
 msgid "Shortcuts configuration"
 msgstr "Snelkoppelingen configuratie"
 
-#: bCNC/ToolsPage.py:1483
 msgid "Controller"
 msgstr "Controller"
 
-#: bCNC/ToolsPage.py:1491
 msgid "Controller (GRBL) configuration"
 msgstr "Controller (GRBL) configuratie"
 
-#: bCNC/ToolsPage.py:1507
 msgid "Camera Configuration"
 msgstr "Camera configuratie"
 
-#: bCNC/ToolsPage.py:1526
 msgid "Language change"
 msgstr "Taal veranderen"
 
-#: bCNC/ToolsPage.py:1527
 msgid "Please restart the program."
 msgstr "Start het programma alstublieft opnieuw."
 
-#: bCNC/ToolsPage.py:1536
 msgid "User File"
 msgstr "Gebruikersbestand"
 
-#: bCNC/ToolsPage.py:1542
 msgid "Events"
 msgstr "Evenementen"
 
-#: bCNC/ToolsPage.py:1549
 #, fuzzy
 msgid "Canvas colors"
 msgstr "Kleuren"
 
-#: bCNC/ToolsPage.py:1556
 msgid "Fonts"
 msgstr "Lettertypes"
 
-#: bCNC/ToolsPage.py:1582
 msgid "Execute"
 msgstr "Uitvoeren"
 
-#: bCNC/ToolsPage.py:1596
 msgid "Value"
 msgstr "Waarde"
 
-#: bCNC/ToolsPage.py:1716
 msgid "GCode manipulation tools and user plugins"
 msgstr "GCode bewerkmiddelen en plugins"
 
-#: bCNC/Updates.py:66
 msgid "Version"
 msgstr "Versie"
 
-#: bCNC/Updates.py:69
 msgid "Installed Version:"
 msgstr "Geïnstalleerde Versie:"
 
-#: bCNC/Updates.py:74
 msgid "Running version of bCNC"
 msgstr "Uitgevoerde versie van bCNC"
 
-#: bCNC/Updates.py:76
 msgid "Latest PyPI Version:"
 msgstr "Laatste PyPI Versie:"
 
-#: bCNC/Updates.py:82
 #, fuzzy
 msgid "Latest release version on PyPI"
 msgstr "Laatste uitgegeven versie op PyPI"
 
-#: bCNC/Updates.py:83
 msgid "Published at:"
 msgstr "Uitgegeven op:"
 
-#: bCNC/Updates.py:89
 msgid "Published date of the latest PyPI release"
 msgstr "Publiceerdatum van de laatste PyPI versie"
 
-#: bCNC/Updates.py:95
 msgid "Check Interval"
 msgstr "Controleer Interval"
 
-#: bCNC/Updates.py:98
 msgid "Last Check:"
 msgstr "Laatst gecontroleerd:"
 
-#: bCNC/Updates.py:110
 #, fuzzy
 msgid "Date last checked"
 msgstr "Datum van laatste controle"
 
-#: bCNC/Updates.py:112
 msgid "Interval (days):"
 msgstr "Interval (dagen):"
 
-#: bCNC/Updates.py:128
 msgid "Days-interval to remind again for checking"
 msgstr "Herinnering-interval in dagen om opnieuw te checken"
 
-#: bCNC/Updates.py:144
 msgid "Check Now"
 msgstr "Controleer Nu"
 
-#: bCNC/Updates.py:151
 msgid "Check the web site for new versions of bCNC"
 msgstr "Controleer de website voor nieuwe versies van bCNC"
 
-#: bCNC/Updates.py:191 bCNC/Updates.py:236 bCNC/Updates.py:260
-#: bCNC/Updates.py:265
 msgid "Upgrade"
 msgstr "Bijwerken"
 
-#: bCNC/Updates.py:196
 msgid "Upgrade bCNC with pip, restart is required"
 msgstr "bCNC bijwerken met pip, herstart vereist"
 
-#: bCNC/Updates.py:200
 msgid "Download"
 msgstr "Download"
 
-#: bCNC/Updates.py:205
 msgid "Open web browser to download bCNC"
 msgstr "Open de webbrowser om bCNC te downloaden"
 
-#: bCNC/Updates.py:212
 #, fuzzy, python-brace-format
 msgid "Error {} in connection"
 msgstr "Fout {} in verbinding"
 
-#: bCNC/Updates.py:236
 msgid "Stop the running job first"
 msgstr "Stop eerst de lopende taak"
 
-#: bCNC/Updates.py:238
 msgid "Upgrading..."
 msgstr "Bijwerken..."
 
-#: bCNC/Updates.py:258
 msgid "Upgraded"
 msgstr "Bijgewerkt"
 
-#: bCNC/Updates.py:261
 msgid "bCNC was upgraded. Restart bCNC to use the new version."
 msgstr "bCNC is bijgewerkt. Herstart bCNC om de nieuwe versie te gebruiken."
 
-#: bCNC/Updates.py:267
 msgid "Upgrade failed"
 msgstr "Bijwerken mislukt"
 
-#: bCNC/Utils.py:555
 msgid "Error Reporting"
 msgstr "Foutmelding"
 
 # machine translation, needs review
-#: bCNC/Utils.py:563
 msgid ""
 "Review the report below. It will open a pre-filled GitHub issue in your web "
 "browser."
@@ -3433,33 +2623,26 @@ msgstr ""
 "issue geopend in uw webbrowser."
 
 # machine translation, needs review
-#: bCNC/Utils.py:583
 msgid "Show this dialog on exit after errors"
 msgstr "Dit venster tonen bij afsluiten na fouten"
 
 # machine translation, needs review
-#: bCNC/Utils.py:588
 msgid "Report on GitHub"
 msgstr "Melden op GitHub"
 
-#: bCNC/controllers/_GenericController.py:178
 #, fuzzy, python-brace-format
 msgid "Set workspace {} to {}"
 msgstr "Stel werkruimte {} in op {}"
 
-#: bCNC/controllers/_GenericGRBL.py:11
 msgid "bCNC is currently sending a gcode program to Grbl"
 msgstr "bCNC is momenteel een gcode programma aan het verzenden naar Grbl"
 
-#: bCNC/controllers/_GenericGRBL.py:12
 msgid "Grbl is in idle state and waiting for user commands"
 msgstr "Grbl bevindt zich in de rusttoestand en wacht op gebruikersopdrachten"
 
-#: bCNC/controllers/_GenericGRBL.py:13
 msgid "Grbl is on hold state. Click on resume (pause) to continue"
 msgstr "Grbl staat in de wacht. Klik op hervatten (pauze) om verder te gaan"
 
-#: bCNC/controllers/_GenericGRBL.py:15
 msgid ""
 "grblHAL waits for a manual tool change (M6). Change the tool, jog, touch off "
 "(e.g. $TPW) and click on Start or resume (pause) to continue the program"
@@ -3469,7 +2652,6 @@ msgstr ""
 "(Pauzeer) om het programma voort te zetten"
 
 # machine translation, needs review
-#: bCNC/controllers/_GenericGRBL.py:20
 msgid ""
 "Alarm is an emergency state. Something has gone terribly wrong when these "
 "occur. Typically, they are caused by limit error when the machine has moved "
@@ -3493,7 +2675,6 @@ msgstr ""
 "genomen om het te verhelpen of er rekening mee te houden."
 
 # machine translation, needs review
-#: bCNC/controllers/_GenericGRBL.py:23
 msgid ""
 "Grbl is in g-code check mode. If you send g-code to it, it will only check "
 "it without actually doing any motion. You can exit this by $C command (Or "
@@ -3505,12 +2686,10 @@ msgstr ""
 "terminaltabblad)"
 
 # machine translation, needs review
-#: bCNC/controllers/_GenericGRBL.py:25
 msgid "Grbl executes jogging motion"
 msgstr "Grbl voert jogbeweging uit"
 
 # machine translation, needs review
-#: bCNC/controllers/_GenericGRBL.py:27
 msgid ""
 "Grbl is in sleep mode. Motors are disabled, so you can move them manually. "
 "That also means that your machine might have lost the position (or "
@@ -3523,7 +2702,6 @@ msgstr ""
 "reset+ontgrendelen (of stop) uit om Grbl weer te wekken."
 
 # machine translation, needs review
-#: bCNC/controllers/_GenericGRBL.py:30
 msgid ""
 "Grbl is in queue state. This also means you have relatively old GRBL "
 "version, there are even 0.9 versions newer than this."
@@ -3531,15 +2709,12 @@ msgstr ""
 "Grbl staat in wachtrijstatus. Dit betekent ook dat u een relatief oude GRBL-"
 "versie heeft; er zijn zelfs 0.9-versies die nieuwer zijn."
 
-#: bCNC/controllers/_GenericGRBL.py:33
 msgid "Grbl is not connected. Please specify the correct port and click Open."
 msgstr "Grbl is niet verbonden. Geef de juiste poort op en klik op Openen."
 
-#: bCNC/controllers/_GenericGRBL.py:35
 msgid "Connection is established with Grbl"
 msgstr "Verbinding is gemaakt met Grbl"
 
-#: bCNC/controllers/_GenericGRBL.py:37
 msgid ""
 "All is good! Everything in the last line was understood by Grbl and was "
 "successfully processed and executed."
@@ -3547,40 +2722,32 @@ msgstr ""
 "Alles is goed gegaan! Alles in de laatste regel werd begrepen door Grbl en "
 "werd met succes verwerkt en uitgevoerd."
 
-#: bCNC/controllers/_GenericGRBL.py:39
 msgid "G-code words consist of a letter and a value. Letter was not found."
 msgstr ""
 "G-code woorden bestaan uit en letter en een waarde. De letter was niet "
 "gevonden."
 
-#: bCNC/controllers/_GenericGRBL.py:40
 msgid "Numeric value format is not valid or missing an expected value."
 msgstr ""
 "Het formaat van de numerieke waarde is ongeldig of mist een verwachte waarde."
 
-#: bCNC/controllers/_GenericGRBL.py:41
 msgid "Grbl '$' system command was not recognized or supported."
 msgstr "Grbl '$' systeemcommando werd niet herkend of ondersteund."
 
-#: bCNC/controllers/_GenericGRBL.py:42
 msgid "Negative value received for an expected positive value."
 msgstr "Negatieve waarde ontvangen voor een verwachte positieve waarde."
 
-#: bCNC/controllers/_GenericGRBL.py:43
 msgid "Homing cycle is not enabled via settings."
 msgstr "De homing-cyclus is niet ingeschakeld in de instellingen."
 
-#: bCNC/controllers/_GenericGRBL.py:44
 msgid "Minimum step pulse time must be greater than 3usec"
 msgstr "De minimale stap-impulstijd moet groter zijn dan 3 usec"
 
-#: bCNC/controllers/_GenericGRBL.py:45
 msgid "EEPROM read failed. Reset and restored to default values."
 msgstr ""
 "Het lezen van de EEPROM is mislukt. Het is gereset en terug gezet naar "
 "standaardwaarden."
 
-#: bCNC/controllers/_GenericGRBL.py:47
 msgid ""
 "Grbl '$' command cannot be used unless Grbl is IDLE. Ensures smooth "
 "operation during a job."
@@ -3588,23 +2755,19 @@ msgstr ""
 "Grbl '$' commando kan niet worden gebruikt tenzij Grbl in de rusttoestand "
 "verkeert. Het zorgt voor een soepele bediening tijdens een klus."
 
-#: bCNC/controllers/_GenericGRBL.py:49
 msgid "G-code locked out during alarm or jog state"
 msgstr "G-code geblokkeerd tijdens alarm- of jog-status"
 
-#: bCNC/controllers/_GenericGRBL.py:50
 msgid "Soft limits cannot be enabled without homing also enabled."
 msgstr ""
 "Zachte limieten kunnen niet worden ingeschakeld tenzij homing ingeschakeld "
 "is."
 
-#: bCNC/controllers/_GenericGRBL.py:52
 msgid "Max characters per line exceeded. Line was not processed and executed."
 msgstr ""
 "Maximum aantal karakters per regel overschreden. De regel is niet verwerkt "
 "en niet uitgevoerd."
 
-#: bCNC/controllers/_GenericGRBL.py:55
 msgid ""
 "(Compile Option) Grbl '$' setting value exceeds the maximum step rate "
 "supported."
@@ -3612,11 +2775,9 @@ msgstr ""
 "(Compileer-optie) Grbl '$' instellingswaarde overschrijdt de maximale "
 "ondersteunde stapsnelheid."
 
-#: bCNC/controllers/_GenericGRBL.py:57
 msgid "Safety door detected as opened and door state initiated."
 msgstr "Veiligheidsdeur gedetecteerd als geopend en deurstatus geïnitieerd."
 
-#: bCNC/controllers/_GenericGRBL.py:59
 msgid ""
 "(Grbl-Mega Only) Build info or startup line exceeded EEPROM line length "
 "limit."
@@ -3624,36 +2785,28 @@ msgstr ""
 "(Alleen Grbl-Mega) Bouwinfo of opstartlijn overschrijdt de maximale EEPROM "
 "regel lengte."
 
-#: bCNC/controllers/_GenericGRBL.py:61
 msgid "Jog target exceeds machine travel. Command ignored."
 msgstr "Jog doel overschrijdt machine afstand. Commando genegeerd."
 
-#: bCNC/controllers/_GenericGRBL.py:62
 msgid "Jog command with no '=' or contains prohibited g-code."
 msgstr "Jog-opdracht zonder '=' of bevat verboden g-code."
 
-#: bCNC/controllers/_GenericGRBL.py:63
 msgid "Laser mode requires PWM output."
 msgstr "Laser modus vereist PWM-uitvoer."
 
-#: bCNC/controllers/_GenericGRBL.py:64
 msgid "Unsupported or invalid g-code command found in block."
 msgstr "Niet-ondersteunde of ongeldige g-code opdracht gevonden in blok."
 
-#: bCNC/controllers/_GenericGRBL.py:65
 msgid "More than one g-code command from same modal group found in block."
 msgstr ""
 "Meer dan één g-code commando van dezelfde modale groep gevonden in blok."
 
-#: bCNC/controllers/_GenericGRBL.py:66
 msgid "Feed rate has not yet been set or is undefined."
 msgstr "Aanvoersnelheid is nog niet ingesteld of gedefinieerd."
 
-#: bCNC/controllers/_GenericGRBL.py:67
 msgid "G-code command in block requires an integer value."
 msgstr "G-code commando in blok vereist een geheel getal (integer)."
 
-#: bCNC/controllers/_GenericGRBL.py:69
 msgid ""
 "Two G-code commands that both require the use of the XYZ axis words were "
 "detected in the block."
@@ -3661,11 +2814,9 @@ msgstr ""
 "Twee G-code commando's die beide het gebruik van de XYZ-as woorden vereisen "
 "werden in het blok gedetecteerd."
 
-#: bCNC/controllers/_GenericGRBL.py:71
 msgid "A G-code word was repeated in the block."
 msgstr "Een G-code woord werd herhaald in het blok."
 
-#: bCNC/controllers/_GenericGRBL.py:73
 msgid ""
 "A G-code command implicitly or explicitly requires XYZ axis words in the "
 "block, but none were detected."
@@ -3673,12 +2824,10 @@ msgstr ""
 "Een G-code commando vereist impliciet of expliciet XYZ-as woorden in het "
 "blok, maar er is geen één gedetecteerd."
 
-#: bCNC/controllers/_GenericGRBL.py:76
 msgid "N line number value is not within the valid range of 1 - 9,999,999."
 msgstr ""
 "N regel nummer waarde valt niet binnen het geldige bereik van 1- 9,999,999."
 
-#: bCNC/controllers/_GenericGRBL.py:79
 msgid ""
 "A G-code command was sent, but is missing some required P or L value words "
 "in the line."
@@ -3686,7 +2835,6 @@ msgstr ""
 "Een G-code commando werd verzonden, maar het ontbreekt enkele vereiste P- of "
 "L-waarde woorden in de regel."
 
-#: bCNC/controllers/_GenericGRBL.py:82
 msgid ""
 "Grbl supports six work coordinate systems G54-G59. G59.1, G59.2, and G59.3 "
 "are not supported."
@@ -3694,7 +2842,6 @@ msgstr ""
 "Grbl ondersteunt werkcoördinatenstelsels G54 tot G59. G59.1, G59.2, en G59.3 "
 "worden niet ondersteund."
 
-#: bCNC/controllers/_GenericGRBL.py:85
 msgid ""
 "The G53 G-code command requires either a G0 seek or G1 feed motion mode to "
 "be active. A different motion was active."
@@ -3702,13 +2849,11 @@ msgstr ""
 "Het G53 G-code commando vereist dat een G0 zoek of G1 toevoerbewegingsmodus "
 "actief is. Er was een andere beweging actief."
 
-#: bCNC/controllers/_GenericGRBL.py:88
 msgid ""
 "There are unused axis words in the block and G80 motion mode cancel is "
 "active."
 msgstr "Er zijn ongebruikte as woorden in het blok en de G80 modus is actief."
 
-#: bCNC/controllers/_GenericGRBL.py:91
 msgid ""
 "A G2 or G3 arc was commanded but there are no XYZ axis words in the selected "
 "plane to trace the arc."
@@ -3716,7 +2861,6 @@ msgstr ""
 "Een G2- of G3-boog werd opgedragen, maar er zijn geen XYZ-as woorden in het "
 "geselecteerde vlak om de boog te volgen."
 
-#: bCNC/controllers/_GenericGRBL.py:94
 msgid ""
 "The motion command has an invalid target. G2, G3, and G38.2 generates this "
 "error, if the arc is impossible to generate or if the probe target is the "
@@ -3726,7 +2870,6 @@ msgstr ""
 "fout als de boog niet gegenereerd kan worden of als het probe-doel de "
 "huidige positie is."
 
-#: bCNC/controllers/_GenericGRBL.py:97
 msgid ""
 "A G2 or G3 arc, traced with the radius definition, had a mathematical error "
 "when computing the arc geometry. Try either breaking up the arc into semi-"
@@ -3736,7 +2879,6 @@ msgstr ""
 "wiskundige fout bij het berekenen van de booggeometrie. Probeer de boog in "
 "halve cirkels of kwadranten op te delen of herdefinieer ze met de boogoffset."
 
-#: bCNC/controllers/_GenericGRBL.py:100
 msgid ""
 "A G2 or G3 arc, traced with the offset definition, is missing the IJK offset "
 "word in the selected plane to trace the arc."
@@ -3744,7 +2886,6 @@ msgstr ""
 "Een G2- of G3-boog die getraceerd is met de offsetdefinitie mist het IJK-"
 "offsetwoord in het geselecteerde vlak om de boog te volgen."
 
-#: bCNC/controllers/_GenericGRBL.py:103
 msgid ""
 "There are unused, leftover G-code words that aren't used by any command in "
 "the block."
@@ -3752,7 +2893,6 @@ msgstr ""
 "Er bevinden zich ongebruikte en overgebleven G-code woorden die niet door "
 "een opdracht in het blok worden gebruikt."
 
-#: bCNC/controllers/_GenericGRBL.py:106
 msgid ""
 "The G43.1 dynamic tool length offset command cannot apply an offset to an "
 "axis other than its configured axis. The Grbl default axis is the Z-axis."
@@ -3762,7 +2902,6 @@ msgstr ""
 "Grbl."
 
 # machine translation, needs review
-#: bCNC/controllers/_GenericGRBL.py:109
 msgid ""
 "Tool number greater than max supported value or undefined tool selected. "
 "(grblHAL)"
@@ -3771,19 +2910,16 @@ msgstr ""
 "gereedschap gekozen. (grblHAL)"
 
 # machine translation, needs review
-#: bCNC/controllers/_GenericGRBL.py:111
 msgid "Value out of range. (grblHAL)"
 msgstr "Waarde buiten bereik. (grblHAL)"
 
 # machine translation, needs review
-#: bCNC/controllers/_GenericGRBL.py:112
 msgid "G-code command not allowed when tool change is pending. (grblHAL)"
 msgstr ""
 "G-code-commando niet toegestaan tijdens openstaande gereedschapswissel. "
 "(grblHAL)"
 
 # machine translation, needs review
-#: bCNC/controllers/_GenericGRBL.py:114
 msgid ""
 "Spindle not running when motion commanded in CSS or spindle sync mode. "
 "(grblHAL)"
@@ -3791,81 +2927,65 @@ msgstr ""
 "Spindel draait niet bij beweging in CSS- of spindelsynchrone modus. (grblHAL)"
 
 # machine translation, needs review
-#: bCNC/controllers/_GenericGRBL.py:116
 msgid "Plane must be ZX for threading. (grblHAL)"
 msgstr "Vlak moet ZX zijn voor draadsnijden. (grblHAL)"
 
 # machine translation, needs review
-#: bCNC/controllers/_GenericGRBL.py:117
 msgid "Max. feed rate exceeded. (grblHAL)"
 msgstr "Max. voedingssnelheid overschreden. (grblHAL)"
 
 # machine translation, needs review
-#: bCNC/controllers/_GenericGRBL.py:118
 msgid "RPM out of range. (grblHAL)"
 msgstr "Toerental buiten bereik. (grblHAL)"
 
 # machine translation, needs review
-#: bCNC/controllers/_GenericGRBL.py:119
 msgid "Only homing is allowed when a limit switch is engaged. (grblHAL)"
 msgstr "Alleen homing toegestaan als een eindschakelaar actief is. (grblHAL)"
 
 # machine translation, needs review
-#: bCNC/controllers/_GenericGRBL.py:120
 msgid "Home machine to continue. (grblHAL)"
 msgstr "Voer homing uit om door te gaan. (grblHAL)"
 
 # machine translation, needs review
-#: bCNC/controllers/_GenericGRBL.py:121
 msgid "ATC: current tool is not set. Set current tool with M61. (grblHAL)"
 msgstr "ATC: huidig gereedschap niet ingesteld. Stel in met M61. (grblHAL)"
 
 # machine translation, needs review
-#: bCNC/controllers/_GenericGRBL.py:122
 msgid "Value word conflict. (grblHAL)"
 msgstr "Conflict van waardewoorden. (grblHAL)"
 
 # machine translation, needs review
-#: bCNC/controllers/_GenericGRBL.py:123
 msgid "Emergency stop active. (grblHAL)"
 msgstr "Noodstop actief. (grblHAL)"
 
 # machine translation, needs review
-#: bCNC/controllers/_GenericGRBL.py:124
 msgid "(grblHAL internal)"
 msgstr "(grblHAL intern)"
 
 # machine translation, needs review
-#: bCNC/controllers/_GenericGRBL.py:125
 msgid "SD Card mount failed. (grblHAL bdring)"
 msgstr "Koppelen SD-kaart mislukt. (grblHAL bdring)"
 
 # machine translation, needs review
-#: bCNC/controllers/_GenericGRBL.py:126
 msgid "SD Card file open/read failed. (grblHAL bdring)"
 msgstr "Openen/lezen bestand op SD-kaart mislukt. (grblHAL bdring)"
 
 # machine translation, needs review
-#: bCNC/controllers/_GenericGRBL.py:127
 msgid "SD Card directory listing failed. (grblHAL bdring)"
 msgstr "Mapinhoud SD-kaart opvragen mislukt. (grblHAL bdring)"
 
 # machine translation, needs review
-#: bCNC/controllers/_GenericGRBL.py:128
 msgid "SD Card directory not found. (grblHAL bdring)"
 msgstr "Map op SD-kaart niet gevonden. (grblHAL bdring)"
 
 # machine translation, needs review
-#: bCNC/controllers/_GenericGRBL.py:129
 msgid "SD Card file empty. (grblHAL bdring)"
 msgstr "Bestand op SD-kaart is leeg. (grblHAL bdring)"
 
 # machine translation, needs review
-#: bCNC/controllers/_GenericGRBL.py:130
 msgid "Bluetooth initialisation failed. (grblHAL bdring)"
 msgstr "Initialisatie Bluetooth mislukt. (grblHAL bdring)"
 
-#: bCNC/controllers/_GenericGRBL.py:132
 msgid ""
 "Hard limit triggered. Machine position is likely lost due to sudden and "
 "immediate halt. Re-homing is highly recommended."
@@ -3873,7 +2993,6 @@ msgstr ""
 "Het harde limiet werd bereikt. De machine's positie is waarschijnlijk "
 "verloren als gevolg van onverwachte stop. Opnieuw aanwijzen wordt aanbevolen."
 
-#: bCNC/controllers/_GenericGRBL.py:135
 #, fuzzy
 msgid ""
 "G-code motion target exceeds machine travel. Machine position safely "
@@ -3882,7 +3001,6 @@ msgstr ""
 "G-code bewegingsdoel overschrijdt machinereis. Positie van machine is veilig "
 "behouden. Het alarm kan worden ontgrendeld."
 
-#: bCNC/controllers/_GenericGRBL.py:138
 msgid ""
 "Reset while in motion. Grbl cannot guarantee position. Lost steps are "
 "likely. Re-homing is highly recommended."
@@ -3890,7 +3008,6 @@ msgstr ""
 "Een reset gebeurde tijdens het bewegen. Grbl kan de positie niet garanderen. "
 "Er kunnen stappen verloren zijn. Opnieuw aanwijzen wordt sterk aanbevolen."
 
-#: bCNC/controllers/_GenericGRBL.py:141
 #, fuzzy
 msgid ""
 "Probe fail. The probe is not in the expected initial state before starting "
@@ -3901,7 +3018,6 @@ msgstr ""
 "voordat de cyclus wordt gestart, waarbij G38.2 en G38.3 niet zijn "
 "geactiveerd en G38.4 en G38.5 worden geactiveerd."
 
-#: bCNC/controllers/_GenericGRBL.py:144
 msgid ""
 "Probe fail. Probe did not contact the workpiece within the programmed travel "
 "for G38.2 and G38.4."
@@ -3909,19 +3025,16 @@ msgstr ""
 "Fout met de sonde. De sonde heeft geen contact opgenomen met het werkstuk in "
 "het geprogrammeerde gebied voor G38.2 en G38.4."
 
-#: bCNC/controllers/_GenericGRBL.py:146
 msgid "Homing fail. Reset during active homing cycle."
 msgstr ""
 "Homing mislukt. Een reset heeft plaatsgevonden tijdens de homing cycle "
 "actief was."
 
-#: bCNC/controllers/_GenericGRBL.py:147
 msgid "Homing fail. Safety door was opened during active homing cycle."
 msgstr ""
 "Homing mislukt. Veiligheidsdeur was geopend tijdens de homing cyclus actief "
 "was."
 
-#: bCNC/controllers/_GenericGRBL.py:149
 msgid ""
 "Homing fail. Cycle failed to clear limit switch when pulling off. Try "
 "increasing pull-off setting or check wiring."
@@ -3930,7 +3043,6 @@ msgstr ""
 "uittrekken. Probeer de aftrekinstelling te verhogen of controleer de "
 "bedrading."
 
-#: bCNC/controllers/_GenericGRBL.py:152
 msgid ""
 "Homing fail. Could not find limit switch within search distance. Defined as "
 "1.5 * max_travel on search and 5 * pulloff on locate phases."
@@ -3940,32 +3052,26 @@ msgstr ""
 "lokalisatiefasen."
 
 # machine translation, needs review
-#: bCNC/controllers/_GenericGRBL.py:154
 msgid "EStop asserted. Clear and reset (grblHAL)"
 msgstr "Noodstop geactiveerd. Opheffen en resetten (grblHAL)"
 
 # machine translation, needs review
-#: bCNC/controllers/_GenericGRBL.py:156
 msgid "Homing required. Execute homing command ($H) to continue. (grblHAL)"
 msgstr ""
 "Homing vereist. Voer het homingcommando ($H) uit om door te gaan. (grblHAL)"
 
 # machine translation, needs review
-#: bCNC/controllers/_GenericGRBL.py:158
 msgid "Limit switch engaged. Clear before continuing. (grblHAL)"
 msgstr "Eindschakelaar actief. Vrijmaken voor u doorgaat. (grblHAL)"
 
 # machine translation, needs review
-#: bCNC/controllers/_GenericGRBL.py:159
 msgid "Probe protection triggered. Clear before continuing. (grblHAL)"
 msgstr "Sondebeveiliging geactiveerd. Opheffen voor u doorgaat. (grblHAL)"
 
 # machine translation, needs review
-#: bCNC/controllers/_GenericGRBL.py:160
 msgid "Spindle at speed timeout. Clear before continuing. (grblHAL)"
 msgstr "Time-out spindel op toerental. Opheffen voor u doorgaat. (grblHAL)"
 
-#: bCNC/controllers/_GenericGRBL.py:162
 #, fuzzy
 msgid ""
 "Homing fail. Could not find second limit switch for auto squared axis within "
@@ -3976,26 +3082,21 @@ msgstr ""
 "is gedefinieerd als 1.5 * max_travel bij het zoeken en 5 * pulloff bij "
 "lokalisatiefasen."
 
-#: bCNC/controllers/_GenericGRBL.py:164
 #, fuzzy
 msgid "Hold complete. Ready to resume."
 msgstr "Wachten voltooid. Klaar om te hervatten."
 
-#: bCNC/controllers/_GenericGRBL.py:165
 msgid "Hold in-progress. Reset will throw an alarm."
 msgstr "Wordt momenteel in bedrijf gehouden. De reset zal een alarm geven."
 
-#: bCNC/controllers/_GenericGRBL.py:166
 msgid "Door closed. Ready to resume."
 msgstr "Deur gesloten. Klaar om te hervatten."
 
-#: bCNC/controllers/_GenericGRBL.py:167
 msgid "Machine stopped. Door still ajar. Can't resume until closed."
 msgstr ""
 "Machine is gestopt. De deur staat nog steeds op een kier. Kan niet doorgaan "
 "tot de deur gesloten is."
 
-#: bCNC/controllers/_GenericGRBL.py:169
 #, fuzzy
 msgid ""
 "Door opened. Hold (or parking retract) in-progress. Reset will throw an "
@@ -4003,7 +3104,6 @@ msgid ""
 msgstr ""
 "Deur is geopend. Bezig met in bedrijf houden. De reset zal een alarm geven."
 
-#: bCNC/controllers/_GenericGRBL.py:172
 msgid ""
 "Door closed and resuming. Restoring from park, if applicable. Reset will "
 "throw an alarm."
@@ -4011,24 +3111,19 @@ msgstr ""
 "Deur gesloten en hervatten voltooid. Herstellen van park indien van "
 "toepassing. De reset zal een alarm geven."
 
-#: bCNC/fileformats/gcode.py:8
 msgid "G-Code"
 msgstr "G-Code"
 
-#: bCNC/fileformats/gcode.py:24
 msgid "G-Code clean"
 msgstr "G-Code schoon"
 
-#: bCNC/fileformats/gerber.py:91
 msgid "Gerber import needs the shapely python module (pip install shapely)"
 msgstr ""
 "Gerber-import heeft de python-module shapely nodig (pip install shapely)"
 
-#: bCNC/fileformats/__init__.py:65
 msgid "All accepted"
 msgstr "Alles geaccepteerd"
 
-#: bCNC/fileformats/probe.py:36
 msgid ""
 "Importing of 3D mesh files in .STL and .PLY format is supported by SliceMesh "
 "plugin.\n"
@@ -4038,117 +3133,87 @@ msgstr ""
 "de plug-in Mesh snijden.\n"
 "U vindt deze onder CAM->Mesh snijden."
 
-#: bCNC/lib/bFileDialog.py:274
 msgid "Directory:"
 msgstr "Map:"
 
-#: bCNC/lib/bFileDialog.py:305 bCNC/plugins/hilbert.py:111
 msgid "Size"
 msgstr "Grootte"
 
-#: bCNC/lib/bFileDialog.py:306
 msgid "Date"
 msgstr "Datum"
 
-#: bCNC/lib/bFileDialog.py:330
 msgid "File name:"
 msgstr "Bestandsnaam:"
 
-#: bCNC/lib/bFileDialog.py:338
 msgid "Files of type:"
 msgstr "Bestanden van het type:"
 
-#: bCNC/lib/bFileDialog.py:575 bCNC/lib/bFileDialog.py:648
-#: bCNC/lib/bFileDialog.py:872 bCNC/lib/bFileDialog.py:900
-#: bCNC/lib/bFileDialog.py:924
 msgid "Error"
 msgstr "Fout"
 
-#: bCNC/lib/bFileDialog.py:575
 #, fuzzy, python-brace-format
 msgid "Cannot access path \"{}\""
 msgstr "Kan het pad niet bereiken: \"{}\""
 
-#: bCNC/lib/bFileDialog.py:648
 #, fuzzy, python-brace-format
 msgid "Error listing folder \"{}\""
 msgstr "Fout bij het indexen van map \"{}\""
 
-#: bCNC/lib/bFileDialog.py:856
 msgid "NewFolder"
 msgstr "Nieuwe map"
 
-#: bCNC/lib/bFileDialog.py:873
 #, fuzzy, python-brace-format
 msgid "Error creating folder \"{}\""
 msgstr "Fout bij het maken van map \"{}\""
 
-#: bCNC/lib/bFileDialog.py:901
 #, fuzzy, python-brace-format
 msgid "Error renaming \"{}\" to \"{}\""
 msgstr "Fout bij het veranderen van naam van \"{}\" naar \"{}\""
 
-#: bCNC/lib/bFileDialog.py:924
 #, fuzzy, python-brace-format
 msgid "Error deleting file \"{}\""
 msgstr "Fout bij het verwijderen van bestand \"{}\""
 
-#: bCNC/lib/bFileDialog.py:943 bCNC/lib/bFileDialog.py:954
 msgid "File does not exist"
 msgstr "Bestand bestaat niet"
 
-#: bCNC/lib/bFileDialog.py:944 bCNC/lib/bFileDialog.py:955
 #, fuzzy, python-brace-format
 msgid "File \"{}\" does not exist"
 msgstr "Bestand \"{}\" bestaat niet"
 
-#: bCNC/lib/bFileDialog.py:965
 msgid "Save As"
 msgstr "Opslaan Als"
 
-#: bCNC/lib/bFileDialog.py:977
 msgid "File already exists"
 msgstr "Bestand bestaat al"
 
-#: bCNC/lib/bFileDialog.py:978
 #, fuzzy, python-brace-format
 msgid "Overwrite existing file {}?"
 msgstr "Bestaand bestand {} overschrijven?"
 
-#: bCNC/lib/bFileDialog.py:991
 msgid "Choose Directory"
 msgstr "Kies een Map"
 
-#: bCNC/plugins/adaptive.py:27 bCNC/plugins/adaptive.py:642
-#: bCNC/plugins/adaptive.py:651 bCNC/plugins/adaptive.py:669
 msgid "Adaptive"
 msgstr "Adaptief"
 
-#: bCNC/plugins/adaptive.py:46 bCNC/plugins/camProfile.py:64
-#: bCNC/plugins/endmilloffset.py:45 bCNC/plugins/pocket.py:27
-#: bCNC/plugins/trochoidPath.py:75
 #, python-brace-format
 msgid "Path: '{}' is OPEN"
 msgstr "Pad '{}' is OPEN"
 
-#: bCNC/plugins/adaptive.py:77 bCNC/plugins/adaptive.py:675
 msgid "Adaptive clearing"
 msgstr "Adaptief ruimen"
 
-#: bCNC/plugins/adaptive.py:86
 #, python-brace-format
 msgid "Block '{}': the tool doesn't fit"
 msgstr "Blok '{}': het gereedschap past niet"
 
-#: bCNC/plugins/adaptive.py:578
 msgid "Adaptive pocket clearing with a smooth morphed spiral"
 msgstr "Adaptief ruimen van kamers met een vloeiende, vervormde spiraal"
 
-#: bCNC/plugins/adaptive.py:592
 msgid "Stepover (% of diameter)"
 msgstr "Zijdelingse aanzet (% van de diameter)"
 
-#: bCNC/plugins/adaptive.py:593
 msgid ""
 "Largest distance between the revolutions of the spiral in % of the tool "
 "diameter (in most places they are closer). For aluminum on a light machine "
@@ -4159,11 +3224,9 @@ msgstr ""
 "Voor aluminium op een lichte machine ongeveer 5-15 %."
 
 # machine translation, needs review
-#: bCNC/plugins/adaptive.py:601 bCNC/plugins/endmilloffset.py:510
 msgid "Climb milling"
 msgstr "Meelopend frezen"
 
-#: bCNC/plugins/adaptive.py:602
 msgid ""
 "Climb milling (material on the right of the tool with M3), otherwise "
 "conventional."
@@ -4171,23 +3234,19 @@ msgstr ""
 "Meelopend frezen (materiaal rechts van het gereedschap bij M3), anders "
 "tegenlopend."
 
-#: bCNC/plugins/adaptive.py:609
 msgid "Finishing pass"
 msgstr "Nabewerkingsgang"
 
-#: bCNC/plugins/adaptive.py:610
 msgid ""
 "Cut the walls at the end. Without it a little material is left on the walls."
 msgstr ""
 "Aan het eind de wanden frezen. Zonder blijft er wat materiaal op de wanden."
 
 # machine translation, needs review
-#: bCNC/plugins/adaptive.py:617 bCNC/plugins/endmilloffset.py:533
 msgid "Island behaviour"
 msgstr "Eilandgedrag"
 
 # machine translation, needs review
-#: bCNC/plugins/adaptive.py:618 bCNC/plugins/endmilloffset.py:535
 msgid ""
 "Tabs are always ignored. You can select if all islands are active, none, or "
 "only selected"
@@ -4196,11 +3255,9 @@ msgstr ""
 "geen, of alleen geselecteerde"
 
 # machine translation, needs review
-#: bCNC/plugins/adaptive.py:625 bCNC/plugins/endmilloffset.py:542
 msgid "Link segments"
 msgstr "Segmenten verbinden"
 
-#: bCNC/plugins/adaptive.py:626
 msgid ""
 "Move between the spirals through the cleared area instead of retracting, "
 "where possible"
@@ -4208,48 +3265,37 @@ msgstr ""
 "Waar mogelijk tussen de spiralen door het geruimde gebied bewegen in plaats "
 "van terug te trekken"
 
-#: bCNC/plugins/adaptive.py:643
 msgid "The Adaptive plugin needs numpy, shapely and opencv"
 msgstr "De Adaptief-plugin heeft numpy, shapely en opencv nodig"
 
-#: bCNC/plugins/adaptive.py:652
 msgid "The end mill has no diameter"
 msgstr "De frees heeft geen diameter"
 
-#: bCNC/plugins/adaptive.py:669 bCNC/plugins/camProfile.py:226
-#: bCNC/plugins/endmilloffset.py:593 bCNC/plugins/pocket.py:99
-#: bCNC/plugins/trochoidPath.py:190
 #, fuzzy, python-brace-format
 msgid "WARNING: {}"
 msgstr "WAARSCHUWING: {}"
 
 # machine translation, needs review
-#: bCNC/plugins/arcfit.py:10
 msgid "ArcFit"
 msgstr "Boogfit"
 
 # machine translation, needs review
-#: bCNC/plugins/arcfit.py:16
 msgid "G-Code arc-fit"
 msgstr "G-code-boogfit"
 
 # machine translation, needs review
-#: bCNC/plugins/arcfit.py:37
 msgid "arc precision (mm)"
 msgstr "boognauwkeurigheid (mm)"
 
 # machine translation, needs review
-#: bCNC/plugins/arcfit.py:38
 msgid "how precisely must arc fit. set to 0 to disable arc fitting"
 msgstr "hoe nauwkeurig de boog moet passen. 0 schakelt boogfitting uit"
 
 # machine translation, needs review
-#: bCNC/plugins/arcfit.py:44
 msgid "line precision (mm)"
 msgstr "lijnnauwkeurigheid (mm)"
 
 # machine translation, needs review
-#: bCNC/plugins/arcfit.py:46
 msgid ""
 "how precisely must line fit. set to 0 to disable line fitting, but at least "
 "some line fitting (0.001 to 0.01) might be needed to fix arcs, so they can "
@@ -4260,182 +3306,138 @@ msgstr ""
 "passen"
 
 # machine translation, needs review
-#: bCNC/plugins/arcfit.py:49
 msgid "minimal number of segments to create arc"
 msgstr "minimaal aantal segmenten voor een boog"
 
 # machine translation, needs review
-#: bCNC/plugins/arcfit.py:91
 msgid "Generated: Arc fit"
 msgstr "Gegenereerd: Boogfit"
 
-#: bCNC/plugins/bowl.py:14
 msgid "Bowl"
 msgstr "Kom"
 
-#: bCNC/plugins/bowl.py:105
 msgid "Generate a bowl cavity"
 msgstr "Genereer een komholte"
 
-#: bCNC/plugins/bowl.py:114
 msgid "Resolution (degrees)"
 msgstr "Resolutie (graden)"
 
-#: bCNC/plugins/bowl.py:115
 msgid "Progressive"
 msgstr "Progressief"
 
-#: bCNC/plugins/bowl.py:134
 msgid "Generated: BOWL"
 msgstr "Kom gegenereerd"
 
-#: bCNC/plugins/bowl.py:136
 msgid "Error: Check the Bowl and End Mill parameters"
 msgstr "Fout: Controleer de kom en End Mill parameters"
 
-#: bCNC/plugins/box.py:18
 msgid "Box"
 msgstr "Doos"
 
-#: bCNC/plugins/box.py:369
 msgid "Generate a finger box"
 msgstr "Genereer een vingerdoos"
 
-#: bCNC/plugins/box.py:377
 msgid "Internal Dimensions"
 msgstr "Interne dimensies"
 
-#: bCNC/plugins/box.py:378
 msgid "Width Dx"
 msgstr "Breedte Dx"
 
-#: bCNC/plugins/box.py:379
 msgid "Depth Dy"
 msgstr "Diepte Dy"
 
-#: bCNC/plugins/box.py:380
 msgid "Height Dz"
 msgstr "Hoogte Dz"
 
-#: bCNC/plugins/box.py:381
 msgid "Fingers Nx"
 msgstr "Vingers Nx"
 
-#: bCNC/plugins/box.py:382
 msgid "Fingers Ny"
 msgstr "Vingers Ny"
 
-#: bCNC/plugins/box.py:383
 msgid "Fingers Nz"
 msgstr "Vingers Nz"
 
-#: bCNC/plugins/box.py:384 bCNC/plugins/camProfile.py:213
 msgid "Profile"
 msgstr "Profiel"
 
-#: bCNC/plugins/box.py:385 bCNC/plugins/camProfile.py:120
-#: bCNC/plugins/trochoidal_3D.py:76 bCNC/plugins/trochoidPath.py:236
 msgid "Overcut"
 msgstr "Overmaat"
 
-#: bCNC/plugins/box.py:386
 msgid "Cut"
 msgstr "Snijden"
 
 # machine translation, needs review
-#: bCNC/plugins/box.py:387
 msgid "Include Top Cover"
 msgstr "Bovendeksel toevoegen"
 
-#: bCNC/plugins/box.py:425
 msgid "Create finger BOX"
 msgstr "Maak vingerdoos"
 
-#: bCNC/plugins/box.py:427
 msgid "Generated: BOX with fingers"
 msgstr "Doos met vingers gegenereerd"
 
 # machine translation, needs review
-#: bCNC/plugins/camProfile.py:92
 msgid "Perform a profile operation on selected code"
 msgstr "Contourbewerking uitvoeren op geselecteerde code"
 
 # machine translation, needs review
-#: bCNC/plugins/camProfile.py:106
 msgid "Size of this endmill will be used as offset distance"
 msgstr "De diameter van deze frees wordt als correctieafstand gebruikt"
 
-#: bCNC/plugins/camProfile.py:112 bCNC/plugins/pyrograph.py:46
-#: bCNC/plugins/trochoidal_3D.py:60 bCNC/plugins/trochoidPath.py:224
 msgid "Direction"
 msgstr "Richting"
 
 # machine translation, needs review
-#: bCNC/plugins/camProfile.py:113
 msgid "Should we machine on inside or outside of the shape?"
 msgstr "Binnen- of buitenkant van de vorm bewerken?"
 
-#: bCNC/plugins/camProfile.py:115 bCNC/plugins/trochoidal_3D.py:65
-#: bCNC/plugins/trochoidPath.py:225
 msgid "Additional offset distance"
 msgstr "Extra afstandscompensatie"
 
 # machine translation, needs review
-#: bCNC/plugins/camProfile.py:121
 msgid "Sets if we want to overcut or not."
 msgstr "Bepaalt of er overmaat gefreesd wordt."
 
 # machine translation, needs review
-#: bCNC/plugins/camProfile.py:127
 msgid "Pocket"
 msgstr "Kamer"
 
 # machine translation, needs review
-#: bCNC/plugins/camProfile.py:129
 msgid ""
 "Generate pocket after profiling? Useful for making pockets with overcuts."
 msgstr "Kamer genereren na contour? Handig voor kamers met overmaat."
 
-#: bCNC/plugins/camProfile.py:172
 msgid "Generate profile path"
 msgstr "Profielpad genereren"
 
-#: bCNC/plugins/camProfile.py:226 bCNC/plugins/endmilloffset.py:593
-#: bCNC/plugins/pocket.py:99 bCNC/plugins/trochoidPath.py:190
 msgid "Open paths"
 msgstr "Open paden"
 
-#: bCNC/plugins/camProfile.py:232 bCNC/plugins/trochoidPath.py:205
 #, fuzzy, python-brace-format
 msgid "Profile block distance={:g}"
 msgstr "Profiel blok afstand={:g}"
 
 # machine translation, needs review
-#: bCNC/plugins/center.py:18
 msgid "Find center of bounding box"
 msgstr "Middelpunt omhullende rechthoek"
 
 # machine translation, needs review
-#: bCNC/plugins/center.py:64
 msgid "Generated: Center"
 msgstr "Gegenereerd: Middelpunt"
 
 # machine translation, needs review
-#: bCNC/plugins/closepath.py:11
 msgid "ClosePath"
 msgstr "Pad sluiten"
 
 # machine translation, needs review
-#: bCNC/plugins/closepath.py:41
 msgid "Close the path"
 msgstr "Sluit het pad"
 
 # machine translation, needs review
-#: bCNC/plugins/closepath.py:61
 msgid "Generated: Closepath"
 msgstr "Gegenereerd: Pad gesloten"
 
-#: bCNC/plugins/cut.py:212
 msgid ""
 "ERROR: Starting cut height is higher than stock surface. Please change stock "
 "surface in Tools->Stock or cut depth."
@@ -4443,7 +3445,6 @@ msgstr ""
 "FOUT: De starthoogte van de snede ligt boven het werkstukoppervlak. Wijzig "
 "het werkstukoppervlak onder Gereedschap->Voorraad of de snedediepte."
 
-#: bCNC/plugins/cut.py:220
 #, python-brace-format
 msgid ""
 "ERROR: Cut depth {:g} outside stock surface: {:g} .. {:g}\n"
@@ -4452,33 +3453,25 @@ msgstr ""
 "FOUT: Snedediepte {:g} buiten het werkstuk: {:g} .. {:g}\n"
 "Wijzig het werkstukoppervlak onder Gereedschap->Voorraad of de snedediepte."
 
-#: bCNC/plugins/cut.py:277
 msgid "You must select toolpaths along with islands!"
 msgstr "U moet gereedschapsbanen samen met de eilanden selecteren!"
 
 # machine translation, needs review
-#: bCNC/plugins/cut.py:328
 msgid "Cut for the full stock thickness selected code"
 msgstr "Geselecteerde code over volle werkstukdikte snijden"
 
-#: bCNC/plugins/cut.py:338 bCNC/plugins/drill.py:169
-#: bCNC/plugins/spirograph.py:121 bCNC/plugins/trochoidal_3D.py:82
-#: bCNC/plugins/trochoidPath.py:237
 msgid "Target Depth"
 msgstr "Diepte van het doel"
 
 # machine translation, needs review
-#: bCNC/plugins/cut.py:346
 msgid "Cutting strategy"
 msgstr "Snijstrategie"
 
 # machine translation, needs review
-#: bCNC/plugins/cut.py:352
 msgid "Ramp length"
 msgstr "Hellinglengte"
 
 # machine translation, needs review
-#: bCNC/plugins/cut.py:354
 msgid ""
 "positive value = relative to tool diameter (5 to 10 probably makes sense), "
 "negative = absolute ramp distance (you probably don't need this). Also note "
@@ -4489,17 +3482,14 @@ msgstr ""
 "nodig). Let op: de helling kan momenteel niet korter zijn dan het "
 "betreffende G-code-segment."
 
-#: bCNC/plugins/cut.py:361
 msgid "First cut at surface height"
 msgstr "Snijd eerst op oppervlaktehoogte"
 
 # machine translation, needs review
-#: bCNC/plugins/cut.py:366
 msgid "Spring pass"
 msgstr "Nasnede"
 
 # machine translation, needs review
-#: bCNC/plugins/cut.py:368
 msgid ""
 "Do the last cut once more in opposite direction. Helix bottom is disabled in "
 "such case."
@@ -4508,32 +3498,26 @@ msgstr ""
 "uitgeschakeld."
 
 # machine translation, needs review
-#: bCNC/plugins/cut.py:376
 msgid "Exit strategy (useful for threads)"
 msgstr "Uitloopstrategie (handig voor schroefdraad)"
 
 # machine translation, needs review
-#: bCNC/plugins/cut.py:378
 msgid "You should probably always use 'on path', unless you are threadmilling!"
 msgstr "Gebruik waarschijnlijk altijd 'on path', tenzij u schroefdraad freest!"
 
 # machine translation, needs review
-#: bCNC/plugins/cut.py:382
 msgid "Leave islands uncut"
 msgstr "Eilanden niet snijden"
 
 # machine translation, needs review
-#: bCNC/plugins/cut.py:387
 msgid "Only leave selected islands uncut"
 msgstr "Alleen geselecteerde eilanden niet snijden"
 
 # machine translation, needs review
-#: bCNC/plugins/cut.py:393
 msgid "Compensate islands for cutter radius"
 msgstr "Eilanden compenseren voor freesradius"
 
 # machine translation, needs review
-#: bCNC/plugins/cut.py:395
 msgid ""
 "Add additional margin/offset around islands to compensate for endmill "
 "radius. This is automatically done for all islands if they are marked as "
@@ -4543,80 +3527,64 @@ msgstr ""
 "gebeurt automatisch voor alle eilanden die als tab gemarkeerd zijn."
 
 # machine translation, needs review
-#: bCNC/plugins/cut.py:400
 msgid "Cut contours of selected islands"
 msgstr "Contouren van geselecteerde eilanden snijden"
 
-#: bCNC/plugins/cut.py:432 bCNC/plugins/cut.py:493
 msgid "CUT selected paths"
 msgstr "Verwijder geselecteerde paden"
 
 # machine translation, needs review
-#: bCNC/plugins/difference.py:17
 msgid "Difference"
 msgstr "Verschil"
 
 # machine translation, needs review
-#: bCNC/plugins/difference.py:23
 msgid "Difference of two shapes"
 msgstr "Verschil van twee vormen"
 
 # machine translation, needs review
-#: bCNC/plugins/difference.py:96
 msgid "Generated: Diff"
 msgstr "Gegenereerd: Verschil"
 
-#: bCNC/plugins/direction.py:86
 #, fuzzy
 msgid "Change cut direction"
 msgstr "Snijrichting"
 
-#: bCNC/plugins/direction.py:99 bCNC/plugins/direction.py:114
 msgid "Direction command error"
 msgstr "Richting commando fout"
 
-#: bCNC/plugins/direction.py:100 bCNC/plugins/direction.py:115
 #, fuzzy, python-brace-format
 msgid "Invalid direction {} specified"
 msgstr "Ongeldige richting {} gespecificeerd"
 
 # machine translation, needs review
-#: bCNC/plugins/dragknife.py:18
 msgid "DragKnife"
 msgstr "Sleepmes"
 
 # machine translation, needs review
-#: bCNC/plugins/dragknife.py:24
 msgid "Drag knife postprocessor"
 msgstr "Sleepmes-postprocessor"
 
 # machine translation, needs review
-#: bCNC/plugins/dragknife.py:46
 msgid "dragknife offset"
 msgstr "sleepmesoffset"
 
 # machine translation, needs review
-#: bCNC/plugins/dragknife.py:47
 msgid "distance from dragknife rotation center to the tip of the blade"
 msgstr "afstand van het draaipunt van het sleepmes tot de punt van het mes"
 
 # machine translation, needs review
-#: bCNC/plugins/dragknife.py:53
 msgid "angle threshold"
 msgstr "hoekdrempel"
 
 # machine translation, needs review
-#: bCNC/plugins/dragknife.py:54
 msgid "do not perform pivot action for angles smaller than this"
 msgstr "niet draaien bij hoeken kleiner dan deze"
 
 # machine translation, needs review
-#: bCNC/plugins/dragknife.py:60
 msgid "swivel height"
 msgstr "draaihoogte"
 
 # machine translation, needs review
-#: bCNC/plugins/dragknife.py:62
 msgid ""
 "retract to this height for pivots (useful for thick materials, you should "
 "enter number slightly lower than material thickness)"
@@ -4625,12 +3593,10 @@ msgstr ""
 "een waarde iets lager dan de materiaaldikte in)"
 
 # machine translation, needs review
-#: bCNC/plugins/dragknife.py:69
 msgid "initial direction"
 msgstr "beginrichting"
 
 # machine translation, needs review
-#: bCNC/plugins/dragknife.py:71
 msgid ""
 "direction that knife blade is facing before and after cut. Eg.: if you set "
 "this to X+, then the knife's rotation axis should be on the right side of "
@@ -4645,27 +3611,22 @@ msgstr ""
 "stellen."
 
 # machine translation, needs review
-#: bCNC/plugins/dragknife.py:74
 msgid "feedrate"
 msgstr "voeding"
 
-#: bCNC/plugins/dragknife.py:79
 #, fuzzy
 msgid "path overcut"
 msgstr "Overmaat"
 
 # machine translation, needs review
-#: bCNC/plugins/dragknife.py:81
 msgid "continue along closed path start; helps close dragknife cuts"
 msgstr "doorgaan langs begin van gesloten pad; helpt sleepmessneden te sluiten"
 
 # machine translation, needs review
-#: bCNC/plugins/dragknife.py:88
 msgid "simulate"
 msgstr "simuleren"
 
 # machine translation, needs review
-#: bCNC/plugins/dragknife.py:90
 msgid ""
 "Use this option to simulate cuting of dragknife path. Resulting shape will "
 "reflect what shape will actually be cut. This should reverse the dragknife "
@@ -4678,12 +3639,10 @@ msgstr ""
 "eerder voor het sleepmes is bewerkt."
 
 # machine translation, needs review
-#: bCNC/plugins/dragknife.py:97
 msgid "simulation precision"
 msgstr "simulatienauwkeurigheid"
 
 # machine translation, needs review
-#: bCNC/plugins/dragknife.py:99
 msgid ""
 "Simulation is currently approximated by using lots of short lines. This is "
 "the length of these lines."
@@ -4692,12 +3651,10 @@ msgstr ""
 "lengte van die lijnen."
 
 # machine translation, needs review
-#: bCNC/plugins/dragknife.py:106
 msgid "pause / dwell"
 msgstr "pauze / wachttijd"
 
 # machine translation, needs review
-#: bCNC/plugins/dragknife.py:108
 msgid ""
 "On some machines the solenoid that drops and lifts the knife simply isn't "
 "fast enough, which leaves uncut segments when the knife enters a cut and "
@@ -4710,12 +3667,10 @@ msgstr ""
 "een vertraging toe te voegen zodat de solenoïde kan bijbenen."
 
 # machine translation, needs review
-#: bCNC/plugins/dragknife.py:260
 msgid "Generated: Dragknife"
 msgstr "Gegenereerd: Sleepmes"
 
 # machine translation, needs review
-#: bCNC/plugins/drillmark.py:24
 msgid ""
 "This plugin is for creating drilling marks with a laser engraver\n"
 "        for manual drilling"
@@ -4723,65 +3678,52 @@ msgstr ""
 "Deze plugin maakt boormarkeringen met een lasergraveerder\n"
 "        voor handmatig boren"
 
-#: bCNC/plugins/drillmark.py:29
 msgid "Marker for manual drilling"
 msgstr "Markering voor handmatig boren"
 
 # machine translation, needs review
-#: bCNC/plugins/drillmark.py:45
 msgid "Drill mark size"
 msgstr "Boormarkgrootte"
 
 # machine translation, needs review
-#: bCNC/plugins/drillmark.py:47
 msgid "Mark X center"
 msgstr "Markering X-midden"
 
 # machine translation, needs review
-#: bCNC/plugins/drillmark.py:48
 msgid "Mark Y center"
 msgstr "Markering Y-midden"
 
 # machine translation, needs review
-#: bCNC/plugins/drillmark.py:49
 msgid "Burn time for drillmark"
 msgstr "Brandtijd boormarkering"
 
 # machine translation, needs review
-#: bCNC/plugins/drillmark.py:50
 msgid "Burn power for drillmark"
 msgstr "Brandvermogen boormarkering"
 
 # machine translation, needs review
-#: bCNC/plugins/drillmark.py:51
 msgid "Mark drawing power"
 msgstr "Tekenvermogen markering"
 
-#: bCNC/plugins/drillmark.py:57
 #, fuzzy
 msgid "Type of the mark"
 msgstr "Vorm van de tap"
 
 # machine translation, needs review
-#: bCNC/plugins/drillmark.py:59
 msgid "Ring mark (d/2)"
 msgstr "Ringmarkering (d/2)"
 
 # machine translation, needs review
-#: bCNC/plugins/drillmark.py:318
 msgid "Manual drill mark"
 msgstr "Handmatige boormarkering"
 
-#: bCNC/plugins/drillmark.py:320
 #, fuzzy
 msgid "Generated: Manual drillmark"
 msgstr "Hilbert gegenereerd"
 
-#: bCNC/plugins/drill.py:13 bCNC/plugins/drill.py:162
 msgid "Drill"
 msgstr "Drill"
 
-#: bCNC/plugins/drill.py:82
 #, python-brace-format
 msgid ""
 "ERROR: Drill depth {:g} above the stock surface {:g}.\n"
@@ -4790,99 +3732,78 @@ msgstr ""
 "FOUT: Boordiepte {:g} ligt boven het werkstukoppervlak {:g}.\n"
 "Wijzig het werkstukoppervlak onder Gereedschap->Voorraad of de boordiepte."
 
-#: bCNC/plugins/drill.py:90
 #, python-brace-format
 msgid "Unknown drill mode {}"
 msgstr "Onbekende boormodus {}"
 
-#: bCNC/plugins/drill.py:93
 #, python-brace-format
 msgid "Invalid peck depth value of {:g}, it should be greater than zero."
 msgstr "Ongeldige pikdiepte {:g}, die moet groter dan nul zijn."
 
-#: bCNC/plugins/drill.py:97
 msgid "Spacing of the holes must be greater than zero."
 msgstr "De afstand tussen de gaten moet groter dan nul zijn."
 
-#: bCNC/plugins/drill.py:100
 #, python-brace-format
 msgid "Invalid number of holes {}, it should be positive."
 msgstr "Ongeldig aantal gaten {}, het moet positief zijn."
 
-#: bCNC/plugins/drill.py:159
 msgid "Insert a drill cycle on current objects/location"
 msgstr "Voeg een drill-cyclus toe in de huidige objecten/locatie"
 
-#: bCNC/plugins/drill.py:168
 msgid "Holes at"
 msgstr "Gaten op"
 
-#: bCNC/plugins/drill.py:170
 msgid "Peck depth"
 msgstr "Pik diepte"
 
 # machine translation, needs review
-#: bCNC/plugins/drill.py:171
 msgid "Dwell (s)"
 msgstr "Wachttijd (s)"
 
-#: bCNC/plugins/drill.py:172
 msgid "Spacing"
 msgstr "Afstand"
 
-#: bCNC/plugins/drill.py:173
 msgid "Count"
 msgstr "Aantal"
 
-#: bCNC/plugins/drill.py:174
 msgid "Laser power (S)"
 msgstr "Laservermogen (S)"
 
-#: bCNC/plugins/drill.py:238
 #, python-brace-format
 msgid "DRILL: depth {:g} is below the stock bottom {:g}"
 msgstr "BOREN: diepte {:g} ligt onder de bodem van het werkstuk {:g}"
 
-#: bCNC/plugins/drill.py:241
 msgid "DRILL selected points"
 msgstr "Geselecteerde DRILL punten"
 
-#: bCNC/plugins/endmilloffset.py:17
 #, fuzzy
 msgid "Offset"
 msgstr "Compensatie:"
 
 # machine translation, needs review
-#: bCNC/plugins/endmilloffset.py:95 bCNC/plugins/endmilloffset.py:599
-#: bCNC/plugins/pocket.py:105
 msgid "Generate pocket path"
 msgstr "Kamerpad genereren"
 
 # machine translation, needs review
-#: bCNC/plugins/endmilloffset.py:471
 msgid "Generate a pocket or profile for selected shape (regarding islands)"
 msgstr ""
 "Kamer of contour genereren voor geselecteerde vorm (rekening houdend met "
 "eilanden)"
 
-#: bCNC/plugins/endmilloffset.py:485
 #, fuzzy
 msgid "Operation"
 msgstr "Handelingsfout"
 
 # machine translation, needs review
-#: bCNC/plugins/endmilloffset.py:487
 msgid ""
 "indicates the number of profile passes (single,custom number,full pocket)"
 msgstr ""
 "geeft het aantal contourgangen aan (enkel, eigen aantal, volledige kamer)"
 
 # machine translation, needs review
-#: bCNC/plugins/endmilloffset.py:494
 msgid "Custom offset count"
 msgstr "Eigen aantal offsets"
 
-#: bCNC/plugins/endmilloffset.py:496
 msgid ""
 "Number of contours (Custom offset count) : indicates the number of contours "
 "if custom selected."
@@ -4890,18 +3811,15 @@ msgstr ""
 "Aantal contouren (aangepast aantal offsets): aantal contouren als aangepast "
 "is geselecteerd."
 
-#: bCNC/plugins/endmilloffset.py:503
 #, fuzzy
 msgid "Offset side"
 msgstr "Compensatie radius"
 
 # machine translation, needs review
-#: bCNC/plugins/endmilloffset.py:504
 msgid "indicates the direction (inside / outside) for making profiles"
 msgstr "geeft de richting (binnen / buiten) voor de contouren aan"
 
 # machine translation, needs review
-#: bCNC/plugins/endmilloffset.py:512
 msgid ""
 "This can be used to switch between Conventional and Climb milling. If unsure "
 "use Convetional (default)."
@@ -4909,721 +3827,562 @@ msgstr ""
 "Hiermee schakelt u tussen tegenlopend en meelopend frezen. Bij twijfel "
 "tegenlopend gebruiken (standaard)."
 
-#: bCNC/plugins/endmilloffset.py:519
 #, fuzzy
 msgid "Additional offset (mm)"
 msgstr "Extra afstandscompensatie"
 
 # machine translation, needs review
-#: bCNC/plugins/endmilloffset.py:520
 msgid "acts like a tool corrector inside the profile"
 msgstr "werkt als gereedschapscorrectie binnen het profiel"
 
-#: bCNC/plugins/endmilloffset.py:526
 #, fuzzy
 msgid "Overcut corners"
 msgstr "Overmaat"
 
-#: bCNC/plugins/endmilloffset.py:527
 msgid "Move into sharp inside corners until the tool reaches them"
 msgstr "In scherpe binnenhoeken bewegen tot het gereedschap ze bereikt"
 
-#: bCNC/plugins/endmilloffset.py:544
 msgid "Connect the passes with cutting moves where safe instead of retracting"
 msgstr ""
 "De doorgangen waar het veilig is met snijbewegingen verbinden in plaats van "
 "terug te trekken"
 
 # machine translation, needs review
-#: bCNC/plugins/flatpath.py:11
 msgid "FlatPath"
 msgstr "Vlak pad"
 
 # machine translation, needs review
-#: bCNC/plugins/flatpath.py:17
 msgid "Flatten the path"
 msgstr "Pad afvlakken"
 
 # machine translation, needs review
-#: bCNC/plugins/flatpath.py:43
 msgid "Generated: Flat"
 msgstr "Gegenereerd: Vlak"
 
-#: bCNC/plugins/flatten.py:13
 msgid "Flatten"
 msgstr "Afplatten"
 
-#: bCNC/plugins/flatten.py:43
 msgid "Flatten abort: Cut Direction is undefined"
 msgstr "Fout tijdens afplatten: Snijrichting is niet gespecificeerd"
 
-#: bCNC/plugins/flatten.py:47
 #, fuzzy
 msgid "Flatten abort: Pocket Type is undefined"
 msgstr "Fout tijdens afplatten: Pocket Type is niet gespecificeerd"
 
-#: bCNC/plugins/flatten.py:52
 msgid "Flatten abort: Flatten Area dimensions must be > 0"
 msgstr "Fout tijdens afplatten: Dimensies van gebied moeten groter dan 0 zijn"
 
-#: bCNC/plugins/flatten.py:58
 msgid "Flatten abort: Hey this is only for subtractive machine! Check depth!"
 msgstr ""
 "Fout tijdens afplatten: Dit is alleen een subtractieve machine, controleer "
 "de diepte!"
 
-#: bCNC/plugins/flatten.py:98
 msgid "Flatten abort: Flatten area is too small for this End Mill."
 msgstr "Fout tijdens afplatten: Gebied is te klein voor deze vingerfrees."
 
-#: bCNC/plugins/flatten.py:280
 msgid "Flatten an area in different ways"
 msgstr "Afplatten op diverse manieren"
 
-#: bCNC/plugins/flatten.py:288 bCNC/plugins/spiral.py:468
 msgid "X start"
 msgstr "X start"
 
-#: bCNC/plugins/flatten.py:289 bCNC/plugins/spiral.py:469
 msgid "Y start"
 msgstr "Y start"
 
-#: bCNC/plugins/flatten.py:290
 msgid "Width to flatten"
 msgstr "Breedte om af te platten"
 
-#: bCNC/plugins/flatten.py:291
 msgid "Height to flatten"
 msgstr "Hoogte om af te platten"
 
-#: bCNC/plugins/flatten.py:292
 msgid "Depth to flatten"
 msgstr "Diepte om af te platten"
 
-#: bCNC/plugins/flatten.py:293
 msgid "Raster border"
 msgstr "Rasterrand"
 
-#: bCNC/plugins/flatten.py:297
 msgid "Cut Direction"
 msgstr "Snijrichting"
 
 # machine translation, needs review
-#: bCNC/plugins/flatten.py:298
 msgid "Pocket type"
 msgstr "Kamertype"
 
-#: bCNC/plugins/flatten.py:327
 msgid "Flatten: Generated flatten surface"
 msgstr "Afplatten: Oppervlak gegenereerd"
 
-#: bCNC/plugins/function_plot.py:8
 #, fuzzy
 msgid "Function"
 msgstr "Verbinding"
 
 # machine translation, needs review
-#: bCNC/plugins/function_plot.py:14
 msgid "Generates gcode from a formula"
 msgstr "Genereert G-code uit een formule"
 
 # machine translation, needs review
-#: bCNC/plugins/function_plot.py:24
 msgid "Formula"
 msgstr "Formule"
 
-#: bCNC/plugins/function_plot.py:25
 #, fuzzy
 msgid "Resolution"
 msgstr "Resolutie (graden)"
 
 # machine translation, needs review
-#: bCNC/plugins/function_plot.py:26
 msgid "Range of X"
 msgstr "X-bereik"
 
 # machine translation, needs review
-#: bCNC/plugins/function_plot.py:27
 msgid "Range of Y"
 msgstr "Y-bereik"
 
 # machine translation, needs review
-#: bCNC/plugins/function_plot.py:28
 msgid "Center X coordinate"
 msgstr "X-coördinaat midden"
 
 # machine translation, needs review
-#: bCNC/plugins/function_plot.py:29
 msgid "Center Y coordinate"
 msgstr "Y-coördinaat midden"
 
-#: bCNC/plugins/function_plot.py:30
 #, fuzzy
 msgid "X dimension"
 msgstr "Interne dimensies"
 
-#: bCNC/plugins/function_plot.py:31
 #, fuzzy
 msgid "Y dimension"
 msgstr "Interne dimensies"
 
 # machine translation, needs review
-#: bCNC/plugins/function_plot.py:32
 msgid "X number line xpacing"
 msgstr "X-getallenlijn afstand"
 
 # machine translation, needs review
-#: bCNC/plugins/function_plot.py:33
 msgid "Y number line xpacing"
 msgstr "Y-getallenlijn afstand"
 
-#: bCNC/plugins/function_plot.py:34
 #, fuzzy
 msgid "Small line length"
 msgstr "Regellengte"
 
 # machine translation, needs review
-#: bCNC/plugins/function_plot.py:35
 msgid "Draw coordinate system?"
 msgstr "Assenstelsel tekenen?"
 
-#: bCNC/plugins/function_plot.py:110
 #, fuzzy
 msgid "Warning: "
 msgstr "Waarschuwing"
 
-#: bCNC/plugins/function_plot.py:273
 #, fuzzy
 msgid "Generated function graph"
 msgstr "Spirograaf gegenereerd"
 
-#: bCNC/plugins/halftone.py:15
 msgid "Halftone"
 msgstr "Halftone"
 
-#: bCNC/plugins/halftone.py:29
 msgid "Create halftone pattern from a picture"
 msgstr "Maak halftone patroon van een afbeelding"
 
-#: bCNC/plugins/halftone.py:38 bCNC/plugins/heightmap.py:78
-#: bCNC/plugins/pyrograph.py:48 bCNC/plugins/sketch.py:52
 msgid "Image to process"
 msgstr "Afbeelding om te verwerken"
 
-#: bCNC/plugins/halftone.py:43 bCNC/plugins/sketch.py:57
 msgid "Channel to analyze"
 msgstr "Kanaal om te analyseren"
 
-#: bCNC/plugins/halftone.py:45
 msgid "Invert Colors"
 msgstr "Kleuren Omkeren"
 
-#: bCNC/plugins/halftone.py:46
 msgid "Max draw size (Width or Height)"
 msgstr "Maximale tekengrootte (Breedte of Hoogte)"
 
-#: bCNC/plugins/halftone.py:47
 msgid "Cell size"
 msgstr "Celgrootte"
 
-#: bCNC/plugins/halftone.py:48
 msgid "Max diameter, cap limit"
 msgstr "Maximum diameter, cap limiet"
 
-#: bCNC/plugins/halftone.py:49
 msgid "Min diameter, cut off"
 msgstr "Minimum diameter, afgesneden"
 
-#: bCNC/plugins/halftone.py:50
 msgid "Image rotation angle"
 msgstr "Afbeeldingsrotatiehoek"
 
-#: bCNC/plugins/halftone.py:51 bCNC/plugins/pyrograph.py:47
-#: bCNC/plugins/sketch.py:49
 msgid "Draw border"
 msgstr "Teken rand"
 
-#: bCNC/plugins/halftone.py:52 bCNC/plugins/heightmap.py:65
-#: bCNC/plugins/pyrograph.py:39 bCNC/plugins/sketch.py:43
-#: bCNC/plugins/text.py:42
 msgid "Working Depth"
 msgstr "Werkdiepte"
 
-#: bCNC/plugins/halftone.py:53
 msgid "Generate for conical end mill"
 msgstr "Genereer voor conische vingerfrees"
 
-#: bCNC/plugins/halftone.py:109
 msgid "Halftone abort: This plugin requires PIL/Pillow to read image data"
 msgstr ""
 "Halftone fout: Deze plugin vereist PIL/Pillow om afbeeldingsdata te lezen"
 
-#: bCNC/plugins/halftone.py:133
 msgid "Halftone abort: Size too small to draw anything!"
 msgstr "Halftone fout: Grootte te klein om iets te tekenen!"
 
-#: bCNC/plugins/halftone.py:138
 msgid "Halftone abort: Minimum diameter must be minor then Maximum"
 msgstr "Halftone fout: Minimum diameter moet kleiner zijn dan Maximum"
 
-#: bCNC/plugins/halftone.py:144
 msgid "Halftone abort: Maximum diameter too small"
 msgstr "Halftone fout: Maximale diameter is te klein"
 
-#: bCNC/plugins/halftone.py:148
 msgid "Halftone abort: Cell size too small"
 msgstr "Halftone fout: Celgrootte te klein"
 
-#: bCNC/plugins/halftone.py:159
 msgid "Halftone abort: Angle in V-Cutting end mill is missing"
 msgstr "Halftone fout: Hoek in V-snijdende vingerfrees mist"
 
-#: bCNC/plugins/halftone.py:165
 msgid "Halftone abort: Conical path need V-Cutting end mill"
 msgstr "Halftone fout: Conische baan vereist V-snijdende vingerfrees"
 
-#: bCNC/plugins/halftone.py:173
 msgid "Halftone abort: Can't read image file"
 msgstr "Halftone fout: Kan afbeelding niet lezen"
 
-#: bCNC/plugins/halftone.py:285
 #, fuzzy, python-brace-format
 msgid "Generated Halftone size W={} x H={} x D={}, Total points: {}"
 msgstr "Halftone gegereneerd W={} x H={} x D={}, Totale punten: {}"
 
-#: bCNC/plugins/heightmap.py:40
 msgid "Heightmap"
 msgstr "Hoogtekaart"
 
-#: bCNC/plugins/heightmap.py:56
 #, fuzzy
 msgid "Use a brightness map to create a variable Z path"
 msgstr "Gebruik een helderheidskaart om een variabel Z pad te maken"
 
-#: bCNC/plugins/heightmap.py:66 bCNC/plugins/pyrograph.py:40
-#: bCNC/plugins/sketch.py:44
 msgid "Maximum size"
 msgstr "Maximum grootte"
 
-#: bCNC/plugins/heightmap.py:72
 msgid "ScanDir"
 msgstr "ScanMap"
 
-#: bCNC/plugins/heightmap.py:74
 msgid "Cut Top"
 msgstr "Snij Top"
 
-#: bCNC/plugins/heightmap.py:75
 msgid "Cut Border"
 msgstr "Snij Rand"
 
-#: bCNC/plugins/heightmap.py:77
 msgid "Single pass"
 msgstr "Enkele pas"
 
-#: bCNC/plugins/heightmap.py:89
 msgid "Heightmap abort: This plugin requires PIL/Pillow"
 msgstr "Hoogtekaart fout: Deze plugin vereist PIL/Pillow"
 
-#: bCNC/plugins/heightmap.py:98
 msgid "Heightmap abort: Can't read image file"
 msgstr "Hoogtekaart fout: Kan de afbeelding niet lezen"
 
-#: bCNC/plugins/heightmap.py:102
 msgid "Heightmap abort: depth must be < 0"
 msgstr "Hoogtekaart fout: diepte moet lager zijn dan 0"
 
-#: bCNC/plugins/heightmap.py:170
 msgid "Heightmap abort: angle not defined for selected End Mill"
 msgstr ""
 "Hoogtekaart fout: hoek voor geselecteerde vingerfrees niet geselecteerd"
 
-#: bCNC/plugins/heightmap.py:400
 #, fuzzy, python-brace-format
 msgid "Generated Heightmap {} x {} x {}"
 msgstr "Gegenereerde Hoogtekaart {} x {} x {} "
 
 # machine translation, needs review
-#: bCNC/plugins/Helical_Descent.py:55
 msgid "This is my Helical Descent"
 msgstr "Dit is mijn helixafdaling"
 
-#: bCNC/plugins/Helical_Descent.py:59
 msgid "Helical"
 msgstr "Helixvormig insteken"
 
-#: bCNC/plugins/Helical_Descent.py:77
 #, fuzzy
 msgid "Selected Block"
 msgstr "Selecteer"
 
 # machine translation, needs review
-#: bCNC/plugins/Helical_Descent.py:78
 msgid "X Initial"
 msgstr "X begin"
 
 # machine translation, needs review
-#: bCNC/plugins/Helical_Descent.py:79
 msgid "Y Initial"
 msgstr "Y begin"
 
 # machine translation, needs review
-#: bCNC/plugins/Helical_Descent.py:80
 msgid "Z Initial"
 msgstr "Z begin"
 
-#: bCNC/plugins/Helical_Descent.py:81
 #, fuzzy
 msgid "Diameter Cut"
 msgstr "Diameter"
 
 # machine translation, needs review
-#: bCNC/plugins/Helical_Descent.py:83
 msgid "Drop by lap"
 msgstr "Daling per ronde"
 
-#: bCNC/plugins/Helical_Descent.py:84
 #, fuzzy
 msgid "Final Depth"
 msgstr "Werkdiepte"
 
 # machine translation, needs review
-#: bCNC/plugins/Helical_Descent.py:85
 msgid "Z Feed Multiplier"
 msgstr "Z-voedingsfactor"
 
 # machine translation, needs review
-#: bCNC/plugins/Helical_Descent.py:91
 msgid "Helical Type"
 msgstr "Helixtype"
 
 # machine translation, needs review
-#: bCNC/plugins/Helical_Descent.py:93
 msgid "Entry and Exit"
 msgstr "In- en uitloop"
 
 # machine translation, needs review
-#: bCNC/plugins/Helical_Descent.py:94
 msgid "If Edge, Edge Clearance"
 msgstr "Bij rand: randafstand"
 
 # machine translation, needs review
-#: bCNC/plugins/Helical_Descent.py:95
 msgid "End in the Deep"
 msgstr "Eindig op diepte"
 
 # machine translation, needs review
-#: bCNC/plugins/Helical_Descent.py:171
 msgid "If block selected false, please make a value of x"
 msgstr "Als blok selecteren onwaar is, geef een waarde voor x"
 
-#: bCNC/plugins/Helical_Descent.py:175
 #, fuzzy
 msgid "Helical Abort: Please select helical type"
 msgstr "Driller fout: Selecteer alstublieft een pad"
 
-#: bCNC/plugins/Helical_Descent.py:179
 #, fuzzy
 msgid "Helical Abort: Helix diameter must be greater than the end mill"
 msgstr "Halftone fout: Minimum diameter moet kleiner zijn dan Maximum"
 
-#: bCNC/plugins/Helical_Descent.py:185
 #, fuzzy
 msgid "Helical Abort: Helix diameter must be positive"
 msgstr "Halftone fout: Minimum diameter moet kleiner zijn dan Maximum"
 
-#: bCNC/plugins/Helical_Descent.py:189
 #, fuzzy
 msgid "Helical Abort: Drop must be greater than 0"
 msgstr "Hoogtekaart fout: diepte moet lager zijn dan 0"
 
-#: bCNC/plugins/Helical_Descent.py:193
 #, fuzzy
 msgid "Helical Abort: Z Feed Multiplier must be greater than 0"
 msgstr "De minimale stap-impulstijd moet groter zijn dan 3 usec"
 
-#: bCNC/plugins/Helical_Descent.py:199
 #, fuzzy
 msgid "Helical Abort: Please select Entry and Exit type"
 msgstr "Tekst fout: selecteer alstublieft een lettertype bestand"
 
 # machine translation, needs review
-#: bCNC/plugins/Helical_Descent.py:204
 msgid "Helical Abort: Entry Edge Clearence may be positive"
 msgstr "Helical fout: Randafstand bij inloop moet positief zijn"
 
-#: bCNC/plugins/Helical_Descent.py:234
 #, fuzzy
 msgid "Helical abort: Please select some path"
 msgstr "Driller fout: Selecteer alstublieft een pad"
 
-#: bCNC/plugins/Helical_Descent.py:451
 #, fuzzy
 msgid "Generated: Helical_Descent Result"
 msgstr "Hilbert gegenereerd"
 
 # machine translation, needs review
-#: bCNC/plugins/hilbert.py:14
 msgid "Hilbert"
 msgstr "Hilbert"
 
-#: bCNC/plugins/hilbert.py:103
 #, fuzzy
 msgid "Create a Hilbert path"
 msgstr "Maak een Hilbert pad"
 
-#: bCNC/plugins/hilbert.py:113 bCNC/plugins/zigzag.py:111
 msgid "Depth"
 msgstr "Diepte"
 
-#: bCNC/plugins/hilbert.py:130
 msgid "Hilbert abort: verify the size"
 msgstr "Hilbert fout: controleer de grootte"
 
-#: bCNC/plugins/hilbert.py:135
 msgid "Hilbert abort: depth must be minor or equal to zero"
 msgstr "Hilbert fout: diepte moet lager of gelijk zijn aan nul"
 
-#: bCNC/plugins/hilbert.py:145
 msgid "Generated: Hilbert"
 msgstr "Hilbert gegenereerd"
 
-#: bCNC/plugins/inkscape.py:21
 msgid "Inkscape"
 msgstr "Inkscape"
 
 # machine translation, needs review
-#: bCNC/plugins/inkscape.py:92
 msgid "Postprocess Inkscape g-code"
 msgstr "Inkscape-G-code nabewerken"
 
 # machine translation, needs review
-#: bCNC/plugins/inkscape.py:107
 msgid "Postprocessed: Inkscape"
 msgstr "Nabewerkt: Inkscape"
 
 # machine translation, needs review
-#: bCNC/plugins/intersection.py:17
 msgid "Intersection"
 msgstr "Doorsnede"
 
 # machine translation, needs review
-#: bCNC/plugins/intersection.py:23
 msgid "Intersection of two shapes"
 msgstr "Doorsnede van twee vormen"
 
 # machine translation, needs review
-#: bCNC/plugins/intersection.py:72
 msgid "Generated: Intersect"
 msgstr "Gegenereerd: Doorsnede"
 
 # machine translation, needs review
-#: bCNC/plugins/involuteGear.py:16
 msgid "involuteGear"
 msgstr "Evolventtandwiel"
 
-#: bCNC/plugins/involuteGear.py:227
 #, fuzzy
 msgid "Generate involute gears"
 msgstr "Genereer een tandwiel net rechte vertanding"
 
-#: bCNC/plugins/involuteGear.py:235
 msgid "No of teeth"
 msgstr "Nummer van de tand"
 
 # machine translation, needs review
-#: bCNC/plugins/involuteGear.py:236
 msgid "Module"
 msgstr "Module"
 
-#: bCNC/plugins/involuteGear.py:237
 #, fuzzy
 msgid "x External Gear"
 msgstr "Externe Radius"
 
 # machine translation, needs review
-#: bCNC/plugins/involuteGear.py:238
 msgid "use default parameters"
 msgstr "standaardparameters"
 
-#: bCNC/plugins/involuteGear.py:239
 msgid "Pressure angle"
 msgstr "Druk hoek"
 
 # machine translation, needs review
-#: bCNC/plugins/involuteGear.py:240
 msgid "Addendum coeff"
 msgstr "Kophoogtecoëff."
 
 # machine translation, needs review
-#: bCNC/plugins/involuteGear.py:241
 msgid "Dedendum coeff"
 msgstr "Voethoogtecoëff."
 
 # machine translation, needs review
-#: bCNC/plugins/involuteGear.py:242
 msgid "fillet coeff"
 msgstr "afrondingscoëff."
 
 # machine translation, needs review
-#: bCNC/plugins/involuteGear.py:243
 msgid "shiftCoeff"
 msgstr "versch.coëff."
 
-#: bCNC/plugins/involuteGear.py:271
 #, fuzzy
 msgid "Create involute GEAR"
 msgstr "Genereer tandwiel met rechte vertanding"
 
-#: bCNC/plugins/involuteGear.py:273
 #, fuzzy
 msgid "Generated: involute GEAR"
 msgstr "Gegenereerd: Tandwiel met rechte vertanding"
 
 # machine translation, needs review
-#: bCNC/plugins/island.py:39
 msgid "Toggle island"
 msgstr "Eiland aan/uit"
 
-#: bCNC/plugins/island.py:42
 msgid "Island"
 msgstr "Eiland"
 
-#: bCNC/plugins/jigsaw.py:370
 msgid "Jigsaw puzzle generator"
 msgstr "Puzzel generator"
 
-#: bCNC/plugins/jigsaw.py:373
 msgid "Jigsaw"
 msgstr "Puzzel"
 
-#: bCNC/plugins/jigsaw.py:378
 msgid "Board width"
 msgstr "Bordbreedte"
 
-#: bCNC/plugins/jigsaw.py:379
 msgid "Board height"
 msgstr "Bordhoogte"
 
-#: bCNC/plugins/jigsaw.py:380
 msgid "Piece count"
 msgstr "Aantal stuks"
 
-#: bCNC/plugins/jigsaw.py:381
 msgid "Random seed"
 msgstr "Willekeurige seed"
 
-#: bCNC/plugins/jigsaw.py:382
 msgid "Difference between pieces"
 msgstr "Verschil tussen stukken"
 
-#: bCNC/plugins/jigsaw.py:386
 msgid "Shape of the tap"
 msgstr "Vorm van de tap"
 
-#: bCNC/plugins/jigsaw.py:403
 msgid "Generating puzzle..."
 msgstr "Puzzel aan het genereren..."
 
-#: bCNC/plugins/jigsaw.py:419
 #, python-brace-format
 msgid "Jigsaw puzzle generated in {}s"
 msgstr "Puzzel gegenereerd in {}s"
 
-#: bCNC/plugins/jigsaw.py:422
 msgid "Error: Check the parameters and your endmill config"
 msgstr "Error: Controleer de parameters en uw endmill configuratie"
 
-#: bCNC/plugins/LaserCut.py:11
 #, fuzzy
 msgid "LaserCut"
 msgstr "Lasersnijder"
 
 # machine translation, needs review
-#: bCNC/plugins/LaserCut.py:87
 msgid "Set laser mode,feed rate and power level"
 msgstr "Lasermodus, voeding en vermogen instellen"
 
 # machine translation, needs review
-#: bCNC/plugins/LaserCut.py:101
 msgid "XYZ feed rate (F parm)"
 msgstr "XYZ-voeding (F-par.)"
 
 # machine translation, needs review
-#: bCNC/plugins/LaserCut.py:102
 msgid "Power level (S parm)"
 msgstr "Vermogen (S-par.)"
 
-#: bCNC/plugins/LaserCut.py:103
 #, fuzzy
 msgid "Laser mode"
 msgstr "$32 Lasermodus ingeschakeld"
 
-#: bCNC/plugins/LaserCut.py:104
 #, fuzzy
 msgid "Block count"
 msgstr "Aantal stuks"
 
-#: bCNC/plugins/LaserCut.py:105
 #, fuzzy
 msgid "Z start position"
 msgstr "X start"
 
 # machine translation, needs review
-#: bCNC/plugins/LaserCut.py:106
 msgid "Z down step"
 msgstr "Z-stap omlaag"
 
 # machine translation, needs review
-#: bCNC/plugins/LaserCut.py:107
 msgid "Backup original blocks"
 msgstr "Originele blokken bewaren"
 
 # machine translation, needs review
-#: bCNC/plugins/LaserCut.py:316
 msgid "Processing block #"
 msgstr "Blok verwerken #"
 
-#: bCNC/plugins/LaserCut.py:404 bCNC/plugins/LaserCut.py:454
 #, fuzzy
 msgid "Lasercut error"
 msgstr "Lasersnijder"
 
 # machine translation, needs review
-#: bCNC/plugins/LaserCut.py:404
 msgid ""
 "Please activate 'Laser Cutter' in the CNC configuration panel and restart "
 "bCNC."
 msgstr ""
 "Activeer 'Laser Cutter' in het CNC-configuratiepaneel en herstart bCNC."
 
-#: bCNC/plugins/LaserCut.py:454
 #, fuzzy
 msgid "No valid block selected."
 msgstr "Geen g-code blokken geselecteerd"
 
 # machine translation, needs review
-#: bCNC/plugins/LaserCut.py:462
 msgid " block(s) updated."
 msgstr " blok(ken) bijgewerkt."
 
 # machine translation, needs review
-#: bCNC/plugins/linearize.py:10
 msgid "Linearize"
 msgstr "Lineariseren"
 
 # machine translation, needs review
-#: bCNC/plugins/linearize.py:16
 msgid "G-Code linearizer"
 msgstr "G-code-lineariseerder"
 
 # machine translation, needs review
-#: bCNC/plugins/linearize.py:37
 msgid "segment size"
 msgstr "segmentgrootte"
 
 # machine translation, needs review
-#: bCNC/plugins/linearize.py:39
 msgid ""
 "Maximal length of resulting lines, smaller number means more precise output "
 "and longer g-code. Length will be automatically truncated to be even across "
@@ -5634,12 +4393,10 @@ msgstr ""
 "zodat ze gelijk is over het hele onderverdeelde segment."
 
 # machine translation, needs review
-#: bCNC/plugins/linearize.py:46
 msgid "subdiv lines"
 msgstr "lijnen opdelen"
 
 # machine translation, needs review
-#: bCNC/plugins/linearize.py:48
 msgid ""
 "Also subdivide the lines. Otherwise only arcs and splines will be subdivided"
 msgstr ""
@@ -5647,486 +4404,381 @@ msgstr ""
 "onderverdeeld"
 
 # machine translation, needs review
-#: bCNC/plugins/linearize.py:85
 msgid "Generated: Linearize"
 msgstr "Gegenereerd: Lineariseren"
 
-#: bCNC/plugins/midi2cnc.py:33
 msgid "Sound your machine from a midi file"
 msgstr "Speel audio af van een midi bestand"
 
-#: bCNC/plugins/midi2cnc.py:36
 msgid "Midi2CNC"
 msgstr "Midi2CNC"
 
-#: bCNC/plugins/midi2cnc.py:62
 msgid "Pulse per unit for X"
 msgstr "Puls per eenheid voor X"
 
-#: bCNC/plugins/midi2cnc.py:63
 msgid "Pulse per unit for Y"
 msgstr "Puls per eenheid voor Y"
 
-#: bCNC/plugins/midi2cnc.py:64
 msgid "Pulse per unit for Z"
 msgstr "Puls per eenheid voor Z"
 
-#: bCNC/plugins/midi2cnc.py:65
 msgid "Maximum X travel"
 msgstr "Maximum X afstand"
 
-#: bCNC/plugins/midi2cnc.py:66
 msgid "Maximum Y travel"
 msgstr "Maximum Y afstand"
 
-#: bCNC/plugins/midi2cnc.py:67
 msgid "Maximum Z travel"
 msgstr "Maximum Z afstand"
 
-#: bCNC/plugins/midi2cnc.py:71
 msgid "Axis to be used"
 msgstr "As om te gebruiken"
 
-#: bCNC/plugins/midi2cnc.py:72
 msgid "Midi to process"
 msgstr "Midi om te verwerken"
 
-#: bCNC/plugins/midi2cnc.py:117
 msgid "Error: This plugin requires midiparser.py"
 msgstr "Fout: Deze plugin vereist midiparser.py"
 
-#: bCNC/plugins/midi2cnc.py:156
 msgid "Error: Sorry can't parse the Midi file."
 msgstr "Fout: Excuses, kan het Midi bestand niet lezen."
 
-#: bCNC/plugins/midi2cnc.py:346
 msgid "Generated Midi2CNC, ready to play?"
 msgstr "Midi2CNC is gegenereerd, klaar om af te spelen?"
 
 # machine translation, needs review
-#: bCNC/plugins/pocket.py:61
 msgid "Perform a pocket operation on selected code"
 msgstr "Kamerbewerking uitvoeren op geselecteerde code"
 
-#: bCNC/plugins/pyrograph.py:13
 msgid "Pyrograph"
 msgstr "Pyrograaf"
 
 # machine translation, needs review
-#: bCNC/plugins/pyrograph.py:29
 msgid "Create a variable feed path based upon image brightness"
 msgstr "Pad met variabele voeding maken op basis van beeldhelderheid"
 
 # machine translation, needs review
-#: bCNC/plugins/pyrograph.py:38
 msgid "Pyrograph tip size"
 msgstr "Pyrograaf-puntgrootte"
 
 # machine translation, needs review
-#: bCNC/plugins/pyrograph.py:41
 msgid "Minimum feed"
 msgstr "Minimale voeding"
 
 # machine translation, needs review
-#: bCNC/plugins/pyrograph.py:42
 msgid "Maximum feed"
 msgstr "Maximale voeding"
 
-#: bCNC/plugins/pyrograph.py:58
 msgid "Pyrograph abort: This plugin requires PIL/Pillow"
 msgstr "Pyrograaf fout: Deze plugin vereist PIL/Pillow"
 
-#: bCNC/plugins/pyrograph.py:76
 msgid "Pyrograph abort: please define a scan Direction"
 msgstr "Pyrograaf fout: Specificeer alstublieft een scanrichting"
 
-#: bCNC/plugins/pyrograph.py:80
 msgid "Pyrograph abort: Tool Size must be > 0"
 msgstr "Pyrograaf fout: Gereedschapsgrootte moet groter dan 0 zijn"
 
 # machine translation, needs review
-#: bCNC/plugins/pyrograph.py:85
 msgid "Pyrograph abort: Please check feed rate parameters"
 msgstr "Pyrograaf fout: Controleer de voedingsparameters"
 
-#: bCNC/plugins/pyrograph.py:97
 msgid "Pyrograph abort: Can't read image file"
 msgstr "Pyrograaf fout: Kan deze afbeelding niet lezen"
 
 # machine translation, needs review
-#: bCNC/plugins/pyrograph.py:212
 #, python-brace-format
 msgid "Generated Pyrograph W={:g} x H={:g} x D={:g}"
 msgstr "Pyrograaf gegenereerd B={:g} x H={:g} x D={:g}"
 
 # machine translation, needs review
-#: bCNC/plugins/Random.py:14
 msgid "Random"
 msgstr "Willekeurig"
 
-#: bCNC/plugins/Random.py:21 bCNC/plugins/tile.py:19
 msgid "Generate replicas of selected code"
 msgstr "Genereer replica's van geselecteerde code"
 
-#: bCNC/plugins/Random.py:43 bCNC/plugins/simpleRotate.py:48
-#: bCNC/plugins/simpleTranslate.py:46 bCNC/plugins/tile.py:43
 msgid "Tile error"
 msgstr "Tegel fout"
 
-#: bCNC/plugins/Random.py:44 bCNC/plugins/simpleRotate.py:49
-#: bCNC/plugins/simpleTranslate.py:47 bCNC/plugins/tile.py:43
 msgid "No g-code blocks selected"
 msgstr "Geen g-code blokken geselecteerd"
 
 # machine translation, needs review
-#: bCNC/plugins/Random.py:79 bCNC/plugins/tile.py:83
 msgid "Tiled selected blocks"
 msgstr "Geselecteerde blokken getegeld"
 
-#: bCNC/plugins/reverse.py:47
 #, fuzzy
 msgid "Reverse cut direction"
 msgstr "Snijrichting"
 
 # machine translation, needs review
-#: bCNC/plugins/scaling.py:19
 msgid "Scaling"
 msgstr "Schalen"
 
 # machine translation, needs review
-#: bCNC/plugins/scaling.py:27
 msgid "Scaling the selected block"
 msgstr "Geselecteerd blok schalen"
 
 # machine translation, needs review
-#: bCNC/plugins/scaling.py:36
 msgid "X Scale"
 msgstr "X-schaal"
 
 # machine translation, needs review
-#: bCNC/plugins/scaling.py:37
 msgid "Y Scale"
 msgstr "Y-schaal"
 
 # machine translation, needs review
-#: bCNC/plugins/scaling.py:38
 msgid "Z Scale"
 msgstr "Z-schaal"
 
-#: bCNC/plugins/scaling.py:39
 #, fuzzy
 msgid "X Y Center"
 msgstr "Centrum"
 
 # machine translation, needs review
-#: bCNC/plugins/scaling.py:42 bCNC/plugins/trochoidal_3D.py:93
 msgid "RPM"
 msgstr "Toerental"
 
 # machine translation, needs review
-#: bCNC/plugins/scaling.py:90
 msgid "Scaling abort: Please select some path"
 msgstr "Schalen fout: Selecteer een pad"
 
 # machine translation, needs review
-#: bCNC/plugins/scaling.py:179
 msgid "Scaling Generated"
 msgstr "Schaling gegenereerd"
 
-#: bCNC/plugins/simpleArc.py:59
 #, fuzzy
 msgid "Generate a simple Arc"
 msgstr "Genereer een tandwiel net rechte vertanding"
 
-#: bCNC/plugins/simpleArc.py:62
 msgid "SimpleArc"
 msgstr "Eenvoudige boog"
 
-#: bCNC/plugins/simpleArc.py:66
 #, fuzzy
 msgid "Center X"
 msgstr "Centrum"
 
-#: bCNC/plugins/simpleArc.py:67
 #, fuzzy
 msgid "Center Y"
 msgstr "Centrum"
 
 # machine translation, needs review
-#: bCNC/plugins/simpleArc.py:68
 msgid "Radius"
 msgstr "Radius"
 
 # machine translation, needs review
-#: bCNC/plugins/simpleArc.py:69
 msgid "Start Angle in Degrees"
 msgstr "Beginhoek in graden"
 
 # machine translation, needs review
-#: bCNC/plugins/simpleArc.py:70
 msgid "End Angle in Degrees "
 msgstr "Eindhoek in graden "
 
-#: bCNC/plugins/simpleArc.py:90
 #, fuzzy
 msgid "Create Simple Arc"
 msgstr "Genereer tandwiel met rechte vertanding"
 
-#: bCNC/plugins/simpleArc.py:92
 #, fuzzy
 msgid "Generated: Simple Arc"
 msgstr "Hilbert gegenereerd"
 
-#: bCNC/plugins/simpleDrill.py:61
 #, fuzzy
 msgid "Generate a simple Drill"
 msgstr "Genereer een tandwiel net rechte vertanding"
 
-#: bCNC/plugins/simpleDrill.py:64
 msgid "SimpleDrill"
 msgstr "Eenvoudig boren"
 
 # machine translation, needs review
-#: bCNC/plugins/simpleDrill.py:70
 msgid "Target z (negative under surface)"
 msgstr "Doel-Z (negatief onder oppervlak)"
 
-#: bCNC/plugins/simpleDrill.py:71
 #, fuzzy
 msgid "Peck depth (positive)"
 msgstr "Pik diepte"
 
-#: bCNC/plugins/simpleDrill.py:72
 #, fuzzy
 msgid "Dwell time (s)"
 msgstr "Dwell tijd, 0 betekent Geen"
 
 # machine translation, needs review
-#: bCNC/plugins/simpleDrill.py:73
 msgid "Z feed for drilling"
 msgstr "Z-voeding voor boren"
 
 # machine translation, needs review
-#: bCNC/plugins/simpleDrill.py:74
 msgid "Safe z secu for G0"
 msgstr "Veilige Z voor G0"
 
 # machine translation, needs review
-#: bCNC/plugins/simpleDrill.py:105
 msgid "Create Simple Drill"
 msgstr "Eenvoudige boring maken"
 
-#: bCNC/plugins/simpleDrill.py:107
 #, fuzzy
 msgid "Generated: Simple Drill"
 msgstr "Hilbert gegenereerd"
 
-#: bCNC/plugins/simpleLine.py:45
 #, fuzzy
 msgid "Generate a simple line"
 msgstr "Genereer een tandwiel net rechte vertanding"
 
-#: bCNC/plugins/simpleLine.py:48
 msgid "SimpleLine"
 msgstr "Eenvoudige lijn"
 
-#: bCNC/plugins/simpleLine.py:52 bCNC/plugins/simpleRectangle.py:93
 #, fuzzy
 msgid "xStart"
 msgstr "Start"
 
 # machine translation, needs review
-#: bCNC/plugins/simpleLine.py:53 bCNC/plugins/simpleRectangle.py:94
 msgid "xEnd"
 msgstr "xEind"
 
-#: bCNC/plugins/simpleLine.py:54 bCNC/plugins/simpleRectangle.py:95
 #, fuzzy
 msgid "yStart"
 msgstr "Start"
 
 # machine translation, needs review
-#: bCNC/plugins/simpleLine.py:55 bCNC/plugins/simpleRectangle.py:96
 msgid "yEnd"
 msgstr "yEind"
 
 # machine translation, needs review
-#: bCNC/plugins/simpleLine.py:74
 msgid "Create Simple Line"
 msgstr "Eenvoudige lijn maken"
 
-#: bCNC/plugins/simpleLine.py:76
 #, fuzzy
 msgid "Generated: Simple Line"
 msgstr "Hilbert gegenereerd"
 
-#: bCNC/plugins/simpleRectangle.py:86
 #, fuzzy
 msgid "Generate a simple rectangle"
 msgstr "Genereer een tandwiel net rechte vertanding"
 
-#: bCNC/plugins/simpleRectangle.py:89
 msgid "SimpleRectangle"
 msgstr "Eenvoudige rechthoek"
 
-#: bCNC/plugins/simpleRectangle.py:97
 #, fuzzy
 msgid "Corner Radius"
 msgstr "Interne Radius"
 
 # machine translation, needs review
-#: bCNC/plugins/simpleRectangle.py:98
 msgid "clockwise"
 msgstr "rechtsom"
 
 # machine translation, needs review
-#: bCNC/plugins/simpleRectangle.py:119
 msgid "Create Simple Rectangle"
 msgstr "Eenvoudige rechthoek maken"
 
-#: bCNC/plugins/simpleRectangle.py:121
 #, fuzzy
 msgid "Generated: Simple Rectangle"
 msgstr "Hilbert gegenereerd"
 
 # machine translation, needs review
-#: bCNC/plugins/simpleRotate.py:19
 msgid "Rotates a block to a new position"
 msgstr "Roteert een blok naar een nieuwe positie"
 
-#: bCNC/plugins/simpleRotate.py:22
 msgid "SimpleRotate"
 msgstr "Eenvoudige rotatie"
 
-#: bCNC/plugins/simpleRotate.py:26
 #, fuzzy
 msgid "x center"
 msgstr "Centrum"
 
-#: bCNC/plugins/simpleRotate.py:27
 #, fuzzy
 msgid "y center"
 msgstr "Centrum"
 
-#: bCNC/plugins/simpleRotate.py:28
 #, fuzzy
 msgid "angle step (degrees)"
 msgstr "Resolutie (graden)"
 
 # machine translation, needs review
-#: bCNC/plugins/simpleRotate.py:29 bCNC/plugins/simpleTranslate.py:28
 msgid "nb repeat including original"
 msgstr "aantal herhalingen incl. origineel"
 
 # machine translation, needs review
-#: bCNC/plugins/simpleRotate.py:30
 msgid "Keep original yes/no"
 msgstr "Origineel behouden ja/nee"
 
-#: bCNC/plugins/simpleRotate.py:68
 #, fuzzy
 msgid "Rotated selected blocks"
 msgstr "Maak gaten langs geselecteerde blokken"
 
 # machine translation, needs review
-#: bCNC/plugins/simpleTranslate.py:19
 msgid "Translates a block to a new position"
 msgstr "Verplaatst een blok naar een nieuwe positie"
 
-#: bCNC/plugins/simpleTranslate.py:22
 msgid "SimpleTranslate"
 msgstr "Eenvoudige verschuiving"
 
-#: bCNC/plugins/simpleTranslate.py:26
 #, fuzzy
 msgid "x increment"
 msgstr "Toename van diepte"
 
-#: bCNC/plugins/simpleTranslate.py:27
 #, fuzzy
 msgid "y increment"
 msgstr "Toename van diepte"
 
 # machine translation, needs review
-#: bCNC/plugins/simpleTranslate.py:29
 msgid "Keep original Yes/No"
 msgstr "Origineel behouden Ja/Nee"
 
-#: bCNC/plugins/simpleTranslate.py:68
 #, fuzzy
 msgid "Moved selected blocks"
 msgstr "Selecteer"
 
-#: bCNC/plugins/sketch.py:20
 msgid "Sketch"
 msgstr "Schets"
 
-#: bCNC/plugins/sketch.py:28
 msgid "Create sketch based on picture brightness"
 msgstr "Maak een schets met behulp van helderheid van afbeelding"
 
 # machine translation, needs review
-#: bCNC/plugins/sketch.py:41
 msgid "Grundgy, search radius"
 msgstr "Ruwheid, zoekradius"
 
 # machine translation, needs review
-#: bCNC/plugins/sketch.py:45
 msgid "Squiggle total count"
 msgstr "Totaal aantal krabbels"
 
 # machine translation, needs review
-#: bCNC/plugins/sketch.py:46
 msgid "Squiggle Length"
 msgstr "Krabbellengte"
 
 # machine translation, needs review
-#: bCNC/plugins/sketch.py:47
 msgid "Fading force"
 msgstr "Vervaagkracht"
 
 # machine translation, needs review
-#: bCNC/plugins/sketch.py:48
 msgid "Maximum light"
 msgstr "Maximaal licht"
 
 # machine translation, needs review
-#: bCNC/plugins/sketch.py:50
 msgid "Casual first point"
 msgstr "Willekeurig eerste punt"
 
 # machine translation, needs review
-#: bCNC/plugins/sketch.py:51
 msgid "Repetition of a point"
 msgstr "Herhaling van een punt"
 
-#: bCNC/plugins/sketch.py:201
 msgid "Sketch abort: This plugin requires PIL/Pillow to read image data"
 msgstr ""
 "Schetsfout: Deze plugin vereist dat PIL/Pillow afbeeldingsgegevens leest"
 
-#: bCNC/plugins/sketch.py:235
 msgid "Sketch abort: Too small to draw anything!"
 msgstr "Schetsfout: Te klein om iets te tekenen!"
 
 # machine translation, needs review
-#: bCNC/plugins/sketch.py:240
 msgid "The maximum illumination shouldn't be more than 250!"
 msgstr "De maximale verlichting mag niet hoger zijn dan 250!"
 
-#: bCNC/plugins/sketch.py:245
 msgid "Sketch abort: Please let me draw at least 1 squiggle"
 msgstr "Schetsfout: Laat mij alstublieft ten minste 1 squiggle tekenen"
 
-#: bCNC/plugins/sketch.py:249
 msgid "Sketch abort: Squiggle Length must be > 0"
 msgstr "Schetsfout: Squiggle lengte moet groter dan 0 zijn"
 
-#: bCNC/plugins/sketch.py:256
 msgid "Sketch abort: Can't read image file"
 msgstr "Schetsfout: Kan afbeelding niet lezen"
 
-#: bCNC/plugins/sketch.py:362
 #, fuzzy, python-brace-format
 msgid ""
 "Generated Sketch size W={} x H={} x distance={}, Total line:{}, Total length:"
@@ -6134,82 +4786,66 @@ msgid ""
 msgstr "Gegenereerde schetsgrootte W={} H={} x afstand={}, Totale lengte:{}"
 
 # machine translation, needs review
-#: bCNC/plugins/slicemesh.py:21
 msgid "slicemesh"
 msgstr "slicemesh"
 
 # machine translation, needs review
-#: bCNC/plugins/slicemesh.py:27
 msgid "STL/PLY Slicer"
 msgstr "STL/PLY-slicer"
 
-#: bCNC/plugins/slicemesh.py:31
 msgid "Slice Mesh"
 msgstr "Mesh snijden"
 
 # machine translation, needs review
-#: bCNC/plugins/slicemesh.py:45
 msgid ".STL/.PLY file to slice"
 msgstr ".STL/.PLY-bestand om te slicen"
 
 # machine translation, needs review
-#: bCNC/plugins/slicemesh.py:50
 msgid "Get flat slice"
 msgstr "Vlakke doorsnede"
 
 # machine translation, needs review
-#: bCNC/plugins/slicemesh.py:54
 msgid "3D slice (devel)"
 msgstr "3D-slice (devel)"
 
 # machine translation, needs review
-#: bCNC/plugins/slicemesh.py:55
 msgid "Flip upwards"
 msgstr "Omhoog draaien"
 
 # machine translation, needs review
-#: bCNC/plugins/slicemesh.py:61 bCNC/plugins/stlSlicer.py:699
 msgid "scale factor"
 msgstr "schaalfactor"
 
 # machine translation, needs review
-#: bCNC/plugins/slicemesh.py:64
 msgid "z offset"
 msgstr "z-offset"
 
 # machine translation, needs review
-#: bCNC/plugins/slicemesh.py:70
 msgid "layer height (0 = only single zmin)"
 msgstr "laaghoogte (0 = alleen enkele zmin)"
 
 # machine translation, needs review
-#: bCNC/plugins/slicemesh.py:73
 msgid "minimum Z height"
 msgstr "minimale Z-hoogte"
 
 # machine translation, needs review
-#: bCNC/plugins/slicemesh.py:75
 msgid "maximum Z height"
 msgstr "maximale Z-hoogte"
 
-#: bCNC/plugins/slicemesh.py:118
 #, fuzzy, python-brace-format
 msgid "Loading mesh: {}"
 msgstr "Laden: {} ..."
 
 # machine translation, needs review
-#: bCNC/plugins/slicemesh.py:160
 #, python-brace-format
 msgid "Slicing {} {:f} in {:f} -> {:f} of {}"
 msgstr "Slicen {} {:f} in {:f} -> {:f} van {}"
 
 # machine translation, needs review
-#: bCNC/plugins/slicemesh.py:175
 msgid "Mesh sliced"
 msgstr "Mesh gesliced"
 
 # machine translation, needs review
-#: bCNC/plugins/slicemesh.py:256
 #, python-brace-format
 msgid ""
 "Calculating distance {} of {} (SciPy not installed => using SLOW fallback "
@@ -6217,41 +4853,33 @@ msgid ""
 msgstr ""
 "Afstand berekenen {} van {} (SciPy niet geïnstalleerd => TRAGE methode)"
 
-#: bCNC/plugins/spiral.py:18
 #, fuzzy
 msgid "Spiral"
 msgstr "Spirograaf"
 
-#: bCNC/plugins/spiral.py:60
 #, fuzzy
 msgid "Spiral abort: Rotary Axis is undefined"
 msgstr "Fout tijdens afplatten: Pocket Type is niet gespecificeerd"
 
-#: bCNC/plugins/spiral.py:64
 #, fuzzy
 msgid "Spiral abort: Spiral Type is undefined"
 msgstr "Fout tijdens afplatten: Pocket Type is niet gespecificeerd"
 
-#: bCNC/plugins/spiral.py:69
 #, fuzzy
 msgid "Spiral abort: Approach height must be greater than Z Start"
 msgstr "Hoogtekaart fout: diepte moet lager zijn dan 0"
 
 # machine translation, needs review
-#: bCNC/plugins/spiral.py:74
 msgid "Spiral abort: Depth Reduction must be negative"
 msgstr "Spiraal fout: Dieptereductie moet negatief zijn"
 
 # machine translation, needs review
-#: bCNC/plugins/spiral.py:80
 msgid "Spiral abort: Step Over exceeds tool limits"
 msgstr "Spiraal fout: Zijaanzet overschrijdt gereedschapslimiet"
 
-#: bCNC/plugins/spiral.py:86 bCNC/plugins/spiral.py:431
 msgid "Crash Risk"
 msgstr "Botsingsgevaar"
 
-#: bCNC/plugins/spiral.py:87
 msgid ""
 "WARNING: Using a larger stepover value than tool's maximum with lines "
 "operation may result in a tool crash. Do you want to continue?"
@@ -6260,31 +4888,22 @@ msgstr ""
 "gereedschap kan bij de lijnenbewerking tot een botsing van het gereedschap "
 "leiden. Wilt u doorgaan?"
 
-#: bCNC/plugins/spiral.py:94
 #, fuzzy
 msgid "Risk Accepted"
 msgstr "Alles geaccepteerd"
 
-#: bCNC/plugins/spiral.py:100
 #, fuzzy
 msgid "Spiral abort: Stock Length to cut must be positive"
 msgstr "Halftone fout: Minimum diameter moet kleiner zijn dan Maximum"
 
-#: bCNC/plugins/spiral.py:124
 #, fuzzy
 msgid "Spiral abort: Stock Length is too small for this End Mill."
 msgstr "Fout tijdens afplatten: Gebied is te klein voor deze vingerfrees."
 
 # machine translation, needs review
-#: bCNC/plugins/spiral.py:156 bCNC/plugins/spiral.py:177
-#: bCNC/plugins/spiral.py:190 bCNC/plugins/spiral.py:218
-#: bCNC/plugins/spiral.py:282 bCNC/plugins/spiral.py:316
-#: bCNC/plugins/spiral.py:355 bCNC/plugins/spiral.py:377
-#: bCNC/plugins/spiral.py:426
 msgid "Spiral abort: Rotary Axis Not Assigned."
 msgstr "Spiraal fout: Rotatie-as niet toegewezen."
 
-#: bCNC/plugins/spiral.py:432
 msgid ""
 "WARNING: Check CAM file Header for Z move. If it exists, remove it to "
 "prevent tool crash."
@@ -6294,479 +4913,378 @@ msgstr ""
 "voorkomen."
 
 # machine translation, needs review
-#: bCNC/plugins/spiral.py:460
 msgid "Reduce Diameter of 4th Axis Stock"
 msgstr "Diameter van 4e-as-werkstuk verkleinen"
 
-#: bCNC/plugins/spiral.py:470
 #, fuzzy
 msgid "Z start"
 msgstr "X start"
 
 # machine translation, needs review
-#: bCNC/plugins/spiral.py:471
 msgid "Rotary Alignment Axis"
 msgstr "Uitlijnas rotatie"
 
 # machine translation, needs review
-#: bCNC/plugins/spiral.py:472
 msgid "Rotary Axis"
 msgstr "Rotatie-as"
 
 # machine translation, needs review
-#: bCNC/plugins/spiral.py:473
 msgid "Length of Stock to Reduce"
 msgstr "Te verkleinen werkstuklengte"
 
-#: bCNC/plugins/spiral.py:474
 #, fuzzy
 msgid "Depth to Reduce"
 msgstr "Diepte om af te platten"
 
 # machine translation, needs review
-#: bCNC/plugins/spiral.py:475
 msgid "Max Depth per Pass"
 msgstr "Max. diepte per gang"
 
 # machine translation, needs review
-#: bCNC/plugins/spiral.py:476
 msgid "Stepover (spiral=mm, lines=deg)"
 msgstr "Zijaanzet (spiraal=mm, lijnen=gr)"
 
 # machine translation, needs review
-#: bCNC/plugins/spiral.py:477
 msgid "Approach Height (Safe Z)"
 msgstr "Naderingshoogte (veilige Z)"
 
 # machine translation, needs review
-#: bCNC/plugins/spiral.py:478
 msgid "Cut Pattern"
 msgstr "Snijpatroon"
 
-#: bCNC/plugins/spiral.py:479
 #, fuzzy
 msgid "Cut in Both Directions"
 msgstr "Snijrichting"
 
 # machine translation, needs review
-#: bCNC/plugins/spiral.py:480
 msgid "Lift before rotate"
 msgstr "Optillen voor draaien"
 
 # machine translation, needs review
-#: bCNC/plugins/spiral.py:514
 msgid "Spiral: Reduced 4th Axis Stock"
 msgstr "Spiraal: 4e-as-werkstuk verkleind"
 
-#: bCNC/plugins/spirograph.py:16
 msgid "Spirograph"
 msgstr "Spirograaf"
 
-#: bCNC/plugins/spirograph.py:110
 msgid "Create a spirograph path"
 msgstr "Maak een spirograaf pad"
 
-#: bCNC/plugins/spirograph.py:118
 msgid "External Radius"
 msgstr "Externe Radius"
 
-#: bCNC/plugins/spirograph.py:119
 msgid "Internal Radius"
 msgstr "Interne Radius"
 
-#: bCNC/plugins/spirograph.py:120
 msgid "Offset radius"
 msgstr "Compensatie radius"
 
-#: bCNC/plugins/spirograph.py:144
 msgid "Generated: Spirograph"
 msgstr "Spirograaf gegenereerd"
 
 # machine translation, needs review
-#: bCNC/plugins/stlSlicer.py:29
 msgid "stl3DSlicer"
 msgstr "stl3DSlicer"
 
 # machine translation, needs review
-#: bCNC/plugins/stlSlicer.py:469
 msgid "initializing"
 msgstr "initialiseren"
 
 # machine translation, needs review
-#: bCNC/plugins/stlSlicer.py:482
 #, python-format
 msgid "initializing %.02f"
 msgstr "initialiseren %.02f"
 
 # machine translation, needs review
-#: bCNC/plugins/stlSlicer.py:487
 msgid "init done"
 msgstr "init klaar"
 
 # machine translation, needs review
-#: bCNC/plugins/stlSlicer.py:679
 msgid "Generate 3d removal from Stl"
 msgstr "3D-uitruimen uit STL genereren"
 
 # machine translation, needs review
-#: bCNC/plugins/stlSlicer.py:687
 msgid ".STL binary file to slice"
 msgstr ".STL binair bestand om te slicen"
 
 # machine translation, needs review
-#: bCNC/plugins/stlSlicer.py:689
 msgid "max x additional bound to model"
 msgstr "max x extra grens rond model"
 
 # machine translation, needs review
-#: bCNC/plugins/stlSlicer.py:690
 msgid "min x additional bound to model"
 msgstr "min x extra grens rond model"
 
 # machine translation, needs review
-#: bCNC/plugins/stlSlicer.py:691
 msgid "max y additional bound to model"
 msgstr "max y extra grens rond model"
 
 # machine translation, needs review
-#: bCNC/plugins/stlSlicer.py:692
 msgid "min y additional bound to model"
 msgstr "min y extra grens rond model"
 
 # machine translation, needs review
-#: bCNC/plugins/stlSlicer.py:693
 msgid "max Z height mm above model"
 msgstr "max Z-hoogte mm boven model"
 
 # machine translation, needs review
-#: bCNC/plugins/stlSlicer.py:694
 msgid "min Z height mm under model"
 msgstr "min Z-hoogte mm onder model"
 
 # machine translation, needs review
-#: bCNC/plugins/stlSlicer.py:695
 msgid "Set xmin to Zero"
 msgstr "xmin op nul zetten"
 
 # machine translation, needs review
-#: bCNC/plugins/stlSlicer.py:696
 msgid "Set ymin to Zero"
 msgstr "ymin op nul zetten"
 
 # machine translation, needs review
-#: bCNC/plugins/stlSlicer.py:697
 msgid "Set Zmax to Zero"
 msgstr "Zmax op nul zetten"
 
 # machine translation, needs review
-#: bCNC/plugins/stlSlicer.py:698
 msgid "main direction x or y"
 msgstr "hoofdrichting x of y"
 
 # machine translation, needs review
-#: bCNC/plugins/stlSlicer.py:698
 msgid "direction for Slice removal / Surface removal"
 msgstr "richting voor slice-/oppervlakverwijdering"
 
-#: bCNC/plugins/stlSlicer.py:700
 #, fuzzy
 msgid "layer height"
 msgstr "Bordhoogte"
 
 # machine translation, needs review
-#: bCNC/plugins/stlSlicer.py:701
 msgid "tool step (-1: From tool database)"
 msgstr "gereedschapsstap (-1: uit database)"
 
 # machine translation, needs review
-#: bCNC/plugins/stlSlicer.py:702
 msgid "finish xyz feed"
 msgstr "nabewerk. xyz-voeding"
 
 # machine translation, needs review
-#: bCNC/plugins/stlSlicer.py:703
 msgid "radius offset outside material (mm)"
 msgstr "radiusoffset buiten materiaal (mm)"
 
 # machine translation, needs review
-#: bCNC/plugins/stlSlicer.py:703
 msgid "acts like a tool corrector outside the material"
 msgstr "werkt als gereedschapscorrectie buiten het materiaal"
 
-#: bCNC/plugins/stlSlicer.py:705
 #, fuzzy
 msgid "Operation Type"
 msgstr "Handelingsfout"
 
-#: bCNC/plugins/stlSlicer.py:748
 #, fuzzy
 msgid "Loading file..."
 msgstr "Laden: {} ..."
 
 # machine translation, needs review
-#: bCNC/plugins/stlSlicer.py:762
 msgid "Making offset..."
 msgstr "Offset maken..."
 
 # machine translation, needs review
-#: bCNC/plugins/stlSlicer.py:791
 msgid "Making slice...z="
 msgstr "Slice maken...z="
 
 # machine translation, needs review
-#: bCNC/plugins/stlSlicer.py:812
 msgid "BALL FINISH"
 msgstr "KOGEL NABEWERKEN"
 
 # machine translation, needs review
-#: bCNC/plugins/stlSlicer.py:837
 msgid "Tool Length too short"
 msgstr "Gereedschapslengte te kort"
 
-#: bCNC/plugins/stlSlicer.py:838
 #, fuzzy, python-format
 msgid "WARNING: %s"
 msgstr "WAARSCHUWING: {}"
 
-#: bCNC/plugins/stlSlicer.py:847
 #, fuzzy
 msgid "Path Generated"
 msgstr "Kom gegenereerd"
 
 # machine translation, needs review
-#: bCNC/plugins/tabs.py:70
 msgid "Insert holding tabs"
 msgstr "Houdbruggen invoegen"
 
-#: bCNC/plugins/tabs.py:73
 msgid "Tabs"
 msgstr "Houdbruggetjes"
 
-#: bCNC/plugins/tabs.py:79
 #, fuzzy
 msgid "Number of tabs"
 msgstr "Hoeveelheid tabs"
 
-#: bCNC/plugins/tabs.py:80
 #, fuzzy
 msgid "Min. Distance of tabs"
 msgstr "Minimale afstand van tabs"
 
-#: bCNC/plugins/tabs.py:82
 msgid "Height"
 msgstr "Hoogte"
 
-#: bCNC/plugins/tabs.py:152
 #, fuzzy
 msgid "Tabs error"
 msgstr "Tabs fout"
 
-#: bCNC/plugins/tabs.py:153
 msgid "You cannot have both the number of tabs or distance equal to zero"
 msgstr "U kunt niet zowel het aantal tabs als de afstand gelijk aan nul hebben"
 
-#: bCNC/plugins/tabs.py:159
 msgid "Create tabs on blocks"
 msgstr "Maak tabs op blokken"
 
-#: bCNC/plugins/text.py:32
 msgid "Create text using a ttf font"
 msgstr "Maak tekst met behulp van een TFF-lettertype"
 
-#: bCNC/plugins/text.py:35
 msgid "Text"
 msgstr "Tekst"
 
-#: bCNC/plugins/text.py:41
 msgid "Text to generate"
 msgstr "Te genereren tekst"
 
-#: bCNC/plugins/text.py:43
 msgid "Font size"
 msgstr "Lettertypegrootte"
 
-#: bCNC/plugins/text.py:44
 msgid "Font file"
 msgstr "Lettertype bestand"
 
 # machine translation, needs review
-#: bCNC/plugins/text.py:45
 msgid "Close Contours"
 msgstr "Contouren sluiten"
 
 # machine translation, needs review
-#: bCNC/plugins/text.py:46
 msgid "Dotted font (drill holes)"
 msgstr "Puntlettertype (boorgaten)"
 
-#: bCNC/plugins/text.py:47
 msgid "Image to Ascii"
 msgstr "Afbeelding naar Ascii"
 
-#: bCNC/plugins/text.py:48
 msgid "Image chars width"
 msgstr "Afbeelding karakterbreedte"
 
-#: bCNC/plugins/text.py:55
 msgid "Font files"
 msgstr "Lettertypebestanden"
 
-#: bCNC/plugins/text.py:76
 msgid "Text abort: please input a Font size > 0"
 msgstr "Tekst fout: lettertype moet hoger zijn dan 0"
 
-#: bCNC/plugins/text.py:79
 msgid "Text abort: please select a font file"
 msgstr "Tekst fout: selecteer alstublieft een lettertype bestand"
 
-#: bCNC/plugins/text.py:109 bCNC/plugins/text.py:174
 #, fuzzy
 msgid "Text abort: That's embarrassing, I can't read this font file!"
 msgstr "Tekst fout: ik kan dit lettertype bestand niet lezen!"
 
-#: bCNC/plugins/text.py:165 bCNC/plugins/text.py:225
 msgid "Generated Text"
 msgstr "Tekst gegenereerd"
 
-#: bCNC/plugins/tile.py:12
 msgid "Tile"
 msgstr "Tegel"
 
 # machine translation, needs review
-#: bCNC/plugins/trochoidal.py:17
 msgid "Trochoidal"
 msgstr "Trochoïdaal"
 
 # machine translation, needs review
-#: bCNC/plugins/trochoidal.py:23
 msgid "Trochoidal g-code postprocessor"
 msgstr "Trochoïdale G-code-postprocessor"
 
 # machine translation, needs review
-#: bCNC/plugins/trochoidal.py:44 bCNC/plugins/trochoidal_3D.py:92
 msgid "Clockwise"
 msgstr "Rechtsom"
 
 # machine translation, needs review
-#: bCNC/plugins/trochoidal.py:45
 msgid "Circular"
 msgstr "Cirkelvormig"
 
 # machine translation, needs review
-#: bCNC/plugins/trochoidal.py:46
 msgid "Even spacing across segment"
 msgstr "Gelijke verdeling over segment"
 
 # machine translation, needs review
-#: bCNC/plugins/trochoidal.py:48
 msgid "Trochoid entry (prepare for helicut)"
 msgstr "Trochoïde-inloop (voor helixsnede)"
 
 # machine translation, needs review
-#: bCNC/plugins/trochoidal.py:50
 msgid "Radial depth of cut (<= cutter D * 0.4)"
 msgstr "Radiale snedediepte (<= frees D * 0.4)"
 
 # machine translation, needs review
-#: bCNC/plugins/trochoidal.py:51
 msgid "Trochoid diameter (<= cutter D)"
 msgstr "Trochoïdediameter (<= frees D)"
 
 # machine translation, needs review
-#: bCNC/plugins/trochoidal.py:52
 msgid "Feedrate"
 msgstr "Voeding"
 
 # machine translation, needs review
-#: bCNC/plugins/trochoidal.py:172
 msgid "Generated: Trochoidal"
 msgstr "Gegenereerd: Trochoïdaal"
 
 # machine translation, needs review
-#: bCNC/plugins/trochoidal_3D.py:30
 msgid "Trochoidcut"
 msgstr "Trochoïdesnede"
 
-#: bCNC/plugins/trochoidal_3D.py:38
 #, fuzzy
 msgid "Create trochoids along selected blocks"
 msgstr "Maak gaten langs geselecteerde blokken"
 
-#: bCNC/plugins/trochoidal_3D.py:41
 msgid "Trochoidal 3D"
 msgstr "Trochoïdaal 3D"
 
 # machine translation, needs review
-#: bCNC/plugins/trochoidal_3D.py:47
 msgid "Trochoid Cut Diameter"
 msgstr "Trochoïde-snijdiameter"
 
 # machine translation, needs review
-#: bCNC/plugins/trochoidal_3D.py:50
 msgid "Trochoids Advance"
 msgstr "Trochoïde-voortgang"
 
 # machine translation, needs review
-#: bCNC/plugins/trochoidal_3D.py:56
 msgid "Type of Splice"
 msgstr "Type verbinding"
 
 # machine translation, needs review
-#: bCNC/plugins/trochoidal_3D.py:72 bCNC/plugins/trochoidPath.py:194
-#: bCNC/plugins/trochoidPath.py:232
 msgid "Adaptative"
 msgstr "Adaptief"
 
 # machine translation, needs review
-#: bCNC/plugins/trochoidal_3D.py:100
 msgid "splice steps every 360 degrees"
 msgstr "verbindingsstappen per 360 graden"
 
-#: bCNC/plugins/trochoidal_3D.py:231
 #, fuzzy
 msgid "Trochoid abort: Please select some path"
 msgstr "Driller fout: Selecteer alstublieft een pad"
 
-#: bCNC/plugins/trochoidal_3D.py:236
 #, fuzzy
 msgid "Trochoid Cut Diameter has to be greater than End mill"
 msgstr "Halftone fout: Minimum diameter moet kleiner zijn dan Maximum"
 
-#: bCNC/plugins/trochoidal_3D.py:241
 #, fuzzy
 msgid "Helical Descent Diameter has to be greater than End mill"
 msgstr "Halftone fout: Minimum diameter moet kleiner zijn dan Maximum"
 
-#: bCNC/plugins/trochoidal_3D.py:245
 #, fuzzy
 msgid "Feed has to be greater than 0"
 msgstr "Hoogtekaart fout: diepte moet lager zijn dan 0"
 
 # machine translation, needs review
-#: bCNC/plugins/trochoidal_3D.py:249
 msgid "Plunge Feed has to be greater than 0"
 msgstr "Insteekvoeding moet groter zijn dan 0"
 
-#: bCNC/plugins/trochoidal_3D.py:254
 #, fuzzy
 msgid "Minimum Adaptative Feed has to be greater than 0"
 msgstr "De minimale stap-impulstijd moet groter zijn dan 3 usec"
 
 # machine translation, needs review
-#: bCNC/plugins/trochoidal_3D.py:1272
 msgid "Trochoid Generated"
 msgstr "Trochoïde gegenereerd"
 
 # machine translation, needs review
-#: bCNC/plugins/trochoidPath.py:28
 msgid "Trochoidal Path"
 msgstr "Trochoïdaal pad"
 
-#: bCNC/plugins/trochoidPath.py:172
 msgid "Trochoidal profile"
 msgstr "Trochoïdaal profiel"
 
-#: bCNC/plugins/trochoidPath.py:195
 msgid ""
 "WARNING: Adaptive route generated, but Trocoidal still does not implement "
 "it. Use will give wrong results in the corners!"
@@ -6774,89 +5292,69 @@ msgstr ""
 "WAARSCHUWING: Adaptieve baan gegenereerd, maar trochoïdaal frezen "
 "ondersteunt dit nog niet. In de hoeken zullen de resultaten onjuist zijn!"
 
-#: bCNC/plugins/trochoidPath.py:213
 #, fuzzy
 msgid "Create a trochoid route along selected blocks"
 msgstr "Maak gaten langs geselecteerde blokken"
 
-#: bCNC/plugins/trochoidPath.py:216
 msgid "Trochoid_Path"
 msgstr "Trochoïdale baan"
 
-#: bCNC/plugins/trochoidPath.py:222
 #, fuzzy
 msgid "Cut Diameter"
 msgstr "Diameter"
 
-#: bCNC/plugins/trochoidPath.py:243
 #, fuzzy
 msgid "Number of Tabs 0 = Not Tabs"
 msgstr "Hoeveelheid tabs"
 
-#: bCNC/plugins/trochoidPath.py:246
 #, fuzzy
 msgid "Tabs Diameter"
 msgstr "Diameter"
 
-#: bCNC/plugins/trochoidPath.py:247
 #, fuzzy
 msgid "Tabs Height"
 msgstr "Hoogte"
 
-#: bCNC/plugins/trochoidPath.py:290
 #, fuzzy
 msgid "Generated path for trochoidal cutting"
 msgstr "Genereer voor conische vingerfrees"
 
-#: bCNC/plugins/zigzag.py:15
 msgid "Zig-Zag"
 msgstr "Zig-Zag"
 
-#: bCNC/plugins/zigzag.py:98
 msgid "Create a Zig-Zag path"
 msgstr "Maak een Zig-Zag pad"
 
-#: bCNC/plugins/zigzag.py:106
 msgid "Number of lines"
 msgstr "Hoeveelheid regels"
 
-#: bCNC/plugins/zigzag.py:107
 msgid "Line length"
 msgstr "Regellengte"
 
-#: bCNC/plugins/zigzag.py:108
 msgid "Additional length at start/end"
 msgstr "Extra lengte bij start/einde"
 
-#: bCNC/plugins/zigzag.py:109
 msgid "Step distance"
 msgstr "Stapafstand"
 
-#: bCNC/plugins/zigzag.py:110
 msgid "Corner resolution"
 msgstr "Hoek resolutie"
 
-#: bCNC/plugins/zigzag.py:131
 msgid "Zig-Zag abort: verify Nlines > 0"
 msgstr "Zig-Zag fout: controleer Nlines > 0"
 
-#: bCNC/plugins/zigzag.py:135
 msgid "Zig-Zag abort: verify LineLen > 0"
 msgstr "Zig-Zag fout: controleer LineLen > 0"
 
-#: bCNC/plugins/zigzag.py:139
 msgid "Zig-Zag abort: verify Step > 0"
 msgstr "Zig-Zag fout: controleer Stap > 0"
 
-#: bCNC/plugins/zigzag.py:143
 msgid "Zig-Zag abort: verify CornerRes >= 0"
 msgstr "Zig-Zag fout: controleer CornerRes >= 0"
 
-#: bCNC/plugins/zigzag.py:148
 msgid "Zig-Zag abort: depth must be minor or equal to zero"
 msgstr "Zig-Zag fout: diepte moet kleiner of gelijk aan 0 zijn"
 
-#: bCNC/plugins/zigzag.py:158
 msgid "Generated: Zig-Zag"
 msgstr "Zig-Zag gegenereerd"
 
