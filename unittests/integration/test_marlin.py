@@ -40,9 +40,6 @@ class OkProtocolTests:
     """Tests of both controllers, mixed in a SimulatorTestCase"""
 
     ARGS = ""
-    # Long enough for several reports of the position: the fake reports
-    # (and moves) 10 times faster than the feed and the firmware say
-    FEED = 3000
 
     def simulator(self):
         return FAKE_MARLIN + self.ARGS
@@ -115,8 +112,9 @@ class OkProtocolTests:
         # the homed position shown, not the one of the test before
         self.assertTrue(self.s.waitFor(lambda: CNC.vars["wy"] == 0, 5))
         shown.clear()
-        # Y only goes up, 40 moves: 8 s at F300, the fake 0.8 s at F3000
-        self.s.runLines(["G21", "G90", f"G1 X0 Y0 F{self.FEED}"]
+        # Y only goes up, 40 moves of 10 mm: 8 s (the fake: 0.8 s, it
+        # moves and reports 10 times faster), several reports of M154 S1
+        self.s.runLines(["G21", "G90", "G1 X0 Y0 F3000"]
                         + [f"G1 X{10 * (i % 2)} Y{i}" for i in range(40)])
         self.wait_run()
         self.assertEqual(self.s.errors, [])
@@ -192,8 +190,6 @@ class MarlinTest(OkProtocolTests, SimulatorTestCase):
             return
         self.s.close()
 
-    if MARLIN_SIM or MARLIN_PORT:
-        FEED = 300
     if MARLIN_PORT:
         # Nothing connected: the probe pin, an output low, is hit at once
         PROBE_SETUP = ["M42 P32 I1 S0"]
@@ -297,8 +293,8 @@ class RRFTest(OkProtocolTests, SimulatorTestCase):
                             CNC.vars["mx"]))
 
         self.s.mcontrol.objectModel = objectModel
-        # 40 moves: 0.8 s (see FEED)
-        self.s.runLines(["G21", "G90", f"G1 X0 Y0 F{self.FEED}"]
+        # 40 moves of 10 mm: 8 s, the fake 10 times faster
+        self.s.runLines(["G21", "G90", "G1 X0 Y0 F3000"]
                         + [f"G1 X{10 * (i % 2)} Y{i}" for i in range(40)])
         self.wait_run()
         self.assertGreater(len(reports), 2)
