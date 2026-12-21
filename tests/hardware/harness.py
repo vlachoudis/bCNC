@@ -55,7 +55,8 @@ def end():
     print(f"TIME {time.time() - T0:.0f}", flush=True)
 
 def wlog(*a):
-    LOG.write(f"{time.time()-T0:8.3f} " + " ".join(str(x) for x in a) + "\n"); LOG.flush()
+    try: LOG.write(f"{time.time()-T0:8.3f} " + " ".join(str(x) for x in a) + "\n"); LOG.flush()
+    except ValueError: pass  # closed by begin() of the next test (serialIO thread)
 
 def mainloop(self, n=0):
     if not _hooked:
@@ -206,6 +207,7 @@ def start(app):
     def settings():
         """The settings of the board as before the first test, also of a bCNC
         started after this one: a test stopped (TMO) restored nothing"""
+        if not app.controller.startswith("GRBL"): return  # no $$ (Marlin)
         yield from sendwait("$$")
         now = {k[5:]: v for k, v in CNC.vars.items() if k.startswith("grbl_")}
         if not os.path.exists(SAVED):
