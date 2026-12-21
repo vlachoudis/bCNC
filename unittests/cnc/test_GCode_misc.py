@@ -201,13 +201,13 @@ class TestLoadLines(unittest.TestCase):
         self.assertEqual(tab.color, "orange")
         self.assertIn("g3 x4 y5 i1 j0 z0 f1000", tab)  # circle around 5,5
 
-    # The lines after a legacy (Block-tab:) belong to its block, but they
-    # are appended to the tab block inserted at the end
-    @unittest.expectedFailure
     def test_legacy_tab_keeps_block_lines(self):
         gcode = self.load(["(Block-name: part)", "(Block-tab: 5 5 2 2 -1)",
                            "G0 X0 Y0", "G1 X10"])
-        self.assertEqual(gcode[0], ["G0 X0 Y0", "G1 X10"])
+        self.assertEqual([b.name() for b in gcode.blocks],
+                         ["legacy [tab,island,minz:-1.000000]", "part"])
+        self.assertEqual(gcode[1], ["G0 X0 Y0", "G1 X10"])
+        self.assertFalse(gcode.canUndo())
 
 
 class TestCompile(unittest.TestCase):

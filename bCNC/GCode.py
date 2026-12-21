@@ -1001,7 +1001,8 @@ class GCode:
                         None, None, False, False, False, None, None, False,
                     )
                 )
-                self.insBlocks(self.endBlockPos(), [tablock], "Legacy tab")
+                # before the block of the tab, its lines follow
+                self.blocks[-1:-1] = [tablock]
                 print(
                     "WARNING: Converted legacy tabs loaded from file to new "
                     f"g-code island tabs: {tablock._name}"
