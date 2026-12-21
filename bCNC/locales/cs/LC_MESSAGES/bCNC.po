@@ -3048,8 +3048,8 @@ msgid ""
 "plugin.\n"
 "You can find it in CAM->SliceMesh."
 msgstr ""
-"Import 3D sítí ve formátech .STL a .PLY podporuje modul Řezy 3D sítě.\n"
-"Najdete ho v CAM->Řezy 3D sítě."
+"Import 3D sítí ve formátech .STL a .PLY podporuje modul Slicovat mesh.\n"
+"Najdete ho v CAM->Slicovat mesh."
 
 msgid "Directory:"
 msgstr "Adresář:"
@@ -3327,7 +3327,7 @@ msgid "Generated: Center"
 msgstr "Vygenerováno: střed"
 
 msgid "ClosePath"
-msgstr "Uzavřít dráhu"
+msgstr "Uzavřít"
 
 msgid "Close the path"
 msgstr "Uzavřít dráhu"
@@ -3592,7 +3592,7 @@ msgid "Generated: Manual drillmark"
 msgstr "Vygenerováno: značka pro ruční vrtání"
 
 msgid "Drill"
-msgstr "Vrtací cyklus"
+msgstr "Vrtat"
 
 #, python-brace-format
 msgid ""
@@ -3655,7 +3655,7 @@ msgid "DRILL selected points"
 msgstr "VRTAT vybrané body"
 
 msgid "Offset"
-msgstr "Odsazení"
+msgstr "Odsadit"
 
 #, python-brace-format
 msgid "Path: '{}' goes around more than once"
@@ -3717,7 +3717,7 @@ msgid "Cancelled"
 msgstr "Zrušeno"
 
 msgid "FlatPath"
-msgstr "Plochá dráha"
+msgstr "Zploštit"
 
 msgid "Flatten the path"
 msgstr "Zploštit dráhu"
@@ -3726,7 +3726,7 @@ msgid "Generated: Flat"
 msgstr "Vygenerováno: plochá"
 
 msgid "Flatten"
-msgstr "Zarovnat"
+msgstr "Srovnat"
 
 msgid "Flatten abort: Cut Direction is undefined"
 msgstr "Zarovnání přerušeno: směr obrábění není definován"
@@ -3745,7 +3745,7 @@ msgid "Flatten abort: Flatten area is too small for this End Mill."
 msgstr "Zarovnání přerušeno: oblast je pro tuto frézu příliš malá."
 
 msgid "Flatten an area in different ways"
-msgstr "Zarovnat plochu různými způsoby"
+msgstr "Srovnat plochu různými způsoby"
 
 msgid "X start"
 msgstr "Začátek X"
@@ -3930,7 +3930,7 @@ msgid "This is my Helical Descent"
 msgstr "Šroubovicové zanoření"
 
 msgid "Helical"
-msgstr "Šroubovicové zanoření"
+msgstr "Šroubovice"
 
 msgid "Selected Block"
 msgstr "Vybraný blok"
@@ -4263,7 +4263,7 @@ msgid "Generated Pyrograph W={:g} x H={:g} x D={:g}"
 msgstr "Vygenerován pyrograf Š={:g} x V={:g} x H={:g}"
 
 msgid "Random"
-msgstr "Náhodné"
+msgstr "Randomizovat"
 
 msgid "Generate replicas of selected code"
 msgstr "Generovat kopie vybraného kódu"
@@ -4508,7 +4508,7 @@ msgid "STL/PLY Slicer"
 msgstr "Řezání STL/PLY"
 
 msgid "Slice Mesh"
-msgstr "Řezy 3D sítě"
+msgstr "Slicovat mesh"
 
 msgid ".STL/.PLY file to slice"
 msgstr "Soubor .STL/.PLY k řezání"
