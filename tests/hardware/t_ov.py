@@ -32,7 +32,7 @@ def tests(T):
                 f"reported={CNC.vars['Ov'+kind]} in {dt:.2f}s seq={seq}")
     for phase in ("idle", "run"):
         if phase == "run":
-            T.runfile(P("ov.nc"), ["M3 S1000"] + gen(2500, 1000))
+            T.runfile(P("ov.nc"), ["M3 S1000"] + gen(2500, 250))  # longer than the checks
             yield from T.wait(lambda: T.state() == "Run", 10); yield 1
         L = phase + " "
         yield from go("Feed", 150, label=L)

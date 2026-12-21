@@ -1,5 +1,5 @@
 import math, os, time
-def gen(n, feed=3000, bad=None, extra=None):
+def gen(n, feed=6000, bad=None, extra=None):
     L = ["G21 G90 G17", "G0 X0 Y0 Z0", f"F{feed}"]
     for i in range(1, n + 1):
         a = 2 * math.pi * i / n * 3; rr = 20 * (0.5 + 0.5 * i / n)

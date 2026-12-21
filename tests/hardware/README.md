@@ -57,6 +57,12 @@ Before testing, save the controller's settings (`$$`, `$#`, `$N`) and restore
 them afterwards. The tests change `$10`, `$13`, `$22`, the work offsets and
 the startup blocks, and the soft limits.
 
+With no motors, the boards move as fast as their step rate allows, which
+shortens the runs: 100 steps/mm (`$100`-`$102`), a maximum rate of 15000
+mm/min (`$110`-`$112`, 25 kHz, a Nano does about 30 kHz) and an acceleration
+of 5000 mm/s² (`$120`-`$122`). The positions the tests check are multiples of
+0.01 mm.
+
 To check the harness itself without a board, connect it to the simulator
 `tests/fake/fake-grbl.py` through a pseudo terminal:
 
