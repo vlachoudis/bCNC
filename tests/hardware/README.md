@@ -1,8 +1,8 @@
 # Tests on real controllers
 
 These scripts drive the real bCNC GUI (`harness.py` starts bCNC from this
-repository and runs a test inside its Tk main loop) against a controller on a
-serial port. They check what the user sees: DRO, states, alarms and errors,
+repository and runs the tests inside its Tk main loop) against a controller on
+a serial port. They check what the user sees: DRO, states, alarms and errors,
 and what goes over the wire. They complement the simulator tests in
 `unittests/integration`, which cannot show firmware quirks.
 
@@ -14,20 +14,36 @@ axes hundreds of mm and change settings.
 ## Running
 
 ```sh
-DEV=/dev/ttyUSB1 tests/hardware/run.sh              # default set, about 30 min
+DEV=/dev/ttyUSB1 tests/hardware/run.sh              # default set, about 15 min
 DEV=/dev/ttyUSB2 tests/hardware/run.sh t_basic t_abc
+DEV="/dev/ttyUSB1 /dev/ttyUSB3" tests/hardware/run.sh   # 2 same boards
 ```
 
-- `DEV` (required): the serial port of the controller.
+Several boards test at the same time: one `run.sh` per board, each in its own
+terminal (the logs go to `logs/<date>-<port>/`). Boards with the same firmware
+and settings can share a run: `DEV` lists their ports, each board takes the
+next test not taken yet.
+
+- `DEV` (required): the serial port of the controller, or several.
 - `CTL`: the bCNC controller plugin to use. The default is `GRBL1`; use
   `GRBL0` for Grbl 0.9.
-- `TMO`: a time limit per test, in seconds (450).
+- `TMO`: a time limit per test, in seconds (450): the test is stopped, the
+  next one runs.
+- `FRESH=1`: start bCNC for each test. By default all the tests run in one
+  bCNC, connected once; before each test bCNC is put back as after the
+  connect (its `CNC.vars`, a new file, a soft reset of the controller).
 - `ONLY`: run only the named checks, for the tests that support it.
 - `MODES`: the `$10` values `t_status` tests (`0,1,2,3`). grblHAL needs
   `480,481,482,483`: its `$10` is a bitmask, the WCO and Ov reports too.
 
 Dialogs of bCNC are not shown: their text goes to the `.wire` log
-(`DIALOG`) and to `T.dialogs`, so a test never waits for a click.
+(`DIALOG`) and to `T.dialogs`, so a test never waits for a click. Another
+window (a crash report, Check for updates...) is closed at once and FAILs the
+check `no unexpected dialog` with its text. A wait running to its limit is
+logged (`TIMEOUT` and the line of the test). A main loop stuck for `WATCHDOG`
+seconds (60) ends bCNC with the traceback of every thread in the `.out` of the
+test; `run.sh` then starts bCNC again for the tests left. `summary.txt` gives
+the seconds each test took.
 
 `run.sh` uses the bCNC of this repository, not a system install. It also uses
 a temporary `$HOME`, so it never touches your `~/.config/bCNC`.
