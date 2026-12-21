@@ -13,15 +13,15 @@ from ToolsPage import Plugin
 __author__ = "T Marks"
 __email__ = "tsmarks@gmail.com"
 
-__name__ = _("Spiral")
+__name__ = _("Rotary turn")
 __version__ = "0.0.1"
 
 
 # =============================================================================
-# Spiral class
+# RotaryTurn class
 # =============================================================================
-class Spiral:
-    def __init__(self, name="Spiral"):
+class RotaryTurn:
+    def __init__(self, name="Rotary turn"):
         self.name = name
 
     # ----------------------------------------------------------------------
@@ -38,7 +38,7 @@ class Spiral:
         PassDepth=1,
         Stepover=1,
         ZApproach=35,
-        SpiralType="Spiral",
+        CutPattern="Spiral",
         CutBoth="True",
         LiftPass="False",
     ):
@@ -55,30 +55,30 @@ class Spiral:
 
         # Check parameters
         if RotAxis == "":
-            app.setStatus(_("Spiral abort: Rotary Axis is undefined"))
+            app.setStatus(_("Rotary turn abort: Rotary Axis is undefined"))
             return
 
-        if SpiralType == "":
-            app.setStatus(_("Spiral abort: Spiral Type is undefined"))
+        if CutPattern == "":
+            app.setStatus(_("Rotary turn abort: Cut Pattern is undefined"))
             return
 
         if ZApproach <= ZStart:
             app.setStatus(
-                _("Spiral abort: Approach height must be greater than Z Start")
+                _("Rotary turn abort: Approach height must be greater than Z Start")
             )
             return
 
         if ReduceDepth > 0:
-            app.setStatus(_("Spiral abort: Depth Reduction must be negative"))
+            app.setStatus(_("Rotary turn abort: Depth Reduction must be negative"))
             return
 
         if (
-            Stepover > StepOverInUnitMax and SpiralType == "Spiral"
+            Stepover > StepOverInUnitMax and CutPattern == "Spiral"
         ):  # if Type is Lines then stepover is degrees not mm
-            app.setStatus(_("Spiral abort: Step Over exceeds tool limits"))
+            app.setStatus(_("Rotary turn abort: Step Over exceeds tool limits"))
             return
         elif (
-            Stepover > StepOverInUnitMax and SpiralType == "Lines"
+            Stepover > StepOverInUnitMax and CutPattern == "Lines"
         ):  # This could cause a tool crash, but could also be used to make faceted shapes.
             dr = messagebox.askyesno(
                 _("Crash Risk"),
@@ -95,7 +95,7 @@ class Spiral:
                 return
         if StockLeng <= 0:
             app.setStatus(
-                _("Spiral abort: Stock Length to cut must be positive"))
+                _("Rotary turn abort: Stock Length to cut must be positive"))
             return
 
         # Add Region disabled to show worked area
@@ -119,7 +119,7 @@ class Spiral:
 
         if StockLeng < toolDiam:
             app.setStatus(
-                _("Spiral abort: Stock Length is too small for this End Mill.")
+                _("Rotary turn abort: Stock Length is too small for this End Mill.")
             )
             return
 
@@ -132,7 +132,7 @@ class Spiral:
 
         # ---------------------------------------------------------------------
         # Line approach
-        if SpiralType == "Lines":
+        if CutPattern == "Lines":
             # Calc number of indexes
             # Using the step over as Degrees
 
@@ -151,7 +151,7 @@ class Spiral:
                 currentX = XStart
                 currentY = YStart + toolRadius
             else:
-                app.setStatus(_("Spiral abort: Rotary Axis Not Assigned."))
+                app.setStatus(_("Rotary turn abort: Rotary Axis Not Assigned."))
                 return
 
             while currentZ >= (ZStart + ReduceDepth):
@@ -172,7 +172,7 @@ class Spiral:
                             currentY = StockLeng - toolRadius
                         else:
                             app.setStatus(
-                                _("Spiral abort: Rotary Axis Not Assigned."))
+                                _("Rotary turn abort: Rotary Axis Not Assigned."))
                             return
                         if CutBoth == "True":
                             direction = -1
@@ -185,7 +185,7 @@ class Spiral:
                             currentY = YStart + toolRadius
                         else:
                             app.setStatus(
-                                _("Spiral abort: Rotary Axis Not Assigned."))
+                                _("Rotary turn abort: Rotary Axis Not Assigned."))
                             return
                         direction = 1
                     gP.append(1)
@@ -213,7 +213,7 @@ class Spiral:
                             currentY = YStart + toolRadius
                         else:
                             app.setStatus(
-                                _("Spiral abort: Rotary Axis Not Assigned."))
+                                _("Rotary turn abort: Rotary Axis Not Assigned."))
                             return
                         gP.append(0)
                         xP.append(currentX)
@@ -258,7 +258,7 @@ class Spiral:
 
         # ---------------------------------------------------------------------
         # Spiral approach
-        if SpiralType == "Spiral":
+        if CutPattern == "Spiral":
             # Calc number of pass
             StepsPerRot = math.ceil(StockLeng / Stepover)
             TotalRot = 360 * StepsPerRot
@@ -277,7 +277,7 @@ class Spiral:
                 currentX = XStart
                 currentY = YStart + toolRadius
             else:
-                app.setStatus(_("Spiral abort: Rotary Axis Not Assigned."))
+                app.setStatus(_("Rotary turn abort: Rotary Axis Not Assigned."))
                 return
             currentR = 0
             while currentZ >= (ZStart + ReduceDepth):
@@ -311,7 +311,7 @@ class Spiral:
                     else:
                         currentY = YStart + toolRadius
                 else:
-                    app.setStatus(_("Spiral abort: Rotary Axis Not Assigned."))
+                    app.setStatus(_("Rotary turn abort: Rotary Axis Not Assigned."))
                     return
 
                 currentR += TotalRot
@@ -350,7 +350,7 @@ class Spiral:
                         currentY = YStart + toolRadius
                     else:
                         app.setStatus(
-                            _("Spiral abort: Rotary Axis Not Assigned."))
+                            _("Rotary turn abort: Rotary Axis Not Assigned."))
                         return
                     xP.append(currentX)
                     yP.append(currentY)
@@ -361,7 +361,7 @@ class Spiral:
         # Blocks for pocketing
         block = Block(self.name)
         block.append(f"(Reduce Rotary by Y={ReduceDepth:g})")
-        block.append(f"(Approach: {SpiralType} )")
+        block.append(f"(Approach: {CutPattern} )")
 
         # Move safe to first point
         block.append(
@@ -372,7 +372,7 @@ class Spiral:
         elif AlignAxis == "Y":
             block.append(CNC.grapid(XStart, YStart + toolRadius))
         else:
-            app.setStatus(_("Spiral abort: Rotary Axis Not Assigned."))
+            app.setStatus(_("Rotary turn abort: Rotary Axis Not Assigned."))
             return
 
         block.append(CNC.zenter(ZApproach))
@@ -421,7 +421,7 @@ class Spiral:
         elif AlignAxis == "Y":
             block.append(CNC.grapid(XStart, YStart + toolRadius))
         else:
-            app.setStatus(_("Spiral abort: Rotary Axis Not Assigned."))
+            app.setStatus(_("Rotary turn abort: Rotary Axis Not Assigned."))
             return
         block.append(CNC.zexit(ZApproach))
         blocks.append(block)
@@ -452,14 +452,14 @@ class Spiral:
 
 
 # =============================================================================
-# Spiral Cut on 4th Axis to reduce size
+# Turn down 4th axis stock, like a lathe
 # =============================================================================
 class Tool(Plugin):
     __doc__ = _("Reduce Diameter of 4th Axis Stock")
 
     def __init__(self, master):
-        Plugin.__init__(self, master, "Spiral")
-        self.icon = "helical"
+        Plugin.__init__(self, master, "Rotary turn")
+        self.icon = "lathe"
         self.group = "CAM"
         self.order = 200
         self.variables = [
@@ -474,7 +474,7 @@ class Tool(Plugin):
             ("PassDepth", "mm", 1.0, _("Max Depth per Pass")),
             ("Stepover", "mm", 1.0, _("Stepover (spiral=mm, lines=deg)")),
             ("ZApproach", "mm", 35.0, _("Approach Height (Safe Z)")),
-            ("SpiralType", "Spiral,Lines", "Spiral", _("Cut Pattern")),
+            ("CutPattern", "Spiral,Lines", "Spiral", _("Cut Pattern")),
             ("CutBoth", "True,False", "True", _("Cut in Both Directions")),
             ("LiftPass", "True,False", "False", _("Lift before rotate")),
         ]
@@ -487,10 +487,10 @@ Set the stock along the alignment axis, Z start at the stock top, Depth to Reduc
     def execute(self, app):
         n = self["name"]
         if not n or n == "default":
-            n = "Spiral"
-        spiral = Spiral(n)
+            n = "Rotary turn"
+        turn = RotaryTurn(n)
 
-        blocks = spiral.make(
+        blocks = turn.make(
             app,
             self.fromMm("XStart"),
             self.fromMm("YStart"),
@@ -502,7 +502,7 @@ Set the stock along the alignment axis, Z start at the stock top, Depth to Reduc
             self.fromMm("PassDepth"),
             self.fromMm("Stepover"),
             self.fromMm("ZApproach"),
-            self["SpiralType"],
+            self["CutPattern"],
             self["CutBoth"],
             self["LiftPass"],
         )
@@ -511,6 +511,6 @@ Set the stock along the alignment axis, Z start at the stock top, Depth to Reduc
             active = app.activeBlock()
             if active == 0:
                 active = 1
-            app.gcode.insBlocks(active, blocks, "Spiral")
+            app.gcode.insBlocks(active, blocks, "Rotary turn")
             app.refresh()
-            app.setStatus(_("Spiral: Reduced 4th Axis Stock"))
+            app.setStatus(_("Rotary turn: Reduced 4th Axis Stock"))
