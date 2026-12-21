@@ -16,14 +16,15 @@ Simple, with the behaviors of the protocol that matter for a sender:
 - Marlin: emergency parser, acting when the line is received: M410 drops
   the planned moves (and the ones planned in the next second), P000 and
   R000 pause and resume the steppers; "start" at power on; M154 S<s>:
-  the live work position every s seconds (AUTO_REPORT_REAL_POSITION)
+  the live work position every s seconds (AUTO_REPORT_REAL_POSITION),
+  SPEEDUP times faster like the moves
 - RRF: starts in its own mode (as if config.g had M555 P1, the default is
   Marlin): no ok before M555 P2, an empty line instead. Several commands
   per line, one ok. M409 K"state.status" (a blank line before the ok),
   then the object model with the live machine position every 2 s while a
-  line waits. An unknown command is a warning. M3/M4/M5 act when received:
-  a warning tells when moves are still queued. M112 halts at once, M999
-  resets (the program exits)
+  line waits (SPEEDUP times faster). An unknown command is a warning.
+  M3/M4/M5 act when received: a warning tells when moves are still queued.
+  M112 halts at once, M999 resets (the program exits)
 """
 import json
 import os
@@ -34,7 +35,7 @@ import time
 from collections import deque
 
 RRF = "--rrf" in sys.argv
-SPEEDUP = 10.0  # moves are this many times faster than the feed says
+SPEEDUP = 10.0  # moves and reports this many times faster than Marlin/RRF
 RAPID = 3000.0  # mm/min of G0
 PLANNER = 16
 PROBE_Z = 0.0  # machine Z where the probe triggers, like Marlin's sim
@@ -224,7 +225,7 @@ def command(cmd, params, code):
             out("Cap:EMERGENCY_PARSER:1")
             out("Cap:AUTOREPORT_POS:1")
     elif cmd == "M154" and not RRF:
-        auto_report = float(params.get("S", 0))
+        auto_report = float(params.get("S", 0)) / SPEEDUP
         auto_next = time.time() + auto_report
     elif cmd == "M555" and RRF:
         if params.get("P") == "2":
@@ -261,7 +262,7 @@ def status():
 def object_model():
     """RRF: report of the whole object model while a line waits"""
     global om_report
-    if om_report is None or time.time() - om_report < 2.0:
+    if om_report is None or time.time() - om_report < 2.0 / SPEEDUP:
         return
     om_report = time.time()
     axes = [{"machinePosition": round(p, 3), "userPosition": 0.0}

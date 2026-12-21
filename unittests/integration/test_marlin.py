@@ -40,6 +40,9 @@ class OkProtocolTests:
     """Tests of both controllers, mixed in a SimulatorTestCase"""
 
     ARGS = ""
+    # Long enough for several reports of the position: the fake reports
+    # (and moves) 10 times faster than the feed and the firmware say
+    FEED = 3000
 
     def simulator(self):
         return FAKE_MARLIN + self.ARGS
@@ -72,11 +75,13 @@ class OkProtocolTests:
             lambda: not self.s.cleanAfter and CNC.vars["state"] == "Idle",
             TIMEOUT), CNC.vars["state"])
 
-    def work_position(self):
+    def work_position(self, expect=None):
         """After a fresh position report (every second from Marlin with
-        AUTO_REPORT_POSITION)"""
-        self.s.waitFor(lambda: False, 1.5)
-        return CNC.vars["wx"], CNC.vars["wy"], CNC.vars["wz"]
+        AUTO_REPORT_POSITION), or once it is the one expected"""
+        def pos():
+            return CNC.vars["wx"], CNC.vars["wy"], CNC.vars["wz"]
+        self.s.waitFor(lambda: pos() == expect, 1.5)
+        return pos()
 
     def test_connect(self):
         self.connect()
@@ -88,7 +93,7 @@ class OkProtocolTests:
         self.wait_run()
         self.assertEqual(self.s.errors, [])
         self.wait_idle()
-        self.assertEqual(self.work_position(), (0.0, 0.0, 6.0))
+        self.assertEqual(self.work_position((0.0, 0.0, 6.0)), (0.0, 0.0, 6.0))
 
     def test_position_does_not_jump_back_while_streaming(self):
         # M114 tells the end of the moves planned, the live report (M154
@@ -110,8 +115,8 @@ class OkProtocolTests:
         # the homed position shown, not the one of the test before
         self.assertTrue(self.s.waitFor(lambda: CNC.vars["wy"] == 0, 5))
         shown.clear()
-        # Y only goes up, 0.2 s a move (the fake is 10 times faster): 8 s
-        self.s.runLines(["G21", "G90", "G1 X0 Y0 F300"]
+        # Y only goes up, 40 moves: 8 s at F300, the fake 0.8 s at F3000
+        self.s.runLines(["G21", "G90", f"G1 X0 Y0 F{self.FEED}"]
                         + [f"G1 X{10 * (i % 2)} Y{i}" for i in range(40)])
         self.wait_run()
         self.assertEqual(self.s.errors, [])
@@ -162,7 +167,7 @@ class OkProtocolTests:
         self.wait_run()
         self.assertEqual(self.s.errors, [])
         self.wait_idle()
-        self.assertEqual(self.work_position(), (0.0, 0.0, 6.0))
+        self.assertEqual(self.work_position((0.0, 0.0, 6.0)), (0.0, 0.0, 6.0))
 
 
 @unittest.skipUnless(hasattr(os, "openpty"), "pty not available")
@@ -187,6 +192,8 @@ class MarlinTest(OkProtocolTests, SimulatorTestCase):
             return
         self.s.close()
 
+    if MARLIN_SIM or MARLIN_PORT:
+        FEED = 300
     if MARLIN_PORT:
         # Nothing connected: the probe pin, an output low, is hit at once
         PROBE_SETUP = ["M42 P32 I1 S0"]
@@ -209,7 +216,7 @@ class MarlinTest(OkProtocolTests, SimulatorTestCase):
         self.wait_run()
         self.assertEqual(self.s.errors, [])
         self.wait_idle()
-        self.assertEqual(self.work_position(), (0.0, 0.0, 6.0))
+        self.assertEqual(self.work_position((0.0, 0.0, 6.0)), (0.0, 0.0, 6.0))
 
     def test_stop_and_run_again(self):
         self.connect()
@@ -226,7 +233,7 @@ class MarlinTest(OkProtocolTests, SimulatorTestCase):
         self.wait_run()
         self.assertEqual(self.s.errors, [])
         self.wait_idle()
-        self.assertEqual(self.work_position(), (0.0, 0.0, 6.0))
+        self.assertEqual(self.work_position((0.0, 0.0, 6.0)), (0.0, 0.0, 6.0))
 
     # Marlin bug: the arc being planned when M410 comes (by the emergency
     # parser) is planned a second later from where it stopped, the lines
@@ -290,8 +297,8 @@ class RRFTest(OkProtocolTests, SimulatorTestCase):
                             CNC.vars["mx"]))
 
         self.s.mcontrol.objectModel = objectModel
-        # 0.2 s a move (the fake is 10 times faster): 8 s
-        self.s.runLines(["G21", "G90", "G1 X0 Y0 F300"]
+        # 40 moves: 0.8 s (see FEED)
+        self.s.runLines(["G21", "G90", f"G1 X0 Y0 F{self.FEED}"]
                         + [f"G1 X{10 * (i % 2)} Y{i}" for i in range(40)])
         self.wait_run()
         self.assertGreater(len(reports), 2)

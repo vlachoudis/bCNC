@@ -48,6 +48,13 @@ class HeadlessSender(Sender):
         self.oks = 0
         self.toolAcks = 0  # 0xA3 written
 
+    # A pty (the simulated controller): no Arduino reset to wait for (2 s)
+    def open(self, device, baudrate):
+        if not device.startswith("/dev/pts/"):
+            return super().open(device, baudrate)
+        with unittest.mock.patch("time.sleep"):
+            return super().open(device, baudrate)
+
     def serial_write(self, data):
         if data == b"\xa3":
             self.toolAcks += 1
@@ -127,7 +134,7 @@ class SimulatorTestCase(unittest.TestCase):
 
     def machine_position(self):
         self.s.mcontrol.viewStatusReport()
-        self.s.waitFor(lambda: False, 0.3)
+        self.s.waitFor(lambda: not self.s.sio_status, 0.3)  # its report
         return CNC.vars["mx"], CNC.vars["my"], CNC.vars["mz"]
 
     def motions(self):
@@ -190,8 +197,7 @@ class StreamingTest(SimulatorTestCase):
         self.assertEqual(len(motion), 62, self.s.sent)
 
         self.s.waitFor(lambda: CNC.vars["state"] == "Idle", 10)
-        self.s.mcontrol.viewStatusReport()
-        self.s.waitFor(lambda: False, 1)
+        self.machine_position()  # after its report
         self.assertAlmostEqual(CNC.vars["wx"], 10.0, places=2)
         self.assertAlmostEqual(CNC.vars["wy"], 5.0, places=2)
         self.assertAlmostEqual(CNC.vars["wz"], 2.0, places=2)
@@ -315,7 +321,8 @@ class EverydaySessionTest(SimulatorTestCase):
         super().setUp()
         self.connect()
         self.s.sendGCode("G10 L2 P2 X{} Y{} Z{}".format(*self.G55))
-        self.s.waitFor(lambda: False, 0.5)
+        self.s.waitFor(lambda: not self.s.sline and any(  # its ok
+            ln.startswith("G10 L2 P2") for ln in self.s.sent), 0.5)
 
     def open_program(self, squares=10):
         """Open a program in G55: squares of 10 mm, ending at X0 Y0 Z5"""
@@ -435,6 +442,7 @@ class EverydaySessionTest(SimulatorTestCase):
         self.assertEqual(self.s.errors, [])
         self.assert_wcs_g55()
 
+        self.open_program(2)
         self.s.runProgram()  # and the next run works
         self.wait_idle_after_run()
         self.assertEqual(self.s.errors, [])
@@ -451,7 +459,8 @@ class EverydaySessionTest(SimulatorTestCase):
         self.s.stopRun()
         self.assertTrue(self.s.waitFor(
             lambda: CNC.vars["state"] == "Idle", 5), CNC.vars["state"])
-        self.s.waitFor(lambda: False, 3)
+        # a second purge comes with the first report of Idle, at once
+        self.s.waitFor(lambda: False, 1)
         self.assertEqual(len(purges), 1)
 
 
@@ -473,7 +482,8 @@ class ToolChangeTest(SimulatorTestCase):
             self.s.sendGCode(line)
         self.assertTrue(self.s.waitFor(
             lambda: self.s.queue.empty() and CNC.vars["state"] == "Idle", 10))
-        self.s.waitFor(lambda: False, 0.5)
+        self.s.waitFor(lambda: not self.s.sline  # their ok
+                       and "G21 G90 G54" in self.s.sent, 0.5)
         self.s.pump()
         self.s.errors.clear()
         self.s.sent.clear()
@@ -491,7 +501,8 @@ class ToolChangeTest(SimulatorTestCase):
         self.s.sendGCode("G10 L20 P1 Z0")
         self.assertTrue(self.s.waitFor(
             lambda: "G10 L20 P1 Z0" in self.s.sent, 5), self.s.sent)
-        self.s.waitFor(lambda: False, 0.5)
+        self.s.waitFor(lambda: not any(  # its ok
+            ln.startswith("G10") for ln in self.s.sline), 0.5)
         self.s.pause()  # the Pause/Resume button: cycle start
         self.assertTrue(self.s.waitFor(lambda: not self.s.running,
                                        RUN_TIMEOUT), "run did not end")
