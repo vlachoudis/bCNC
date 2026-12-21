@@ -107,12 +107,12 @@ class Result:
             generated.extend(sorted(bid for bid, paths in results if paths))
             return add(results, *args, **kwargs)
 
-        start = time.time()
+        start = time.process_time()  # CPU: not slower with parallel tests
         with mock.patch.object(gcode, "addPathsUndo", spy):
             self.message = pocket(self.selected, operation, side, climb,
                                   additional, overcut, count, islands, link,
                                   diameter, stepover, gcode, App())
-        self.time = time.time() - start
+        self.time = time.process_time() - start
         # selected became the new blocks, in the same order
         self.paths = {bid: gcode.toPath(new)
                       for bid, new in zip(generated, self.selected)}

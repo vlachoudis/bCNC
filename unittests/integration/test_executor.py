@@ -30,6 +30,8 @@ class FakeSerial:
 
 
 class TestSender(Sender):
+    __test__ = False  # not a test case of pytest
+
     def __init__(self):
         super().__init__()
         self.serial = FakeSerial()

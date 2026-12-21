@@ -86,6 +86,7 @@ class TestCNCMotionTinyArc(unittest.TestCase):
 class TestCNCPathLength(unittest.TestCase):
     def measure(self, lines):
         cnc = CNC()
+        cnc.initPath(0, 0, 0, 0, 0, 0)  # not where a test left the machine
         block = Block("test")
         for line in lines:
             cnc.motionStart(CNC.parseLine(line))

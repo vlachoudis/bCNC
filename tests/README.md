@@ -1,7 +1,11 @@
 # Test tools
 
 Machines for bCNC to talk to, from the lightest to real hardware. The unit
-and integration tests themselves are in `unittests/`.
+and integration tests themselves are in `unittests/`. Run them in parallel
+(pytest-xdist, the integration tests mostly wait) as the CI does, the shaders
+of `unittests/opengl` have their own jobs:
+
+    python -m pytest -n 10 --timeout=120 unittests --ignore=unittests/opengl
 
 | Directory | What | Needs |
 |---|---|---|
