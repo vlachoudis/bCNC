@@ -155,8 +155,6 @@ class TestFlatCut(CutTestCase):
                           apply_cut(self.gcode, [0], depth=depth))
         self.assertEqual(list(self.gcode.blocks[0]), SQUARE)
 
-    # Bug: the error returns skip restoring the overridden feed
-    @unittest.expectedFailure
     def test_feed_restored_on_error(self):
         self.gcode.blocks = [block("path", SQUARE)]
         apply_cut(self.gcode, [0], surface=1.0, feed=123)

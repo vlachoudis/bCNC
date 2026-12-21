@@ -202,12 +202,6 @@ def apply_cut(
     if depth is None:
         depth = surface - gcode.cnc["thickness"]
 
-    # override temporarily the feed if needed
-    if feed is not None:  # swap feed with cnc[cutfeed]
-        gcode.cnc["cutfeed"], feed = feed, gcode.cnc["cutfeed"]
-    if feedz is not None:
-        gcode.cnc["cutfeedz"], feedz = feedz, gcode.cnc["cutfeedz"]
-
     # Test if cutting within stock boundaries
     if surface > gcode.cnc["surface"]:
         return _(
@@ -281,6 +275,12 @@ def apply_cut(
     # Check if there are any paths left
     if not items:
         return _("You must select toolpaths along with islands!")
+
+    # override temporarily the feed if needed
+    if feed is not None:  # swap feed with cnc[cutfeed]
+        gcode.cnc["cutfeed"], feed = feed, gcode.cnc["cutfeed"]
+    if feedz is not None:
+        gcode.cnc["cutfeedz"], feedz = feedz, gcode.cnc["cutfeedz"]
 
     results = []
     for bid in items:
