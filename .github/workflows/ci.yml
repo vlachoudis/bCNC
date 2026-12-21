@@ -42,7 +42,7 @@ jobs:
       - name: Run unit tests
         run: |
           # in parallel: the integration tests mostly wait
-          python -m pytest -n 10 --timeout=120 --durations=5 unittests \
+          python -m pytest -n 10 --timeout=120 --durations=0 --durations-min=4 unittests \
             --ignore=unittests/opengl
           python bCNC/lib/rexx.py
 
