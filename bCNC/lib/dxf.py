@@ -479,7 +479,6 @@ class Entity(dict):
     def invert(self):
         """Invert entity if needed to allow continuity of motion"""
         self._invert = not self._invert
-        self._start, self._end = self._end, self._start
 
     # ----------------------------------------------------------------------
     def translate(self, dx, dy=None, dz=None):
@@ -522,7 +521,7 @@ class Entity(dict):
                     value = self[idx]
                     if isinstance(value, list):
                         for i in range(len(value)):
-                            value[i] += s
+                            value[i] *= s
                     else:
                         self[idx] *= s
                 except KeyError:
@@ -1223,7 +1222,7 @@ class DXF:
         if tag is None:
             return None
         if tag != 2:
-            self.push()
+            self.push(tag, value)
             return None
         if value == "HEADER":
             self.readHeader()
@@ -1385,14 +1384,15 @@ class DXF:
     # ----------------------------------------------------------------------
     def convert2Polylines(self):
         """Convert all SPLINES and ELLIPSE to POLYLINEs"""
-        for layer in self.layers.values():
-            for entity in layer.entities:
-                entity.convert2Polyline(self.splineSegs)
+        for block in (self, *self.blocks.values()):
+            for layer in block.layers.values():
+                for entity in layer.entities:
+                    entity.convert2Polyline(self.splineSegs)
 
     # ----------------------------------------------------------------------
     def expandBlocks(self):
         """Inline BLOCKS as entities in the appropriate layers"""
-        for layer in self.layers.values():
+        for layer in list(self.layers.values()):
             for i, insert in reversed(list(enumerate(layer.entities))):
                 if insert.type != "INSERT":
                     continue
@@ -1403,13 +1403,13 @@ class DXF:
                 for le in block.layers.values():
                     for e in le.entities:
                         enew = e.clone()
+                        enew.translate(-block.base)
 
                         # first check for scaling
-                        sx = insert.get(41)
-                        sy = insert.get(42)
-                        sz = insert.get(43)
-                        if sx is not None or sy is not None:
-                            enew.scale(sx, sy, sz)
+                        sx = insert.get(41, 1.0)
+                        sy = insert.get(42, 1.0)
+                        sz = insert.get(43, 1.0)
+                        enew.scale(sx, sy, sz)
 
                         # followed by the rotation
                         r = insert.get(50, 0)
@@ -1423,7 +1423,8 @@ class DXF:
                         rs = insert.get(45, 0.0)  # row spacing
 
                         # last do the translation
-                        enew.translate(insert.point3D())
+                        enew.translate(insert.get(10, 0.0), insert.get(20, 0.0),
+                                       insert.get(30, 0.0))
 
                         for j in range(nr):
                             for i in range(nc):

@@ -163,9 +163,7 @@ class TestDXFRead(unittest.TestCase):
         self.assertEqual(set(blk.layers), {"0", "other"})
         self.assertEqual([e.type for e in blk.layers["0"].entities], ["LINE"])
 
-    @unittest.expectedFailure
     def test_section_without_name(self):
-        # BUG dxf.py:1226 self.push() is called without the tag, value
         dxf = read_dxf(dxf_text([(0, "SECTION"), (9, "$X"), (0, "ENDSEC"),
                                  (0, "EOF")]))
         self.assertEqual(dxf.layers, {})
@@ -276,9 +274,7 @@ class TestEntityTransform(unittest.TestCase):
         e.scale(2.0, 0.5, None)
         self.assertEqual(endpoints([e]), [((2.0, 0.5), (4.0, 1.5))])
 
-    @unittest.expectedFailure
     def test_scale_lists(self):
-        # BUG dxf.py:525 list values are incremented (+=) not multiplied
         e = Entity("LWPOLYLINE")
         e.update({10: [1.0, 2.0], 20: [3.0, 4.0]})
         e.scale(2.0, 2.0, None)
@@ -382,11 +378,7 @@ class TestLayerSort(unittest.TestCase):
         layer.sort()
         self.assertEqual([id(e) for e in layer.entities], order)
 
-    @unittest.expectedFailure
     def test_chain_continues_after_inverted_entity(self):
-        # BUG dxf.py:481-482 invert() both toggles _invert and swaps the
-        # cached end points, start()/end() thus stay unchanged once cached
-        # and the chain looks for the next entity at the wrong end
         layer = Layer("L")
         for e in (self.line(0.0, 0.0, 1.0, 0.0),
                   self.line(2.0, 0.0, 1.0, 0.0),  # reversed
@@ -460,10 +452,7 @@ class TestExpandBlocks(unittest.TestCase):
             ((1, 0), (2, 0)), ((2, 0), (2, 1)), ((3, 0), (4, 0))])
         self.assertEqual(dxf.entities("L"), [])
 
-    @unittest.expectedFailure
     def test_block_base_point(self):
-        # BUG dxf.py:1426 the block base point is ignored, the INSERT point
-        # must coincide with the base point
         dxf = read_with_blocks(block("B", line("0", 1, 1, 2, 1),
                                      base=(1.0, 1.0)),
                                insert("B", 10.0, 10.0))
@@ -471,23 +460,37 @@ class TestExpandBlocks(unittest.TestCase):
         self.assertEqual(endpoints(dxf.entities("0")),
                          [((10, 10), (11, 10))])
 
-    @unittest.expectedFailure
     def test_insert_without_z(self):
-        # BUG dxf.py:1426 insert.point3D() is Vector(x, y, None) when the
-        # optional code 30 is missing: TypeError in float(None)
         pairs = [(0, "INSERT"), (8, "L"), (2, "B"), (10, 1.0), (20, 2.0)]
         dxf = read_with_blocks(block("B", line("0", 0, 0, 1, 0)), pairs)
         dxf.expandBlocks()
         self.assertEqual(endpoints(dxf.entities("0")), [((1, 2), (2, 2))])
 
-    @unittest.expectedFailure
     def test_block_entities_on_new_layer(self):
-        # BUG dxf.py:1395 addEntity creates a layer while iterating
-        # self.layers: RuntimeError dictionary changed size during iteration
         dxf = read_with_blocks(block("B", line("0", 0, 0, 1, 0)),
                                insert("B", 1.0, 1.0), layers=("L",))
         dxf.expandBlocks()
         self.assertEqual(endpoints(dxf.entities("0")), [((1, 1), (2, 1))])
+
+    def test_one_scale_factor(self):
+        # the missing factor is 1.0
+        for tags, end in (({41: 2.0}, (2, 1)), ({42: 2.0}, (1, 2))):
+            dxf = read_with_blocks(block("B", line("0", 0, 0, 1, 1)),
+                                   insert("B", 0.0, 0.0, tags))
+            dxf.expandBlocks()
+            self.assertEqual(endpoints(dxf.entities("0")), [((0, 0), end)])
+
+    def test_ellipse_in_block_converted(self):
+        dxf = read_with_blocks(block("B", [
+            (0, "ELLIPSE"), (8, "0"), (10, 0.0), (20, 0.0), (30, 0.0),
+            (11, 2.0), (21, 0.0), (31, 0.0), (40, 0.5), (41, 0.0),
+            (42, 2 * math.pi)]), insert("B", 10.0, 0.0, {41: 2.0, 42: 2.0}))
+        dxf.convert2Polylines()
+        dxf.expandBlocks()
+        e, = dxf.entities("0")
+        self.assertEqual(e.type, "LWPOLYLINE")
+        self.assertAlmostEqual(max(e[10]), 14.0)
+        self.assertAlmostEqual(max(e[20]), 2.0)
 
 
 if __name__ == "__main__":
