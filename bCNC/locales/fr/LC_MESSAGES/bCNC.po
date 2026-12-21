@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 04:24+0100\n"
+"POT-Creation-Date: 2026-12-21 17:18+0100\n"
 "PO-Revision-Date: 2022-07-19 20:20+0200\n"
 "Last-Translator: @SteveMoto [GitHub]\n"
 "Language-Team: \n"
@@ -4668,6 +4668,109 @@ msgstr "Blocs sélectionnés rendus aléatoires"
 msgid "Reverse cut direction"
 msgstr "Direction de Coupe"
 
+msgid "Rotary turn"
+msgstr "Tournage"
+
+msgid "Rotary turn abort: Rotary Axis is undefined"
+msgstr "Tournage annulé : axe rotatif non défini"
+
+msgid "Rotary turn abort: Cut Pattern is undefined"
+msgstr "Tournage annulé : motif d'usinage non défini"
+
+msgid "Rotary turn abort: Approach height must be greater than Z Start"
+msgstr ""
+"Tournage annulé : la hauteur d'approche doit être supérieure au Z de départ"
+
+msgid "Rotary turn abort: Depth Reduction must be negative"
+msgstr "Tournage annulé : la réduction de profondeur doit être négative"
+
+msgid "Rotary turn abort: Step Over exceeds tool limits"
+msgstr ""
+"Tournage annulé : la prise de passe latérale dépasse les limites de l'outil"
+
+msgid "Crash Risk"
+msgstr "Risque de collision"
+
+msgid ""
+"WARNING: Using a larger stepover value than tool's maximum with lines "
+"operation may result in a tool crash. Do you want to continue?"
+msgstr ""
+"ALERTE : Une prise de passe latérale supérieure au maximum de l’outil avec "
+"l’opération par lignes peut provoquer une collision de l’outil. Voulez-vous "
+"continuer ?"
+
+#, fuzzy
+msgid "Risk Accepted"
+msgstr "Tout accepté"
+
+msgid "Rotary turn abort: Stock Length to cut must be positive"
+msgstr "Tournage annulé : la longueur de brut à usiner doit être positive"
+
+msgid "Rotary turn abort: Stock Length is too small for this End Mill."
+msgstr ""
+"Tournage annulé : la longueur de brut est trop petite pour cette fraise."
+
+msgid "Rotary turn abort: Rotary Axis Not Assigned."
+msgstr "Tournage annulé : axe rotatif non attribué."
+
+msgid ""
+"WARNING: Check CAM file Header for Z move. If it exists, remove it to "
+"prevent tool crash."
+msgstr ""
+"ALERTE : Vérifiez si l’en-tête du fichier CAM contient un déplacement en Z. "
+"S’il existe, supprimez-le pour éviter une collision de l’outil."
+
+# machine translation, needs review
+msgid "Reduce Diameter of 4th Axis Stock"
+msgstr "Réduire le diamètre du brut sur 4e axe"
+
+#, fuzzy
+msgid "Z start"
+msgstr "Départ X"
+
+# machine translation, needs review
+msgid "Rotary Alignment Axis"
+msgstr "Axe d'alignement rotatif"
+
+#, fuzzy
+msgid "Rotary Axis"
+msgstr "Axe"
+
+# machine translation, needs review
+msgid "Length of Stock to Reduce"
+msgstr "Longueur de brut à réduire"
+
+#, fuzzy
+msgid "Depth to Reduce"
+msgstr "Profondeur à surfacer"
+
+# machine translation, needs review
+msgid "Max Depth per Pass"
+msgstr "Prof. max par passe"
+
+# machine translation, needs review
+msgid "Stepover (spiral=mm, lines=deg)"
+msgstr "Prise latérale (spirale=mm, lignes=deg)"
+
+# machine translation, needs review
+msgid "Approach Height (Safe Z)"
+msgstr "Hauteur d'approche (Z sécu)"
+
+# machine translation, needs review
+msgid "Cut Pattern"
+msgstr "Motif d'usinage"
+
+#, fuzzy
+msgid "Cut in Both Directions"
+msgstr "Direction de Coupe"
+
+# machine translation, needs review
+msgid "Lift before rotate"
+msgstr "Lever avant rotation"
+
+msgid "Rotary turn: Reduced 4th Axis Stock"
+msgstr "Tournage : brut 4e axe réduit"
+
 # machine translation, needs review
 msgid "Scaling"
 msgstr "Échelle"
@@ -5000,119 +5103,6 @@ msgstr "Tranchage {} {:f} dans {:f} -> {:f} sur {}"
 # machine translation, needs review
 msgid "Mesh sliced"
 msgstr "Maillage tranché"
-
-#, fuzzy
-msgid "Spiral"
-msgstr "Spirograph"
-
-#, fuzzy
-msgid "Spiral abort: Rotary Axis is undefined"
-msgstr "Surfaçage annulé : Type de poche non définie"
-
-#, fuzzy
-msgid "Spiral abort: Spiral Type is undefined"
-msgstr "Surfaçage annulé : Type de poche non définie"
-
-#, fuzzy
-msgid "Spiral abort: Approach height must be greater than Z Start"
-msgstr "Carte 3D annulée : La profondeur doit être < 0"
-
-# machine translation, needs review
-msgid "Spiral abort: Depth Reduction must be negative"
-msgstr "Spirale annulée : la réduction de profondeur doit être négative"
-
-# machine translation, needs review
-msgid "Spiral abort: Step Over exceeds tool limits"
-msgstr "Spirale annulée : la prise de passe latérale dépasse l'outil"
-
-msgid "Crash Risk"
-msgstr "Risque de collision"
-
-msgid ""
-"WARNING: Using a larger stepover value than tool's maximum with lines "
-"operation may result in a tool crash. Do you want to continue?"
-msgstr ""
-"ALERTE : Une prise de passe latérale supérieure au maximum de l’outil avec "
-"l’opération par lignes peut provoquer une collision de l’outil. Voulez-vous "
-"continuer ?"
-
-#, fuzzy
-msgid "Risk Accepted"
-msgstr "Tout accepté"
-
-#, fuzzy
-msgid "Spiral abort: Stock Length to cut must be positive"
-msgstr ""
-"Pixellisation annulée : Le diamètre Minimum doit être inférieur à celui "
-"Maximum"
-
-#, fuzzy
-msgid "Spiral abort: Stock Length is too small for this End Mill."
-msgstr ""
-"Surfaçage annulé : La zone à aplanir est trop petite pour cette fraise."
-
-# machine translation, needs review
-msgid "Spiral abort: Rotary Axis Not Assigned."
-msgstr "Spirale annulée : axe rotatif non attribué."
-
-msgid ""
-"WARNING: Check CAM file Header for Z move. If it exists, remove it to "
-"prevent tool crash."
-msgstr ""
-"ALERTE : Vérifiez si l’en-tête du fichier CAM contient un déplacement en Z. "
-"S’il existe, supprimez-le pour éviter une collision de l’outil."
-
-# machine translation, needs review
-msgid "Reduce Diameter of 4th Axis Stock"
-msgstr "Réduire le diamètre du brut sur 4e axe"
-
-#, fuzzy
-msgid "Z start"
-msgstr "Départ X"
-
-# machine translation, needs review
-msgid "Rotary Alignment Axis"
-msgstr "Axe d'alignement rotatif"
-
-#, fuzzy
-msgid "Rotary Axis"
-msgstr "Axe"
-
-# machine translation, needs review
-msgid "Length of Stock to Reduce"
-msgstr "Longueur de brut à réduire"
-
-#, fuzzy
-msgid "Depth to Reduce"
-msgstr "Profondeur à surfacer"
-
-# machine translation, needs review
-msgid "Max Depth per Pass"
-msgstr "Prof. max par passe"
-
-# machine translation, needs review
-msgid "Stepover (spiral=mm, lines=deg)"
-msgstr "Prise latérale (spirale=mm, lignes=deg)"
-
-# machine translation, needs review
-msgid "Approach Height (Safe Z)"
-msgstr "Hauteur d'approche (Z sécu)"
-
-# machine translation, needs review
-msgid "Cut Pattern"
-msgstr "Motif d'usinage"
-
-#, fuzzy
-msgid "Cut in Both Directions"
-msgstr "Direction de Coupe"
-
-# machine translation, needs review
-msgid "Lift before rotate"
-msgstr "Lever avant rotation"
-
-# machine translation, needs review
-msgid "Spiral: Reduced 4th Axis Stock"
-msgstr "Spirale : brut 4e axe réduit"
 
 msgid "Spirograph"
 msgstr "Spirograph"
@@ -5553,6 +5543,49 @@ msgstr "Zig-Zag annulé : La profondeur doit être inférieure ou égale à 0"
 
 msgid "Generated: Zig-Zag"
 msgstr "Zig-Zag généré"
+
+#, fuzzy
+#~ msgid "Spiral"
+#~ msgstr "Spirograph"
+
+#, fuzzy
+#~ msgid "Spiral abort: Rotary Axis is undefined"
+#~ msgstr "Surfaçage annulé : Type de poche non définie"
+
+#, fuzzy
+#~ msgid "Spiral abort: Spiral Type is undefined"
+#~ msgstr "Surfaçage annulé : Type de poche non définie"
+
+#, fuzzy
+#~ msgid "Spiral abort: Approach height must be greater than Z Start"
+#~ msgstr "Carte 3D annulée : La profondeur doit être < 0"
+
+# machine translation, needs review
+#~ msgid "Spiral abort: Depth Reduction must be negative"
+#~ msgstr "Spirale annulée : la réduction de profondeur doit être négative"
+
+# machine translation, needs review
+#~ msgid "Spiral abort: Step Over exceeds tool limits"
+#~ msgstr "Spirale annulée : la prise de passe latérale dépasse l'outil"
+
+#, fuzzy
+#~ msgid "Spiral abort: Stock Length to cut must be positive"
+#~ msgstr ""
+#~ "Pixellisation annulée : Le diamètre Minimum doit être inférieur à celui "
+#~ "Maximum"
+
+#, fuzzy
+#~ msgid "Spiral abort: Stock Length is too small for this End Mill."
+#~ msgstr ""
+#~ "Surfaçage annulé : La zone à aplanir est trop petite pour cette fraise."
+
+# machine translation, needs review
+#~ msgid "Spiral abort: Rotary Axis Not Assigned."
+#~ msgstr "Spirale annulée : axe rotatif non attribué."
+
+# machine translation, needs review
+#~ msgid "Spiral: Reduced 4th Axis Stock"
+#~ msgstr "Spirale : brut 4e axe réduit"
 
 #~ msgid "Evaluation error"
 #~ msgstr "Erreur d'évaluation"

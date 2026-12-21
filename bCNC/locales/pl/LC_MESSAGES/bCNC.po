@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: bCNC\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 04:24+0100\n"
+"POT-Creation-Date: 2026-12-21 17:18+0100\n"
 "PO-Revision-Date: 2026-12-02 14:00+0100\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -4302,6 +4302,92 @@ msgstr "Losowo przesunięto zaznaczone bloki"
 msgid "Reverse cut direction"
 msgstr "Odwróć kierunek obróbki"
 
+msgid "Rotary turn"
+msgstr "Toczenie"
+
+msgid "Rotary turn abort: Rotary Axis is undefined"
+msgstr "Toczenie przerwane: oś obrotowa niezdefiniowana"
+
+msgid "Rotary turn abort: Cut Pattern is undefined"
+msgstr "Toczenie przerwane: wzór obróbki niezdefiniowany"
+
+msgid "Rotary turn abort: Approach height must be greater than Z Start"
+msgstr "Toczenie przerwane: wysokość dojścia musi być większa niż start Z"
+
+msgid "Rotary turn abort: Depth Reduction must be negative"
+msgstr "Toczenie przerwane: redukcja głębokości musi być ujemna"
+
+msgid "Rotary turn abort: Step Over exceeds tool limits"
+msgstr "Toczenie przerwane: zakrok przekracza limity narzędzia"
+
+msgid "Crash Risk"
+msgstr "Ryzyko kolizji"
+
+msgid ""
+"WARNING: Using a larger stepover value than tool's maximum with lines "
+"operation may result in a tool crash. Do you want to continue?"
+msgstr ""
+"OSTRZEŻENIE: Krok boczny większy niż maksimum narzędzia w operacji liniowej "
+"może spowodować kolizję narzędzia. Czy chcesz kontynuować?"
+
+msgid "Risk Accepted"
+msgstr "Ryzyko zaakceptowane"
+
+msgid "Rotary turn abort: Stock Length to cut must be positive"
+msgstr "Toczenie przerwane: długość materiału do obróbki musi być dodatnia"
+
+msgid "Rotary turn abort: Stock Length is too small for this End Mill."
+msgstr "Toczenie przerwane: długość materiału zbyt mała dla tego freza."
+
+msgid "Rotary turn abort: Rotary Axis Not Assigned."
+msgstr "Toczenie przerwane: nie przypisano osi obrotowej."
+
+msgid ""
+"WARNING: Check CAM file Header for Z move. If it exists, remove it to "
+"prevent tool crash."
+msgstr ""
+"OSTRZEŻENIE: Sprawdź, czy nagłówek pliku CAM nie zawiera ruchu w osi Z. "
+"Jeśli tak, usuń go, aby zapobiec kolizji narzędzia."
+
+msgid "Reduce Diameter of 4th Axis Stock"
+msgstr "Zmniejsz średnicę materiału na 4. osi"
+
+msgid "Z start"
+msgstr "Start Z"
+
+msgid "Rotary Alignment Axis"
+msgstr "Oś wyrównania obrotu"
+
+msgid "Rotary Axis"
+msgstr "Oś obrotowa"
+
+msgid "Length of Stock to Reduce"
+msgstr "Długość materiału do redukcji"
+
+msgid "Depth to Reduce"
+msgstr "Głębokość redukcji"
+
+msgid "Max Depth per Pass"
+msgstr "Maks. głębokość na przejście"
+
+msgid "Stepover (spiral=mm, lines=deg)"
+msgstr "Zakrok (spirala=mm, linie=°)"
+
+msgid "Approach Height (Safe Z)"
+msgstr "Wysokość dojścia (bezpieczna Z)"
+
+msgid "Cut Pattern"
+msgstr "Wzór obróbki"
+
+msgid "Cut in Both Directions"
+msgstr "Obrabiaj w obu kierunkach"
+
+msgid "Lift before rotate"
+msgstr "Podnieś przed obrotem"
+
+msgid "Rotary turn: Reduced 4th Axis Stock"
+msgstr "Toczenie: zredukowano materiał na 4. osi"
+
 msgid "Scaling"
 msgstr "Skalowanie"
 
@@ -4568,92 +4654,6 @@ msgstr "Przekrój {} {:f} w {:f} -> {:f} z {}"
 
 msgid "Mesh sliced"
 msgstr "Siatka pocięta"
-
-msgid "Spiral"
-msgstr "Spirala"
-
-msgid "Spiral abort: Rotary Axis is undefined"
-msgstr "Spirala przerwana: oś obrotowa niezdefiniowana"
-
-msgid "Spiral abort: Spiral Type is undefined"
-msgstr "Spirala przerwana: typ spirali niezdefiniowany"
-
-msgid "Spiral abort: Approach height must be greater than Z Start"
-msgstr "Spirala przerwana: wysokość dojścia musi być większa niż start Z"
-
-msgid "Spiral abort: Depth Reduction must be negative"
-msgstr "Spirala przerwana: redukcja głębokości musi być ujemna"
-
-msgid "Spiral abort: Step Over exceeds tool limits"
-msgstr "Spirala przerwana: zakrok przekracza limity narzędzia"
-
-msgid "Crash Risk"
-msgstr "Ryzyko kolizji"
-
-msgid ""
-"WARNING: Using a larger stepover value than tool's maximum with lines "
-"operation may result in a tool crash. Do you want to continue?"
-msgstr ""
-"OSTRZEŻENIE: Krok boczny większy niż maksimum narzędzia w operacji liniowej "
-"może spowodować kolizję narzędzia. Czy chcesz kontynuować?"
-
-msgid "Risk Accepted"
-msgstr "Ryzyko zaakceptowane"
-
-msgid "Spiral abort: Stock Length to cut must be positive"
-msgstr "Spirala przerwana: długość materiału do obróbki musi być dodatnia"
-
-msgid "Spiral abort: Stock Length is too small for this End Mill."
-msgstr "Spirala przerwana: długość materiału zbyt mała dla tego freza."
-
-msgid "Spiral abort: Rotary Axis Not Assigned."
-msgstr "Spirala przerwana: nie przypisano osi obrotowej."
-
-msgid ""
-"WARNING: Check CAM file Header for Z move. If it exists, remove it to "
-"prevent tool crash."
-msgstr ""
-"OSTRZEŻENIE: Sprawdź, czy nagłówek pliku CAM nie zawiera ruchu w osi Z. "
-"Jeśli tak, usuń go, aby zapobiec kolizji narzędzia."
-
-msgid "Reduce Diameter of 4th Axis Stock"
-msgstr "Zmniejsz średnicę materiału na 4. osi"
-
-msgid "Z start"
-msgstr "Start Z"
-
-msgid "Rotary Alignment Axis"
-msgstr "Oś wyrównania obrotu"
-
-msgid "Rotary Axis"
-msgstr "Oś obrotowa"
-
-msgid "Length of Stock to Reduce"
-msgstr "Długość materiału do redukcji"
-
-msgid "Depth to Reduce"
-msgstr "Głębokość redukcji"
-
-msgid "Max Depth per Pass"
-msgstr "Maks. głębokość na przejście"
-
-msgid "Stepover (spiral=mm, lines=deg)"
-msgstr "Zakrok (spirala=mm, linie=°)"
-
-msgid "Approach Height (Safe Z)"
-msgstr "Wysokość dojścia (bezpieczna Z)"
-
-msgid "Cut Pattern"
-msgstr "Wzór obróbki"
-
-msgid "Cut in Both Directions"
-msgstr "Obrabiaj w obu kierunkach"
-
-msgid "Lift before rotate"
-msgstr "Podnieś przed obrotem"
-
-msgid "Spiral: Reduced 4th Axis Stock"
-msgstr "Spirala: zredukowano materiał na 4. osi"
 
 msgid "Spirograph"
 msgstr "Spirograf"
@@ -5023,6 +5023,36 @@ msgstr "Zygzak przerwany: głębokość musi być ≤ 0"
 
 msgid "Generated: Zig-Zag"
 msgstr "Wygenerowano: zygzak"
+
+#~ msgid "Spiral"
+#~ msgstr "Spirala"
+
+#~ msgid "Spiral abort: Rotary Axis is undefined"
+#~ msgstr "Spirala przerwana: oś obrotowa niezdefiniowana"
+
+#~ msgid "Spiral abort: Spiral Type is undefined"
+#~ msgstr "Spirala przerwana: typ spirali niezdefiniowany"
+
+#~ msgid "Spiral abort: Approach height must be greater than Z Start"
+#~ msgstr "Spirala przerwana: wysokość dojścia musi być większa niż start Z"
+
+#~ msgid "Spiral abort: Depth Reduction must be negative"
+#~ msgstr "Spirala przerwana: redukcja głębokości musi być ujemna"
+
+#~ msgid "Spiral abort: Step Over exceeds tool limits"
+#~ msgstr "Spirala przerwana: zakrok przekracza limity narzędzia"
+
+#~ msgid "Spiral abort: Stock Length to cut must be positive"
+#~ msgstr "Spirala przerwana: długość materiału do obróbki musi być dodatnia"
+
+#~ msgid "Spiral abort: Stock Length is too small for this End Mill."
+#~ msgstr "Spirala przerwana: długość materiału zbyt mała dla tego freza."
+
+#~ msgid "Spiral abort: Rotary Axis Not Assigned."
+#~ msgstr "Spirala przerwana: nie przypisano osi obrotowej."
+
+#~ msgid "Spiral: Reduced 4th Axis Stock"
+#~ msgstr "Spirala: zredukowano materiał na 4. osi"
 
 #~ msgid "Evaluation error"
 #~ msgstr "Błąd obliczenia"

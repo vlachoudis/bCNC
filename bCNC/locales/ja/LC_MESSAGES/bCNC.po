@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: bCNC Japanese\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 04:24+0100\n"
+"POT-Creation-Date: 2026-12-21 17:18+0100\n"
 "PO-Revision-Date: 2022-07-19 20:24+0200\n"
 "Last-Translator: @SteveMoto [GitHub]\n"
 "Language-Team: hoge\n"
@@ -5192,6 +5192,105 @@ msgstr "選択ブロックをランダム化しました"
 msgid "Reverse cut direction"
 msgstr "切削方向を逆にする"
 
+msgid "Rotary turn"
+msgstr "旋削"
+
+msgid "Rotary turn abort: Rotary Axis is undefined"
+msgstr "旋削中止: 回転軸が未定義です"
+
+msgid "Rotary turn abort: Cut Pattern is undefined"
+msgstr "旋削中止: 切削パターンが未定義です"
+
+msgid "Rotary turn abort: Approach height must be greater than Z Start"
+msgstr "旋削中止: アプローチ高さはZ開始より大きくしてください"
+
+msgid "Rotary turn abort: Depth Reduction must be negative"
+msgstr "旋削中止: 減径深さは負の値にしてください"
+
+msgid "Rotary turn abort: Step Over exceeds tool limits"
+msgstr "旋削中止: ステップオーバーが工具の限界を超えています"
+
+msgid "Crash Risk"
+msgstr "衝突の危険"
+
+msgid ""
+"WARNING: Using a larger stepover value than tool's maximum with lines "
+"operation may result in a tool crash. Do you want to continue?"
+msgstr ""
+"警告: ライン加工で工具の最大値より大きいステップオーバーを使用すると、工具が"
+"衝突する恐れがあります。続行しますか?"
+
+# machine translation, needs review
+msgid "Risk Accepted"
+msgstr "リスク承知"
+
+msgid "Rotary turn abort: Stock Length to cut must be positive"
+msgstr "旋削中止: 加工する素材長は正の値にしてください"
+
+msgid "Rotary turn abort: Stock Length is too small for this End Mill."
+msgstr "旋削中止: このエンドミルには素材長が短すぎます。"
+
+msgid "Rotary turn abort: Rotary Axis Not Assigned."
+msgstr "旋削中止: 回転軸が割り当てられていません。"
+
+msgid ""
+"WARNING: Check CAM file Header for Z move. If it exists, remove it to "
+"prevent tool crash."
+msgstr ""
+"警告: CAMファイルのヘッダーにZ移動がないか確認してください。ある場合は、工具"
+"の衝突を防ぐため削除してください。"
+
+# machine translation, needs review
+msgid "Reduce Diameter of 4th Axis Stock"
+msgstr "4軸素材の径を減らす"
+
+# machine translation, needs review
+msgid "Z start"
+msgstr "Z開始"
+
+# machine translation, needs review
+msgid "Rotary Alignment Axis"
+msgstr "回転軸の平行軸"
+
+# machine translation, needs review
+msgid "Rotary Axis"
+msgstr "回転軸"
+
+# machine translation, needs review
+msgid "Length of Stock to Reduce"
+msgstr "減径する素材長"
+
+# machine translation, needs review
+msgid "Depth to Reduce"
+msgstr "減径深さ"
+
+# machine translation, needs review
+msgid "Max Depth per Pass"
+msgstr "1パスの最大切込み"
+
+# machine translation, needs review
+msgid "Stepover (spiral=mm, lines=deg)"
+msgstr "ステップオーバー (螺旋=mm, 線=度)"
+
+# machine translation, needs review
+msgid "Approach Height (Safe Z)"
+msgstr "アプローチ高さ (安全Z)"
+
+# machine translation, needs review
+msgid "Cut Pattern"
+msgstr "切削パターン"
+
+# machine translation, needs review
+msgid "Cut in Both Directions"
+msgstr "両方向に切削"
+
+# machine translation, needs review
+msgid "Lift before rotate"
+msgstr "回転前に上昇"
+
+msgid "Rotary turn: Reduced 4th Axis Stock"
+msgstr "旋削: 4軸素材を減径しました"
+
 # machine translation, needs review
 msgid "Scaling"
 msgstr "拡大縮小"
@@ -5535,115 +5634,6 @@ msgstr "スライス中 {} {:f} in {:f} -> {:f} / {}"
 # machine translation, needs review
 msgid "Mesh sliced"
 msgstr "スライス完了"
-
-#, fuzzy
-msgid "Spiral"
-msgstr "スピログラフ"
-
-# machine translation, needs review
-msgid "Spiral abort: Rotary Axis is undefined"
-msgstr "スパイラル中止: 回転軸が未定義です"
-
-# machine translation, needs review
-msgid "Spiral abort: Spiral Type is undefined"
-msgstr "スパイラル中止: スパイラル種類が未定義です"
-
-#, fuzzy
-msgid "Spiral abort: Approach height must be greater than Z Start"
-msgstr "ステップパルスは3usecより長い必要があります."
-
-# machine translation, needs review
-msgid "Spiral abort: Depth Reduction must be negative"
-msgstr "スパイラル中止: 減径深さは負の値にしてください"
-
-# machine translation, needs review
-msgid "Spiral abort: Step Over exceeds tool limits"
-msgstr "スパイラル中止: ステップオーバーが工具の限界を超えています"
-
-msgid "Crash Risk"
-msgstr "衝突の危険"
-
-msgid ""
-"WARNING: Using a larger stepover value than tool's maximum with lines "
-"operation may result in a tool crash. Do you want to continue?"
-msgstr ""
-"警告: ライン加工で工具の最大値より大きいステップオーバーを使用すると、工具が"
-"衝突する恐れがあります。続行しますか?"
-
-# machine translation, needs review
-msgid "Risk Accepted"
-msgstr "リスク承知"
-
-# machine translation, needs review
-msgid "Spiral abort: Stock Length to cut must be positive"
-msgstr "スパイラル中止: 加工する素材長は正の値にしてください"
-
-# machine translation, needs review
-msgid "Spiral abort: Stock Length is too small for this End Mill."
-msgstr "スパイラル中止: このエンドミルには素材長が短すぎます。"
-
-# machine translation, needs review
-msgid "Spiral abort: Rotary Axis Not Assigned."
-msgstr "スパイラル中止: 回転軸が割り当てられていません。"
-
-msgid ""
-"WARNING: Check CAM file Header for Z move. If it exists, remove it to "
-"prevent tool crash."
-msgstr ""
-"警告: CAMファイルのヘッダーにZ移動がないか確認してください。ある場合は、工具"
-"の衝突を防ぐため削除してください。"
-
-# machine translation, needs review
-msgid "Reduce Diameter of 4th Axis Stock"
-msgstr "4軸素材の径を減らす"
-
-# machine translation, needs review
-msgid "Z start"
-msgstr "Z開始"
-
-# machine translation, needs review
-msgid "Rotary Alignment Axis"
-msgstr "回転軸の平行軸"
-
-# machine translation, needs review
-msgid "Rotary Axis"
-msgstr "回転軸"
-
-# machine translation, needs review
-msgid "Length of Stock to Reduce"
-msgstr "減径する素材長"
-
-# machine translation, needs review
-msgid "Depth to Reduce"
-msgstr "減径深さ"
-
-# machine translation, needs review
-msgid "Max Depth per Pass"
-msgstr "1パスの最大切込み"
-
-# machine translation, needs review
-msgid "Stepover (spiral=mm, lines=deg)"
-msgstr "ステップオーバー (螺旋=mm, 線=度)"
-
-# machine translation, needs review
-msgid "Approach Height (Safe Z)"
-msgstr "アプローチ高さ (安全Z)"
-
-# machine translation, needs review
-msgid "Cut Pattern"
-msgstr "切削パターン"
-
-# machine translation, needs review
-msgid "Cut in Both Directions"
-msgstr "両方向に切削"
-
-# machine translation, needs review
-msgid "Lift before rotate"
-msgstr "回転前に上昇"
-
-# machine translation, needs review
-msgid "Spiral: Reduced 4th Axis Stock"
-msgstr "スパイラル: 4軸素材を減径しました"
 
 msgid "Spirograph"
 msgstr "スピログラフ"
@@ -6080,6 +6070,46 @@ msgstr "中止 ジグザグ加工: 深さは,0以上である必要がありま�
 
 msgid "Generated: Zig-Zag"
 msgstr "生成済み: ジグザグ"
+
+#, fuzzy
+#~ msgid "Spiral"
+#~ msgstr "スピログラフ"
+
+# machine translation, needs review
+#~ msgid "Spiral abort: Rotary Axis is undefined"
+#~ msgstr "スパイラル中止: 回転軸が未定義です"
+
+# machine translation, needs review
+#~ msgid "Spiral abort: Spiral Type is undefined"
+#~ msgstr "スパイラル中止: スパイラル種類が未定義です"
+
+#, fuzzy
+#~ msgid "Spiral abort: Approach height must be greater than Z Start"
+#~ msgstr "ステップパルスは3usecより長い必要があります."
+
+# machine translation, needs review
+#~ msgid "Spiral abort: Depth Reduction must be negative"
+#~ msgstr "スパイラル中止: 減径深さは負の値にしてください"
+
+# machine translation, needs review
+#~ msgid "Spiral abort: Step Over exceeds tool limits"
+#~ msgstr "スパイラル中止: ステップオーバーが工具の限界を超えています"
+
+# machine translation, needs review
+#~ msgid "Spiral abort: Stock Length to cut must be positive"
+#~ msgstr "スパイラル中止: 加工する素材長は正の値にしてください"
+
+# machine translation, needs review
+#~ msgid "Spiral abort: Stock Length is too small for this End Mill."
+#~ msgstr "スパイラル中止: このエンドミルには素材長が短すぎます。"
+
+# machine translation, needs review
+#~ msgid "Spiral abort: Rotary Axis Not Assigned."
+#~ msgstr "スパイラル中止: 回転軸が割り当てられていません。"
+
+# machine translation, needs review
+#~ msgid "Spiral: Reduced 4th Axis Stock"
+#~ msgstr "スパイラル: 4軸素材を減径しました"
 
 # machine translation, needs review
 #~ msgid "Evaluation error"

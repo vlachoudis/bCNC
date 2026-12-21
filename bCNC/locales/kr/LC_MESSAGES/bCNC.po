@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 04:24+0100\n"
+"POT-Creation-Date: 2026-12-21 17:18+0100\n"
 "PO-Revision-Date: 2022-07-19 20:25+0200\n"
 "Last-Translator: @SteveMoto [GitHub]\n"
 "Language-Team: \n"
@@ -4576,6 +4576,105 @@ msgstr "선택된 블록을 무작위로 섞었습니다"
 msgid "Reverse cut direction"
 msgstr "절단 방향"
 
+msgid "Rotary turn"
+msgstr "선삭"
+
+msgid "Rotary turn abort: Rotary Axis is undefined"
+msgstr "선삭 중단 : 회전축이 정의되지 않음"
+
+msgid "Rotary turn abort: Cut Pattern is undefined"
+msgstr "선삭 중단 : 절삭 패턴이 정의되지 않음"
+
+msgid "Rotary turn abort: Approach height must be greater than Z Start"
+msgstr "선삭 중단 : 접근 높이는 Z 시작보다 커야 함"
+
+msgid "Rotary turn abort: Depth Reduction must be negative"
+msgstr "선삭 중단 : 깊이 감소는 음수여야 함"
+
+msgid "Rotary turn abort: Step Over exceeds tool limits"
+msgstr "선삭 중단 : 스텝오버가 공구 한계 초과"
+
+msgid "Crash Risk"
+msgstr "충돌 위험"
+
+msgid ""
+"WARNING: Using a larger stepover value than tool's maximum with lines "
+"operation may result in a tool crash. Do you want to continue?"
+msgstr ""
+"경고: 라인 가공에서 공구의 최대값보다 큰 스텝오버를 사용하면 공구 충돌이 발생"
+"할 수 있습니다. 계속하시겠습니까?"
+
+#, fuzzy
+msgid "Risk Accepted"
+msgstr "모두 승인되었습니다."
+
+msgid "Rotary turn abort: Stock Length to cut must be positive"
+msgstr "선삭 중단 : 가공할 소재 길이는 양수여야 함"
+
+msgid "Rotary turn abort: Stock Length is too small for this End Mill."
+msgstr "선삭 중단 : 이 엔드밀에 비해 소재 길이가 너무 짧음."
+
+msgid "Rotary turn abort: Rotary Axis Not Assigned."
+msgstr "선삭 중단 : 회전축이 지정되지 않음."
+
+msgid ""
+"WARNING: Check CAM file Header for Z move. If it exists, remove it to "
+"prevent tool crash."
+msgstr ""
+"경고: CAM 파일 헤더에 Z 이동이 있는지 확인하십시오. 있으면 공구 충돌을 방지하"
+"기 위해 제거하십시오."
+
+# machine translation, needs review
+msgid "Reduce Diameter of 4th Axis Stock"
+msgstr "4축 소재 직경 줄이기"
+
+#, fuzzy
+msgid "Z start"
+msgstr "X 시작"
+
+# machine translation, needs review
+msgid "Rotary Alignment Axis"
+msgstr "회전 정렬 축"
+
+#, fuzzy
+msgid "Rotary Axis"
+msgstr "마운트 축"
+
+# machine translation, needs review
+msgid "Length of Stock to Reduce"
+msgstr "가공할 소재 길이"
+
+#, fuzzy
+msgid "Depth to Reduce"
+msgstr "깊이 전개"
+
+# machine translation, needs review
+msgid "Max Depth per Pass"
+msgstr "패스당 최대 깊이"
+
+# machine translation, needs review
+msgid "Stepover (spiral=mm, lines=deg)"
+msgstr "스텝오버 (나선=mm, 직선=도)"
+
+# machine translation, needs review
+msgid "Approach Height (Safe Z)"
+msgstr "접근 높이 (안전 Z)"
+
+# machine translation, needs review
+msgid "Cut Pattern"
+msgstr "절삭 패턴"
+
+#, fuzzy
+msgid "Cut in Both Directions"
+msgstr "절단 방향"
+
+# machine translation, needs review
+msgid "Lift before rotate"
+msgstr "회전 전 들어올림"
+
+msgid "Rotary turn: Reduced 4th Axis Stock"
+msgstr "선삭 : 4축 소재 직경 축소"
+
 # machine translation, needs review
 msgid "Scaling"
 msgstr "배율"
@@ -4909,115 +5008,6 @@ msgstr "슬라이스 중 {} {:f} / {:f} -> {:f} / {}"
 # machine translation, needs review
 msgid "Mesh sliced"
 msgstr "슬라이스 완료"
-
-#, fuzzy
-msgid "Spiral"
-msgstr "스피로그래프"
-
-#, fuzzy
-msgid "Spiral abort: Rotary Axis is undefined"
-msgstr "전개 중단 : 포켓 유형이 정의되지 않았습니다."
-
-#, fuzzy
-msgid "Spiral abort: Spiral Type is undefined"
-msgstr "전개 중단 : 포켓 유형이 정의되지 않았습니다."
-
-#, fuzzy
-msgid "Spiral abort: Approach height must be greater than Z Start"
-msgstr "높이 지도 중단 : 깊이가 0보다 작아야 합니다."
-
-# machine translation, needs review
-msgid "Spiral abort: Depth Reduction must be negative"
-msgstr "나선 중단 : 깊이 감소는 음수여야 함"
-
-# machine translation, needs review
-msgid "Spiral abort: Step Over exceeds tool limits"
-msgstr "나선 중단 : 스텝오버가 공구 한계 초과"
-
-msgid "Crash Risk"
-msgstr "충돌 위험"
-
-msgid ""
-"WARNING: Using a larger stepover value than tool's maximum with lines "
-"operation may result in a tool crash. Do you want to continue?"
-msgstr ""
-"경고: 라인 가공에서 공구의 최대값보다 큰 스텝오버를 사용하면 공구 충돌이 발생"
-"할 수 있습니다. 계속하시겠습니까?"
-
-#, fuzzy
-msgid "Risk Accepted"
-msgstr "모두 승인되었습니다."
-
-#, fuzzy
-msgid "Spiral abort: Stock Length to cut must be positive"
-msgstr "하프톤 중단 : 최소 지름은 최대값보다 작아야 합니다."
-
-#, fuzzy
-msgid "Spiral abort: Stock Length is too small for this End Mill."
-msgstr "전개 중단 : 이 엔드 밀에서는 전개 영역이 너무 작습니다."
-
-# machine translation, needs review
-msgid "Spiral abort: Rotary Axis Not Assigned."
-msgstr "나선 중단 : 회전축이 지정되지 않음."
-
-msgid ""
-"WARNING: Check CAM file Header for Z move. If it exists, remove it to "
-"prevent tool crash."
-msgstr ""
-"경고: CAM 파일 헤더에 Z 이동이 있는지 확인하십시오. 있으면 공구 충돌을 방지하"
-"기 위해 제거하십시오."
-
-# machine translation, needs review
-msgid "Reduce Diameter of 4th Axis Stock"
-msgstr "4축 소재 직경 줄이기"
-
-#, fuzzy
-msgid "Z start"
-msgstr "X 시작"
-
-# machine translation, needs review
-msgid "Rotary Alignment Axis"
-msgstr "회전 정렬 축"
-
-#, fuzzy
-msgid "Rotary Axis"
-msgstr "마운트 축"
-
-# machine translation, needs review
-msgid "Length of Stock to Reduce"
-msgstr "가공할 소재 길이"
-
-#, fuzzy
-msgid "Depth to Reduce"
-msgstr "깊이 전개"
-
-# machine translation, needs review
-msgid "Max Depth per Pass"
-msgstr "패스당 최대 깊이"
-
-# machine translation, needs review
-msgid "Stepover (spiral=mm, lines=deg)"
-msgstr "스텝오버 (나선=mm, 직선=도)"
-
-# machine translation, needs review
-msgid "Approach Height (Safe Z)"
-msgstr "접근 높이 (안전 Z)"
-
-# machine translation, needs review
-msgid "Cut Pattern"
-msgstr "절삭 패턴"
-
-#, fuzzy
-msgid "Cut in Both Directions"
-msgstr "절단 방향"
-
-# machine translation, needs review
-msgid "Lift before rotate"
-msgstr "회전 전 들어올림"
-
-# machine translation, needs review
-msgid "Spiral: Reduced 4th Axis Stock"
-msgstr "나선 : 4축 소재 직경 축소"
 
 msgid "Spirograph"
 msgstr "스피로그래프"
@@ -5447,6 +5437,46 @@ msgstr "지그재그 중단 : 깊이는 0보다 작거나 같아야 합니다."
 
 msgid "Generated: Zig-Zag"
 msgstr "생성완료 : 지그재그"
+
+#, fuzzy
+#~ msgid "Spiral"
+#~ msgstr "스피로그래프"
+
+#, fuzzy
+#~ msgid "Spiral abort: Rotary Axis is undefined"
+#~ msgstr "전개 중단 : 포켓 유형이 정의되지 않았습니다."
+
+#, fuzzy
+#~ msgid "Spiral abort: Spiral Type is undefined"
+#~ msgstr "전개 중단 : 포켓 유형이 정의되지 않았습니다."
+
+#, fuzzy
+#~ msgid "Spiral abort: Approach height must be greater than Z Start"
+#~ msgstr "높이 지도 중단 : 깊이가 0보다 작아야 합니다."
+
+# machine translation, needs review
+#~ msgid "Spiral abort: Depth Reduction must be negative"
+#~ msgstr "나선 중단 : 깊이 감소는 음수여야 함"
+
+# machine translation, needs review
+#~ msgid "Spiral abort: Step Over exceeds tool limits"
+#~ msgstr "나선 중단 : 스텝오버가 공구 한계 초과"
+
+#, fuzzy
+#~ msgid "Spiral abort: Stock Length to cut must be positive"
+#~ msgstr "하프톤 중단 : 최소 지름은 최대값보다 작아야 합니다."
+
+#, fuzzy
+#~ msgid "Spiral abort: Stock Length is too small for this End Mill."
+#~ msgstr "전개 중단 : 이 엔드 밀에서는 전개 영역이 너무 작습니다."
+
+# machine translation, needs review
+#~ msgid "Spiral abort: Rotary Axis Not Assigned."
+#~ msgstr "나선 중단 : 회전축이 지정되지 않음."
+
+# machine translation, needs review
+#~ msgid "Spiral: Reduced 4th Axis Stock"
+#~ msgstr "나선 : 4축 소재 직경 축소"
 
 #~ msgid "Evaluation error"
 #~ msgstr "평가 오류"

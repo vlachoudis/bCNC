@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: bCNC\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 04:24+0100\n"
+"POT-Creation-Date: 2026-12-21 17:18+0100\n"
 "PO-Revision-Date: 2026-12-02 13:46+0100\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -4280,6 +4280,92 @@ msgstr "Vybrané bloky náhodně posunuty"
 msgid "Reverse cut direction"
 msgstr "Obrátit směr obrábění"
 
+msgid "Rotary turn"
+msgstr "Soustružit"
+
+msgid "Rotary turn abort: Rotary Axis is undefined"
+msgstr "Soustružení přerušeno: rotační osa není definována"
+
+msgid "Rotary turn abort: Cut Pattern is undefined"
+msgstr "Soustružení přerušeno: vzor obrábění není definován"
+
+msgid "Rotary turn abort: Approach height must be greater than Z Start"
+msgstr "Soustružení přerušeno: výška přiblížení musí být větší než začátek Z"
+
+msgid "Rotary turn abort: Depth Reduction must be negative"
+msgstr "Soustružení přerušeno: zmenšení hloubky musí být záporné"
+
+msgid "Rotary turn abort: Step Over exceeds tool limits"
+msgstr "Soustružení přerušeno: boční záběr překračuje meze nástroje"
+
+msgid "Crash Risk"
+msgstr "Riziko kolize"
+
+msgid ""
+"WARNING: Using a larger stepover value than tool's maximum with lines "
+"operation may result in a tool crash. Do you want to continue?"
+msgstr ""
+"UPOZORNĚNÍ: Boční krok větší než maximum nástroje může u operace po řádcích "
+"vést ke kolizi nástroje. Chcete pokračovat?"
+
+msgid "Risk Accepted"
+msgstr "Riziko přijato"
+
+msgid "Rotary turn abort: Stock Length to cut must be positive"
+msgstr "Soustružení přerušeno: obráběná délka polotovaru musí být kladná"
+
+msgid "Rotary turn abort: Stock Length is too small for this End Mill."
+msgstr "Soustružení přerušeno: délka polotovaru je pro tuto frézu příliš malá."
+
+msgid "Rotary turn abort: Rotary Axis Not Assigned."
+msgstr "Soustružení přerušeno: rotační osa není přiřazena."
+
+msgid ""
+"WARNING: Check CAM file Header for Z move. If it exists, remove it to "
+"prevent tool crash."
+msgstr ""
+"UPOZORNĚNÍ: Zkontrolujte, zda hlavička CAM souboru neobsahuje pohyb v ose Z. "
+"Pokud ano, odstraňte jej, abyste předešli kolizi nástroje."
+
+msgid "Reduce Diameter of 4th Axis Stock"
+msgstr "Zmenšit průměr polotovaru ve 4. ose"
+
+msgid "Z start"
+msgstr "Začátek Z"
+
+msgid "Rotary Alignment Axis"
+msgstr "Osa zarovnání rotace"
+
+msgid "Rotary Axis"
+msgstr "Rotační osa"
+
+msgid "Length of Stock to Reduce"
+msgstr "Délka obráběného polotovaru"
+
+msgid "Depth to Reduce"
+msgstr "Hloubka úběru"
+
+msgid "Max Depth per Pass"
+msgstr "Max. hloubka záběru"
+
+msgid "Stepover (spiral=mm, lines=deg)"
+msgstr "Boční záběr (spirála=mm, čáry=°)"
+
+msgid "Approach Height (Safe Z)"
+msgstr "Výška přiblížení (bezpečná Z)"
+
+msgid "Cut Pattern"
+msgstr "Vzor obrábění"
+
+msgid "Cut in Both Directions"
+msgstr "Obrábět v obou směrech"
+
+msgid "Lift before rotate"
+msgstr "Zvednout před otočením"
+
+msgid "Rotary turn: Reduced 4th Axis Stock"
+msgstr "Soustružení: zmenšen polotovar ve 4. ose"
+
 msgid "Scaling"
 msgstr "Měřítko"
 
@@ -4547,92 +4633,6 @@ msgstr "Řez {} {:f} v {:f} -> {:f} z {}"
 
 msgid "Mesh sliced"
 msgstr "Síť rozřezána"
-
-msgid "Spiral"
-msgstr "Spirála"
-
-msgid "Spiral abort: Rotary Axis is undefined"
-msgstr "Spirála přerušena: rotační osa není definována"
-
-msgid "Spiral abort: Spiral Type is undefined"
-msgstr "Spirála přerušena: typ spirály není definován"
-
-msgid "Spiral abort: Approach height must be greater than Z Start"
-msgstr "Spirála přerušena: výška přiblížení musí být větší než začátek Z"
-
-msgid "Spiral abort: Depth Reduction must be negative"
-msgstr "Spirála přerušena: zmenšení hloubky musí být záporné"
-
-msgid "Spiral abort: Step Over exceeds tool limits"
-msgstr "Spirála přerušena: boční záběr překračuje meze nástroje"
-
-msgid "Crash Risk"
-msgstr "Riziko kolize"
-
-msgid ""
-"WARNING: Using a larger stepover value than tool's maximum with lines "
-"operation may result in a tool crash. Do you want to continue?"
-msgstr ""
-"UPOZORNĚNÍ: Boční krok větší než maximum nástroje může u operace po řádcích "
-"vést ke kolizi nástroje. Chcete pokračovat?"
-
-msgid "Risk Accepted"
-msgstr "Riziko přijato"
-
-msgid "Spiral abort: Stock Length to cut must be positive"
-msgstr "Spirála přerušena: obráběná délka polotovaru musí být kladná"
-
-msgid "Spiral abort: Stock Length is too small for this End Mill."
-msgstr "Spirála přerušena: délka polotovaru je pro tuto frézu příliš malá."
-
-msgid "Spiral abort: Rotary Axis Not Assigned."
-msgstr "Spirála přerušena: rotační osa není přiřazena."
-
-msgid ""
-"WARNING: Check CAM file Header for Z move. If it exists, remove it to "
-"prevent tool crash."
-msgstr ""
-"UPOZORNĚNÍ: Zkontrolujte, zda hlavička CAM souboru neobsahuje pohyb v ose Z. "
-"Pokud ano, odstraňte jej, abyste předešli kolizi nástroje."
-
-msgid "Reduce Diameter of 4th Axis Stock"
-msgstr "Zmenšit průměr polotovaru ve 4. ose"
-
-msgid "Z start"
-msgstr "Začátek Z"
-
-msgid "Rotary Alignment Axis"
-msgstr "Osa zarovnání rotace"
-
-msgid "Rotary Axis"
-msgstr "Rotační osa"
-
-msgid "Length of Stock to Reduce"
-msgstr "Délka obráběného polotovaru"
-
-msgid "Depth to Reduce"
-msgstr "Hloubka úběru"
-
-msgid "Max Depth per Pass"
-msgstr "Max. hloubka záběru"
-
-msgid "Stepover (spiral=mm, lines=deg)"
-msgstr "Boční záběr (spirála=mm, čáry=°)"
-
-msgid "Approach Height (Safe Z)"
-msgstr "Výška přiblížení (bezpečná Z)"
-
-msgid "Cut Pattern"
-msgstr "Vzor obrábění"
-
-msgid "Cut in Both Directions"
-msgstr "Obrábět v obou směrech"
-
-msgid "Lift before rotate"
-msgstr "Zvednout před otočením"
-
-msgid "Spiral: Reduced 4th Axis Stock"
-msgstr "Spirála: zmenšen polotovar ve 4. ose"
 
 msgid "Spirograph"
 msgstr "Spirograf"
@@ -5001,6 +5001,36 @@ msgstr "Cik-cak přerušen: hloubka musí být menší nebo rovna nule"
 
 msgid "Generated: Zig-Zag"
 msgstr "Vygenerováno: cik-cak"
+
+#~ msgid "Spiral"
+#~ msgstr "Spirála"
+
+#~ msgid "Spiral abort: Rotary Axis is undefined"
+#~ msgstr "Spirála přerušena: rotační osa není definována"
+
+#~ msgid "Spiral abort: Spiral Type is undefined"
+#~ msgstr "Spirála přerušena: typ spirály není definován"
+
+#~ msgid "Spiral abort: Approach height must be greater than Z Start"
+#~ msgstr "Spirála přerušena: výška přiblížení musí být větší než začátek Z"
+
+#~ msgid "Spiral abort: Depth Reduction must be negative"
+#~ msgstr "Spirála přerušena: zmenšení hloubky musí být záporné"
+
+#~ msgid "Spiral abort: Step Over exceeds tool limits"
+#~ msgstr "Spirála přerušena: boční záběr překračuje meze nástroje"
+
+#~ msgid "Spiral abort: Stock Length to cut must be positive"
+#~ msgstr "Spirála přerušena: obráběná délka polotovaru musí být kladná"
+
+#~ msgid "Spiral abort: Stock Length is too small for this End Mill."
+#~ msgstr "Spirála přerušena: délka polotovaru je pro tuto frézu příliš malá."
+
+#~ msgid "Spiral abort: Rotary Axis Not Assigned."
+#~ msgstr "Spirála přerušena: rotační osa není přiřazena."
+
+#~ msgid "Spiral: Reduced 4th Axis Stock"
+#~ msgstr "Spirála: zmenšen polotovar ve 4. ose"
 
 #~ msgid "Evaluation error"
 #~ msgstr "Chyba vyhodnocení"

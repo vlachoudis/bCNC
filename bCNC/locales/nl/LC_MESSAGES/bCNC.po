@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 04:24+0100\n"
+"POT-Creation-Date: 2026-12-21 17:18+0100\n"
 "PO-Revision-Date: 2022-07-19 20:30+0200\n"
 "Last-Translator: @SteveMoto [GitHub]\n"
 "Language-Team: \n"
@@ -4708,6 +4708,107 @@ msgstr "Geselecteerde blokken willekeurig geplaatst"
 msgid "Reverse cut direction"
 msgstr "Snijrichting"
 
+msgid "Rotary turn"
+msgstr "Draaien"
+
+msgid "Rotary turn abort: Rotary Axis is undefined"
+msgstr "Draaien fout: Rotatie-as is niet gespecificeerd"
+
+msgid "Rotary turn abort: Cut Pattern is undefined"
+msgstr "Draaien fout: Snijpatroon is niet gespecificeerd"
+
+msgid "Rotary turn abort: Approach height must be greater than Z Start"
+msgstr "Draaien fout: Naderingshoogte moet groter zijn dan Z-start"
+
+msgid "Rotary turn abort: Depth Reduction must be negative"
+msgstr "Draaien fout: Dieptereductie moet negatief zijn"
+
+msgid "Rotary turn abort: Step Over exceeds tool limits"
+msgstr "Draaien fout: Zijaanzet overschrijdt gereedschapslimiet"
+
+msgid "Crash Risk"
+msgstr "Botsingsgevaar"
+
+msgid ""
+"WARNING: Using a larger stepover value than tool's maximum with lines "
+"operation may result in a tool crash. Do you want to continue?"
+msgstr ""
+"WAARSCHUWING: Een zijdelingse aanzet groter dan het maximum van het "
+"gereedschap kan bij de lijnenbewerking tot een botsing van het gereedschap "
+"leiden. Wilt u doorgaan?"
+
+#, fuzzy
+msgid "Risk Accepted"
+msgstr "Alles geaccepteerd"
+
+msgid "Rotary turn abort: Stock Length to cut must be positive"
+msgstr "Draaien fout: Te bewerken werkstuklengte moet positief zijn"
+
+msgid "Rotary turn abort: Stock Length is too small for this End Mill."
+msgstr "Draaien fout: Werkstuklengte is te klein voor deze vingerfrees."
+
+msgid "Rotary turn abort: Rotary Axis Not Assigned."
+msgstr "Draaien fout: Rotatie-as niet toegewezen."
+
+msgid ""
+"WARNING: Check CAM file Header for Z move. If it exists, remove it to "
+"prevent tool crash."
+msgstr ""
+"WAARSCHUWING: Controleer of de header van het CAM-bestand een Z-beweging "
+"bevat. Verwijder deze indien aanwezig om een botsing van het gereedschap te "
+"voorkomen."
+
+# machine translation, needs review
+msgid "Reduce Diameter of 4th Axis Stock"
+msgstr "Diameter van 4e-as-werkstuk verkleinen"
+
+#, fuzzy
+msgid "Z start"
+msgstr "X start"
+
+# machine translation, needs review
+msgid "Rotary Alignment Axis"
+msgstr "Uitlijnas rotatie"
+
+# machine translation, needs review
+msgid "Rotary Axis"
+msgstr "Rotatie-as"
+
+# machine translation, needs review
+msgid "Length of Stock to Reduce"
+msgstr "Te verkleinen werkstuklengte"
+
+#, fuzzy
+msgid "Depth to Reduce"
+msgstr "Diepte om af te platten"
+
+# machine translation, needs review
+msgid "Max Depth per Pass"
+msgstr "Max. diepte per gang"
+
+# machine translation, needs review
+msgid "Stepover (spiral=mm, lines=deg)"
+msgstr "Zijaanzet (spiraal=mm, lijnen=gr)"
+
+# machine translation, needs review
+msgid "Approach Height (Safe Z)"
+msgstr "Naderingshoogte (veilige Z)"
+
+# machine translation, needs review
+msgid "Cut Pattern"
+msgstr "Snijpatroon"
+
+#, fuzzy
+msgid "Cut in Both Directions"
+msgstr "Snijrichting"
+
+# machine translation, needs review
+msgid "Lift before rotate"
+msgstr "Optillen voor draaien"
+
+msgid "Rotary turn: Reduced 4th Axis Stock"
+msgstr "Draaien: 4e-as-werkstuk verkleind"
+
 # machine translation, needs review
 msgid "Scaling"
 msgstr "Schalen"
@@ -5043,117 +5144,6 @@ msgstr "Slicen {} {:f} in {:f} -> {:f} van {}"
 # machine translation, needs review
 msgid "Mesh sliced"
 msgstr "Mesh gesliced"
-
-#, fuzzy
-msgid "Spiral"
-msgstr "Spirograaf"
-
-#, fuzzy
-msgid "Spiral abort: Rotary Axis is undefined"
-msgstr "Fout tijdens afplatten: Pocket Type is niet gespecificeerd"
-
-#, fuzzy
-msgid "Spiral abort: Spiral Type is undefined"
-msgstr "Fout tijdens afplatten: Pocket Type is niet gespecificeerd"
-
-#, fuzzy
-msgid "Spiral abort: Approach height must be greater than Z Start"
-msgstr "Hoogtekaart fout: diepte moet lager zijn dan 0"
-
-# machine translation, needs review
-msgid "Spiral abort: Depth Reduction must be negative"
-msgstr "Spiraal fout: Dieptereductie moet negatief zijn"
-
-# machine translation, needs review
-msgid "Spiral abort: Step Over exceeds tool limits"
-msgstr "Spiraal fout: Zijaanzet overschrijdt gereedschapslimiet"
-
-msgid "Crash Risk"
-msgstr "Botsingsgevaar"
-
-msgid ""
-"WARNING: Using a larger stepover value than tool's maximum with lines "
-"operation may result in a tool crash. Do you want to continue?"
-msgstr ""
-"WAARSCHUWING: Een zijdelingse aanzet groter dan het maximum van het "
-"gereedschap kan bij de lijnenbewerking tot een botsing van het gereedschap "
-"leiden. Wilt u doorgaan?"
-
-#, fuzzy
-msgid "Risk Accepted"
-msgstr "Alles geaccepteerd"
-
-#, fuzzy
-msgid "Spiral abort: Stock Length to cut must be positive"
-msgstr "Halftone fout: Minimum diameter moet kleiner zijn dan Maximum"
-
-#, fuzzy
-msgid "Spiral abort: Stock Length is too small for this End Mill."
-msgstr "Fout tijdens afplatten: Gebied is te klein voor deze vingerfrees."
-
-# machine translation, needs review
-msgid "Spiral abort: Rotary Axis Not Assigned."
-msgstr "Spiraal fout: Rotatie-as niet toegewezen."
-
-msgid ""
-"WARNING: Check CAM file Header for Z move. If it exists, remove it to "
-"prevent tool crash."
-msgstr ""
-"WAARSCHUWING: Controleer of de header van het CAM-bestand een Z-beweging "
-"bevat. Verwijder deze indien aanwezig om een botsing van het gereedschap te "
-"voorkomen."
-
-# machine translation, needs review
-msgid "Reduce Diameter of 4th Axis Stock"
-msgstr "Diameter van 4e-as-werkstuk verkleinen"
-
-#, fuzzy
-msgid "Z start"
-msgstr "X start"
-
-# machine translation, needs review
-msgid "Rotary Alignment Axis"
-msgstr "Uitlijnas rotatie"
-
-# machine translation, needs review
-msgid "Rotary Axis"
-msgstr "Rotatie-as"
-
-# machine translation, needs review
-msgid "Length of Stock to Reduce"
-msgstr "Te verkleinen werkstuklengte"
-
-#, fuzzy
-msgid "Depth to Reduce"
-msgstr "Diepte om af te platten"
-
-# machine translation, needs review
-msgid "Max Depth per Pass"
-msgstr "Max. diepte per gang"
-
-# machine translation, needs review
-msgid "Stepover (spiral=mm, lines=deg)"
-msgstr "Zijaanzet (spiraal=mm, lijnen=gr)"
-
-# machine translation, needs review
-msgid "Approach Height (Safe Z)"
-msgstr "Naderingshoogte (veilige Z)"
-
-# machine translation, needs review
-msgid "Cut Pattern"
-msgstr "Snijpatroon"
-
-#, fuzzy
-msgid "Cut in Both Directions"
-msgstr "Snijrichting"
-
-# machine translation, needs review
-msgid "Lift before rotate"
-msgstr "Optillen voor draaien"
-
-# machine translation, needs review
-msgid "Spiral: Reduced 4th Axis Stock"
-msgstr "Spiraal: 4e-as-werkstuk verkleind"
 
 msgid "Spirograph"
 msgstr "Spirograaf"
@@ -5589,6 +5579,46 @@ msgstr "Zig-Zag fout: diepte moet kleiner of gelijk aan 0 zijn"
 
 msgid "Generated: Zig-Zag"
 msgstr "Zig-Zag gegenereerd"
+
+#, fuzzy
+#~ msgid "Spiral"
+#~ msgstr "Spirograaf"
+
+#, fuzzy
+#~ msgid "Spiral abort: Rotary Axis is undefined"
+#~ msgstr "Fout tijdens afplatten: Pocket Type is niet gespecificeerd"
+
+#, fuzzy
+#~ msgid "Spiral abort: Spiral Type is undefined"
+#~ msgstr "Fout tijdens afplatten: Pocket Type is niet gespecificeerd"
+
+#, fuzzy
+#~ msgid "Spiral abort: Approach height must be greater than Z Start"
+#~ msgstr "Hoogtekaart fout: diepte moet lager zijn dan 0"
+
+# machine translation, needs review
+#~ msgid "Spiral abort: Depth Reduction must be negative"
+#~ msgstr "Spiraal fout: Dieptereductie moet negatief zijn"
+
+# machine translation, needs review
+#~ msgid "Spiral abort: Step Over exceeds tool limits"
+#~ msgstr "Spiraal fout: Zijaanzet overschrijdt gereedschapslimiet"
+
+#, fuzzy
+#~ msgid "Spiral abort: Stock Length to cut must be positive"
+#~ msgstr "Halftone fout: Minimum diameter moet kleiner zijn dan Maximum"
+
+#, fuzzy
+#~ msgid "Spiral abort: Stock Length is too small for this End Mill."
+#~ msgstr "Fout tijdens afplatten: Gebied is te klein voor deze vingerfrees."
+
+# machine translation, needs review
+#~ msgid "Spiral abort: Rotary Axis Not Assigned."
+#~ msgstr "Spiraal fout: Rotatie-as niet toegewezen."
+
+# machine translation, needs review
+#~ msgid "Spiral: Reduced 4th Axis Stock"
+#~ msgstr "Spiraal: 4e-as-werkstuk verkleind"
 
 #~ msgid "Evaluation error"
 #~ msgstr "Evaluatiefout"

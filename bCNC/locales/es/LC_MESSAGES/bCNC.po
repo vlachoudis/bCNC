@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 04:24+0100\n"
+"POT-Creation-Date: 2026-12-21 17:18+0100\n"
 "PO-Revision-Date: 2022-07-19 20:16+0200\n"
 "Last-Translator: @SteveMoto [GitHub]\n"
 "Language-Team: \n"
@@ -4915,6 +4915,110 @@ msgstr "Bloques seleccionados aleatorizados"
 msgid "Reverse cut direction"
 msgstr "Dirección de corte"
 
+msgid "Rotary turn"
+msgstr "Tornear"
+
+msgid "Rotary turn abort: Rotary Axis is undefined"
+msgstr "Torneado cancelado: eje rotativo no definido"
+
+msgid "Rotary turn abort: Cut Pattern is undefined"
+msgstr "Torneado cancelado: patrón de corte no definido"
+
+msgid "Rotary turn abort: Approach height must be greater than Z Start"
+msgstr ""
+"Torneado cancelado: la altura de aproximación debe ser mayor que Z inicial"
+
+msgid "Rotary turn abort: Depth Reduction must be negative"
+msgstr "Torneado cancelado: la reducción de profundidad debe ser negativa"
+
+msgid "Rotary turn abort: Step Over exceeds tool limits"
+msgstr ""
+"Torneado cancelado: el paso lateral supera los límites de la herramienta"
+
+msgid "Crash Risk"
+msgstr "Riesgo de colisión"
+
+msgid ""
+"WARNING: Using a larger stepover value than tool's maximum with lines "
+"operation may result in a tool crash. Do you want to continue?"
+msgstr ""
+"AVISO: Usar un paso lateral mayor que el máximo de la herramienta en la "
+"operación por líneas puede provocar una colisión de la herramienta. ¿Desea "
+"continuar?"
+
+#, fuzzy
+msgid "Risk Accepted"
+msgstr "Se aceptan"
+
+msgid "Rotary turn abort: Stock Length to cut must be positive"
+msgstr "Torneado cancelado: la longitud de material a cortar debe ser positiva"
+
+msgid "Rotary turn abort: Stock Length is too small for this End Mill."
+msgstr ""
+"Torneado cancelado: la longitud de material es demasiado pequeña para esta "
+"fresa."
+
+msgid "Rotary turn abort: Rotary Axis Not Assigned."
+msgstr "Torneado cancelado: eje rotativo no asignado."
+
+msgid ""
+"WARNING: Check CAM file Header for Z move. If it exists, remove it to "
+"prevent tool crash."
+msgstr ""
+"AVISO: Compruebe si la cabecera del archivo CAM contiene un movimiento en Z. "
+"Si existe, elimínelo para evitar una colisión de la herramienta."
+
+# machine translation, needs review
+msgid "Reduce Diameter of 4th Axis Stock"
+msgstr "Reducir diámetro del material del 4º eje"
+
+#, fuzzy
+msgid "Z start"
+msgstr "X inicial"
+
+# machine translation, needs review
+msgid "Rotary Alignment Axis"
+msgstr "Eje de alineación rotativo"
+
+#, fuzzy
+msgid "Rotary Axis"
+msgstr "Montado en el eje"
+
+# machine translation, needs review
+msgid "Length of Stock to Reduce"
+msgstr "Longitud de material a reducir"
+
+#, fuzzy
+msgid "Depth to Reduce"
+msgstr "Profundidad Z de aplanado"
+
+# machine translation, needs review
+msgid "Max Depth per Pass"
+msgstr "Prof. máx. por pasada"
+
+# machine translation, needs review
+msgid "Stepover (spiral=mm, lines=deg)"
+msgstr "Paso lateral (espiral=mm, líneas=grados)"
+
+# machine translation, needs review
+msgid "Approach Height (Safe Z)"
+msgstr "Altura de aproximación (Z segura)"
+
+# machine translation, needs review
+msgid "Cut Pattern"
+msgstr "Patrón de corte"
+
+#, fuzzy
+msgid "Cut in Both Directions"
+msgstr "Dirección de corte"
+
+# machine translation, needs review
+msgid "Lift before rotate"
+msgstr "Subir antes de girar"
+
+msgid "Rotary turn: Reduced 4th Axis Stock"
+msgstr "Torneado: material del 4º eje reducido"
+
 # machine translation, needs review
 msgid "Scaling"
 msgstr "Escalado"
@@ -5271,119 +5375,6 @@ msgstr "Laminando {} {:f} en {:f} -> {:f} de {}"
 # machine translation, needs review
 msgid "Mesh sliced"
 msgstr "Malla laminada"
-
-#, fuzzy
-msgid "Spiral"
-msgstr "Espirógrafo"
-
-#, fuzzy
-msgid "Spiral abort: Rotary Axis is undefined"
-msgstr "Error: Tipo de excavación no definida"
-
-#, fuzzy
-msgid "Spiral abort: Spiral Type is undefined"
-msgstr "Error: Tipo de excavación no definida"
-
-#, fuzzy
-msgid "Spiral abort: Approach height must be greater than Z Start"
-msgstr "Error: La profundidad debe ser un valor negativo"
-
-# machine translation, needs review
-msgid "Spiral abort: Depth Reduction must be negative"
-msgstr "Espiral cancelada: la reducción de profundidad debe ser negativa"
-
-# machine translation, needs review
-msgid "Spiral abort: Step Over exceeds tool limits"
-msgstr ""
-"Espiral cancelada: el paso lateral supera los límites de la herramienta"
-
-msgid "Crash Risk"
-msgstr "Riesgo de colisión"
-
-msgid ""
-"WARNING: Using a larger stepover value than tool's maximum with lines "
-"operation may result in a tool crash. Do you want to continue?"
-msgstr ""
-"AVISO: Usar un paso lateral mayor que el máximo de la herramienta en la "
-"operación por líneas puede provocar una colisión de la herramienta. ¿Desea "
-"continuar?"
-
-#, fuzzy
-msgid "Risk Accepted"
-msgstr "Se aceptan"
-
-# machine translation, needs review
-msgid "Spiral abort: Stock Length to cut must be positive"
-msgstr "Espiral cancelada: la longitud de material a cortar debe ser positiva"
-
-#, fuzzy
-msgid "Spiral abort: Stock Length is too small for this End Mill."
-msgstr ""
-"Error: El área a aplanar es demasiado pequeña para la herramienta "
-"seleccionada"
-
-# machine translation, needs review
-msgid "Spiral abort: Rotary Axis Not Assigned."
-msgstr "Espiral cancelada: eje rotativo no asignado."
-
-msgid ""
-"WARNING: Check CAM file Header for Z move. If it exists, remove it to "
-"prevent tool crash."
-msgstr ""
-"AVISO: Compruebe si la cabecera del archivo CAM contiene un movimiento en Z. "
-"Si existe, elimínelo para evitar una colisión de la herramienta."
-
-# machine translation, needs review
-msgid "Reduce Diameter of 4th Axis Stock"
-msgstr "Reducir diámetro del material del 4º eje"
-
-#, fuzzy
-msgid "Z start"
-msgstr "X inicial"
-
-# machine translation, needs review
-msgid "Rotary Alignment Axis"
-msgstr "Eje de alineación rotativo"
-
-#, fuzzy
-msgid "Rotary Axis"
-msgstr "Montado en el eje"
-
-# machine translation, needs review
-msgid "Length of Stock to Reduce"
-msgstr "Longitud de material a reducir"
-
-#, fuzzy
-msgid "Depth to Reduce"
-msgstr "Profundidad Z de aplanado"
-
-# machine translation, needs review
-msgid "Max Depth per Pass"
-msgstr "Prof. máx. por pasada"
-
-# machine translation, needs review
-msgid "Stepover (spiral=mm, lines=deg)"
-msgstr "Paso lateral (espiral=mm, líneas=grados)"
-
-# machine translation, needs review
-msgid "Approach Height (Safe Z)"
-msgstr "Altura de aproximación (Z segura)"
-
-# machine translation, needs review
-msgid "Cut Pattern"
-msgstr "Patrón de corte"
-
-#, fuzzy
-msgid "Cut in Both Directions"
-msgstr "Dirección de corte"
-
-# machine translation, needs review
-msgid "Lift before rotate"
-msgstr "Subir antes de girar"
-
-# machine translation, needs review
-msgid "Spiral: Reduced 4th Axis Stock"
-msgstr "Espiral: material del 4º eje reducido"
 
 msgid "Spirograph"
 msgstr "Espirógrafo"
@@ -5834,6 +5825,50 @@ msgstr "Error: La profundidad debe ser un valor negativo"
 #, fuzzy
 msgid "Generated: Zig-Zag"
 msgstr "Generado: ESPIRÓGRAFO"
+
+#, fuzzy
+#~ msgid "Spiral"
+#~ msgstr "Espirógrafo"
+
+#, fuzzy
+#~ msgid "Spiral abort: Rotary Axis is undefined"
+#~ msgstr "Error: Tipo de excavación no definida"
+
+#, fuzzy
+#~ msgid "Spiral abort: Spiral Type is undefined"
+#~ msgstr "Error: Tipo de excavación no definida"
+
+#, fuzzy
+#~ msgid "Spiral abort: Approach height must be greater than Z Start"
+#~ msgstr "Error: La profundidad debe ser un valor negativo"
+
+# machine translation, needs review
+#~ msgid "Spiral abort: Depth Reduction must be negative"
+#~ msgstr "Espiral cancelada: la reducción de profundidad debe ser negativa"
+
+# machine translation, needs review
+#~ msgid "Spiral abort: Step Over exceeds tool limits"
+#~ msgstr ""
+#~ "Espiral cancelada: el paso lateral supera los límites de la herramienta"
+
+# machine translation, needs review
+#~ msgid "Spiral abort: Stock Length to cut must be positive"
+#~ msgstr ""
+#~ "Espiral cancelada: la longitud de material a cortar debe ser positiva"
+
+#, fuzzy
+#~ msgid "Spiral abort: Stock Length is too small for this End Mill."
+#~ msgstr ""
+#~ "Error: El área a aplanar es demasiado pequeña para la herramienta "
+#~ "seleccionada"
+
+# machine translation, needs review
+#~ msgid "Spiral abort: Rotary Axis Not Assigned."
+#~ msgstr "Espiral cancelada: eje rotativo no asignado."
+
+# machine translation, needs review
+#~ msgid "Spiral: Reduced 4th Axis Stock"
+#~ msgstr "Espiral: material del 4º eje reducido"
 
 #~ msgid "Evaluation error"
 #~ msgstr "Error en la evaluación"

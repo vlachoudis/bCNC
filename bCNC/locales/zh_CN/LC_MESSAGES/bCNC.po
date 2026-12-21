@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 04:24+0100\n"
+"POT-Creation-Date: 2026-12-21 17:18+0100\n"
 "PO-Revision-Date: 2022-07-19 20:34+0200\n"
 "Last-Translator: @SteveMoto [GitHub]\n"
 "Language-Team: \n"
@@ -4474,6 +4474,101 @@ msgstr "已随机化所选块"
 msgid "Reverse cut direction"
 msgstr "切割方向"
 
+msgid "Rotary turn"
+msgstr "车削"
+
+msgid "Rotary turn abort: Rotary Axis is undefined"
+msgstr "车削中止: 旋转轴未定义"
+
+msgid "Rotary turn abort: Cut Pattern is undefined"
+msgstr "车削中止: 切削方式未定义"
+
+msgid "Rotary turn abort: Approach height must be greater than Z Start"
+msgstr "车削中止: 接近高度必须大于Z起点"
+
+msgid "Rotary turn abort: Depth Reduction must be negative"
+msgstr "车削中止: 减径深度必须为负"
+
+msgid "Rotary turn abort: Step Over exceeds tool limits"
+msgstr "车削中止: 步距超出刀具限制"
+
+msgid "Crash Risk"
+msgstr "碰撞风险"
+
+msgid ""
+"WARNING: Using a larger stepover value than tool's maximum with lines "
+"operation may result in a tool crash. Do you want to continue?"
+msgstr "警告:在直线加工中使用大于刀具最大值的步距可能导致刀具碰撞。是否继续?"
+
+#, fuzzy
+msgid "Risk Accepted"
+msgstr "全部接受"
+
+msgid "Rotary turn abort: Stock Length to cut must be positive"
+msgstr "车削中止: 待加工毛坯长度必须为正"
+
+msgid "Rotary turn abort: Stock Length is too small for this End Mill."
+msgstr "车削中止: 毛坯长度对于该铣刀太短。"
+
+msgid "Rotary turn abort: Rotary Axis Not Assigned."
+msgstr "车削中止: 未指定旋转轴。"
+
+msgid ""
+"WARNING: Check CAM file Header for Z move. If it exists, remove it to "
+"prevent tool crash."
+msgstr "警告:请检查 CAM 文件头中是否有 Z 轴移动。如有,请删除以防止刀具碰撞。"
+
+# machine translation, needs review
+msgid "Reduce Diameter of 4th Axis Stock"
+msgstr "车小第4轴毛坯直径"
+
+#, fuzzy
+msgid "Z start"
+msgstr "X 开始"
+
+# machine translation, needs review
+msgid "Rotary Alignment Axis"
+msgstr "旋转对齐轴"
+
+#, fuzzy
+msgid "Rotary Axis"
+msgstr "安裝轴"
+
+# machine translation, needs review
+msgid "Length of Stock to Reduce"
+msgstr "减径毛坯长度"
+
+#, fuzzy
+msgid "Depth to Reduce"
+msgstr "深度平扩"
+
+# machine translation, needs review
+msgid "Max Depth per Pass"
+msgstr "每刀最大切深"
+
+# machine translation, needs review
+msgid "Stepover (spiral=mm, lines=deg)"
+msgstr "步距 (螺旋=mm, 直线=度)"
+
+# machine translation, needs review
+msgid "Approach Height (Safe Z)"
+msgstr "接近高度 (安全 Z)"
+
+# machine translation, needs review
+msgid "Cut Pattern"
+msgstr "切削方式"
+
+#, fuzzy
+msgid "Cut in Both Directions"
+msgstr "切割方向"
+
+# machine translation, needs review
+msgid "Lift before rotate"
+msgstr "旋转前抬刀"
+
+msgid "Rotary turn: Reduced 4th Axis Stock"
+msgstr "车削: 第4轴毛坯已减径"
+
 # machine translation, needs review
 msgid "Scaling"
 msgstr "缩放"
@@ -4805,111 +4900,6 @@ msgstr "正在切片 {} {:f}，范围 {:f} -> {:f}，共 {}"
 # machine translation, needs review
 msgid "Mesh sliced"
 msgstr "网格切片完成"
-
-#, fuzzy
-msgid "Spiral"
-msgstr "螺旋形"
-
-#, fuzzy
-msgid "Spiral abort: Rotary Axis is undefined"
-msgstr "平扩中止: 紧凑类型未定义"
-
-#, fuzzy
-msgid "Spiral abort: Spiral Type is undefined"
-msgstr "平扩中止: 紧凑类型未定义"
-
-#, fuzzy
-msgid "Spiral abort: Approach height must be greater than Z Start"
-msgstr "高度图中止: 深度必须< 0"
-
-# machine translation, needs review
-msgid "Spiral abort: Depth Reduction must be negative"
-msgstr "螺旋中止: 减径深度必须为负"
-
-# machine translation, needs review
-msgid "Spiral abort: Step Over exceeds tool limits"
-msgstr "螺旋中止: 步距超出刀具限制"
-
-msgid "Crash Risk"
-msgstr "碰撞风险"
-
-msgid ""
-"WARNING: Using a larger stepover value than tool's maximum with lines "
-"operation may result in a tool crash. Do you want to continue?"
-msgstr "警告:在直线加工中使用大于刀具最大值的步距可能导致刀具碰撞。是否继续?"
-
-#, fuzzy
-msgid "Risk Accepted"
-msgstr "全部接受"
-
-#, fuzzy
-msgid "Spiral abort: Stock Length to cut must be positive"
-msgstr "中止Halftone处理: 最小直径必须是最大值"
-
-#, fuzzy
-msgid "Spiral abort: Stock Length is too small for this End Mill."
-msgstr "平扩中止: 平展区域对于该铣刀太小。"
-
-# machine translation, needs review
-msgid "Spiral abort: Rotary Axis Not Assigned."
-msgstr "螺旋中止: 未指定旋转轴。"
-
-msgid ""
-"WARNING: Check CAM file Header for Z move. If it exists, remove it to "
-"prevent tool crash."
-msgstr "警告:请检查 CAM 文件头中是否有 Z 轴移动。如有,请删除以防止刀具碰撞。"
-
-# machine translation, needs review
-msgid "Reduce Diameter of 4th Axis Stock"
-msgstr "车小第4轴毛坯直径"
-
-#, fuzzy
-msgid "Z start"
-msgstr "X 开始"
-
-# machine translation, needs review
-msgid "Rotary Alignment Axis"
-msgstr "旋转对齐轴"
-
-#, fuzzy
-msgid "Rotary Axis"
-msgstr "安裝轴"
-
-# machine translation, needs review
-msgid "Length of Stock to Reduce"
-msgstr "减径毛坯长度"
-
-#, fuzzy
-msgid "Depth to Reduce"
-msgstr "深度平扩"
-
-# machine translation, needs review
-msgid "Max Depth per Pass"
-msgstr "每刀最大切深"
-
-# machine translation, needs review
-msgid "Stepover (spiral=mm, lines=deg)"
-msgstr "步距 (螺旋=mm, 直线=度)"
-
-# machine translation, needs review
-msgid "Approach Height (Safe Z)"
-msgstr "接近高度 (安全 Z)"
-
-# machine translation, needs review
-msgid "Cut Pattern"
-msgstr "切削方式"
-
-#, fuzzy
-msgid "Cut in Both Directions"
-msgstr "切割方向"
-
-# machine translation, needs review
-msgid "Lift before rotate"
-msgstr "旋转前抬刀"
-
-# machine translation, needs review
-msgid "Spiral: Reduced 4th Axis Stock"
-msgstr "螺旋: 第4轴毛坯已减径"
 
 msgid "Spirograph"
 msgstr "螺旋形"
@@ -5332,6 +5322,46 @@ msgstr "中止折线处理：深度必须小于或等于零"
 
 msgid "Generated: Zig-Zag"
 msgstr "产生：折线"
+
+#, fuzzy
+#~ msgid "Spiral"
+#~ msgstr "螺旋形"
+
+#, fuzzy
+#~ msgid "Spiral abort: Rotary Axis is undefined"
+#~ msgstr "平扩中止: 紧凑类型未定义"
+
+#, fuzzy
+#~ msgid "Spiral abort: Spiral Type is undefined"
+#~ msgstr "平扩中止: 紧凑类型未定义"
+
+#, fuzzy
+#~ msgid "Spiral abort: Approach height must be greater than Z Start"
+#~ msgstr "高度图中止: 深度必须< 0"
+
+# machine translation, needs review
+#~ msgid "Spiral abort: Depth Reduction must be negative"
+#~ msgstr "螺旋中止: 减径深度必须为负"
+
+# machine translation, needs review
+#~ msgid "Spiral abort: Step Over exceeds tool limits"
+#~ msgstr "螺旋中止: 步距超出刀具限制"
+
+#, fuzzy
+#~ msgid "Spiral abort: Stock Length to cut must be positive"
+#~ msgstr "中止Halftone处理: 最小直径必须是最大值"
+
+#, fuzzy
+#~ msgid "Spiral abort: Stock Length is too small for this End Mill."
+#~ msgstr "平扩中止: 平展区域对于该铣刀太小。"
+
+# machine translation, needs review
+#~ msgid "Spiral abort: Rotary Axis Not Assigned."
+#~ msgstr "螺旋中止: 未指定旋转轴。"
+
+# machine translation, needs review
+#~ msgid "Spiral: Reduced 4th Axis Stock"
+#~ msgstr "螺旋: 第4轴毛坯已减径"
 
 #~ msgid "Evaluation error"
 #~ msgstr "评价错误"

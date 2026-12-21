@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: bCNC\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 04:24+0100\n"
+"POT-Creation-Date: 2026-12-21 17:18+0100\n"
 "PO-Revision-Date: 2026-12-02 14:30+0100\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -4295,6 +4295,92 @@ msgstr "Вибрані блоки випадково зміщено"
 msgid "Reverse cut direction"
 msgstr "Обернути напрямок обробки"
 
+msgid "Rotary turn"
+msgstr "Точіння"
+
+msgid "Rotary turn abort: Rotary Axis is undefined"
+msgstr "Точіння перервано: обертову вісь не визначено"
+
+msgid "Rotary turn abort: Cut Pattern is undefined"
+msgstr "Точіння перервано: візерунок обробки не визначено"
+
+msgid "Rotary turn abort: Approach height must be greater than Z Start"
+msgstr "Точіння перервано: висота підходу має бути більшою за початок Z"
+
+msgid "Rotary turn abort: Depth Reduction must be negative"
+msgstr "Точіння перервано: зменшення глибини має бути від’ємним"
+
+msgid "Rotary turn abort: Step Over exceeds tool limits"
+msgstr "Точіння перервано: крок перевищує межі інструмента"
+
+msgid "Crash Risk"
+msgstr "Ризик зіткнення"
+
+msgid ""
+"WARNING: Using a larger stepover value than tool's maximum with lines "
+"operation may result in a tool crash. Do you want to continue?"
+msgstr ""
+"ПОПЕРЕДЖЕННЯ: Боковий крок, більший за максимум інструмента, в операції "
+"лініями може спричинити зіткнення інструмента. Продовжити?"
+
+msgid "Risk Accepted"
+msgstr "Ризик прийнято"
+
+msgid "Rotary turn abort: Stock Length to cut must be positive"
+msgstr "Точіння перервано: довжина обробки заготовки має бути додатною"
+
+msgid "Rotary turn abort: Stock Length is too small for this End Mill."
+msgstr "Точіння перервано: довжина заготовки занадто мала для цієї фрези."
+
+msgid "Rotary turn abort: Rotary Axis Not Assigned."
+msgstr "Точіння перервано: обертову вісь не призначено."
+
+msgid ""
+"WARNING: Check CAM file Header for Z move. If it exists, remove it to "
+"prevent tool crash."
+msgstr ""
+"ПОПЕРЕДЖЕННЯ: Перевірте, чи заголовок CAM-файлу не містить переміщення по Z. "
+"Якщо так, видаліть його, щоб запобігти зіткненню інструмента."
+
+msgid "Reduce Diameter of 4th Axis Stock"
+msgstr "Зменшити діаметр заготовки на 4-й осі"
+
+msgid "Z start"
+msgstr "Початок Z"
+
+msgid "Rotary Alignment Axis"
+msgstr "Вісь вирівнювання обертання"
+
+msgid "Rotary Axis"
+msgstr "Обертова вісь"
+
+msgid "Length of Stock to Reduce"
+msgstr "Довжина оброблюваної заготовки"
+
+msgid "Depth to Reduce"
+msgstr "Глибина знімання"
+
+msgid "Max Depth per Pass"
+msgstr "Макс. глибина за прохід"
+
+msgid "Stepover (spiral=mm, lines=deg)"
+msgstr "Крок (спіраль=мм, лінії=°)"
+
+msgid "Approach Height (Safe Z)"
+msgstr "Висота підходу (безпечна Z)"
+
+msgid "Cut Pattern"
+msgstr "Візерунок обробки"
+
+msgid "Cut in Both Directions"
+msgstr "Обробляти в обох напрямках"
+
+msgid "Lift before rotate"
+msgstr "Підняти перед обертанням"
+
+msgid "Rotary turn: Reduced 4th Axis Stock"
+msgstr "Точіння: зменшено заготовку на 4-й осі"
+
 msgid "Scaling"
 msgstr "Масштабування"
 
@@ -4562,92 +4648,6 @@ msgstr "Нарізка {} {:f} у {:f} -> {:f} з {}"
 
 msgid "Mesh sliced"
 msgstr "Сітку нарізано"
-
-msgid "Spiral"
-msgstr "Спіраль"
-
-msgid "Spiral abort: Rotary Axis is undefined"
-msgstr "Спіраль перервано: обертову вісь не визначено"
-
-msgid "Spiral abort: Spiral Type is undefined"
-msgstr "Спіраль перервано: тип спіралі не визначено"
-
-msgid "Spiral abort: Approach height must be greater than Z Start"
-msgstr "Спіраль перервано: висота підходу має бути більшою за початок Z"
-
-msgid "Spiral abort: Depth Reduction must be negative"
-msgstr "Спіраль перервано: зменшення глибини має бути від’ємним"
-
-msgid "Spiral abort: Step Over exceeds tool limits"
-msgstr "Спіраль перервано: крок перевищує межі інструмента"
-
-msgid "Crash Risk"
-msgstr "Ризик зіткнення"
-
-msgid ""
-"WARNING: Using a larger stepover value than tool's maximum with lines "
-"operation may result in a tool crash. Do you want to continue?"
-msgstr ""
-"ПОПЕРЕДЖЕННЯ: Боковий крок, більший за максимум інструмента, в операції "
-"лініями може спричинити зіткнення інструмента. Продовжити?"
-
-msgid "Risk Accepted"
-msgstr "Ризик прийнято"
-
-msgid "Spiral abort: Stock Length to cut must be positive"
-msgstr "Спіраль перервано: довжина обробки заготовки має бути додатною"
-
-msgid "Spiral abort: Stock Length is too small for this End Mill."
-msgstr "Спіраль перервано: довжина заготовки занадто мала для цієї фрези."
-
-msgid "Spiral abort: Rotary Axis Not Assigned."
-msgstr "Спіраль перервано: обертову вісь не призначено."
-
-msgid ""
-"WARNING: Check CAM file Header for Z move. If it exists, remove it to "
-"prevent tool crash."
-msgstr ""
-"ПОПЕРЕДЖЕННЯ: Перевірте, чи заголовок CAM-файлу не містить переміщення по Z. "
-"Якщо так, видаліть його, щоб запобігти зіткненню інструмента."
-
-msgid "Reduce Diameter of 4th Axis Stock"
-msgstr "Зменшити діаметр заготовки на 4-й осі"
-
-msgid "Z start"
-msgstr "Початок Z"
-
-msgid "Rotary Alignment Axis"
-msgstr "Вісь вирівнювання обертання"
-
-msgid "Rotary Axis"
-msgstr "Обертова вісь"
-
-msgid "Length of Stock to Reduce"
-msgstr "Довжина оброблюваної заготовки"
-
-msgid "Depth to Reduce"
-msgstr "Глибина знімання"
-
-msgid "Max Depth per Pass"
-msgstr "Макс. глибина за прохід"
-
-msgid "Stepover (spiral=mm, lines=deg)"
-msgstr "Крок (спіраль=мм, лінії=°)"
-
-msgid "Approach Height (Safe Z)"
-msgstr "Висота підходу (безпечна Z)"
-
-msgid "Cut Pattern"
-msgstr "Візерунок обробки"
-
-msgid "Cut in Both Directions"
-msgstr "Обробляти в обох напрямках"
-
-msgid "Lift before rotate"
-msgstr "Підняти перед обертанням"
-
-msgid "Spiral: Reduced 4th Axis Stock"
-msgstr "Спіраль: зменшено заготовку на 4-й осі"
 
 msgid "Spirograph"
 msgstr "Спірограф"
@@ -5018,6 +5018,36 @@ msgstr "Зигзаг перервано: глибина має бути менш
 
 msgid "Generated: Zig-Zag"
 msgstr "Згенеровано: зигзаг"
+
+#~ msgid "Spiral"
+#~ msgstr "Спіраль"
+
+#~ msgid "Spiral abort: Rotary Axis is undefined"
+#~ msgstr "Спіраль перервано: обертову вісь не визначено"
+
+#~ msgid "Spiral abort: Spiral Type is undefined"
+#~ msgstr "Спіраль перервано: тип спіралі не визначено"
+
+#~ msgid "Spiral abort: Approach height must be greater than Z Start"
+#~ msgstr "Спіраль перервано: висота підходу має бути більшою за початок Z"
+
+#~ msgid "Spiral abort: Depth Reduction must be negative"
+#~ msgstr "Спіраль перервано: зменшення глибини має бути від’ємним"
+
+#~ msgid "Spiral abort: Step Over exceeds tool limits"
+#~ msgstr "Спіраль перервано: крок перевищує межі інструмента"
+
+#~ msgid "Spiral abort: Stock Length to cut must be positive"
+#~ msgstr "Спіраль перервано: довжина обробки заготовки має бути додатною"
+
+#~ msgid "Spiral abort: Stock Length is too small for this End Mill."
+#~ msgstr "Спіраль перервано: довжина заготовки занадто мала для цієї фрези."
+
+#~ msgid "Spiral abort: Rotary Axis Not Assigned."
+#~ msgstr "Спіраль перервано: обертову вісь не призначено."
+
+#~ msgid "Spiral: Reduced 4th Axis Stock"
+#~ msgstr "Спіраль: зменшено заготовку на 4-й осі"
 
 #~ msgid "Evaluation error"
 #~ msgstr "Помилка обчислення"

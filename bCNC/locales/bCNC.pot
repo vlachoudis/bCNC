@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 04:24+0100\n"
+"POT-Creation-Date: 2026-12-21 17:18+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -4055,6 +4055,88 @@ msgstr ""
 msgid "Reverse cut direction"
 msgstr ""
 
+msgid "Rotary turn"
+msgstr ""
+
+msgid "Rotary turn abort: Rotary Axis is undefined"
+msgstr ""
+
+msgid "Rotary turn abort: Cut Pattern is undefined"
+msgstr ""
+
+msgid "Rotary turn abort: Approach height must be greater than Z Start"
+msgstr ""
+
+msgid "Rotary turn abort: Depth Reduction must be negative"
+msgstr ""
+
+msgid "Rotary turn abort: Step Over exceeds tool limits"
+msgstr ""
+
+msgid "Crash Risk"
+msgstr ""
+
+msgid ""
+"WARNING: Using a larger stepover value than tool's maximum with lines "
+"operation may result in a tool crash. Do you want to continue?"
+msgstr ""
+
+msgid "Risk Accepted"
+msgstr ""
+
+msgid "Rotary turn abort: Stock Length to cut must be positive"
+msgstr ""
+
+msgid "Rotary turn abort: Stock Length is too small for this End Mill."
+msgstr ""
+
+msgid "Rotary turn abort: Rotary Axis Not Assigned."
+msgstr ""
+
+msgid ""
+"WARNING: Check CAM file Header for Z move. If it exists, remove it to "
+"prevent tool crash."
+msgstr ""
+
+msgid "Reduce Diameter of 4th Axis Stock"
+msgstr ""
+
+msgid "Z start"
+msgstr ""
+
+msgid "Rotary Alignment Axis"
+msgstr ""
+
+msgid "Rotary Axis"
+msgstr ""
+
+msgid "Length of Stock to Reduce"
+msgstr ""
+
+msgid "Depth to Reduce"
+msgstr ""
+
+msgid "Max Depth per Pass"
+msgstr ""
+
+msgid "Stepover (spiral=mm, lines=deg)"
+msgstr ""
+
+msgid "Approach Height (Safe Z)"
+msgstr ""
+
+msgid "Cut Pattern"
+msgstr ""
+
+msgid "Cut in Both Directions"
+msgstr ""
+
+msgid "Lift before rotate"
+msgstr ""
+
+msgid "Rotary turn: Reduced 4th Axis Stock"
+msgstr ""
+
 msgid "Scaling"
 msgstr ""
 
@@ -4319,88 +4401,6 @@ msgid "Slicing {} {:f} in {:f} -> {:f} of {}"
 msgstr ""
 
 msgid "Mesh sliced"
-msgstr ""
-
-msgid "Spiral"
-msgstr ""
-
-msgid "Spiral abort: Rotary Axis is undefined"
-msgstr ""
-
-msgid "Spiral abort: Spiral Type is undefined"
-msgstr ""
-
-msgid "Spiral abort: Approach height must be greater than Z Start"
-msgstr ""
-
-msgid "Spiral abort: Depth Reduction must be negative"
-msgstr ""
-
-msgid "Spiral abort: Step Over exceeds tool limits"
-msgstr ""
-
-msgid "Crash Risk"
-msgstr ""
-
-msgid ""
-"WARNING: Using a larger stepover value than tool's maximum with lines "
-"operation may result in a tool crash. Do you want to continue?"
-msgstr ""
-
-msgid "Risk Accepted"
-msgstr ""
-
-msgid "Spiral abort: Stock Length to cut must be positive"
-msgstr ""
-
-msgid "Spiral abort: Stock Length is too small for this End Mill."
-msgstr ""
-
-msgid "Spiral abort: Rotary Axis Not Assigned."
-msgstr ""
-
-msgid ""
-"WARNING: Check CAM file Header for Z move. If it exists, remove it to "
-"prevent tool crash."
-msgstr ""
-
-msgid "Reduce Diameter of 4th Axis Stock"
-msgstr ""
-
-msgid "Z start"
-msgstr ""
-
-msgid "Rotary Alignment Axis"
-msgstr ""
-
-msgid "Rotary Axis"
-msgstr ""
-
-msgid "Length of Stock to Reduce"
-msgstr ""
-
-msgid "Depth to Reduce"
-msgstr ""
-
-msgid "Max Depth per Pass"
-msgstr ""
-
-msgid "Stepover (spiral=mm, lines=deg)"
-msgstr ""
-
-msgid "Approach Height (Safe Z)"
-msgstr ""
-
-msgid "Cut Pattern"
-msgstr ""
-
-msgid "Cut in Both Directions"
-msgstr ""
-
-msgid "Lift before rotate"
-msgstr ""
-
-msgid "Spiral: Reduced 4th Axis Stock"
 msgstr ""
 
 msgid "Spirograph"

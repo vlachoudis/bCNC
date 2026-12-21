@@ -10,7 +10,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: bCNC Deutsch\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 04:24+0100\n"
+"POT-Creation-Date: 2026-12-21 17:18+0100\n"
 "PO-Revision-Date: 2022-07-19 20:15+0200\n"
 "Last-Translator: Daniel Luginbühl <webmaster@ltspiceusers.ch>\n"
 "Language-Team: \n"
@@ -4626,6 +4626,107 @@ msgstr "Ausgewählte Blöcke zufällig angeordnet"
 msgid "Reverse cut direction"
 msgstr "Schnittrichtung"
 
+msgid "Rotary turn"
+msgstr "Abdrehen"
+
+msgid "Rotary turn abort: Rotary Axis is undefined"
+msgstr "Abdrehen abgebrochen: Drehachse nicht definiert"
+
+msgid "Rotary turn abort: Cut Pattern is undefined"
+msgstr "Abdrehen abgebrochen: Schnittmuster nicht definiert"
+
+msgid "Rotary turn abort: Approach height must be greater than Z Start"
+msgstr "Abdrehen abgebrochen: Anfahrhöhe muss größer als Z-Start sein"
+
+msgid "Rotary turn abort: Depth Reduction must be negative"
+msgstr "Abdrehen abgebrochen: Tiefenzustellung muss negativ sein"
+
+msgid "Rotary turn abort: Step Over exceeds tool limits"
+msgstr "Abdrehen abgebrochen: Bahnabstand überschreitet Werkzeuggrenzen"
+
+msgid "Crash Risk"
+msgstr "Kollisionsgefahr"
+
+msgid ""
+"WARNING: Using a larger stepover value than tool's maximum with lines "
+"operation may result in a tool crash. Do you want to continue?"
+msgstr ""
+"WARNUNG: Eine seitliche Zustellung größer als das Maximum des Werkzeugs kann "
+"bei der Linienbearbeitung zu einer Werkzeugkollision führen. Möchten Sie "
+"fortfahren?"
+
+#, fuzzy
+msgid "Risk Accepted"
+msgstr "Alle akzeptierten"
+
+msgid "Rotary turn abort: Stock Length to cut must be positive"
+msgstr "Abdrehen abgebrochen: Zu bearbeitende Rohteillänge muss positiv sein"
+
+msgid "Rotary turn abort: Stock Length is too small for this End Mill."
+msgstr ""
+"Abdrehen abgebrochen: Rohteillänge ist zu klein für diesen Schaftfräser."
+
+msgid "Rotary turn abort: Rotary Axis Not Assigned."
+msgstr "Abdrehen abgebrochen: Drehachse nicht zugewiesen."
+
+msgid ""
+"WARNING: Check CAM file Header for Z move. If it exists, remove it to "
+"prevent tool crash."
+msgstr ""
+"WARNUNG: Prüfen Sie den Kopf der CAM-Datei auf eine Z-Bewegung. Falls "
+"vorhanden, entfernen Sie sie, um eine Werkzeugkollision zu vermeiden."
+
+# machine translation, needs review
+msgid "Reduce Diameter of 4th Axis Stock"
+msgstr "Rohteil auf 4. Achse abdrehen"
+
+#, fuzzy
+msgid "Z start"
+msgstr "X Start"
+
+# machine translation, needs review
+msgid "Rotary Alignment Axis"
+msgstr "Ausrichtung Drehachse"
+
+#, fuzzy
+msgid "Rotary Axis"
+msgstr "Montageachse"
+
+# machine translation, needs review
+msgid "Length of Stock to Reduce"
+msgstr "Zu bearbeitende Rohteillänge"
+
+#, fuzzy
+msgid "Depth to Reduce"
+msgstr "Tiefe zum Planfräsen"
+
+# machine translation, needs review
+msgid "Max Depth per Pass"
+msgstr "Max. Zustellung"
+
+# machine translation, needs review
+msgid "Stepover (spiral=mm, lines=deg)"
+msgstr "Bahnabstand (Spirale=mm, Linien=Grad)"
+
+# machine translation, needs review
+msgid "Approach Height (Safe Z)"
+msgstr "Anfahrhöhe (sichere Z)"
+
+# machine translation, needs review
+msgid "Cut Pattern"
+msgstr "Schnittmuster"
+
+#, fuzzy
+msgid "Cut in Both Directions"
+msgstr "Schnittrichtung"
+
+# machine translation, needs review
+msgid "Lift before rotate"
+msgstr "Vor Drehen abheben"
+
+msgid "Rotary turn: Reduced 4th Axis Stock"
+msgstr "Abdrehen: Rohteil 4. Achse abgedreht"
+
 msgid "Scaling"
 msgstr "Skalierung"
 
@@ -4949,118 +5050,6 @@ msgstr "Slicen von {} {:f} in {:f} -> {:f} von {}"
 
 msgid "Mesh sliced"
 msgstr "Gittermodell sliced"
-
-#, fuzzy
-msgid "Spiral"
-msgstr "Spirograph"
-
-#, fuzzy
-msgid "Spiral abort: Rotary Axis is undefined"
-msgstr "Planfräsen abgebrochen: Art der Taschen sind nicht definiert"
-
-#, fuzzy
-msgid "Spiral abort: Spiral Type is undefined"
-msgstr "Planfräsen abgebrochen: Art der Taschen sind nicht definiert"
-
-#, fuzzy
-msgid "Spiral abort: Approach height must be greater than Z Start"
-msgstr "Spirale abgebrochen: Steigung je Runde muss größer 0 sein"
-
-# machine translation, needs review
-msgid "Spiral abort: Depth Reduction must be negative"
-msgstr "Spirale abgebrochen: Tiefenzustellung muss negativ sein"
-
-# machine translation, needs review
-msgid "Spiral abort: Step Over exceeds tool limits"
-msgstr "Spirale abgebrochen: Bahnabstand überschreitet Werkzeuggrenzen"
-
-msgid "Crash Risk"
-msgstr "Kollisionsgefahr"
-
-msgid ""
-"WARNING: Using a larger stepover value than tool's maximum with lines "
-"operation may result in a tool crash. Do you want to continue?"
-msgstr ""
-"WARNUNG: Eine seitliche Zustellung größer als das Maximum des Werkzeugs kann "
-"bei der Linienbearbeitung zu einer Werkzeugkollision führen. Möchten Sie "
-"fortfahren?"
-
-#, fuzzy
-msgid "Risk Accepted"
-msgstr "Alle akzeptierten"
-
-#, fuzzy
-msgid "Spiral abort: Stock Length to cut must be positive"
-msgstr "Spirale abgebrochen: Spiralen-Durchmesser muss ein positiver Wert sein"
-
-#, fuzzy
-msgid "Spiral abort: Stock Length is too small for this End Mill."
-msgstr ""
-"Planfräsen abgebrochen: Die zu planende Fläche ist zu klein für diesen "
-"Schaftfräser."
-
-# machine translation, needs review
-msgid "Spiral abort: Rotary Axis Not Assigned."
-msgstr "Spirale abgebrochen: Drehachse nicht zugewiesen."
-
-msgid ""
-"WARNING: Check CAM file Header for Z move. If it exists, remove it to "
-"prevent tool crash."
-msgstr ""
-"WARNUNG: Prüfen Sie den Kopf der CAM-Datei auf eine Z-Bewegung. Falls "
-"vorhanden, entfernen Sie sie, um eine Werkzeugkollision zu vermeiden."
-
-# machine translation, needs review
-msgid "Reduce Diameter of 4th Axis Stock"
-msgstr "Rohteil auf 4. Achse abdrehen"
-
-#, fuzzy
-msgid "Z start"
-msgstr "X Start"
-
-# machine translation, needs review
-msgid "Rotary Alignment Axis"
-msgstr "Ausrichtung Drehachse"
-
-#, fuzzy
-msgid "Rotary Axis"
-msgstr "Montageachse"
-
-# machine translation, needs review
-msgid "Length of Stock to Reduce"
-msgstr "Zu bearbeitende Rohteillänge"
-
-#, fuzzy
-msgid "Depth to Reduce"
-msgstr "Tiefe zum Planfräsen"
-
-# machine translation, needs review
-msgid "Max Depth per Pass"
-msgstr "Max. Zustellung"
-
-# machine translation, needs review
-msgid "Stepover (spiral=mm, lines=deg)"
-msgstr "Bahnabstand (Spirale=mm, Linien=Grad)"
-
-# machine translation, needs review
-msgid "Approach Height (Safe Z)"
-msgstr "Anfahrhöhe (sichere Z)"
-
-# machine translation, needs review
-msgid "Cut Pattern"
-msgstr "Schnittmuster"
-
-#, fuzzy
-msgid "Cut in Both Directions"
-msgstr "Schnittrichtung"
-
-# machine translation, needs review
-msgid "Lift before rotate"
-msgstr "Vor Drehen abheben"
-
-# machine translation, needs review
-msgid "Spiral: Reduced 4th Axis Stock"
-msgstr "Spirale: Rohteil 4. Achse abgedreht"
 
 msgid "Spirograph"
 msgstr "Spirograph"
@@ -5486,6 +5475,49 @@ msgstr "Zickzack abgebrochen: Die Tiefe muss kleiner oder gleich Null sein"
 
 msgid "Generated: Zig-Zag"
 msgstr "Generiert: Zickzack"
+
+#, fuzzy
+#~ msgid "Spiral"
+#~ msgstr "Spirograph"
+
+#, fuzzy
+#~ msgid "Spiral abort: Rotary Axis is undefined"
+#~ msgstr "Planfräsen abgebrochen: Art der Taschen sind nicht definiert"
+
+#, fuzzy
+#~ msgid "Spiral abort: Spiral Type is undefined"
+#~ msgstr "Planfräsen abgebrochen: Art der Taschen sind nicht definiert"
+
+#, fuzzy
+#~ msgid "Spiral abort: Approach height must be greater than Z Start"
+#~ msgstr "Spirale abgebrochen: Steigung je Runde muss größer 0 sein"
+
+# machine translation, needs review
+#~ msgid "Spiral abort: Depth Reduction must be negative"
+#~ msgstr "Spirale abgebrochen: Tiefenzustellung muss negativ sein"
+
+# machine translation, needs review
+#~ msgid "Spiral abort: Step Over exceeds tool limits"
+#~ msgstr "Spirale abgebrochen: Bahnabstand überschreitet Werkzeuggrenzen"
+
+#, fuzzy
+#~ msgid "Spiral abort: Stock Length to cut must be positive"
+#~ msgstr ""
+#~ "Spirale abgebrochen: Spiralen-Durchmesser muss ein positiver Wert sein"
+
+#, fuzzy
+#~ msgid "Spiral abort: Stock Length is too small for this End Mill."
+#~ msgstr ""
+#~ "Planfräsen abgebrochen: Die zu planende Fläche ist zu klein für diesen "
+#~ "Schaftfräser."
+
+# machine translation, needs review
+#~ msgid "Spiral abort: Rotary Axis Not Assigned."
+#~ msgstr "Spirale abgebrochen: Drehachse nicht zugewiesen."
+
+# machine translation, needs review
+#~ msgid "Spiral: Reduced 4th Axis Stock"
+#~ msgstr "Spirale: Rohteil 4. Achse abgedreht"
 
 #~ msgid "Evaluation error"
 #~ msgstr "Auswertungsfehler"
