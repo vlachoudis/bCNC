@@ -362,13 +362,13 @@ msgid ""
 "the Timeout"
 msgstr ""
 "Aperçu incomplet : dessin arrêté au bloc {} sur {} après {:g} s, augmentez "
-"« Temps »"
+"le « Délai »"
 
 msgid "Simulation: select a Square End, Ball End or V-cutting end mill"
 msgstr "Simulation : choisissez une fraise Square End, Ball End ou V-cutting"
 
 msgid "Stock"
-msgstr "Stock"
+msgstr "Brut"
 
 msgid "Min"
 msgstr "Min"
@@ -543,9 +543,8 @@ msgstr ""
 msgid "Draw timeout in seconds"
 msgstr "Durée du dessin en seconde"
 
-#, fuzzy
 msgid "Timeout:"
-msgstr "Temps:"
+msgstr "Délai :"
 
 # machine translation, needs review
 msgid "3D Simulation"
@@ -1328,20 +1327,16 @@ msgid "Route"
 msgstr "Parcours"
 
 msgid "Conventional"
-msgstr "Conventionnel"
+msgstr "En opposition"
 
 msgid "Change cut direction to conventional for selected gcode blocks"
-msgstr ""
-"Changer la direction de coupe vers conventionnel pour les blocs de GCode "
-"sélectionnées"
+msgstr "Passer en fraisage en opposition pour les blocs de G-code sélectionnés"
 
 msgid "Climb"
-msgstr "Montée"
+msgstr "En avalant"
 
 msgid "Change cut direction to climb for selected gcode blocks"
-msgstr ""
-"Changer la direction de coupe pour monter pour les blocs de GCode "
-"sélectionnés"
+msgstr "Passer en fraisage en avalant pour les blocs de G-code sélectionnés"
 
 msgid "Reverse"
 msgstr "Inverser"
@@ -3361,8 +3356,8 @@ msgid ""
 "Climb milling (material on the right of the tool with M3), otherwise "
 "conventional."
 msgstr ""
-"Fraisage en avalant (matière à droite de l'outil avec M3), sinon "
-"conventionnel."
+"Fraisage en avalant (matière à droite de l'outil avec M3), sinon en "
+"opposition."
 
 msgid "Finishing pass"
 msgstr "Passe de finition"

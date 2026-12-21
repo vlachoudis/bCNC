@@ -254,7 +254,6 @@ msgstr ""
 msgid "Running..."
 msgstr "Uitvoeren..."
 
-#, fuzzy
 msgid "Pendant"
 msgstr "Pendant"
 
@@ -363,13 +362,13 @@ msgid ""
 "the Timeout"
 msgstr ""
 "Voorbeeld onvolledig: tekenen gestopt bij blok {} van {} na {:g} s, verhoog "
-"de Tijd"
+"de Time-out"
 
 msgid "Simulation: select a Square End, Ball End or V-cutting end mill"
 msgstr "Simulatie: selecteer een Square End, Ball End of V-cutting frees"
 
 msgid "Stock"
-msgstr "Voorraad"
+msgstr "Werkstuk"
 
 msgid "Min"
 msgstr "Minimale"
@@ -541,11 +540,10 @@ msgid "Show 3D simulation. --- REQUIRES ABOUT 500MB OF FREE GPU MEMORY ---"
 msgstr "Toon 3D-simulatie. --- VEREIST CA. 500MB VRIJ GPU-GEHEUGEN ---"
 
 msgid "Draw timeout in seconds"
-msgstr "Teken timeout in seconden"
+msgstr "Time-out voor tekenen in seconden"
 
-#, fuzzy
 msgid "Timeout:"
-msgstr "Tijd:"
+msgstr "Time-out:"
 
 # machine translation, needs review
 msgid "3D Simulation"
@@ -1329,14 +1327,14 @@ msgid "Route"
 msgstr "Route"
 
 msgid "Conventional"
-msgstr "Conventioneel"
+msgstr "Tegenlopend"
 
 # machine translation, needs review
 msgid "Change cut direction to conventional for selected gcode blocks"
 msgstr "Freesrichting tegenlopend maken voor geselecteerde G-code-blokken"
 
 msgid "Climb"
-msgstr "Klim"
+msgstr "Meelopend"
 
 # machine translation, needs review
 msgid "Change cut direction to climb for selected gcode blocks"
@@ -2563,7 +2561,7 @@ msgid "Database"
 msgstr "Gegevensbank"
 
 msgid "Stock material currently on machine"
-msgstr "Voorraadmateriaal wordt momenteel door de machine gebruikt"
+msgstr "Werkstukmateriaal dat nu op de machine ligt"
 
 msgid "Editable database of material properties"
 msgstr "Wijzigbare gegevensbank van materiaaleigenschappen"
@@ -3411,8 +3409,8 @@ msgid ""
 "Tabs are always ignored. You can select if all islands are active, none, or "
 "only selected"
 msgstr ""
-"Tabs worden altijd genegeerd. U kunt kiezen of alle eilanden actief zijn, "
-"geen, of alleen geselecteerde"
+"Houdbruggetjes worden altijd genegeerd. U kunt kiezen of alle eilanden "
+"actief zijn, geen, of alleen geselecteerde"
 
 # machine translation, needs review
 msgid "Link segments"
@@ -3603,7 +3601,7 @@ msgid ""
 "surface in Tools->Stock or cut depth."
 msgstr ""
 "FOUT: De starthoogte van de snede ligt boven het werkstukoppervlak. Wijzig "
-"het werkstukoppervlak onder Gereedschap->Voorraad of de snedediepte."
+"het werkstukoppervlak onder Gereedschap->Werkstuk of de snedediepte."
 
 #, python-brace-format
 msgid ""
@@ -3611,7 +3609,7 @@ msgid ""
 "Please change stock surface in Tools->Stock or cut depth."
 msgstr ""
 "FOUT: Snedediepte {:g} buiten het werkstuk: {:g} .. {:g}\n"
-"Wijzig het werkstukoppervlak onder Gereedschap->Voorraad of de snedediepte."
+"Wijzig het werkstukoppervlak onder Gereedschap->Werkstuk of de snedediepte."
 
 msgid "You must select toolpaths along with islands!"
 msgstr "U moet gereedschapsbanen samen met de eilanden selecteren!"
@@ -3708,7 +3706,7 @@ msgid ""
 "tabs."
 msgstr ""
 "Extra marge/correctie rond eilanden om de freesradius te compenseren. Dit "
-"gebeurt automatisch voor alle eilanden die als tab gemarkeerd zijn."
+"gebeurt automatisch voor alle eilanden die als houdbruggetje gemarkeerd zijn."
 
 # machine translation, needs review
 msgid "Cut contours of selected islands"
@@ -3914,7 +3912,7 @@ msgid ""
 "Please change stock surface in Tools->Stock or drill depth."
 msgstr ""
 "FOUT: Boordiepte {:g} ligt boven het werkstukoppervlak {:g}.\n"
-"Wijzig het werkstukoppervlak onder Gereedschap->Voorraad of de boordiepte."
+"Wijzig het werkstukoppervlak onder Gereedschap->Werkstuk of de boordiepte."
 
 #, python-brace-format
 msgid "Unknown drill mode {}"
@@ -5298,23 +5296,21 @@ msgstr "Kom gegenereerd"
 
 # machine translation, needs review
 msgid "Insert holding tabs"
-msgstr "Houdbruggen invoegen"
+msgstr "Houdbruggetjes invoegen"
 
 msgid "Tabs"
 msgstr "Houdbruggetjes"
 
-#, fuzzy
 msgid "Number of tabs"
-msgstr "Hoeveelheid tabs"
+msgstr "Aantal houdbruggetjes"
 
 msgid "Tabs spread evenly along each path. 0 = use only the distance below."
 msgstr ""
 "Houdbruggetjes gelijkmatig verdeeld langs elk pad. 0 = alleen de afstand "
 "hieronder gebruiken."
 
-#, fuzzy
 msgid "Min. Distance of tabs"
-msgstr "Minimale afstand van tabs"
+msgstr "Min. afstand tussen houdbruggetjes"
 
 msgid ""
 "Minimal spacing of tabs along the path, so short paths get fewer tabs. 0 = "
@@ -5343,15 +5339,14 @@ msgstr ""
 "Bovenkant van het houdbruggetje boven de snijdiepte, zodat het gedeeltelijke "
 "dieptesneden volgt. Leeg = niet gebruikt."
 
-#, fuzzy
 msgid "Tabs error"
-msgstr "Tabs fout"
+msgstr "Fout houdbruggetjes"
 
 msgid "You cannot have both the number of tabs or distance equal to zero"
-msgstr "U kunt niet zowel het aantal tabs als de afstand gelijk aan nul hebben"
+msgstr "Het aantal houdbruggetjes en de afstand kunnen niet allebei nul zijn"
 
 msgid "Create tabs on blocks"
-msgstr "Maak tabs op blokken"
+msgstr "Houdbruggetjes op blokken maken"
 
 msgid "Create text using a ttf, otf or shx font"
 msgstr "Maak tekst met een ttf-, otf- of shx-lettertype"

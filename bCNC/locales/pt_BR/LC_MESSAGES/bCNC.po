@@ -254,13 +254,13 @@ msgid "Running..."
 msgstr "Executando..."
 
 msgid "Pendant"
-msgstr "Pendente"
+msgstr "Pendant"
 
 msgid "Pendant started:\n"
-msgstr "Começo pendente:\n"
+msgstr "Pendant iniciado:\n"
 
 msgid "Pendant already started:\n"
-msgstr "Pendencia ja começou:\n"
+msgstr "Pendant já iniciado:\n"
 
 msgid ""
 "\n"
@@ -270,7 +270,7 @@ msgstr ""
 "Gostaria abri-lo localmente?"
 
 msgid "Pendant stopped"
-msgstr "Pendencia parada"
+msgstr "Pendant parado"
 
 msgid "Select objects with mouse"
 msgstr "Seleção de objetos com o mouse"
@@ -357,13 +357,13 @@ msgid ""
 "the Timeout"
 msgstr ""
 "Pré-visualização incompleta: o desenho parou no bloco {} de {} após {:g} s, "
-"aumente o Tempo (limite)"
+"aumente o Tempo limite"
 
 msgid "Simulation: select a Square End, Ball End or V-cutting end mill"
 msgstr "Simulação: selecione uma fresa Square End, Ball End ou V-cutting"
 
 msgid "Stock"
-msgstr "Inventário"
+msgstr "Material bruto"
 
 msgid "Min"
 msgstr "Min"
@@ -535,11 +535,10 @@ msgstr ""
 "Mostrar simulação 3D. --- REQUER CERCA DE 500MB DE MEMÓRIA LIVRE NA GPU ---"
 
 msgid "Draw timeout in seconds"
-msgstr "Desenhe tempo limite em segundos"
+msgstr "Tempo limite do desenho em segundos"
 
-#, fuzzy
 msgid "Timeout:"
-msgstr "Tempo:"
+msgstr "Tempo limite:"
 
 # machine translation, needs review
 msgid "3D Simulation"
@@ -1325,17 +1324,18 @@ msgid "Route"
 msgstr "Rota"
 
 msgid "Conventional"
-msgstr "Convencional "
+msgstr "Discordante"
 
 msgid "Change cut direction to conventional for selected gcode blocks"
 msgstr ""
-"Mudar a direção de corte para convencional para blocos de Gcode selecionados"
+"Mudar a direção de corte para discordante nos blocos de G-code selecionados"
 
 msgid "Climb"
-msgstr "Escalada"
+msgstr "Concordante"
 
 msgid "Change cut direction to climb for selected gcode blocks"
-msgstr "Mudar a direção de corte para subir para blocos de Gcode selecionados"
+msgstr ""
+"Mudar a direção de corte para concordante nos blocos de G-code selecionados"
 
 msgid "Reverse"
 msgstr "Reverso"
@@ -1430,10 +1430,10 @@ msgid "About the program"
 msgstr "Sobre o programa"
 
 msgid "Start pendant"
-msgstr "Inicio pendente"
+msgstr "Iniciar pendant"
 
 msgid "Stop pendant"
-msgstr "Parada pendente"
+msgstr "Parar pendant"
 
 msgid "Exit"
 msgstr "Sair"
@@ -2267,13 +2267,13 @@ msgid "Web Camera Angle"
 msgstr "Ângulo da câmera da Web"
 
 msgid "Restart pendant to apply"
-msgstr "Reinicie o pendente para aplicar"
+msgstr "Reinicie o pendant para aplicar"
 
 msgid "Pendant port"
-msgstr "Porta do pendente"
+msgstr "Porta do pendant"
 
 msgid "Pendant allow remote"
-msgstr "Pendente: permitir acesso remoto"
+msgstr "Pendant: permitir acesso remoto"
 
 msgid "Units (inches)"
 msgstr "Unidades (polegadas)"
@@ -2555,7 +2555,7 @@ msgid "Database"
 msgstr "Base de dados"
 
 msgid "Stock material currently on machine"
-msgstr "Inventário de material atualmente na máquina"
+msgstr "Material bruto atualmente na máquina"
 
 msgid "Editable database of material properties"
 msgstr "Banco de dados editável das propriedades dos materiais"
@@ -2589,7 +2589,7 @@ msgid ""
 "Islands and tabs are always kept."
 msgstr ""
 "Excluir os blocos originais após uma operação CAM em vez de desativá-los. "
-"Ilhas e abas são sempre mantidas."
+"Ilhas e pontes são sempre mantidas."
 
 msgid "Config"
 msgstr "Configuração"
@@ -3378,7 +3378,7 @@ msgid ""
 "conventional."
 msgstr ""
 "Fresamento concordante (material à direita da ferramenta com M3), senão "
-"convencional."
+"discordante."
 
 msgid "Finishing pass"
 msgstr "Passe de acabamento"
@@ -3588,7 +3588,8 @@ msgid ""
 "surface in Tools->Stock or cut depth."
 msgstr ""
 "ERRO: A altura inicial de corte está acima da superfície do material bruto. "
-"Altere a superfície em Ferramentas->Inventário ou a profundidade de corte."
+"Altere a superfície em Ferramentas->Material bruto ou a profundidade de "
+"corte."
 
 #, python-brace-format
 msgid ""
@@ -3596,14 +3597,14 @@ msgid ""
 "Please change stock surface in Tools->Stock or cut depth."
 msgstr ""
 "ERRO: Profundidade de corte {:g} fora do material bruto: {:g} .. {:g}\n"
-"Altere a superfície em Ferramentas->Inventário ou a profundidade de corte."
+"Altere a superfície em Ferramentas->Material bruto ou a profundidade de "
+"corte."
 
 msgid "You must select toolpaths along with islands!"
 msgstr "Você deve selecionar os percursos da ferramenta junto com as ilhas!"
 
 msgid "Cut for the full stock thickness selected code"
-msgstr ""
-"Corte para o código de espessura estoque completo no código selecionado"
+msgstr "Cortar o código selecionado na espessura total do material bruto"
 
 msgid "Depth"
 msgstr "Profundidade"
@@ -3902,7 +3903,8 @@ msgid ""
 "Please change stock surface in Tools->Stock or drill depth."
 msgstr ""
 "ERRO: Profundidade de furação {:g} acima da superfície do material {:g}.\n"
-"Altere a superfície em Ferramentas->Inventário ou a profundidade de furação."
+"Altere a superfície em Ferramentas->Material bruto ou a profundidade de "
+"furação."
 
 #, python-brace-format
 msgid "Unknown drill mode {}"
@@ -5310,56 +5312,56 @@ msgid "Path Generated"
 msgstr "Gerar: BACIA"
 
 msgid "Insert holding tabs"
-msgstr "Insira guias que prendem"
+msgstr "Inserir pontes de fixação"
 
 msgid "Tabs"
-msgstr "Abas"
+msgstr "Pontes"
 
 msgid "Number of tabs"
-msgstr "Número de separadores"
+msgstr "Número de pontes"
 
 msgid "Tabs spread evenly along each path. 0 = use only the distance below."
 msgstr ""
-"Abas distribuídas uniformemente ao longo de cada percurso. 0 = usar só a "
+"Pontes distribuídas uniformemente ao longo de cada percurso. 0 = usar só a "
 "distância abaixo."
 
 msgid "Min. Distance of tabs"
-msgstr "Min. Distância de guias"
+msgstr "Distância mín. entre pontes"
 
 msgid ""
 "Minimal spacing of tabs along the path, so short paths get fewer tabs. 0 = "
 "use only the number above."
 msgstr ""
-"Espaçamento mínimo das abas ao longo do percurso, assim percursos curtos "
-"recebem menos abas. 0 = usar só o número acima."
+"Espaçamento mínimo das pontes ao longo do percurso, assim percursos curtos "
+"recebem menos pontes. 0 = usar só o número acima."
 
 msgid ""
 "Diameter of the tab left on the part. Cut compensates it for endmill radius."
 msgstr ""
-"Diâmetro da aba deixada na peça. \"Cortar\" o compensa pelo raio da fresa."
+"Diâmetro da ponte deixada na peça. \"Cortar\" o compensa pelo raio da fresa."
 
 msgid ""
 "Absolute Z of the tab top. Empty = not used. If both Depth and Thickness are "
 "set, the higher one is used."
 msgstr ""
-"Z absoluto do topo da aba. Vazio = não usado. Se Profundidade e Espessura "
+"Z absoluto do topo da ponte. Vazio = não usado. Se Profundidade e Espessura "
 "estiverem definidas, usa-se o mais alto."
 
 msgid ""
 "Tab top above the depth of the cut, so it follows partial depth cuts. Empty "
 "= not used."
 msgstr ""
-"Topo da aba acima da profundidade do corte, assim acompanha cortes de "
+"Topo da ponte acima da profundidade do corte, assim acompanha cortes de "
 "profundidade parcial. Vazio = não usado."
 
 msgid "Tabs error"
-msgstr "Erro abas"
+msgstr "Erro de pontes"
 
 msgid "You cannot have both the number of tabs or distance equal to zero"
-msgstr "Você não pode ter tanto em número de guias ou a distância igual a zero"
+msgstr "O número de pontes e a distância não podem ser ambos zero"
 
 msgid "Create tabs on blocks"
-msgstr "Criar abas em blocos"
+msgstr "Criar pontes nos blocos"
 
 msgid "Create text using a ttf, otf or shx font"
 msgstr "Criar texto usando uma fonte ttf, otf ou shx"

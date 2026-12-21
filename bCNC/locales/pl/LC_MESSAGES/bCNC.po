@@ -3293,7 +3293,7 @@ msgid "Overcut"
 msgstr "Nadcięcie"
 
 msgid "Cut"
-msgstr "Przetnij"
+msgstr "Cięcie"
 
 msgid "Include Top Cover"
 msgstr "Z pokrywą górną"
@@ -4792,7 +4792,7 @@ msgstr ""
 msgid ""
 "Diameter of the tab left on the part. Cut compensates it for endmill radius."
 msgstr ""
-"Średnica mostka pozostawionego na detalu. Wtyczka Przetnij kompensuje ją o "
+"Średnica mostka pozostawionego na detalu. Wtyczka Cięcie kompensuje ją o "
 "promień freza."
 
 msgid ""

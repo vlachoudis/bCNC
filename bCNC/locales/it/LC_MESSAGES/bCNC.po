@@ -367,7 +367,7 @@ msgid ""
 "the Timeout"
 msgstr ""
 "Anteprima incompleta: disegno fermato al blocco {} di {} dopo {:g} s, "
-"aumentare «Tempi»"
+"aumentare «Tempo limite»"
 
 msgid "Simulation: select a Square End, Ball End or V-cutting end mill"
 msgstr "Simulazione: selezionare una fresa Square End, Ball End o V-cutting"
@@ -549,9 +549,8 @@ msgstr ""
 msgid "Draw timeout in seconds"
 msgstr "Tempo massimo disegno in secondi"
 
-#, fuzzy
 msgid "Timeout:"
-msgstr "Tempi:"
+msgstr "Tempo limite:"
 
 # machine translation, needs review
 msgid "3D Simulation"
@@ -1336,18 +1335,18 @@ msgid "Route"
 msgstr "Percorso"
 
 msgid "Conventional"
-msgstr "Concorde"
+msgstr "Discorde"
 
 msgid "Change cut direction to conventional for selected gcode blocks"
 msgstr ""
-"Cambia la direzione del taglio a concorde per i blocchi di Gcode selezionati"
+"Cambia la direzione del taglio a discorde per i blocchi di Gcode selezionati"
 
 msgid "Climb"
-msgstr "Discorde"
+msgstr "Concorde"
 
 msgid "Change cut direction to climb for selected gcode blocks"
 msgstr ""
-"Cambia la direzione del taglio a discorde per i blocchi di Gcode selezionati"
+"Cambia la direzione del taglio a concorde per i blocchi di Gcode selezionati"
 
 msgid "Reverse"
 msgstr "Inverti"

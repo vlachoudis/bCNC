@@ -378,7 +378,7 @@ msgid ""
 "the Timeout"
 msgstr ""
 "Vorschau unvollständig: Zeichnen bei Block {} von {} nach {:g} s "
-"abgebrochen, Auszeit erhöhen"
+"abgebrochen, Zeitlimit erhöhen"
 
 msgid "Simulation: select a Square End, Ball End or V-cutting end mill"
 msgstr "Simulation: einen Square End, Ball End oder V-cutting Fräser auswählen"
@@ -555,7 +555,7 @@ msgid "Draw timeout in seconds"
 msgstr "Zeitlimit für Aktualisierung des Display (s)"
 
 msgid "Timeout:"
-msgstr "Auszeit:"
+msgstr "Zeitlimit:"
 
 # machine translation, needs review
 msgid "3D Simulation"

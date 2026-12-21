@@ -254,10 +254,10 @@ msgid "Running..."
 msgstr "실행중..."
 
 msgid "Pendant"
-msgstr "팬던트"
+msgstr "펜던트"
 
 msgid "Pendant started:\n"
-msgstr "펜던트가 시작된 곳:\n"
+msgstr "펜던트 시작됨:\n"
 
 msgid "Pendant already started:\n"
 msgstr "펜던트가 이미 시작되었습니다\n"
@@ -415,7 +415,7 @@ msgid "Opacity:"
 msgstr "불투명도:"
 
 msgid "End Mill"
-msgstr "밀 끝내기"
+msgstr "엔드밀"
 
 msgid "End mill from the database (Square End, Ball End or V-cutting)"
 msgstr "데이터베이스의 엔드밀 (Square End, Ball End 또는 V-cutting)"
@@ -535,9 +535,8 @@ msgstr "3D 시뮬레이션 표시. --- 약 500MB의 여유 GPU 메모리 필요 
 msgid "Draw timeout in seconds"
 msgstr "타임아웃 초단위로 그리기"
 
-#, fuzzy
 msgid "Timeout:"
-msgstr "속도: "
+msgstr "시간 제한:"
 
 # machine translation, needs review
 msgid "3D Simulation"
@@ -1321,16 +1320,16 @@ msgid "Route"
 msgstr "노선"
 
 msgid "Conventional"
-msgstr "기존의"
+msgstr "상향 절삭"
 
 msgid "Change cut direction to conventional for selected gcode blocks"
-msgstr "선택된 g코드 블록의 기존 절단 방향 바꾸기"
+msgstr "선택된 G코드 블록의 절삭 방향을 상향 절삭으로 변경"
 
 msgid "Climb"
-msgstr "역방향"
+msgstr "하향 절삭"
 
 msgid "Change cut direction to climb for selected gcode blocks"
-msgstr "선택된 g코드 블록의 절단 방향 역방향으로 바꾸기"
+msgstr "선택된 G코드 블록의 절삭 방향을 하향 절삭으로 변경"
 
 msgid "Reverse"
 msgstr "반전"
@@ -1422,10 +1421,10 @@ msgid "About the program"
 msgstr "프로그램에 대하여"
 
 msgid "Start pendant"
-msgstr "시작 팬던트"
+msgstr "펜던트 시작"
 
 msgid "Stop pendant"
-msgstr "정지 펜던트"
+msgstr "펜던트 정지"
 
 msgid "Exit"
 msgstr "나가기"
@@ -1996,7 +1995,7 @@ msgid "After a tool change distance to scan starting from ProbeZ"
 msgstr "ProbeZ에서 시작하여 스캔 할 공구 교환 거리가 끝난 후"
 
 msgid "Calibration:"
-msgstr "구경측정: "
+msgstr "교정:"
 
 msgid "Tool probe height in work coordinates (used by WCS policy)"
 msgstr "작업 좌표의 공구 프로브 높이 (WCS 정책에서 사용)"
@@ -2005,7 +2004,7 @@ msgid "Perform a calibration probing to determine the height"
 msgstr "캘리브레이션 프로빙을 수행하여 높이 결정"
 
 msgid "Calibration MZ:"
-msgstr "구경측정 MZ:"
+msgstr "교정 MZ:"
 
 msgid "Tool probe height in machine coordinates (used by TLO policy)"
 msgstr "기계 좌표의 공구 프로브 높이 (TLO 정책에서 사용)"
@@ -2511,7 +2510,7 @@ msgid "Editable database of material properties"
 msgstr "편집 가능한 소재의 데이터 베이스"
 
 msgid "Editable database of EndMills properties"
-msgstr "편집가능한 엔드빌의 데이터베이스"
+msgstr "편집 가능한 엔드밀 속성 데이터베이스"
 
 msgid "Rename"
 msgstr "이름 수정"
@@ -5163,7 +5162,7 @@ msgid "Insert holding tabs"
 msgstr "대기 탭을 삽입"
 
 msgid "Tabs"
-msgstr "탭 "
+msgstr "탭"
 
 msgid "Number of tabs"
 msgstr "탭의 숫자"

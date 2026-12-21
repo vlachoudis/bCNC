@@ -251,13 +251,13 @@ msgid "Running..."
 msgstr "正在運行..."
 
 msgid "Pendant"
-msgstr "通訊"
+msgstr "網頁遙控"
 
 msgid "Pendant started:\n"
-msgstr "通訊開始：\n"
+msgstr "網頁遙控已啟動：\n"
 
 msgid "Pendant already started:\n"
-msgstr "通訊已經開始：\n"
+msgstr "網頁遙控已在執行：\n"
 
 msgid ""
 "\n"
@@ -267,7 +267,7 @@ msgstr ""
 "你想在本地打開它嗎？"
 
 msgid "Pendant stopped"
-msgstr "通訊停止"
+msgstr "網頁遙控已停止"
 
 msgid "Select objects with mouse"
 msgstr "以拖動方式移動對象"
@@ -408,7 +408,7 @@ msgid "Opacity:"
 msgstr "不透明度："
 
 msgid "End Mill"
-msgstr "End Mill"
+msgstr "銑刀"
 
 msgid "End mill from the database (Square End, Ball End or V-cutting)"
 msgstr "資料庫中的銑刀 (Square End、Ball End 或 V-cutting)"
@@ -528,7 +528,7 @@ msgid "Draw timeout in seconds"
 msgstr "以秒為單位繪製超時"
 
 msgid "Timeout:"
-msgstr "時間到："
+msgstr "逾時："
 
 # machine translation, needs review
 msgid "3D Simulation"
@@ -1280,16 +1280,16 @@ msgid "Route"
 msgstr "路線"
 
 msgid "Conventional"
-msgstr "常規"
+msgstr "逆銑"
 
 msgid "Change cut direction to conventional for selected gcode blocks"
-msgstr "將選擇的gcode blocks的切割方向更改為常規"
+msgstr "將所選 G-code 區塊的切削方向改為逆銑"
 
 msgid "Climb"
-msgstr "Climb"
+msgstr "順銑"
 
 msgid "Change cut direction to climb for selected gcode blocks"
-msgstr "將選擇的gcode blocks的切割方向更改為非常規"
+msgstr "將所選 G-code 區塊的切削方向改為順銑"
 
 msgid "Reverse"
 msgstr "相反"
@@ -1376,10 +1376,10 @@ msgid "About the program"
 msgstr "關於該計劃"
 
 msgid "Start pendant"
-msgstr "開始通訊"
+msgstr "啟動網頁遙控"
 
 msgid "Stop pendant"
-msgstr "停止通訊"
+msgstr "停止網頁遙控"
 
 msgid "Exit"
 msgstr "結束"
@@ -1826,7 +1826,7 @@ msgid "Get"
 msgstr "得到"
 
 msgid "Get diameter from active endmill"
-msgstr "從主動式立銑刀獲取直徑"
+msgstr "從目前的銑刀取得直徑"
 
 msgid "Camera offset from gantry"
 msgstr "相機偏移龍門"
@@ -2156,13 +2156,13 @@ msgid "Web Camera Angle"
 msgstr "Web相機角度"
 
 msgid "Restart pendant to apply"
-msgstr "重新啟動通訊以套用"
+msgstr "重新啟動網頁遙控以套用"
 
 msgid "Pendant port"
-msgstr "通訊連接埠"
+msgstr "網頁遙控連接埠"
 
 msgid "Pendant allow remote"
-msgstr "通訊允許遠端存取"
+msgstr "網頁遙控允許遠端存取"
 
 msgid "Units (inches)"
 msgstr "單位（英寸）"
@@ -2467,7 +2467,7 @@ msgstr "取代"
 msgid ""
 "Delete the original blocks after a CAM operation instead of disabling them. "
 "Islands and tabs are always kept."
-msgstr "CAM 操作後刪除原始區塊, 而不是停用它們。島嶼和標籤一律保留。"
+msgstr "CAM 操作後刪除原始區塊, 而不是停用它們。島嶼和固定橋一律保留。"
 
 msgid "Config"
 msgstr "配置"
@@ -3965,7 +3965,7 @@ msgid "Heightmap abort: depth must be < 0"
 msgstr "高度圖中止：深度必須< 0"
 
 msgid "Heightmap abort: angle not defined for selected End Mill"
-msgstr "高度圖中止：所選End Mill未定義角度"
+msgstr "高度圖中止：所選銑刀未定義角度"
 
 #, fuzzy, python-brace-format
 msgid "Generated Heightmap {} x {} x {}"
@@ -4022,7 +4022,7 @@ msgid "Helical Abort: Please select helical type"
 msgstr "螺旋式中止：請選擇螺旋式"
 
 msgid "Helical Abort: Helix diameter must be greater than the end mill"
-msgstr "螺旋中止：螺旋直徑必須大於 end mill"
+msgstr "螺旋中止：螺旋直徑必須大於銑刀"
 
 msgid "Helical Abort: Helix diameter must be positive"
 msgstr "螺旋中止：螺旋直徑必須是正值"
@@ -4171,7 +4171,7 @@ msgid "Jigsaw puzzle generated in {}s"
 msgstr "在 {}s 產生成拼圖"
 
 msgid "Error: Check the parameters and your endmill config"
-msgstr "錯誤：檢查參數和你的endmill配置"
+msgstr "錯誤：請檢查參數和銑刀設定"
 
 #, fuzzy
 msgid "LaserCut"
@@ -4907,48 +4907,49 @@ msgid "Path Generated"
 msgstr "縮放選定的block"
 
 msgid "Insert holding tabs"
-msgstr "插入標籤"
+msgstr "插入固定橋"
 
 msgid "Tabs"
-msgstr "標籤"
+msgstr "固定橋"
 
 msgid "Number of tabs"
-msgstr "標籤數量"
+msgstr "固定橋數量"
 
 msgid "Tabs spread evenly along each path. 0 = use only the distance below."
-msgstr "標籤沿每條路徑均勻分布。0 = 僅使用下方的距離。"
+msgstr "固定橋沿每條路徑均勻分布。0 = 僅使用下方的距離。"
 
 msgid "Min. Distance of tabs"
-msgstr "最小的距離"
+msgstr "固定橋最小距離"
 
 msgid ""
 "Minimal spacing of tabs along the path, so short paths get fewer tabs. 0 = "
 "use only the number above."
-msgstr "沿路徑的標籤最小間距，因此短路徑的標籤較少。0 = 僅使用上方的數量。"
+msgstr "沿路徑的固定橋最小間距，因此短路徑的固定橋較少。0 = 僅使用上方的數量。"
 
 msgid ""
 "Diameter of the tab left on the part. Cut compensates it for endmill radius."
-msgstr "留在工件上的標籤直徑。「切割」會依銑刀半徑對其進行補償。"
+msgstr "留在工件上的固定橋直徑。「切割」會依銑刀半徑對其進行補償。"
 
 msgid ""
 "Absolute Z of the tab top. Empty = not used. If both Depth and Thickness are "
 "set, the higher one is used."
 msgstr ""
-"標籤頂部的絕對 Z。留空 = 不使用。若同時設定「深度」與「厚度」，則使用較高者。"
+"固定橋頂部的絕對 Z。留空 = 不使用。若同時設定「深度」與「厚度」，則使用較高"
+"者。"
 
 msgid ""
 "Tab top above the depth of the cut, so it follows partial depth cuts. Empty "
 "= not used."
-msgstr "標籤頂部高出切削深度的距離，因此會跟隨分層切削。留空 = 不使用。"
+msgstr "固定橋頂部高出切削深度的距離，因此會跟隨分層切削。留空 = 不使用。"
 
 msgid "Tabs error"
-msgstr "標籤錯誤"
+msgstr "固定橋錯誤"
 
 msgid "You cannot have both the number of tabs or distance equal to zero"
-msgstr "您不能同時擁有標籤數量或距離等於零"
+msgstr "固定橋數量和距離不能同時為零"
 
 msgid "Create tabs on blocks"
-msgstr "創建標籤"
+msgstr "在區塊上建立固定橋"
 
 msgid "Create text using a ttf, otf or shx font"
 msgstr "使用 ttf、otf 或 shx 字體建立文字"

@@ -361,7 +361,7 @@ msgid ""
 "the Timeout"
 msgstr ""
 "Vista previa incompleta: el dibujo se detuvo en el bloque {} de {} tras {:g} "
-"s, aumente la Duración (tiempo límite)"
+"s, aumente el Tiempo límite"
 
 msgid "Simulation: select a Square End, Ball End or V-cutting end mill"
 msgstr "Simulación: seleccione una fresa Square End, Ball End o V-cutting"
@@ -544,9 +544,8 @@ msgstr ""
 msgid "Draw timeout in seconds"
 msgstr "Tiempo límite de dibujo en segundos"
 
-#, fuzzy
 msgid "Timeout:"
-msgstr "Duración:"
+msgstr "Tiempo límite:"
 
 # machine translation, needs review
 msgid "3D Simulation"
@@ -3787,9 +3786,8 @@ msgid "Cut for the full stock thickness selected code"
 msgstr ""
 "Corta la ruta seleccionada el grueso total especificado en \"sustrato\""
 
-#, fuzzy
 msgid "Depth"
-msgstr "Profundidad Dy"
+msgstr "Profundidad"
 
 msgid "Target Depth"
 msgstr "Profundidad deseada (en blanco para grosor total)"

@@ -248,13 +248,13 @@ msgid "Running..."
 msgstr "在运行...."
 
 msgid "Pendant"
-msgstr "挂接"
+msgstr "网页遥控"
 
 msgid "Pendant started:\n"
-msgstr "挂接开始:\n"
+msgstr "网页遥控已启动:\n"
 
 msgid "Pendant already started:\n"
-msgstr "挂接已经开始:\n"
+msgstr "网页遥控已在运行:\n"
 
 msgid ""
 "\n"
@@ -264,7 +264,7 @@ msgstr ""
 "在本地打开吗？"
 
 msgid "Pendant stopped"
-msgstr "挂接停止"
+msgstr "网页遥控已停止"
 
 msgid "Select objects with mouse"
 msgstr "用鼠标选择对象"
@@ -526,9 +526,8 @@ msgstr "显示 3D 仿真。--- 需要约 500MB 空闲显存 ---"
 msgid "Draw timeout in seconds"
 msgstr "以秒为单位绘制超时"
 
-#, fuzzy
 msgid "Timeout:"
-msgstr "时间:"
+msgstr "超时:"
 
 # machine translation, needs review
 msgid "3D Simulation"
@@ -1304,16 +1303,16 @@ msgid "Route"
 msgstr "路径"
 
 msgid "Conventional"
-msgstr "惯例"
+msgstr "逆铣"
 
 msgid "Change cut direction to conventional for selected gcode blocks"
-msgstr "将所选G代码块的切割方向改为常规"
+msgstr "将所选G代码块的切削方向改为逆铣"
 
 msgid "Climb"
-msgstr "非常规"
+msgstr "顺铣"
 
 msgid "Change cut direction to climb for selected gcode blocks"
-msgstr "将所选G代码块的切割方向改为上升"
+msgstr "将所选G代码块的切削方向改为顺铣"
 
 msgid "Reverse"
 msgstr "反向"
@@ -1405,10 +1404,10 @@ msgid "About the program"
 msgstr "关于程序"
 
 msgid "Start pendant"
-msgstr "开始挂接"
+msgstr "启动网页遥控"
 
 msgid "Stop pendant"
-msgstr "停止挂接"
+msgstr "停止网页遥控"
 
 msgid "Exit"
 msgstr "退出"
@@ -2201,13 +2200,13 @@ msgid "Web Camera Angle"
 msgstr "网页相机角度"
 
 msgid "Restart pendant to apply"
-msgstr "重启挂接以生效"
+msgstr "重启网页遥控以生效"
 
 msgid "Pendant port"
-msgstr "挂接端口"
+msgstr "网页遥控端口"
 
 msgid "Pendant allow remote"
-msgstr "挂接允许远程访问"
+msgstr "网页遥控允许远程访问"
 
 msgid "Units (inches)"
 msgstr "单位（英寸）"
@@ -2515,7 +2514,7 @@ msgstr "替换"
 msgid ""
 "Delete the original blocks after a CAM operation instead of disabling them. "
 "Islands and tabs are always kept."
-msgstr "CAM 操作后删除原始块, 而不是禁用它们。岛屿和标记始终保留。"
+msgstr "CAM 操作后删除原始块, 而不是禁用它们。岛屿和连接桥始终保留。"
 
 msgid "Config"
 msgstr "配置"
@@ -5052,48 +5051,48 @@ msgid "Path Generated"
 msgstr "生成: 碗状"
 
 msgid "Insert holding tabs"
-msgstr "插入保持标签记"
+msgstr "插入连接桥"
 
 msgid "Tabs"
-msgstr "标记"
+msgstr "连接桥"
 
 msgid "Number of tabs"
-msgstr "标签数"
+msgstr "连接桥数量"
 
 msgid "Tabs spread evenly along each path. 0 = use only the distance below."
-msgstr "标签沿每条路径均匀分布。0 = 仅使用下方的距离。"
+msgstr "连接桥沿每条路径均匀分布。0 = 仅使用下方的距离。"
 
 msgid "Min. Distance of tabs"
-msgstr "标签最小距离"
+msgstr "连接桥最小距离"
 
 msgid ""
 "Minimal spacing of tabs along the path, so short paths get fewer tabs. 0 = "
 "use only the number above."
-msgstr "沿路径的标签最小间距，因此短路径的标签较少。0 = 仅使用上方的数量。"
+msgstr "沿路径的连接桥最小间距，因此短路径的连接桥较少。0 = 仅使用上方的数量。"
 
 msgid ""
 "Diameter of the tab left on the part. Cut compensates it for endmill radius."
-msgstr "留在零件上的标签直径。“切割”会按铣刀半径对其进行补偿。"
+msgstr "留在零件上的连接桥直径。“切割”会按铣刀半径对其进行补偿。"
 
 msgid ""
 "Absolute Z of the tab top. Empty = not used. If both Depth and Thickness are "
 "set, the higher one is used."
 msgstr ""
-"标签顶部的绝对 Z。留空 = 不使用。若同时设置了“深度”和“厚度”，则使用较高者。"
+"连接桥顶部的绝对 Z。留空 = 不使用。若同时设置了“深度”和“厚度”，则使用较高者。"
 
 msgid ""
 "Tab top above the depth of the cut, so it follows partial depth cuts. Empty "
 "= not used."
-msgstr "标签顶部高出切削深度的值，因此会跟随分层切削。留空 = 不使用。"
+msgstr "连接桥顶部高出切削深度的值，因此会跟随分层切削。留空 = 不使用。"
 
 msgid "Tabs error"
-msgstr "标签错误"
+msgstr "连接桥错误"
 
 msgid "You cannot have both the number of tabs or distance equal to zero"
-msgstr "标签数量或距离不能同时为零"
+msgstr "连接桥数量和距离不能同时为零"
 
 msgid "Create tabs on blocks"
-msgstr "创建块标签"
+msgstr "在块上创建连接桥"
 
 msgid "Create text using a ttf, otf or shx font"
 msgstr "使用 ttf、otf 或 shx 字体创建文本"
