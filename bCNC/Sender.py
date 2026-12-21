@@ -561,8 +561,9 @@ class Sender:
                 time.sleep(0.1)
         except Exception:
             pass
-        self.thread = None
-        time.sleep(1)
+        thread, self.thread = self.thread, None
+        if thread not in (None, threading.current_thread()):
+            thread.join(1)  # serialIO ends within its read timeout
         try:
             self.serial.close()
         except Exception:
