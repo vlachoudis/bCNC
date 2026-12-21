@@ -199,19 +199,29 @@ class TestGRBL1(unittest.TestCase):
         # from a stale Ov it was sent twice, 160% instead of 150%
         CNC.vars.update(_OvFeed=150, OvFeed=100, _OvRapid=100, OvRapid=100,
                         _OvSpindle=100, OvSpindle=100)
-        self.controller.overrideSet()
+        self.controller.overrideSet()  # all the steps at once
         self.controller.overrideSet()  # Ov not reported yet
-        self.assertEqual(self.sender.written, [GRBL1.OV_FEED_i10])
+        self.assertEqual(self.sender.written, [GRBL1.OV_FEED_i10 * 5])
         self.assertTrue(CNC.vars["_OvChanged"])  # still to be reached
-        for ov in range(110, 160, 10):
-            CNC.vars["OvFeed"] = ov
-            self.controller.overrideSet()
-        self.assertEqual(self.sender.written, [GRBL1.OV_FEED_i10] * 5)
+        CNC.vars["OvFeed"] = 130  # the firmware merged 2 of them
+        self.controller.overrideSet()
+        self.assertEqual(self.sender.written[-1], GRBL1.OV_FEED_i10 * 2)
+        CNC.vars["OvFeed"] = 150
+        self.controller.overrideSet()
+        self.assertEqual(len(self.sender.written), 2)
         self.assertFalse(CNC.vars["_OvChanged"])  # 150% reached
         # a new target is applied at once, without waiting for a report
         CNC.vars["_OvFeed"] = 160
         self.controller.overrideSet()
-        self.assertEqual(self.sender.written, [GRBL1.OV_FEED_i10] * 6)
+        self.assertEqual(self.sender.written[-1], GRBL1.OV_FEED_i10)
+
+    def test_override_steps_at_once(self):
+        CNC.vars.update(_OvFeed=37, OvFeed=100, _OvRapid=100, OvRapid=100,
+                        _OvSpindle=113, OvSpindle=100)
+        self.controller.overrideSet()
+        self.assertEqual(self.sender.written, [
+            GRBL1.OV_FEED_d10 * 6 + GRBL1.OV_FEED_d1 * 3,
+            GRBL1.OV_SPINDLE_i10 + GRBL1.OV_SPINDLE_i1 * 3])
 
     def test_override_retried_without_report(self):
         # A firmware reporting Ov rarely (FluidNC): next step after 5s
