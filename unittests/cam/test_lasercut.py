@@ -117,16 +117,17 @@ class TestPrepareBlock(unittest.TestCase):
             self.prepare(["(tab down -2.0)", "m3", "g1 x20 y0"], "M4"),
             ["(laser on)", "M4", "G1 X20 Y0"])
 
-    # Bug: without a space before the last word nothing is found to remove
-    # in front of it (-1) and its digits are removed from the whole line
-    @unittest.expectedFailure
     def test_compact_gcode(self):
         self.assertEqual(self.prepare(["G1X10Y5F1000"]), ["G1X10Y5"])
+        self.assertEqual(self.prepare(["G1 X15Z5"]), ["G1 X15"])
 
-    # Bug: the "M3" cleanup matches the program end M30
-    @unittest.expectedFailure
     def test_program_end_kept(self):
         self.assertEqual(self.prepare(["M30"]), ["M30"])
+        self.assertEqual(self.prepare(["G0 X0 Y0 M30"]), ["G0 X0 Y0 M30"])
+
+    def test_inline_comment_kept(self):
+        self.assertEqual(self.prepare(["G1 X1 F100 (feed)"]),
+                         ["G1 X1 (FEED)"])
 
 
 class TestExecute(unittest.TestCase):
@@ -210,11 +211,12 @@ class TestExecute(unittest.TestCase):
             self.assertEqual(self.execute()[1], ("sq", True, SQUARE))
         err.assert_called_once()
 
-    # Bug: a footer of Z moves only is emptied, then its last line read
-    @unittest.expectedFailure
-    def test_footer_without_commands_left(self):
+    def test_header_footer_without_commands_left(self):
+        self.gcode.blocks[0] = block("Header", ["M3 S1000"])
         self.gcode.blocks[-1] = block("Footer", ["G0 Z10"])
-        self.assertEqual(self.execute(BlockCount=1)[-1][2], ["M5"])
+        blocks = self.execute(BlockCount=1)
+        self.assertEqual(blocks[0][2], ["M3 S0"])
+        self.assertEqual(blocks[-1][2], ["M5"])
 
     # Bug: the block is prepared in place without undo information, undo
     # deletes the backup copy and leaves the laser block

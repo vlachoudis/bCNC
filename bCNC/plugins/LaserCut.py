@@ -9,6 +9,8 @@ __email__ = ""
 __name__ = _("LaserCut")
 __version__ = "1.1"
 
+import re
+
 from CNC import CNC
 from ToolsPage import Plugin
 from tkinter import messagebox
@@ -137,69 +139,15 @@ Read file LaserCut.py for more documentation.
 	def Prepare_Block(self,block):
 		# ----------------------------------------------------------------
 		# Line_Cleanup
-		# 	Cleanup Z,F,S commands in line L.
-		# 	Replace M3/M4 commands with userLaserMode value.
-		#	Delete the line if it only contains Z,F,S commands.
+		# 	Delete Z,F,S and M3/M4 commands in line L, upper case the line.
+		#	Delete the line if only a G0/G1 is left of it.
 		# ----------------------------------------------------------------
 		def Line_Cleanup(L):
-			X_Chars = ["Z", "F", "S", "M3", "M4"]
-			# Change line L to upper case to simplify cleanup.
-			block[L] = block[L].upper()
-			### L = block[L]
-			for X_Char in X_Chars:
-				# Search command begin/end positions.
-				X_Index = block[L].find(X_Char)
-				if X_Index != -1:
-					# Get the last digit position of a command parameter.
-					Last_Digit_Index = Find_Last_Digit(X_Index, L)
-					# Set X_GIndex when Z,F or S commands are not the last commands in line.
-					if (Last_Digit_Index < len(block[L])):
-						X_GIndex = X_Index
-					else:
-						# Check if G command ahead of X_Char command.
-						X_GIndex = Find_GIndex(X_Index, L)
-					# Line cleanup.
-					block[L] = block[L].replace(block[L][X_GIndex:Last_Digit_Index], "")
-			return
-
-		# ----------------------------------------------------------------
-		#	Returns the index of the G char found before X_Index.
-		#	Returns -1 if no G char is found.
-		# ----------------------------------------------------------------
-		def Find_GIndex(X_Index, L):
-			# Search for Gx command ahead of X_Index.
-			if X_Index == 0:
-				return 0
-			G_Index = -1
-			G_Offsets = [2, 3]
-			for G_Pos in G_Offsets:
-				# G char found at position (X_Index - G_Pos).
-				if (block[L][X_Index - G_Pos] == "G"):
-					G_Index = X_Index - G_Pos
-					return G_Index
-			# Set G_Index if no Gx immediately precedes the X_Index. Ex G0 X10 Z50.
-			if (G_Index == -1) and (block[L][X_Index - 1] == " "):
-				G_Index = X_Index
-			return G_Index
-
-		# ----------------------------------------------------------------
-		#	Returns the index of the last digit of the command parameter.
-		#	Number scanned may include '-' or '.' characters.
-		# ----------------------------------------------------------------
-		def Find_Last_Digit(D_Index, L):
-			# d = 2 to skip the 1st digit or possible blank space.
-			d = 2
-			for i in range(D_Index + d, len(block[L])):
-				# Skip '-' or '.'chars.
-				if block[L][D_Index + d].isdigit() or block[L][D_Index + d] == "-" or block[L][D_Index + d] == ".":
-					d += 1
-				if D_Index + d == len(block[L]):
-					break
-				# Space after the last parameter digit means there could be more command in the line..
-				if block[L][D_Index + d] == " ":
-					d +=1
-					break
-			return D_Index + d
+			line = re.sub(r"(\(.*?\)|;.*)|(?:[ZFS]\s*[-+.\d]+|M0*[34](?!\d))\s*",
+				lambda m: m.group(1) or "", block[L].upper()).strip()
+			if re.fullmatch(r"G0*[01]", line):
+				line = ""
+			block[L] = line
 
 		# ----------------------------------------------------------------
 		# Cleanup commands in the current block.
@@ -292,7 +240,7 @@ Read file LaserCut.py for more documentation.
 		#
 		if All_Blocks[0].name() == "Header":
 			self.Prepare_Block(All_Blocks[0])
-			if All_Blocks[0][-1].upper() in ("M3 S0", "M4 S0"):
+			if All_Blocks[0] and All_Blocks[0][-1].upper() in ("M3 S0", "M4 S0"):
 				All_Blocks[0][-1] = All_Blocks[0][-1].replace("M3", userLaserMode)
 				All_Blocks[0][-1] = All_Blocks[0][-1].replace("M4", userLaserMode)
 			else:
@@ -302,7 +250,7 @@ Read file LaserCut.py for more documentation.
 		#
 		if All_Blocks[-1].name() == "Footer":
 			self.Prepare_Block(All_Blocks[-1])
-			if All_Blocks[-1][-1] != "M5":
+			if not All_Blocks[-1] or All_Blocks[-1][-1] != "M5":
 				All_Blocks[-1].append("M5")
 		#
 		# Update the valid blocks.
