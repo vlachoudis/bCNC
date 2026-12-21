@@ -55,7 +55,10 @@ Each run writes `logs/<date>/`, which git ignores:
 
 Before testing, save the controller's settings (`$$`, `$#`, `$N`) and restore
 them afterwards. The tests change `$10`, `$13`, `$22`, the work offsets and
-the startup blocks, and the soft limits.
+the startup blocks, and the soft limits. The harness puts the `$$` settings
+back as they were before the first test (`logs/.../settings.txt`) before each
+test and at the end, also after a test stopped by `TMO`; not the work offsets
+and the startup blocks.
 
 With no motors, the boards move as fast as their step rate allows, which
 shortens the runs: 100 steps/mm (`$100`-`$102`), a maximum rate of 15000
@@ -129,23 +132,25 @@ so users can get brief overview of the tested hardware without unnecessary clutt
 This table is only to optionaly track internal details about testing, what is left to re-test,
 etc... maybe we can remove this table completely later.
 
-The last runs were made on 2026-12-15 with bCNC 15431eb5: the default set
-on GRBL 1.1h (216 checks, 0 FAIL), Grbl 0.9j and grblHAL, the tests of
-connect, stop, purge, errors and alarms on the other firmwares. The README
-table "Tested controllers" lists the firmware quirks found.
+The last runs were made on 2026-12-21 with bCNC 3bc7375b: the default set
+on GRBL 1.1h (219 checks, 1 FAIL) and grblHAL (228 checks, 17 FAIL), `t_basic
+t_purge t_hold t_stream t_misc` on Grbl 0.9j (40 checks, 3 FAIL), the FAILs
+below. The tests of connect, stop, purge, errors and alarms on the other
+firmwares were run on 2026-12-15 with bCNC 15431eb5. The README table
+"Tested controllers" lists the firmware quirks found.
 
 | Board | Port here | Firmware | Notes |
 |---|---|---|---|
-| Arduino Nano | ttyUSB1 | GRBL 1.1h | Stock firmware; settings in `tests/firmware/nano-grbl11h-settings.txt`. The default set of this harness passes: 215 checks, 0 FAIL (`results/`) |
-| Arduino Mega | ttyUSB0 | Grbl 0.9j | Built from the last 0.9 commit with `CPU_MAP_ATMEGA2560`; use `CTL=GRBL0` |
-| Arduino Mega (RAMPS) | ttyUSB0 | µCNC 1.17.3 | 3 and 6 axes; reports itself as "Grbl 1.1f". Writing `$N0=` corrupts its EEPROM; a resume waits about 5 s |
-| ESP32 | ttyUSB2 | grblHAL 1.1f | Prebuilt 3 axes; settings in `tests/firmware/esp32-grblhal-settings.txt`. 6 axes need `N_AXIS=6` added to the compile definitions in CMakeLists, plus A/B/C pins in the generic map |
-| ESP32 | ttyUSB2 | Grbl_Esp32 1.3a | 6 axes with `test_drive6.h`, radio off; no `Bf:` report |
-| ESP32 | ttyUSB2 | FluidNC 4.1.1 | 6 axes, `tests/firmware/fluidnc-6axis.yaml`, WiFi off; reports Ov and WCO late (1 to 4 s) |
-| ESP32 | ttyUSB2 | RabbitGRBL 1.6.2 | 4 axes. Builds only with the Arduino ESP32 core 2.0.0 and a missing include added; its version is not detected |
-| ESP32 | ttyUSB2 | MKS DLC32 V2.1.0 | The full image of MKS, radio off |
-| ESP32 | ttyUSB2 | µCNC 1.17.3 | Wemos D1 R32 map, built with `DISABLE_ALL_CONTROLS DISABLE_ALL_LIMITS` (floating inputs); partly tested |
-| Arduino Mega | ttyUSB0 | Marlin bugfix-2.1.x | `tests/firmware/build-marlin-mega.sh`; the harness is for Grbl, only `t_basic` applies |
+| Arduino Nano | ttyUSB0 | GRBL 1.1h | Stock firmware; settings in `tests/firmware/nano-grbl11h-settings.txt`. The default set of this harness passes, but the known jog cancel below |
+| Arduino Mega | ttyUSB2 | Grbl 0.9j | Built from the last 0.9 commit with `CPU_MAP_ATMEGA2560`; use `CTL=GRBL0` |
+| Arduino Mega (RAMPS) | ttyUSB2 | µCNC 1.17.3 | 3 and 6 axes; reports itself as "Grbl 1.1f". Writing `$N0=` corrupts its EEPROM; a resume waits about 5 s |
+| ESP32 | ttyUSB1 | grblHAL 1.1f | Prebuilt 3 axes; settings in `tests/firmware/esp32-grblhal-settings.txt`. 6 axes need `N_AXIS=6` added to the compile definitions in CMakeLists, plus A/B/C pins in the generic map |
+| ESP32 | ttyUSB1 | Grbl_Esp32 1.3a | 6 axes with `test_drive6.h`, radio off; no `Bf:` report |
+| ESP32 | ttyUSB1 | FluidNC 4.1.1 | 6 axes, `tests/firmware/fluidnc-6axis.yaml`, WiFi off; reports Ov and WCO late (1 to 4 s) |
+| ESP32 | ttyUSB1 | RabbitGRBL 1.6.2 | 4 axes. Builds only with the Arduino ESP32 core 2.0.0 and a missing include added; its version is not detected |
+| ESP32 | ttyUSB1 | MKS DLC32 V2.1.0 | The full image of MKS, radio off |
+| ESP32 | ttyUSB1 | µCNC 1.17.3 | Wemos D1 R32 map, built with `DISABLE_ALL_CONTROLS DISABLE_ALL_LIMITS` (floating inputs); partly tested |
+| Arduino Mega | ttyUSB2 | Marlin bugfix-2.1.x | `tests/firmware/build-marlin-mega.sh`; the harness is for Grbl, only `t_basic` applies |
 
 The Mega and ESP32 results in `results/` come from earlier harnesses that are
 not kept here. Their checks match the tests above (`t_abc` comes from the
@@ -153,12 +158,19 @@ ESP32 one). Expected differences from GRBL 1.1h:
 
 - Grbl 0.9j: no realtime overrides and no `$J` jog cancel. The work position
   comes from `$#`, so the DRO while running a program that changes G10 is
-  stale until the job ends.
+  stale until the job ends. FAILs: `pause button holds` (Hold is reported
+  while it still decelerates), `eeprom lines mid program` (`error: Not
+  idle`), `check mode error stops, stays in check`.
 - grblHAL: soft limits are enforced only after homing. G38.3 to the current
   position is error:33. `$N` in a job is error:8 (not Idle). It does not
   lock after a soft reset, only after a power-up.
 - The probe input of the bare ESP32 boards floats triggered: set `$6=1`.
 - The 6-axis checks fail on a firmware built with 3 axes.
+
+Known bCNC bug, not fixed: `t_jog` "line after a jog cancel" FAILs on GRBL
+1.1 and grblHAL. A line sent right after a jog cancel (a jog key released) is
+refused by GRBL 1.1 (error:9 or error:8); grblHAL drops a `$J` it did not
+read yet, its ok never comes and the next lines wait for it.
 
 Not tested, because there is no hardware: Smoothieware, g2core and
 RepRapFirmware.

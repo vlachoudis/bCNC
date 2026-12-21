@@ -60,6 +60,31 @@ def tests(T):
         app.sendGCode("$G"); yield 1
         T.check("controller still G20 after jog", "G20" in CNC.vars["G"], str(CNC.vars["G"]))
         yield from T.send("G21 G0 X0")
+    if T.want("cancel"):
+        # A key released as its jog repeats: the cancel right after a $J.
+        # grblHAL never acknowledged that $J (the next line waited for it),
+        # GRBL 1.1 refused a line sent while the jog stopped (error:9)
+        write = app.serial_write
+        def racing(data):
+            r = write(data)
+            if isinstance(data, str) and data.startswith("$J"):
+                app.serial_write = write
+                app.mcontrol.jogStop()
+            return r
+        for i in range(4):
+            yield from T.send("G21 G90 G0 X0 Y0 Z0")
+            n0 = T.mark()
+            app.mcontrol.jog("X100")
+            yield from T.wait(lambda: T.state() == "Jog", 2)  # jogging
+            app.serial_write = racing
+            app.mcontrol.jog("X100")
+            r = yield from T.send("G0 X1")
+            app.serial_write = write
+            ok = r and T.near(T.wpos()[:1], (1,)) and not T.errs(n0)
+            T.check(f"line after a jog cancel {i}", ok, f"w={T.wpos()} {T.errs(n0)} sline={app.sline}")
+            if not ok:  # known bug: once is enough, a reset drops the line waiting for its ok
+                app.softReset(); yield 2; break
+        yield from T.send("G0 X0")
     if T.want("softlimit"):
         yield from T.send("$22=1"); yield from T.send("$20=1")
         yield from T.send("$130=50"); yield from T.send("$131=50"); yield from T.send("$132=20")
@@ -87,9 +112,12 @@ def tests(T):
         T.log("held key to the limit: m", T.mpos(), "state", T.state(), "errs", T.errs(n0)[:3], len(T.errs(n0)))
         # soft limit alarm via G-code
         n0 = T.mark()
-        yield from T.send("G53 G0 X10")
-        yield 1
-        T.check("G0 beyond soft limit -> ALARM:2", any("ALARM:2" in l for l in T.errs(n0)) or T.state().startswith("ALARM:2"), f"{T.errs(n0)} {T.state()}")
+        app.sendGCode("G53 G0 X10")  # no Idle to wait for
+        alarm = lambda: any("ALARM:2" in l for l in T.errs(n0)) or T.state().startswith("ALARM:2")
+        # or at X10: not stopped by the soft limit
+        yield from T.wait(lambda: alarm() or (not app.sline and T.near(T.mpos()[:1], (10,))), 16)
+        T.check("G0 beyond soft limit -> ALARM:2", alarm(), f"{T.errs(n0)} {T.state()}")
+        yield 1  # a reset right after ALARM:2 is lost (GRBL 1.1h hangs)
         app.softReset(); yield 2; app.unlock(); yield 2
         yield from T.wait(lambda: T.state() == "Idle", 5)
         T.check("recover from ALARM:2", T.state() == "Idle", T.state())
@@ -102,6 +130,4 @@ def tests(T):
         app.softReset(); yield 2; app.unlock(); yield 2
         yield from T.wait(lambda: T.state() == "Idle", 5)
         T.check("recover after run ALARM:2", T.state() == "Idle", T.state())
-        yield from T.send("$20=0"); yield from T.send("$22=0")
-        yield from T.send("$130=200"); yield from T.send("$131=200"); yield from T.send("$132=200")
-        app.softReset(); yield 2; app.unlock(); yield 2
+        # the settings: restored by the harness

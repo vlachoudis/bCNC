@@ -9,6 +9,7 @@ def tests(T):
         yield from T.wait(lambda: T.state() == "Run", 10); yield 3
         app.pause()   # pause button
         r = yield from T.wait(T.hold, 5)
+        yield from T.wait(lambda: T.state() != "Hold:1", 5)  # decelerating
         p1 = T.wpos(); yield 2; p2 = T.wpos()
         T.check("pause button holds", r and p1 == p2 and app.running and app._pause, f"{T.state()} {p1} {p2}")
         t_on_hold = time.time()
@@ -55,6 +56,8 @@ def tests(T):
         yield from T.send("G21 G90 G54")
     if T.want("stopslow"):
         # low accel: hold takes > 1 s
+        yield from T.send("$$")
+        accel = CNC.vars.get("grbl_120", "500")  # restored at the end
         yield from T.send("$120=20")
         n0 = T.mark()
         T.runfile(P("h_slow.nc"), ["G21 G90 G0 X0", "G0 X150", "G0 X0"])
@@ -66,7 +69,7 @@ def tests(T):
         yield 4
         T.check("stop while decelerating >1s: no ALARM", not any("ALARM" in l for l in T.termlog[n0:]), f"state={T.state()} errs={T.errs(n0)}")
         yield from T.wait(lambda: T.state() == "Idle", 10)
-        yield from T.send("$120=500")
+        yield from T.send(f"$120={accel}")
         yield from T.send("G0 X0")
     if T.want("holdidle"):
         # feed hold while idle then Start (#1654) and a manual cmd after

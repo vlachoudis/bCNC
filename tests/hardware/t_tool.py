@@ -14,7 +14,7 @@ def tests(T):
         t0 = time.time()
         while app.running and time.time() - t0 < 60:
             st = T.state()
-            if st.startswith("Hold"):
+            if st.startswith("Hold") or st == "Tool":  # Tool: grblHAL
                 holds.append((round(time.time()-t0,1), CNC.vars.get("msg"), app._msg, T.mpos()))
                 yield 1.0
                 app.resume(); yield 0.5
