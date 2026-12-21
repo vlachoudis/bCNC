@@ -132,12 +132,14 @@ so users can get brief overview of the tested hardware without unnecessary clutt
 This table is only to optionaly track internal details about testing, what is left to re-test,
 etc... maybe we can remove this table completely later.
 
-The last runs were made on 2026-12-21 with bCNC 3bc7375b: the default set
-on GRBL 1.1h (219 checks, 1 FAIL) and grblHAL (228 checks, 17 FAIL), `t_basic
-t_purge t_hold t_stream t_misc` on Grbl 0.9j (40 checks, 3 FAIL), the FAILs
-below. The tests of connect, stop, purge, errors and alarms on the other
-firmwares were run on 2026-12-15 with bCNC 15431eb5. The README table
-"Tested controllers" lists the firmware quirks found.
+The last runs were made on 2026-12-21 with bCNC 3bc7375b (v1.0.4), the
+default set (with `t_abc` on 6 axes): GRBL 1.1h 219 checks, 1 FAIL; grblHAL
+228 checks, 17 FAIL (6 axes: 239, 18 FAIL); Grbl_Esp32 230, 10 FAIL; FluidNC
+230, 42 FAIL; Grbl 0.9j 222, 58 FAIL. Marlin: `t_basic` and `MarlinTest` of
+`test_marlin` (`MARLIN_PORT`) pass. The FAILs: below. µCNC, RabbitGRBL and
+MKS were tested on 2026-12-15 with bCNC 15431eb5 (connect, stop, purge,
+errors and alarms). The README table "Tested controllers" lists the
+firmware quirks found.
 
 | Board | Port here | Firmware | Notes |
 |---|---|---|---|
@@ -158,17 +160,26 @@ ESP32 one). Expected differences from GRBL 1.1h:
 
 - Grbl 0.9j: no realtime overrides and no `$J` jog cancel. The work position
   comes from `$#`, so the DRO while running a program that changes G10 is
-  stale until the job ends. FAILs: `pause button holds` (Hold is reported
-  while it still decelerates), `eeprom lines mid program` (`error: Not
-  idle`), `check mode error stops, stays in check`.
+  stale until the job ends. Its alarms are text (`ALARM: Soft limit`) and
+  its report has no FS, so the checks of the overrides, the spindle, the
+  soft limits, the probe and the alarms FAIL; also `pause button holds`
+  (Hold is reported while it still decelerates), `eeprom lines mid
+  program` (`error: Not idle`), `check mode error stops, stays in check`
+  and `controller still G20 after jog`.
 - grblHAL: soft limits are enforced only after homing. G38.3 to the current
   position is error:33. `$N` in a job is error:8 (not Idle). It does not
   lock after a soft reset, only after a power-up.
+- grblHAL with 6 axes: no spindle direction (M4 is error:20).
+- Grbl_Esp32: `$23=3` (homing to minus), the soft limit checks expect the
+  plus side.
+- FluidNC: WCO and Ov are reported late, so the DRO checks of `t_status`,
+  `t_wcs`, `t_inch` and `t_ov` FAIL. The soft limits are off in
+  `fluidnc-6axis.yaml`, `$N` is error:3, `$H` without switches error:5.
 - The probe input of the bare ESP32 boards floats triggered: set `$6=1`.
 - The 6-axis checks fail on a firmware built with 3 axes.
 
 Known bCNC bug, not fixed: `t_jog` "line after a jog cancel" FAILs on GRBL
-1.1 and grblHAL. A line sent right after a jog cancel (a jog key released) is
+1.1, grblHAL, Grbl_Esp32 and FluidNC. A line sent right after a jog cancel (a jog key released) is
 refused by GRBL 1.1 (error:9 or error:8); grblHAL drops a `$J` it did not
 read yet, its ok never comes and the next lines wait for it.
 
