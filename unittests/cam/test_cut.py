@@ -104,6 +104,12 @@ class TestFlatCut(CutTestCase):
         self.cut(SQUARE, helix=True)
         self.assertEqual(self.gcode.blocks[0].name(), "path [helicut]")
 
+    def test_lower_surface_defaults_to_stock_bottom(self):
+        lines = self.cut(SQUARE, surface=-3.0)
+        self.assertEqual([p for p, _ in passes(lines)],
+                         ["(pass -4.000000)", "(pass -5.000000)"])
+        self.assertEqual(self.gcode.blocks[0].name(), "path [cut]")
+
     def test_cut_from_top(self):
         lines = self.cut(SQUARE, depth=-2.0, stepz=1.0, cutFromTop=True)
         self.assertEqual([p for p, _ in passes(lines)],

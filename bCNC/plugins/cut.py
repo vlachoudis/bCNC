@@ -199,8 +199,8 @@ def apply_cut(
         surface = gcode.cnc["surface"]
     if stepz is None:
         stepz = gcode.cnc["stepz"]
-    if depth is None:
-        depth = surface - gcode.cnc["thickness"]
+    if depth is None:  # the bottom of the stock
+        depth = gcode.cnc["surface"] - gcode.cnc["thickness"]
 
     # Test if cutting within stock boundaries
     if surface > gcode.cnc["surface"]:
