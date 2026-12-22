@@ -25,7 +25,7 @@ __all__ = [
 __author__ = "Vasilis Vlachoudis"
 __email__ = "vvlachoudis@gmail.com"
 __version__ = "1.0.4"
-__date__ = "16 December 2026"
+__date__ = "22 December 2026"
 
 
 def _git_describe():

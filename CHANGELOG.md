@@ -20,7 +20,6 @@ There are too much commits, so i've created this brief overview of new features 
   - The bounding box of an arc was the one of its whole circle: Center, Scaling and Gerber import were off on shapes with arcs
   - Arcs with a negative R (more than half a circle) were drawn, autoleveled and used by CAM as arcs around their start point
   - A tiny arc could be written, rounded or edited into a full circle, cutting through the part
-  - Difference plugin failed
   - Scaling dropped the spindle and laser commands (M3/M4/M5, S, F) for its own: with a laser it stayed off and the travels cut. Only the coordinates are scaled now, arcs stay arcs #1200
   - Mirror reversed the arcs of the plane of the other axis (G19 ones by Horizontal, G18 ones by Vertical)
   - `bCNC -l` and `-r` found no recent files, `-l` failed with less than 10 of them, `-R` was refused
