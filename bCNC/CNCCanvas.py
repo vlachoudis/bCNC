@@ -135,14 +135,14 @@ customColors = {
 
 # Toolpath line/vertex thickness [pixels]
 PATH_LINE_WIDTH = DEFAULT_PATH_LINE_WIDTH = 2.0
-PATH_POINT_SIZE = DEFAULT_PATH_POINT_SIZE = 2.0
+PATH_POINT_SIZE = DEFAULT_PATH_POINT_SIZE = 4.0
 RAPID_LINE_WIDTH = DEFAULT_RAPID_LINE_WIDTH = 2.0
 RAPID_POINT_SIZE = DEFAULT_RAPID_POINT_SIZE = 2.0
 customSizes = {
     "canvas.pathline": {"size": "PATH_LINE_WIDTH", "description": "Path Line Width [px]"},
-    "canvas.pathpoint": {"size": "PATH_POINT_SIZE", "description": "Path Vertex Size [px]"},
+    "canvas.pathpoint": {"size": "PATH_POINT_SIZE", "description": "Path Vertex Size, added to line width [px]"},
     "canvas.rapidline": {"size": "RAPID_LINE_WIDTH", "description": "Rapid Line Width [px]"},
-    "canvas.rapidpoint": {"size": "RAPID_POINT_SIZE", "description": "Rapid Vertex Size [px]"},
+    "canvas.rapidpoint": {"size": "RAPID_POINT_SIZE", "description": "Rapid Vertex Size, added to line width [px]"},
     }
 
 # Fixed colors
@@ -196,7 +196,8 @@ MOUSE_CURSOR = {
 FLAG_SELECTED = 0b1
 FLAG_ENABLED = 0b10
 FLAG_RAPID = 0b100  # G0 motion: shown or hidden apart from cutting paths
-#FLAG_XXX = 0b1000
+FLAG_INNER = 0b1000 # Vertex inside a subdivided move (arc): dot of line width
+#FLAG_XXX = 0b10000
 
 openglFolder = f"{Utils.prgpath}{os.sep}opengl{os.sep}v120{os.sep}"
 
@@ -355,6 +356,7 @@ class CNCCanvas(GLCanvas):
         self.draw_workarea = True
         self.draw_paths = True
         self.draw_rapid = True  # draw rapid motions
+        self.draw_vertices = False  # vertex dots bigger than the line
         self._wx = self._wy = self._wz = 0.0  # work position
         self._dx = self._dy = self._dz = 0.0  # work-machine position
 
@@ -1114,6 +1116,9 @@ class CNCCanvas(GLCanvas):
             xyz = data[0]
             # We take xyz coords in pairs to create separate lines
             for i in range(len(xyz) - 1):
+                # Only the ends of the whole move get a big vertex dot
+                flags1 = data[3] | (FLAG_INNER if i > 0 else 0)
+                flags2 = data[3] | (FLAG_INNER if i < len(xyz) - 2 else 0)
                 
                 length = math.sqrt(math.pow(xyz[i+1][0]-xyz[i][0], 2) + math.pow(xyz[i+1][1]-xyz[i][1], 2) + math.pow(xyz[i+1][2]-xyz[i][2], 2))
                 colorValue = (data[1][0] << 16) + (data[1][1] << 8) + data[1][2] # RGB
@@ -1127,7 +1132,7 @@ class CNCCanvas(GLCanvas):
                     0, # 0 for starting point, length for end point
                     colorValue, # RGB
                     data[2], # dashRatio
-                    data[3], # flags
+                    flags1, # flags
                     # Vertex 2
                     id,
                     xyz[i+1][0], # x1
@@ -1136,7 +1141,7 @@ class CNCCanvas(GLCanvas):
                     length,
                     colorValue, # RGB
                     data[2], # dashRatio
-                    data[3], # flags
+                    flags2, # flags
                 ])
                 
                 if updateModelDimensions:
@@ -3231,8 +3236,12 @@ class CNCCanvas(GLCanvas):
 
         showPaths_loc = glGetUniformLocation(self.toolPathProgram, "showPaths")
         showRapids_loc = glGetUniformLocation(self.toolPathProgram, "showRapids")
-        glUniform1f(glGetUniformLocation(self.toolPathProgram, "pointSize"), PATH_POINT_SIZE)
-        glUniform1f(glGetUniformLocation(self.toolPathProgram, "rapidPointSize"), RAPID_POINT_SIZE)
+        glUniform1f(glGetUniformLocation(self.toolPathProgram, "lineWidth"), PATH_LINE_WIDTH)
+        # Shown vertices are bigger than the line, else as wide as it
+        glUniform1f(glGetUniformLocation(self.toolPathProgram, "pointSize"),
+                    PATH_LINE_WIDTH + (PATH_POINT_SIZE if self.draw_vertices else 0))
+        glUniform1f(glGetUniformLocation(self.toolPathProgram, "rapidPointSize"),
+                    RAPID_LINE_WIDTH + (RAPID_POINT_SIZE if self.draw_vertices else 0))
         size = glGetBufferParameteriv(GL_ARRAY_BUFFER, GL_BUFFER_SIZE) // 4
 
         # Cutting paths and rapids in separate passes, each with its line width
@@ -3246,8 +3255,8 @@ class CNCCanvas(GLCanvas):
         glDrawArrays(GL_LINES, 0, size // PARAMETERS_PER_VERTEX)
         glUniform1f(showPaths_loc, 1.0 if self.draw_paths else 0.0)
 
-        # Every vertex again as a dot of the line width. A line seen end-on
-        # (a drill plunge from the top) rasterizes to nothing, its dot stays
+        # Every vertex again as a dot. A line seen end-on (a drill plunge
+        # from the top) rasterizes to nothing, its dot stays
         pointPass_loc = glGetUniformLocation(self.toolPathProgram, "pointPass")
         glUniform1f(pointPass_loc, 1.0)
         glDrawArrays(GL_POINTS, 0, size // PARAMETERS_PER_VERTEX)
@@ -4544,6 +4553,7 @@ class CanvasFrame(Frame):
         self.draw_probe = BooleanVar()
         self.draw_paths = BooleanVar()
         self.draw_rapid = BooleanVar()
+        self.draw_vertices = BooleanVar()
         self.draw_workarea = BooleanVar()
         self.draw_camera = BooleanVar()
         self.view = StringVar()
@@ -4871,6 +4881,7 @@ class CanvasFrame(Frame):
         self.draw_margin.set(bool(int(Utils.getBool("Canvas", "margin", True))))
         self.draw_paths.set(True) #Always start with paths visible; ignore saved paths=0 from ini; it's confusing for newbies
         self.draw_rapid.set(bool(int(Utils.getBool("Canvas", "rapid", True))))
+        self.draw_vertices.set(bool(int(Utils.getBool("Canvas", "vertices", False))))
         self.draw_workarea.set(
             bool(int(Utils.getBool("Canvas", "workarea", True))))
 
@@ -4919,6 +4930,7 @@ class CanvasFrame(Frame):
         Utils.setBool("Canvas", "probe", self.draw_probe.get())
         Utils.setBool("Canvas", "paths", self.draw_paths.get())
         Utils.setBool("Canvas", "rapid", self.draw_rapid.get())
+        Utils.setBool("Canvas", "vertices", self.draw_vertices.get())
         Utils.setBool("Canvas", "workarea", self.draw_workarea.get())
 
         if not self.first_time_sim_shown:
@@ -5074,6 +5086,16 @@ class CanvasFrame(Frame):
             command=self.togglePathFlag,
         )
         tkExtra.Balloon.set(b, _("Toggle display of rapid motion (G0)"))
+        b.pack(side=LEFT)
+
+        b = Checkbutton(
+            toolbar,
+            image=Utils.icons["material"],
+            indicatoron=False,
+            variable=self.draw_vertices,
+            command=self.togglePathFlag,
+        )
+        tkExtra.Balloon.set(b, _("Toggle display of path vertices"))
         b.pack(side=LEFT)
 
         b = Checkbutton(
@@ -5252,15 +5274,17 @@ class CanvasFrame(Frame):
         self.canvas.draw_probe = self.draw_probe.get()
         self.canvas.draw_paths = self.draw_paths.get()
         self.canvas.draw_rapid = self.draw_rapid.get()
+        self.canvas.draw_vertices = self.draw_vertices.get()
         self.canvas.draw_workarea = self.draw_workarea.get()
         self.event_generate("<<ViewChange>>")
 
     # ----------------------------------------------------------------------
     def togglePathFlag(self):
         """Paths and rapids are always loaded (the simulator mills them):
-        showing or hiding them is only a redraw, no rebuild."""
+        showing or hiding them, or their vertices, is only a redraw."""
         self.canvas.draw_paths = self.draw_paths.get()
         self.canvas.draw_rapid = self.draw_rapid.get()
+        self.canvas.draw_vertices = self.draw_vertices.get()
         self.canvas.queueDraw()
 
     # ----------------------------------------------------------------------
