@@ -477,7 +477,7 @@ class Surfacer():
 		currentposdir2 = dir2start
 		rotatingBufferSlicesPathList = [] #rotating buffer to avoid computing all slices at each tool step
 		for index,sliceOffset in enumerate(self.slicesOffsets) :
-			app.setStatus(_("initializing %.02f"%(float(index)/float(len(self.slicesOffsets))*100.)),True)
+			app.setStatus(_("initializing %.02f")%(float(index)/float(len(self.slicesOffsets))*100.),True)
 			sliceToolStep = sliceOffset[0]
 			RawSliceNPath = self.stlObj.getSliceAlongDir(self.direction,currentposdir2+sliceToolStep).arcFit()#.split2contours()
 			sliceNmaxPath = self.getTopSegs2([RawSliceNPath])
