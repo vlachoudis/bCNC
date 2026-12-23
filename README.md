@@ -8,7 +8,7 @@
 
 ![bCNC screenshot](https://raw.githubusercontent.com/vlachoudis/bCNC/doc/Screenshots/bCNC.png)
 
-# Contributing
+# 📥 Contributing
 
 ### IMPORTANT! If you have any troubles using bCNC, please read [WIKI](https://github.com/vlachoudis/bCNC/wiki) and [DISCUSS](https://github.com/vlachoudis/bCNC/discussions) it first. Only create new [issues](https://github.com/vlachoudis/bCNC/issues) when you are certain there is a problem with actual bCNC code.
 
@@ -20,7 +20,7 @@
  * Please note that all pull requests should pass the GitHub Actions CI build in order to get merged.
  * Most pull requests should also pass CodeFactor checks if there is not good reason for failure.
 
-# Installation (using pip = recommended!)
+# 🛠️  Installation (using pip = recommended!)
 
 This is a short overview of the installation process, for more details see the ![bCNC installation](https://github.com/vlachoudis/bCNC/wiki/Installation) wiki page.
 
@@ -52,18 +52,18 @@ Every developer should always use this to launch bCNC to ensure that his/her cod
 
 PyPI project: https://pypi.org/project/bCNC/
 
-# Installation (manual)
+## Alternative installation (Manual)
 You will need to install all python packages listed in [setup.py](setup.py).
 Then you can run as `python -m bCNC` in root of this repository tree.
 
-# Installation (Linux package maintainers)
+## Alternative installation (Linux package maintainers)
 - Copy `bCNC` subdirectory of this repo to `/usr/lib/python3.x/site-packages/`
 - Launch using `python -m bCNC` or install bCNC.sh to /usr/bin
 - Alternatively you can fetch the bCNC Python package using pip when building Linux package
   - refer to your distro, eg.: https://wiki.archlinux.org/index.php/Python_package_guidelines
   - Py2deb to build Debian package from Python package: https://pypi.org/project/py2deb/
 
-# Installation (Compile to Windows .exe)
+## Alternative installation (Compile to Windows .exe)
 
 Note that you might probably find some precompiled .exe files on github "releases" page:
 https://github.com/vlachoudis/bCNC/releases
@@ -92,7 +92,7 @@ That is solely for caching purposes and you should delete it before redistributi
 If you are going to report bugs in .exe version of bCNC,
 please check first if that bug occurs even when running directly in python (without .exe build).
 
-# Features:
+# 🧩 Features:
 - simple and intuitive interface for small screens
 - 3-axis and 6-axis GUI modes
 - import/export **g-code**, **bgcode**, **dxf**, **svg**, **gerber** and **excellon** files
@@ -140,7 +140,7 @@ please check first if that bug occurs even when running directly in python (with
        bCNC -i other.ini --convert part.svg part.ngc
        ```
 
-# Supported/Tested motion controllers
+# ⚙️  Supported/Tested motion controllers
 
 Firmwares tested on real hardware against the bCNC sender (streaming, feed
 hold/resume, stop, errors, overrides, check mode, reconnect).
@@ -162,7 +162,7 @@ hold/resume, stop, errors, overrides, check mode, reconnect).
 | ❌ | LinuxCNC | | | | | Not implemented | Not supported |
 | ❌ | Klipper | | | | | Not implemented | Not supported |
 
-# IMPORTANT! Motion controller configuration
+## IMPORTANT! Motion controller configuration
 - We strongly recommend you to use 32b microcontroller with FluidNC https://github.com/bdring/FluidNC http://wiki.fluidnc.com firmware for the new machine builds.
 - In case you are using grblHAL https://github.com/grblHAL (Original GRBL firmware is still supported, but it is currently reaching the end-of-life due to limitations of 8b microcontrollers)
 - GRBL should be configured to use **MPos** rather than **Wpos**. This means that `$10=` should be set to odd number. As of GRBL 1.1 we recommend setting `$10=3`. If you have troubles communicating with your machine, you can try to set failsafe value `$10=1`.
@@ -171,7 +171,7 @@ hold/resume, stop, errors, overrides, check mode, reconnect).
 - Also read about all possible GRBL settings and make sure your setup is correct: https://github.com/gnea/grbl/wiki/Grbl-v1.1-Configuration
 - GrblHAL also has "Compatibility level" settings which have to be correctly configured during firmware compilation: https://github.com/grblHAL/core/wiki/Compatibility-level
 
-# Configuration
+# 🔧 Configuration
 You can modify most of the parameters from the "CAM -> Config/Controller" page.
 You can also enable (up to) 6-axis mode in Config section,
 but bCNC restart is required for changes to take place.
@@ -181,7 +181,7 @@ file will be saved in `~/.config/bCNC/bCNC.ini` (`%APPDATA%\bCNC\bCNC.ini` on Wi
 The default configuration is stored in `bCNC.ini` in the
 installation directory. *PLEASE DO NOT CHANGE THIS FILE, IT'S GOING TO BE OVERWRITTEN ON EACH UPGRADE OF BCNC*
 
-# Debugging
+# 🔎 Debugging
 You can log serial communication by changing the port to something like:
 
     spy:///dev/ttyUSB0?file=serial_log.txt&raw
@@ -191,13 +191,13 @@ If a file isn't specified, the log is written to stderr.
 The 'raw' option outputs the data directly, instead of creating a hex dump.
 Further documentation is available at: https://pyserial.readthedocs.io/en/latest/url_handlers.html#spy
 
-# Disclaimer
+# 🤝 Disclaimer
   The software is made available "AS IS". It seems quite stable, but it is in
   an early stage of development.  Hence there should be plenty of bugs not yet
   spotted. Please use/try it with care, I don't want to be liable if it causes
   any damage :)
 
-# See also
+# 👀 See also
   - G-code simulators that you can use to independently cross-check g-code generated by bCNC or verify any g-code files in case you have troubles running them.
     - https://harvie.github.io/cnc-simulator ([github](https://github.com/Harvie/cnc-simulator))
     - https://camotics.org
