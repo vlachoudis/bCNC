@@ -136,6 +136,12 @@ class TestExecutor(unittest.TestCase):
         self.s.idle()
         self.assertEqual(self.s.sent(), ["G0 X2", "M61 Q3", "G0 X3"])
 
+    def test_nested_comment_not_sent(self):
+        # #2047: the rest of the comment was sent, error:1 aborted the job
+        comment = "(---- Scale (x 0.15 : 1.0),(y 0.15 : 1.0) ---- )"
+        self.s.submit([comment, "G0 Z3"], job=True)
+        self.assertEqual(self.s.sent(), ["G0 Z3"])
+
     def test_dialog_does_not_feed_more(self):
         # entry() runs the event loop: no line after it fed meanwhile
         self.s.mdi("G0 X1", '%_a = entry("a")', "G0 X[_a]")
