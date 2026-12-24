@@ -34,6 +34,9 @@ def norm(v):
 
 def normalize(v):
     m = norm(v)
+    if m == 0:
+        # A degenerate facet has no unit normal.
+        return [0.0, 0.0, 0.0]
     return [v[0] / m, v[1] / m, v[2] / m]
 
 

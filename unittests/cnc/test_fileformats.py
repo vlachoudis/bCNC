@@ -1,6 +1,8 @@
+import io
 import os
 import re
 import shutil
+import struct
 import sys
 import tempfile
 import unittest
@@ -11,6 +13,7 @@ import pathfix  # noqa: F401,E402
 import fileformats  # noqa: E402
 from bmath import Vector  # noqa: E402
 from bpath import Path, Segment  # noqa: E402
+from bstl import ASCII_STL_Writer, Binary_STL_Writer  # noqa: E402
 from CNC import CNC  # noqa: E402
 from GCode import GCode  # noqa: E402
 
@@ -302,6 +305,26 @@ class TestFormats(unittest.TestCase):
         self.assertNotIn(b"Producer = ", data)
         data = bg.encode_bgcode("G1 X10 E1\n")
         self.assertIn(b"Producer=PrusaSlicer (bCNC)", data)
+
+    def test_stl_degenerate_facet(self):
+        flat = [(0, 0, 0), (1, 0, 0), (2, 0, 0)]
+        triangle = [(0, 0, 0), (1, 0, 0), (0, 1, 0)]
+        for writer_type, stream in [(ASCII_STL_Writer, io.StringIO()),
+                                    (Binary_STL_Writer, io.BytesIO())]:
+            with self.subTest(writer=writer_type):
+                writer = writer_type(stream)
+                writer.add_faces([flat, triangle])
+                writer.close()
+                data = stream.getvalue()
+                if isinstance(data, bytes):
+                    self.assertEqual(struct.unpack_from("<I", data, 80), (2,))
+                    self.assertEqual(struct.unpack_from("<3f", data, 84),
+                                     (0, 0, 0))
+                    self.assertEqual(struct.unpack_from("<3f", data, 134),
+                                     (0, 0, 1))
+                else:
+                    self.assertIn("facet normal 0.0000 0.0000 0.0000", data)
+                    self.assertEqual(data.count("facet normal"), 2)
 
     def test_probe_stl_xyz(self):
         gcode = GCode()
