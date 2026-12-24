@@ -4,6 +4,7 @@
 """SVG drawings: every path becomes a block. Parsed by svgelements."""
 
 import math
+import re
 
 import numpy
 from svgelements import SVG, Arc, Close, Line, Move, Path, Shape
@@ -125,6 +126,8 @@ class SvgFormat(FileFormat):
                 if svgpath:
                     color = "black" if block.color is None else block.color
                     for line in block.write_header().splitlines():
+                        # XML comments cannot contain consecutive hyphens.
+                        line = re.sub(r"-(?=-)", "- ", line)
                         svg.write(f"\t<!-- {line} -->\n")
                     svg.write(f"\t<path d=\"\n{svgpath}\t\" "
                               f"stroke=\"{color}\" "

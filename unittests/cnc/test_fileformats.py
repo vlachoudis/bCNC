@@ -174,6 +174,20 @@ class TestFormats(unittest.TestCase):
         self.assertAlmostEqual(xmax - xmin, 40, places=3)
         self.assertAlmostEqual(ymax - ymin, 20, places=3)
 
+    def test_svg_block_name_with_consecutive_hyphens(self):
+        name = "part--A---profile"
+        gcode = GCode()
+        gcode.addBlockFromString(name, "g0 x0 y0\ng1 x40 y20")
+        filename = self.file("hyphens.svg")
+        self.assertTrue(fileformats.find(filename, "save").save(
+            gcode, filename))
+        self.assertEqual(gcode.blocks[0].name(), name)
+        back = GCode()
+        fileformats.find(filename).load(back, filename)
+        xmin, ymin, xmax, ymax = self.bbox(back)
+        self.assertAlmostEqual(xmax - xmin, 40, places=3)
+        self.assertAlmostEqual(ymax - ymin, 20, places=3)
+
     def test_svg_roundtrip_arcs(self):
         # 270 degrees clockwise around the origin and a full circle,
         # after a Header with no motion (it was exported as a lone "Z",
