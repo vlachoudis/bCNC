@@ -7,7 +7,8 @@
 import math
 import re
 
-PARENPAT = re.compile(r"(\(.*?\))")
+# (comment), it may contain (nested) parentheses
+PARENPAT = re.compile(r"\((?:[^()]|\([^()]*\))*\)|\(.*?\)")
 SEMIPAT = re.compile(r"(;.*)")
 CMDPAT = re.compile(r"([A-Za-z]+)")
 

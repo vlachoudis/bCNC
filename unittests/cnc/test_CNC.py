@@ -17,6 +17,10 @@ class TestCNCParseLine(unittest.TestCase):
             ["G0", "X10", "Y20"],
         )
 
+    def test_nested_comment(self):
+        self.assertEqual(
+            CNC.parseLine("G1 X1 (tool (3 mm) X9) Y2"), ["G1", "X1", "Y2"])
+
     def test_semicolon_comment(self):
         self.assertEqual(CNC.parseLine("G1 X1 ; feed"), ["G1", "X1"])
 

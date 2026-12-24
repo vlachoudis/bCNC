@@ -236,6 +236,10 @@ class TestCompile(unittest.TestCase):
             (["G0 X99"], False))
         self.assertEqual(out, ["G1X1F100", "G2X3I1F100", "G0X0", "G1X5F200"])
 
+    def test_nested_comment(self):
+        out = self.compile((["G1 X1 (tool (3 mm) flat) Y2"], True))
+        self.assertEqual(out, ["G1X1Y2"])
+
 
 if __name__ == "__main__":
     unittest.main()

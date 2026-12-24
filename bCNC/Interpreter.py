@@ -15,13 +15,13 @@ import os
 import re
 
 import rexx
-from CNC import CNC
+from CNC import CNC, PARENPAT
 
 AUXPAT = re.compile(r"^%%?(wait|msg|state)\b *(.*)$")
 ASSIGNPAT = re.compile(r"^#\w+\s*=")
 PARAMPAT = re.compile(r"([A-Za-z])\s*(-?#\w+)")  # X#1 = X[#1]
 GCODEPAT = re.compile(r"[A-Za-z]\s*[-+]?[\d.\[]")
-COMMENTPAT = re.compile(r"\(.*?\)|;.*")
+COMMENTPAT = re.compile(PARENPAT.pattern + r"|;.*")
 
 # Lines acting at once, not part of a program: only alone in a submission
 REALTIME = ("!", "~", "?")
