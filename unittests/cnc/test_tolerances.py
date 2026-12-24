@@ -51,7 +51,7 @@ class TestTolerances(unittest.TestCase):
     def test_no_new_tolerances(self):
         for pattern in FILES:
             for filename in sorted(glob.glob(os.path.join(ROOT, pattern))):
-                name = os.path.relpath(filename, ROOT)
+                name = os.path.relpath(filename, ROOT).replace(os.sep, "/")
                 with open(filename) as f:
                     tokens = tokenize.generate_tokens(
                         io.StringIO(f.read()).readline)
