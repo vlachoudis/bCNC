@@ -344,7 +344,9 @@ class Entity(dict):
     def clone(self):
         """Create a replica of the entity"""
         entity = Entity(self.type, self.name)
-        entity.update(self)
+        # Block transforms mutate repeated tags (e.g. polyline vertices) in place.
+        for tag, value in self.items():
+            entity[tag] = value.copy() if isinstance(value, list) else value
         return entity
 
     # ----------------------------------------------------------------------
