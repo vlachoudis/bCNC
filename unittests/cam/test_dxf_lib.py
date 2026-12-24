@@ -432,6 +432,22 @@ class TestExpandBlocks(unittest.TestCase):
         self.assertEqual(endpoints(dxf.entities("0")),
                          [((3, -1), (6, -2))])
 
+    def test_polyline_grid_keeps_independent_vertices(self):
+        poly = [(0, "LWPOLYLINE"), (8, "0"), (90, 2), (70, 0),
+                (10, 1.0), (20, 2.0), (42, 0.5),
+                (10, 3.0), (20, 4.0)]
+        dxf = read_with_blocks(
+            block("B", poly),
+            insert("B", 5.0, 10.0, {70: 2, 44: 20.0})
+            + insert("B", 50.0, 60.0))
+        dxf.expandBlocks()
+
+        copies = sorted(dxf.entities("0"), key=lambda e: e[10][0])
+        self.assertEqual([(e[10], e[20]) for e in copies], [
+            ([6, 8], [12, 14]), ([26, 28], [12, 14]), ([51, 53], [62, 64])])
+        copies[0][42][0] = 0.0
+        self.assertEqual(copies[1][42][0], 0.5)
+
     def test_grid(self):
         dxf = read_with_blocks(block("B", line("0", 0, 0, 1, 0)),
                                insert("B", 5.0, 5.0, {
