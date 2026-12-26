@@ -18,14 +18,14 @@ def svgScale(dpi=96.0):  # same as inkscape 0.9x (according to jscut)
 
 def pathGCode(path, samples_per_unit, digits):
     """G-code of an svgelements Path, curves split in samples_per_unit."""
-    def rv(v):
-        return f"{round(v, digits):{digits}}".rstrip("0").rstrip(".")
+    def words(a, x, b, y):
+        return f"{CNC.fmt(a, x, digits)} {CNC.fmt(b, y, digits)}"
 
     gcode = []
     for segment in path:
         if segment.end is None:  # Close of a subpath with no Move
             continue
-        end = f"X{rv(segment.end.x)} Y{rv(-segment.end.y)}"
+        end = words("X", segment.end.x, "Y", -segment.end.y)
         if isinstance(segment, Move):
             gcode.append(f"G0 {end}")
         elif isinstance(segment, (Line, Close)):
@@ -36,12 +36,12 @@ def pathGCode(path, samples_per_unit, digits):
             garc = "G02" if segment.sweep > 0 else "G03"
             i = segment.center.x - segment.start.x
             j = segment.start.y - segment.center.y
-            gcode.append(f"{garc} {end} I{rv(i)} J{rv(j)}")
+            gcode.append(f"{garc} {end} {words('I', i, 'J', j)}")
         else:  # elliptic arc, cubic or quadratic Bezier curve
             subdiv = max(1, round(segment.length(error=1e-5)
                                   * samples_per_unit))
             points = numpy.linspace(0, 1, subdiv, endpoint=True)[1:]
-            gcode.extend(f"G1 X{rv(x)} Y{rv(-y)}"
+            gcode.extend("G1 " + words("X", x, "Y", -y)
                          for x, y in segment.npoint(points))
     return "\n".join(gcode)
 

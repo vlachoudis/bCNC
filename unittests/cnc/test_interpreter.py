@@ -133,6 +133,10 @@ class TestPreview(unittest.TestCase):
                                 ["HOME"]])
         self.assertEqual(gcode.vars, {})  # the session is not changed
 
+    def test_space_in_word(self):
+        _gcode, cmds = self.preview("G1 X 1.4 Y-9", "G1 X [1+1] (a b) Y 2")
+        self.assertEqual(cmds, [["G1", "X1.4", "Y-9"], ["G1", "X2", "Y2"]])
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -536,8 +536,8 @@ class CNC:
     def breakLine(line):
         if line is None:
             return None
-        # Insert space before each command
-        line = CMDPAT.sub(r" \1", line).lstrip()
+        # Insert space only before each command: "X 1" is one word
+        line = CMDPAT.sub(r" \1", line.replace(" ", "")).lstrip()
         return line.split()
 
     # ----------------------------------------------------------------------
