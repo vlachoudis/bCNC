@@ -116,7 +116,8 @@ please check first if that bug occurs even when running directly in python (with
 - Various Tools:
   - user configurable database of materials, endmills, stock
   - properties database of materials, stock, end mills etc..
-  - basic **CAM** features (profiling, pocketing, drilling, flat/helical/ramp cutting, thread milling, cutout tabs, drag knife)
+  - basic **CAM** features (profiling, pocketing, drilling, flat/helical/ramp cutting, thread milling, cutout tabs, drag knife, v-carving, b-carving)
+  - 3-axis g-code simulator
   - User g-code plugins:
     - bowl generator
     - finger joint box generator
