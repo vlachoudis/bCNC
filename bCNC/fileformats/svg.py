@@ -60,7 +60,14 @@ class SvgFormat(FileFormat):
                   for shape in svg.elements() if isinstance(shape, Shape)]
         with framed(gcode):
             for name, text in blocks:
+                if not text:
+                    continue
                 gcode.addBlockFromString(name, text)
+                # again as paths, to enter and exit them like other imports
+                paths = gcode.toPath(len(gcode.blocks) - 1)
+                del gcode.blocks[-1]
+                if paths:
+                    gcode.importPath(None, paths, multiblock=False)
 
     def save(self, gcode, filename):
         padding = 10
