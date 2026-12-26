@@ -4485,15 +4485,17 @@ class CNCCanvas(GLCanvas):
         toolChange = self.millToolChange.get()
         tool = None
 
-        app.setCancellable(True)
         try:
             for i in range(i0, i1 + 1):
                 if time.monotonic() >= refresh:
-                    if app.cancelled():
-                        break
                     if not progress:
+                        # Only long runs grab the input: a grab on every
+                        # animation tick leaves pressed buttons sunken
+                        app.setCancellable(True)
                         sb.setLimits(0, 100)
                         progress = True
+                    if app.cancelled():
+                        break
                     sb.setProgress((i - i0) / (i1 + 1 - i0) * 100)
                     self.queueDraw()
                     refresh += 0.5
@@ -4516,7 +4518,7 @@ class CNCCanvas(GLCanvas):
         finally:
             if progress:
                 sb.clear()
-            app.setCancellable(False)
+                app.setCancellable(False)
 
         if b is not None:
             self.updateGantry(float(b[0]), float(b[1]), float(b[2]))
