@@ -910,6 +910,12 @@ class EndMill(DataBase):
         i = self.current if key is None else self._index(key)
         return "" if i is None else self._label(i)
 
+    def toolChange(self, key):
+        """Tool change to the end mill with T number key, commented out: it
+        only tells which one to use"""
+        label = self.label(key).partition(" ")[2]
+        return f";T{key} M6 ({label.replace('(', '').replace(')', '')})"
+
     def get(self, key, field):
         """Field of the end mill with T number key"""
         i = self._index(key)

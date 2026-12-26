@@ -21,7 +21,7 @@ __version__ = "0.1"
 # =============================================================================
 def vcarve(gcode, selected, tool, step, limit, stepdown, stock,
            endmill=0.0, cleanstep=0.0, margin=None, base=0.0, allowance=0.0,
-           status=lambda msg: None):
+           comments=(), status=lambda msg: None):
     """V-carve the closed shapes of the selected blocks, one undo step.
     tool: largest radius, slope and tip radius (see Cutter)
     The flat floor left in shapes wider than the tool cuts:
@@ -29,6 +29,7 @@ def vcarve(gcode, selected, tool, step, limit, stepdown, stock,
     as a block for it (0 for none)
     cleanstep: distance of the lines to clear the rest of it (0 not to)
     margin: carve what is around all the shapes, up to a box this much larger
+    comments: first lines of the blocks for the tool and for the end mill
     base, allowance: for the plug of an inlay, the shapes are in the depth
     base (included in the limit), mirrored and smaller by the allowance
     Returns the selection and the warnings"""
@@ -123,6 +124,9 @@ def vcarve(gcode, selected, tool, step, limit, stepdown, stock,
             continue
         area = floor(area, rmax, tol)
         before, after = ([], []) if area.is_empty else clean(area, name)
+        for line, blocks in zip(comments, ([block, *after], before)):
+            for made in blocks:
+                made.insert(0, line)
         results.append((bids[0], [*before, block, *after]))
         sources += [gcode.blocks[bid] for bid in bids]
         floors += before
@@ -364,6 +368,8 @@ The toolpath already has its depth, don't use Cut on it. Check it in the simulat
                 abs(self.fromMm("stock")),
                 flat,
                 abs(self.fromMm("cleanstep")),
+                comments=(endmill.toolChange(endmill["number"]),
+                          endmill.toolChange(self["flat"])),
                 status=lambda msg: app.setStatus(msg, True),
                 **around,
             )

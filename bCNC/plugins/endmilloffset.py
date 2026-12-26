@@ -34,6 +34,7 @@ def pocket(
     stepover,
     gcode,
     app,
+    comment="",  # first line of the new blocks
 ):
     warnings = []
     results = []  # (bid, paths)
@@ -145,6 +146,9 @@ def pocket(
 
     # return new blocks inside the blocks list
     undoinfo, selectedblocks[:] = gcode.addPathsUndo(results)
+    if comment:
+        for bid in selectedblocks:
+            gcode.blocks[bid].insert(0, comment)
     gcode.addUndo(undoinfo)
     return "\n".join(warnings)
 
@@ -641,6 +645,7 @@ Grey is simulation of how part will look after machining
                 stepover,
                 app.gcode,
                 app,
+                endmill.toolChange(endmill["number"]),
             )
         finally:
             app.setCancellable(False)

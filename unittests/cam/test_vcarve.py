@@ -203,7 +203,12 @@ class TestPlugin(unittest.TestCase):
         for endmill in (2.0, 0.0):
             gcode, sel, msg = self.run_(source, (0, 1), limit=1.0,
                                         stepdown=0.5, endmill=endmill,
-                                        cleanstep=0.2)
+                                        cleanstep=0.2,
+                                        comments=(";T1 M6 (V)", ";T2 M6 (F)"))
+            for b in gcode.blocks:
+                if "[" in b.name():
+                    self.assertEqual(b[0], ";T2 M6 (F)" if "floor" in b.name()
+                                     else ";T1 M6 (V)")
             names = [b.name() for b in gcode.blocks if b.enable]
             self.assertEqual(names[:3 if endmill else 2], [
                 "a [floor:-1]", "a [vcarve]", "a [cleanup]"
@@ -216,7 +221,11 @@ class TestPlugin(unittest.TestCase):
                 with mock.patch.object(CNC, "vars", dict(CNC.vars)):
                     pocket(bids, "Full pocket", "inside", False, 0.0, False,
                            3, "Ignore all islands", True, endmill, 0.4, gcode,
-                           App())
+                           App(), ";T4 M6 (O)")
+                lines = gcode.blocks[bids[0]]
+                self.assertEqual([line for line in lines if "M6" in line],
+                                 [";T4 M6 (O)"])
+                self.assertEqual(lines[0], ";T4 M6 (O)")
                 for path in gcode.toPath(bids[0]):
                     points = [seg.A[:2] for seg in path] + [path[-1].B[:2]]
                     cleared.append(LineString(points).buffer(endmill / 2))

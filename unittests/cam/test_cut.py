@@ -161,6 +161,17 @@ class TestFlatCut(CutTestCase):
                           apply_cut(self.gcode, [0], depth=depth))
         self.assertEqual(list(self.gcode.blocks[0]), SQUARE)
 
+    def test_tool_change_kept(self):
+        for line in (";T3 M6 (flat 3mm)", "T3 M6"):
+            for inplace in (True, False):
+                self.gcode.blocks = [block("path", [line] + SQUARE)]
+                apply_cut(self.gcode, [0], depth=-2.0, inplace=inplace)
+                lines = self.gcode.blocks[-1]
+                self.assertEqual(lines[0], line)
+                self.assertEqual(sum("M6" in x for x in lines), 1)
+                self.assertEqual(len(passes(lines)), 2)
+        self.assertNotIn("M6", "".join(self.cut(SQUARE, depth=-1.0)))
+
     def test_feed_restored_on_error(self):
         self.gcode.blocks = [block("path", SQUARE)]
         apply_cut(self.gcode, [0], surface=1.0, feed=123)

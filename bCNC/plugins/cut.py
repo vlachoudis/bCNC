@@ -2,6 +2,8 @@
 # SPDX-FileCopyrightText: 2014-2016 @vlachoudis Vasilis Vlachoudis <vvlachoudis@gmail.com>
 # SPDX-FileCopyrightText: 2018-2027 @harvie Tomas Mudrunka
 
+import re
+
 from bmath import Vector
 from CNC import CNC
 from GCode import Block
@@ -9,6 +11,10 @@ from ToolsPage import Plugin, run_on_selection
 
 __author__ = "Vasilis Vlachoudis"
 __email__ = "Vasilis.Vlachoudis@cern.ch"
+
+
+# T3 M6, also commented out
+TOOLCHANGE = re.compile(r"[;\s]*T\d+\s*M0*6(?![\d.])", re.I)
 
 
 def cut_path(
@@ -311,6 +317,8 @@ def apply_cut(
                 springPass,
                 zigzag,
             )
+        if newblock and TOOLCHANGE.match(block[0]):
+            newblock.insert(0, block[0])
         results.append((bid, newblock))
 
     undoinfo, selection = gcode.operationLinesUndo(results, opname, inplace)
