@@ -64,6 +64,21 @@ class TestParser(unittest.TestCase):
                       "X012345Y-0015\nM30\n")
         self.assertEqual(holes(drill), {2: [(12.345, -1.5)]})
 
+    def test_trailing_zeros_with_explicit_format(self):
+        for units, expected in (("METRIC,TZ,00.0000", (1.2345, -0.005)),
+                                ("INCH,TZ,00.000", (12.345, -0.05))):
+            with self.subTest(units=units):
+                drill = parse(f"M48\n{units}\nT1C0.5\n%\nT1\n"
+                              "X12345Y-050\nX1.25Y-0.5\nM30\n")
+                self.assertEqual(holes(drill), {1: [expected, (1.25, -0.5)]})
+
+    def test_unit_change_uses_default_fractional_digits(self):
+        drill = Excellon()
+        drill.units("METRIC,TZ,00.00 ; format")
+        self.assertEqual(drill.number("125"), 1.25)
+        drill.units("M72")
+        self.assertEqual(drill.number("125"), 0.0125)
+
     def test_default_units(self):
         # no units line: inch with leading zeros, 2.4
         drill = parse("M48\nT1C0.04\n%\nT1\nX015Y0225\nM30\n")

@@ -39,6 +39,7 @@ class Excellon:
         self.inch = True
         self.tools = {}
         self._digits = None  # integer digits for numbers without a dot
+        self._decimals = None  # fractional digits for TZ coordinates
         self._lz = True  # leading zeros kept, the trailing ones suppressed
         if filename is not None:
             with open(filename) as f:
@@ -60,16 +61,25 @@ class Excellon:
         whole = self._digits or (2 if self.inch else 3)
         if self._lz:
             return sign * int(digits) / 10 ** (len(digits) - whole)
-        return sign * int(digits) / 10 ** (4 if self.inch else 3)
+        decimals = self._decimals
+        if decimals is None:
+            decimals = 4 if self.inch else 3
+        return sign * int(digits) / 10 ** decimals
 
     # ----------------------------------------------------------------------
     def units(self, line):
-        self.inch = line.startswith(("INCH", "M72"))
-        for part in line.split(",")[1:]:
+        inch = line.startswith(("INCH", "M72"))
+        if inch != self.inch:
+            self._digits = self._decimals = None
+        self.inch = inch
+        for part in line.partition(";")[0].split(",")[1:]:
+            part = part.strip()
             if part in ("LZ", "TZ"):
                 self._lz = part == "LZ"
             elif "." in part:  # format 000.000
-                self._digits = part.index(".")
+                whole, _, fraction = part.partition(".")
+                self._digits = len(whole)
+                self._decimals = len(fraction)
 
     # ----------------------------------------------------------------------
     def parse(self, text):
