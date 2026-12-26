@@ -5,6 +5,7 @@
 import math
 import os
 import struct
+from codecs import BOM_UTF8
 
 import numpy as np
 
@@ -175,7 +176,10 @@ def load_stl(fileobj):
     else:
         data = fileobj.read()
         if isinstance(data, str):
-            data = data.encode("latin1")
+            try:
+                data = data.encode("latin1")
+            except UnicodeEncodeError:
+                data = data.encode("utf-8")
 
     if _is_ascii(data):
         return _load_ascii(data)
@@ -186,7 +190,10 @@ def _is_ascii(data):
     """Detect ASCII STL. Some binary files start with b'solid'."""
     if len(data) < _HEADER + _COUNT:
         return True
-    if not data.lstrip().lower().startswith(b"solid"):
+    # Skip the signature only for the text probe. A binary header is
+    # always 80 bytes, even if its first bytes look like a UTF-8 signature.
+    start = len(BOM_UTF8) if data.startswith(BOM_UTF8) else 0
+    if data[start:].lstrip()[:5].lower() != b"solid":
         return False
     (ntris,) = struct.unpack_from("<I", data, _HEADER)
     return _HEADER + _COUNT + ntris * _FACET != len(data)
