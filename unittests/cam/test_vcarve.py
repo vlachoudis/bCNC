@@ -278,6 +278,29 @@ class TestPlugin(unittest.TestCase):
                 depth = numpy.minimum(depth, z.min(axis=1))
         return depth
 
+    def test_raised(self):
+        # an L (not symmetrical): one leg is a ridge, the other has a flat top
+        outline = [(0, 0), (12, 0), (12, 1.5), (7, 1.5), (7, 9), (0, 9), (0, 0)]
+        shape = Polygon(outline)
+        lines = [f"g{int(i > 0)} x{x} y{y}" for i, (x, y) in enumerate(outline)]
+        height = 2.0
+        gcode, _sel, _msg = self.run_([("a", lines)], limit=height,
+                                      base=height, margin=4.0, cleanstep=0.2)
+        x, y = numpy.meshgrid(numpy.arange(-3, 15, 0.37),
+                              numpy.arange(-3, 12, 0.37))
+        grid = numpy.column_stack([x.ravel(), y.ravel()])
+        z = self.surface([b for b in gcode.blocks if b.enable], grid)
+        points = shapely.points(grid)
+        inside = shapely.contains(shape, points)
+        # not mirrored: sloped up from the outline, all around is cut away
+        walls = shapely.distance(shape.exterior, points) * SLOPE - height
+        left = (z - numpy.minimum(walls, 0.0))[inside]
+        self.assertGreater(left.min(), -TOL * SLOPE)
+        # surface() samples the path by 0.1, up to a half of it is left
+        self.assertLess(left.max(), (0.05 + TOL) * SLOPE)
+        self.assertGreater(z[~inside].min(), -height - TOL)
+        self.assertLess(z[~inside].max(), -height + 0.1 * SLOPE + TOL)
+
     def test_inlay(self):
         # an L (not symmetrical) with a narrow end and a hole, and a square
         shape = ["g0 x0 y0", "g1 x12 y0", "g1 x12 y1.5", "g1 x7 y3",
@@ -292,7 +315,7 @@ class TestPlugin(unittest.TestCase):
         for a in (0.0, allowance):
             gcode, sel, _msg = self.run_(
                 blocks, (0, 1), limit=limit, base=base, margin=4.0,
-                allowance=a, cleanstep=0.2, stepdown=1.0)
+                allowance=a, mirror=True, cleanstep=0.2, stepdown=1.0)
             plug = [b for b in gcode.blocks if b.enable]
             self.assertEqual([b.name() for b in plug],
                              ["a [vcarve]", "a [cleanup]"])

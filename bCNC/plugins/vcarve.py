@@ -21,7 +21,7 @@ __version__ = "0.1"
 # =============================================================================
 def vcarve(gcode, selected, tool, step, limit, stepdown, stock,
            endmill=0.0, cleanstep=0.0, margin=None, base=0.0, allowance=0.0,
-           comments=(), status=lambda msg: None):
+           mirror=False, comments=(), status=lambda msg: None):
     """V-carve the closed shapes of the selected blocks, one undo step.
     tool: largest radius, slope and tip radius (see Cutter)
     The flat floor left in shapes wider than the tool cuts:
@@ -30,8 +30,10 @@ def vcarve(gcode, selected, tool, step, limit, stepdown, stock,
     cleanstep: distance of the lines to clear the rest of it (0 not to)
     margin: carve what is around all the shapes, up to a box this much larger
     comments: first lines of the blocks for the tool and for the end mill
-    base, allowance: for the plug of an inlay, the shapes are in the depth
-    base (included in the limit), mirrored and smaller by the allowance
+    base: depth of the shapes (included in the limit), the walls above them
+    are sloped inwards
+    allowance, mirror: for the plug of an inlay, the shapes are smaller by the
+    allowance and mirrored
     Returns the selection and the warnings"""
     # Slow to import, imported on the first use
     from shapely import union_all
@@ -48,7 +50,7 @@ def vcarve(gcode, selected, tool, step, limit, stepdown, stock,
 
     def around(area):
         frame = area.envelope.buffer(margin, join_style="mitre")
-        if base:  # mirrored in place
+        if mirror:  # in place
             area = scale(area, -1.0, 1.0)
         return frame - area.buffer(-allowance)
 
@@ -196,11 +198,12 @@ class Tool(Plugin):
             ("endmill", "db", "", _("End Mill")),
             (
                 "mode",
-                "Carve,Carve around,Inlay plug",
+                "Carve,Carve around,Raised,Inlay plug",
                 "Carve",
                 _("Mode"),
                 _("Carve the shapes (also the pocket of an inlay), carve "
-                  "what is around them, or the plug fitting to the pocket"),
+                  "what is around them (the shapes are the top, or the base "
+                  "when raised), or the plug fitting to the pocket"),
             ),
             (
                 "depth",
@@ -251,7 +254,7 @@ class Tool(Plugin):
                   "end mill) what the flat end mill can't reach, or all of "
                   "the flat area without one. 0 for no such cleanup."),
             ),
-            ("", "sep", "", _("Carve around, inlay plug")),
+            ("", "sep", "", _("Carve around, raised, inlay plug")),
             (
                 "margin",
                 "mm",
@@ -290,6 +293,8 @@ The end mill needs the shape V-cutting or Ball End. The diameter of a V-bit is t
 Where the shape is wider than the tool cuts in the largest depth, only its edges are cut and a flat area stays in the middle. To clear it, select a flat end mill and/or a V-bit stepover. That adds up to two blocks:
 - [floor:depth] before the V-carving, the outline of the flat area (selected when done): use Offset (full pocket) with the flat end mill, and then Cut to the depth in its name.
 - [cleanup] after it: the V-bit clears the corners the flat end mill can't reach.
+
+Raised (V-bit only): the shapes are the base of raised letters, in the depth limit. Their walls are sloped inwards up to the surface, or to a ridge where they are narrow. Carve around keeps the shapes on the surface instead, and the walls are sloped outwards.
 
 Inlay (V-bit only): carve the pocket with a depth limit, it is the depth of the pocket. Then carve the plug to the other material from the same shapes, with the same V-bit and depth limit, only the mode is Inlay plug. It is mirrored and all the selected shapes are on one plug. Glue it upside down to the pocket and cut off what is above the surface. Try the fit on scrap first and adjust the allowance.
 
@@ -333,19 +338,23 @@ The toolpath already has its depth, don't use Cut on it. Check it in the simulat
         around = {}
         if self["mode"] != "Carve":
             around["margin"] = abs(self.fromMm("margin"))
-        if self["mode"] == "Inlay plug" and not error:
-            # how deep the plug goes to the pocket
-            base = limit - abs(self.fromMm("gluegap"))
-            limit = base + abs(self.fromMm("sawgap"))
-            around.update(base=base, allowance=self.fromMm("allowance"))
+        if self["mode"] in ("Raised", "Inlay plug") and not error:
+            base = limit
+            if self["mode"] == "Inlay plug":
+                # how deep the plug goes to the pocket
+                base -= abs(self.fromMm("gluegap"))
+                limit = base + abs(self.fromMm("sawgap"))
+                around.update(allowance=self.fromMm("allowance"), mirror=True)
+            around["base"] = base
             if not slope:
-                error = _("An inlay needs a V-cutting end mill")
+                error = _("Raised shapes and inlays need a V-cutting end mill")
             elif base <= 0.0:
-                error = _("Set the depth limit to the depth of the pocket, "
-                          "it has to be more than the glue gap")
+                error = _("Set the depth limit to the height of the raised "
+                          "shapes, or to the depth of the pocket of an inlay "
+                          "(more than the glue gap)")
             elif limit > (radius - tip) * slope:
-                error = _("The V-bit is too small, the plug needs to be "
-                          "cut {:g} deep").format(limit)
+                error = _("The V-bit is too small, it needs to cut "
+                          "{:g} deep").format(limit)
         flat = 0.0
         if self["flat"]:
             if endmill.get(self["flat"], "shape") in ("V-cutting", "Ball End"):
