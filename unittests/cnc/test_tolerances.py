@@ -34,8 +34,7 @@ ALLOWED = {
         "1e-3": "unit"},
     "lib/gerber.py": {
         "1e-12": "arc angle normalization, float guard",
-        "1e-6": "joining draws on the gerber grid (integer coordinates)",
-        "1e-4": "Voronoi sample grid"},
+        "1e-6": "joining draws on the gerber grid (integer coordinates)"},
     "plugins/endmilloffset.py": {
         "1e-30": "division by zero guard",
         "1e-12": "point at the center of an arc, float guard"},

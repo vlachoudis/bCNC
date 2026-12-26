@@ -122,13 +122,14 @@ class TestGerberReader(unittest.TestCase):
         self.assertEqual(len(gerber.polygons(copper.buffer(2.5))), 3)
 
     def test_voronoi(self):
+        from medialaxis import voronoi
         from shapely.geometry import MultiLineString
         from shapely.ops import polygonize, unary_union
         copper = self.copper().image()
         # halfway in the narrowest gap, 4.5 mm between the stadium and
         # the region, or halfway to the box around (a margin of 4 mm)
         for margin, clearance in [(5.0, 2.25), (4.0, 2.0)]:
-            lines = gerber.voronoi(copper, margin)
+            lines = voronoi(copper, margin)
             self.assertAlmostEqual(MultiLineString(lines).distance(copper),
                                    clearance, delta=0.01)
         # the cuts enclose each piece of copper in a cell of its own
@@ -136,7 +137,7 @@ class TestGerberReader(unittest.TestCase):
         self.assertEqual(len(cells), 4)
         for piece in gerber.polygons(copper):
             self.assertEqual(sum(c.contains(piece) for c in cells), 1)
-        self.assertEqual(gerber.voronoi(copper.buffer(-5), 1.0), [])
+        self.assertEqual(voronoi(copper.buffer(-5), 1.0), [])
 
     def test_clear_polarity(self):
         layer = gerber.Gerber()
