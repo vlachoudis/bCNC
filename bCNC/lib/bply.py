@@ -161,14 +161,26 @@ def _load_ascii(fileobj, elements):
         if name == "vertex":
             ix, iy, iz = _vertex_xyz_indices(props)
             verts = np.zeros((count, 3), dtype=np.float64)
-            nprop = len([p for p in props if not p.get("list")])
-            # list props on vertices are rare; unsupported in ASCII path beyond skip
+            has_lists = any(prop["list"] for prop in props)
             for i in range(count):
                 vals = nextline().split()
-                floats = [float(v) for v in vals[:nprop]]
-                verts[i, 0] = floats[ix]
-                verts[i, 1] = floats[iy]
-                verts[i, 2] = floats[iz]
+                if has_lists:
+                    scalars = []
+                    pos = 0
+                    for prop in props:
+                        if pos >= len(vals):
+                            raise ValueError("missing PLY vertex property")
+                        if prop["list"]:
+                            n = int(vals[pos])
+                            if n < 0 or pos + n >= len(vals):
+                                raise ValueError("invalid PLY vertex list length")
+                            pos += n
+                        else:
+                            scalars.append(float(vals[pos]))
+                        pos += 1
+                else:
+                    scalars = [float(v) for v in vals[:len(props)]]
+                verts[i] = scalars[ix], scalars[iy], scalars[iz]
         elif name == "face":
             indices_prop, tex_prop = _face_list_props(props)
             for _ in range(count):
@@ -236,16 +248,17 @@ def _load_binary(fileobj, elements, endian):
         if name == "vertex":
             ix, iy, iz = _vertex_xyz_indices(props)
             verts = np.zeros((count, 3), dtype=np.float64)
-            scalar_props = [p for p in props if not p.get("list")]
-            list_props = [p for p in props if p.get("list")]
             for i in range(count):
                 scalars = []
-                for prop in scalar_props:
-                    scalars.append(float(read_value(prop["type"])))
-                for prop in list_props:
-                    n = int(read_value(prop["count_type"]))
-                    for _ in range(n):
-                        skip_value(prop["value_type"])
+                for prop in props:
+                    if prop["list"]:
+                        n = int(read_value(prop["count_type"]))
+                        if n < 0:
+                            raise ValueError("invalid PLY vertex list length")
+                        for _ in range(n):
+                            skip_value(prop["value_type"])
+                    else:
+                        scalars.append(float(read_value(prop["type"])))
                 verts[i, 0] = scalars[ix]
                 verts[i, 1] = scalars[iy]
                 verts[i, 2] = scalars[iz]
