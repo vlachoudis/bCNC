@@ -5,7 +5,6 @@ from CNC import CNC
 from GCode import Block
 from ToolsPage import Plugin
 from Utils import N_, fontDirectory
-from svgelements import Arc
 
 __author__ = "Filippo Rivato"
 __email__ = "f.rivato@gmail.com"
@@ -98,8 +97,9 @@ class Tool(Plugin):
         if fontFileName.upper().endswith(".SHX") :
             try:
                 from shxparser.shxparser import ShxFont, ShxPath
-            except ImportError:
-                app.setStatus(_("Text abort: SHX fonts need the shxparser module"))
+                import svgelements  # noqa: F401  used by shxtoGcode
+            except ImportError as exc:
+                app.setStatus(_("Text abort: {}").format(exc))
                 return
             try :
                 shx = ShxFont(fontFileName)
@@ -117,6 +117,8 @@ class Tool(Plugin):
 #     ((x0,y0), (cx, cy), (x1, y1)) --- Arc start->control->end where control is a point on the arc that starts at start and ends at end.
 
     def shxtoGcode(self,path,block,depth,app):
+        from svgelements import Arc
+
         block.append(CNC.zsafe())
         block.append(CNC.gformat(1, [("f", CNC.vars["cutfeed"])]))
         last_element = []
@@ -148,7 +150,7 @@ class Tool(Plugin):
                 arc = Arc(start=(x0, y0), control=(x1, y1), end=(x2, y2))
                 step = 1./10.
                 t = 0
-                for _ in range(10):
+                for _i in range(10):
                     # p1 = arc.point(t)  # future: G2/G3 arc or adaptive chord length
                     p2 = arc.point(t+step)
                     t += step
