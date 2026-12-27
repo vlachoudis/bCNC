@@ -247,6 +247,23 @@ class CNCListbox(Listbox):
                 text, fill=DONE_COLOR if done else DISABLE_COLOR)
 
     # ----------------------------------------------------------------------
+    # Mark the progress and scroll to it, a page at once. Not if the user
+    # scrolled away: the last (block, line) marked is not visible.
+    # ----------------------------------------------------------------------
+    def followDone(self, last):
+        def row(bid, lid):  # of the header if not expanded, None if filtered
+            y = self._blockPos[bid]
+            return y if y is None or not self.gcode[bid].expand \
+                else y + 1 + lid
+
+        y = row(*self.gcode.done)
+        if y is not None and self.bbox(y) is None:
+            y0 = None if last[0] < 0 else row(*last)
+            if y0 is None or self.bbox(y0) is not None:
+                self.yview(y)
+        self.markDone()
+
+    # ----------------------------------------------------------------------
     # Copy selected items to clipboard, as they are saved to a file
     # ----------------------------------------------------------------------
     def copy(self, event=None):

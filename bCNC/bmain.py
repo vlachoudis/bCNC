@@ -2601,7 +2601,7 @@ class Application(Tk, Sender):
                         self.lastProcessedPath = path
                 self._selectI += 1
             if self.gcode.done != done:
-                self.editor.markDone()
+                self.editor.followDone(done)
 
     # -----------------------------------------------------------------------
     # "thread" timed function looking for messages in the serial thread
