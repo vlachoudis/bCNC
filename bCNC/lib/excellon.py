@@ -81,8 +81,8 @@ class Excellon:
         self._motion = "G01"
         self._x = self._y = 0.0
         for line in text.splitlines():
-            line = line.strip().upper()
-            if line and not line.startswith(";"):
+            line = line.partition(";")[0].strip().upper()
+            if line:
                 self.statement(line)
         self.up()
 
