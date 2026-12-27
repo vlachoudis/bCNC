@@ -266,22 +266,32 @@ class Gerber:
     @staticmethod
     def _aperture(kind, params, scale, macros):
         if kind == "C":
-            return Point(0, 0).buffer(params[0] * scale / 2.0)
-        if kind == "R":
+            shape = Point(0, 0).buffer(params[0] * scale / 2.0)
+            hole = 1
+        elif kind == "R":
             w, h = params[0] * scale / 2.0, params[1] * scale / 2.0
-            return box(-w, -h, w, h)
-        if kind == "O":
+            shape = box(-w, -h, w, h)
+            hole = 2
+        elif kind == "O":
             w, h = params[0] * scale, params[1] * scale
             r = min(w, h) / 2.0
-            return LineString([(-(w / 2.0 - r), -(h / 2.0 - r)),
-                               (w / 2.0 - r, h / 2.0 - r)]).buffer(r)
-        if kind == "P":  # diameter, vertices [, rotation]
+            shape = LineString([(-(w / 2.0 - r), -(h / 2.0 - r)),
+                                (w / 2.0 - r, h / 2.0 - r)]).buffer(r)
+            hole = 2
+        elif kind == "P":  # diameter, vertices [, rotation [, hole]]
             rot = params[2] if len(params) > 2 else 0.0
-            return _regular(int(params[1]), params[0] * scale / 2.0, rot)
-        if kind in macros:
+            shape = _regular(int(params[1]), params[0] * scale / 2.0, rot)
+            hole = 3
+        elif kind in macros:
             shape = macroShape(macros[kind], params)
             return affinity.scale(shape, scale, scale, origin=(0, 0))
-        raise ValueError(f"Unknown aperture {kind}")
+        else:
+            raise ValueError(f"Unknown aperture {kind}")
+
+        # A hole is transparent in the aperture, leaving prior flashes intact.
+        if len(params) == hole + 1 and params[hole] > 0:
+            shape = shape.difference(Point(0, 0).buffer(params[hole] * scale / 2.0))
+        return shape
 
     # ----------------------------------------------------------------------
     def isOutline(self):
