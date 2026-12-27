@@ -205,7 +205,7 @@ def voronoiEdges(points):
 
 
 # -----------------------------------------------------------------------------
-def voronoi(geometry, margin, step=0.05):
+def voronoi(geometry, margin, step=0.025):
     """Voronoi isolation of the polygons of a geometry: the lines halfway
     between each two neighbouring polygons and around them all, halfway
     to a box margin away from their bounds. Each polygon gets the area
