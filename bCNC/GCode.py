@@ -899,6 +899,7 @@ class GCode:
         self._lastModified = 0
         self._modified = False
         self.blockHeaders = True  # file has the block headers, as saved
+        self.done = (-1, -1)  # last (block, line) acknowledged in the run
 
     # ----------------------------------------------------------------------
     # Recalculate enabled path margins
@@ -2543,7 +2544,8 @@ class GCode:
                 self.cnc.motionEnd()
 
                 if expand is not None:
-                    yield from expand
+                    for x in expand:
+                        yield Line(x, (i, j))
                     expand = None
                     continue
                 elif skip:

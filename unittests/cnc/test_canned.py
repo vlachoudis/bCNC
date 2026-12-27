@@ -28,7 +28,7 @@ class TestCannedCycles(unittest.TestCase):
         block = Block("test")
         block.extend(["G90 G0 X0 Y0 Z5"] + lines + ["G80"])
         gcode.blocks.append(block)
-        return [item.strip() for item in gcode.compile()
+        return [item for item in gcode.compile()
                 if isinstance(item, str)]
 
     def holes(self, out):
@@ -58,6 +58,14 @@ class TestCannedCycles(unittest.TestCase):
         self.assertEqual(out[1:], ["g0 x10 y0", "g0 z3", "g1 z0 f100",
                                    "g0 z3", "g0 x20 y0", "g1 z0 f100",
                                    "g0 z3", "G80"])
+
+    def test_lines_of_a_cycle_have_its_position(self):
+        # none: the progress of the run and the single step skipped them
+        paths = [line.path
+                 for line in self.compile(["G99 G81 X10 Z-3 R2 F100"])]
+        self.assertEqual(paths[0], (0, 0))
+        self.assertEqual(set(paths[1:-1]), {(0, 1)})
+        self.assertEqual(paths[-1], (0, 2))
 
     def test_boring_moves_to_the_hole(self):
         # G85/G86/G89 left the position before the hole: the next paths

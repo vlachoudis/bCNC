@@ -2370,6 +2370,8 @@ class Application(Tk, Sender):
         self.submit(self.gcode.compile(), sandbox=True,
                     python=self.pythonAllowed, job=True)
         if self.running:
+            self.gcode.done = (-1, -1)
+            self.editor.markDone()
             self.statusbar.setLimits(0, len(lines))
             self._jobLog = (datetime.now(), self.gcode.filename, len(lines))
 
@@ -2589,13 +2591,16 @@ class Application(Tk, Sender):
             self.bufferbar.setProgress(Sender.getBufferFill(self))
             self.bufferbar.setText(f"{Sender.getBufferFill(self):3.0f}%")
 
+            done = self.gcode.done
             while self._selectI < min(self._acked, len(self._paths)):
                 if self._paths[self._selectI]:
-                    i, j = self._paths[self._selectI]
+                    i, j = self.gcode.done = self._paths[self._selectI]
                     path = self.gcode[i].path(j)
                     if path:
                         self.lastProcessedPath = path
                 self._selectI += 1
+            if self.gcode.done != done:
+                self.editor.markDone()
 
     # -----------------------------------------------------------------------
     # "thread" timed function looking for messages in the serial thread

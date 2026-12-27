@@ -23,6 +23,7 @@ from GCode import Block
 BLOCK_COLOR = "LightYellow"
 COMMENT_COLOR = "Blue"
 DISABLE_COLOR = "Gray"
+DONE_COLOR = "DarkGreen"
 
 
 # =============================================================================
@@ -228,7 +229,22 @@ class CNCListbox(Listbox):
             self.gutter.create_text(
                 width, bbox[1] + bbox[3] // 2, anchor=E,
                 text=f"{header if lid is None else line + lid} ",
-                font=self.font, fill=DISABLE_COLOR)
+                font=self.font)
+        self.markDone()
+
+    # ----------------------------------------------------------------------
+    # Color the visible rows run already (acknowledged by the controller, the
+    # last ones can be still in its planner). Kept after the end of the run.
+    # ----------------------------------------------------------------------
+    def markDone(self):
+        # zip: scrolled and not redrawn yet, there can be less rows than texts
+        rows = range(max(self.nearest(0), 0), len(self._items))
+        for i, text in zip(rows, self.gutter.find_all()):
+            bid, lid = self._items[i]
+            done = (self.gcode[bid].enable
+                    and (bid, -1 if lid is None else lid) <= self.gcode.done)
+            self.gutter.itemconfig(
+                text, fill=DONE_COLOR if done else DISABLE_COLOR)
 
     # ----------------------------------------------------------------------
     # Copy selected items to clipboard, as they are saved to a file
