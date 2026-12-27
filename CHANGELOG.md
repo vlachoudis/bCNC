@@ -2,6 +2,13 @@
 
 There are too much commits, so i've created this brief overview of new features in bCNC.
 
+## 1.0.5
+- New features
+  - Button to highlight vertices
+  - Voronoi for PCB isolation is now separate plugin
+  - Continue a job from any line #805
+  - V-Carving, B-Carving, V-Inlay plugin
+
 ## 1.0.4
 - Breaking changes:
   - Application data are now moved to `~/.config/bCNC/` directory (`%APPDATA%\bCNC\` on Windows)

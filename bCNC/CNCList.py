@@ -90,8 +90,13 @@ class CNCListbox(Listbox):
         self._selectUnderCursor(event)
         self.focus_set()
 
+        bid, lid = self._items[self.nearest(event.y)] \
+            if self._items else (0, 0)
         menu = Menu(self, tearoff=0)
         for item in (
+            (_("Run from here"), "start",
+             lambda: self.app.run((bid, lid or 0))),
+            None,
             (_("Clip"), "cut", self.cut),
             (_("Copy"), "copy", self.copy),
             (_("Paste"), "paste", self.paste),

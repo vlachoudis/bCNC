@@ -15,6 +15,7 @@ import os
 import re
 from collections import ChainMap
 from contextlib import contextmanager
+from itertools import chain
 
 import Interpreter
 import undo
@@ -31,7 +32,7 @@ from bmath import (
 from bpath import EPS, Path, Segment
 import bcam
 
-from CNC import CNC, ERROR_HANDLING, SKIP, XY, XZ, YZ
+from CNC import CNC, ERROR_HANDLING, MODAL_MODES, SKIP, XY, XZ, YZ
 
 IDPAT = re.compile(r".*\bid:\s*(.*?)\)")
 OPPAT = re.compile(r"(.*)\[(.*)\]")
@@ -47,6 +48,8 @@ TOLERANCE = 1e-7
 DECIMALS = 7
 MOTION = re.compile(r"G0*[0-3]$", re.IGNORECASE)  # G0 G1 G2 G3
 PLANE = re.compile(r"G0*1[7-9]$", re.IGNORECASE)  # G17 G18 G19
+# Words a run from a line can not go over: offsets, inverse time feed, rotary
+UNSKIPPABLE = re.compile(r"[ABC]|G(10|43|52|92|93)(\.|$)")
 PLANE_WORD = {XY: "G17", XZ: "G18", YZ: "G19"}
 LINENUMBER = re.compile(r"^\s*(N\d+\s*)?", re.IGNORECASE)
 CUT_HERE = "( ---------- cut-here ---------- )"  # Join/Split marker
@@ -2501,21 +2504,83 @@ class GCode:
     def compile(self):
         job = copy.copy(self)
         job.cnc = copy.copy(self.cnc)
-        return job._compile()
+        job.initPath()
+        return chain(self.cnc.startup.splitlines(), job._compile())
 
-    def _compile(self):
+    # ----------------------------------------------------------------------
+    # The job from the line start = (block, line) on (#805): the lines to
+    # move above the end of the line before it and restore the modes, the
+    # ones to go straight down there (the tool was there, so it is free), the
+    # rest of the job, the tool needed. ValueError if a line can not be skipped.
+    # ----------------------------------------------------------------------
+    def compileFrom(self, start):
+        job = copy.copy(self)
+        job.cnc = c = copy.copy(self.cnc)
+        c.initPath(math.nan, math.nan, math.nan)  # not known yet
+        modes = {}
+        top = max(CNC.vars["wz"], CNC.vars["safe"])
+        for line in (line for i, block in enumerate(self.blocks)
+                     if block.enable for j, line in enumerate(block)
+                     if (i, j) < start):
+            text = Interpreter.COMMENTPAT.sub("", line).strip()
+            if text in ("", "%") or Interpreter.AUXPAT.match(text):
+                continue
+            cmds = self.words(text)
+            words = [re.sub(r"^([GM])0+(?=\d)", r"\1", w.upper())
+                     for w in cmds or () if w[0] not in "XYZF"]
+            for w in words:
+                group = "S" if w[0] == "S" else MODAL_MODES.get(w)
+                if group not in (None, "motion", "program", "tlo"):
+                    modes[group] = w
+            if not cmds or any(map(UNSKIPPABLE.match, words)) or \
+                    modes.pop("WCS", CNC.vars["WCS"]) != CNC.vars["WCS"]:
+                raise ValueError(_("Can not skip the line: {}").format(line))
+            c.motionStart(cmds)
+            c.motionEnd()
+            if c.g53 or c.gcmd not in (None, 0, 1, 2, 3,
+                                       81, 82, 83, 85, 86, 89):
+                c.x = c.y = c.z = c.xval = c.yval = c.zval = math.nan
+            if c.m6:
+                c._lastTool = c.tool
+            top = max(top, c.z)
+
+        laser = CNC.lasercutter  # may have no Z, beam on only when there
+        if math.isnan(c.x + c.y + (0 if laser else c.z)):
+            raise ValueError(_("The start position of the line is unknown"))
+        z = c.z if self.probe.isEmpty() else \
+            c.z + self.probe.interpolate(c.x, c.y)
+        distance = modes.pop("distance", "G90")
+        if laser:
+            height = [] if math.isnan(z) else [self.fmt("G0Z", z / c.unit)]
+            down = [distance, modes.pop("spindle", "M5")]
+        else:
+            height = [self.fmt("G0Z", top / c.unit)]
+            down = [self.fmt("G1Z", z / c.unit)
+                    + self.fmt("F", CNC.vars["cutfeedz"] / c.unit), distance]
+        if c.feed:
+            down.append(self.fmt("F", c.feed / c.unit))
+        above = [*c.startup.splitlines(), *modes.values(), "G90", *height,
+                 self.fmt("G0X", c.x / c.unit) + self.fmt("Y", c.y / c.unit)]
+        return above, down, job._compile(start), c._lastTool
+
+    def _compile(self, start=(0, 0)):
+        motion = self.cnc.gcmd  # G of the first move if it has none
         autolevel = not self.probe.isEmpty()
-        self.initPath()
-        yield from self.cnc.startup.splitlines()
-
         for i, block in enumerate(self.blocks):
             if not block.enable:
                 continue
             for j, line in enumerate(block):
+                if (i, j) < start:
+                    continue
                 cmds = self.words(line)
                 if cmds is None:
                     yield Line(line, (i, j))  # interpreted when fed
                     continue
+                if motion is not None and any(c[0] in "XYZxyz" for c in cmds):
+                    if all(MODAL_MODES.get(c.upper(), "motion") != "motion"
+                           for c in cmds if c[0] in "Gg"):
+                        cmds.insert(0, f"G{motion}")
+                    motion = None
                 newcmd = []
                 skip = False
                 expand = None

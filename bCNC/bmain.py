@@ -10,6 +10,7 @@ import sys
 import time
 import traceback
 import webbrowser
+from itertools import chain
 from datetime import datetime, timedelta
 import tkinter
 from queue import Empty
@@ -2336,10 +2337,12 @@ class Application(Tk, Sender):
     # -----------------------------------------------------------------------
     # Send enabled gcode file to the CNC machine
     # -----------------------------------------------------------------------
-    def run(self):
+    # start: (block, line) to run from, None all
+    def run(self, start=None):
         # Hold or tool change: Start is the cycle start, also when no
         # program runs (a feed hold in Idle, #1654)
-        if self._pause and not self._purge:  # its hold is not one to resume
+        if start is None and self._pause \
+                and not self._purge:  # its hold is not one to resume
             self.resume()
             return
         lines = [line for block in self.gcode.blocks if block.enable
@@ -2364,16 +2367,45 @@ class Application(Tk, Sender):
         if errors:
             self.refused(errors)
             return
+        job = self.gcode.compile() if start is None else self.runFrom(start)
+        if job is None:
+            return
         self.editor.selectClear()
         self.selectionChange()
         self.canvas.clearSelection()
-        self.submit(self.gcode.compile(), sandbox=True,
-                    python=self.pythonAllowed, job=True)
+        self.submit(job, sandbox=True, python=self.pythonAllowed, job=True)
         if self.running:
-            self.gcode.done = (-1, -1)
+            self.gcode.done = (start[0], start[1] - 1) if start else (-1, -1)
             self.editor.markDone()
             self.statusbar.setLimits(0, len(lines))
             self._jobLog = (datetime.now(), self.gcode.filename, len(lines))
+
+    # -----------------------------------------------------------------------
+    # The job from a line (#805), None if refused. It stops above the start
+    # until resumed, like a step.
+    # -----------------------------------------------------------------------
+    def runFrom(self, start):
+        try:
+            above, down, job, tool = self.gcode.compileFrom(start)
+        except ValueError as e:
+            messagebox.showerror(_("Run from here"), str(e), parent=self)
+            return None
+        if not messagebox.askokcancel(
+                _("Run from here"),
+                _("All the lines before the line {} must be cut already, "
+                  "with the same work zero.\nTool needed: {}\n\n"
+                  "Moves above the start and waits there:\n{}\n\n"
+                  "Then click Pause to go down and continue, or Stop:\n{}"
+                  ).format(self.gcode.fileLines()[0][start[0]][1] + start[1],
+                           f"T{tool}" if tool else "-",
+                           "  ".join(above), "  ".join(down)),
+                icon=messagebox.WARNING, default=messagebox.CANCEL,
+                parent=self):
+            return None
+
+        def wait():
+            self._waiting = self._stepped(above[-1])
+        return chain(above, [wait], down, job)
 
     # -----------------------------------------------------------------------
     # The run of the file appended to job.log (#1621): start, end, time
@@ -2387,12 +2419,13 @@ class Application(Tk, Sender):
             err = (CNC.vars.get("errline") or "").strip()
             # the last line acknowledged, maybe after the last monitor tick
             i, j = self.gcode.done = next(
-                filter(None, reversed(self._paths[:self._acked])), (-1, -1))
+                filter(None, reversed(self._paths[:self._acked])),
+                self.gcode.done)
             self.editor.markDone()
             blocks = self.gcode.blocks
             n = total if done else \
                 sum(len(b) for b in blocks[:max(i, 0)] if b.enable) + j + 1
-            last = "" if i < 0 else \
+            last = "" if j < 0 else \
                 f"line {self.gcode.fileLines()[0][i][1] + j}: {blocks[i][j]}"
             axes = "xyzabc" if CNC.enable6axisopt else "xyz"
             pos = ",".join(f"{CNC.vars['m' + a]:.3f}" for a in axes)
