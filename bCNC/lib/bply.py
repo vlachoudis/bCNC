@@ -49,8 +49,19 @@ def load_ply(fileobj):
     """
     header, fmt, endian = _read_header(fileobj)
     if fmt == "ascii":
-        return _load_ascii(fileobj, header)
-    return _load_binary(fileobj, header, endian)
+        verts, faces, faces_uv = _load_ascii(fileobj, header)
+    else:
+        verts, faces, faces_uv = _load_binary(fileobj, header, endian)
+
+    # A negative index would silently select a vertex from the end in NumPy.
+    count = len(verts)
+    for i, face in enumerate(faces):
+        if len(face) != 3:
+            raise ValueError(f"PLY face {i} needs three vertex indices")
+        for index in face:
+            if not 0 <= index < count:
+                raise ValueError(f"PLY face {i} has invalid vertex index {index}")
+    return verts, faces, faces_uv
 
 
 def _read_header(fileobj):
