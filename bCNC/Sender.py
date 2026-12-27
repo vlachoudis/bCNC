@@ -134,6 +134,8 @@ class Sender:
         self._stop = False  # Raise to stop current run
         self._reset = False  # Raise after a reset: nothing waits for an ok
         self._pause = False  # machine is on Hold
+        self.singleStep = False  # wait for resume() after each line of the file
+        self._stepWait = False  # waiting for it
         # Controller is in the grblHAL Tool state of a manual tool change
         self._toolChange = False
         self._alarm = True  # Display alarm message if true
@@ -293,9 +295,12 @@ class Sender:
                     self._waiting = self._done()
                 elif isinstance(act, str) and self.serial is not None:
                     self.queue.put(act + "\n")
+                    path = getattr(item, "path", None)
                     if job:
-                        self._paths.append(getattr(item, "path", None))
-                    if M6PAT.search(act):  # tool change: the next lines
+                        self._paths.append(path)
+                    if path and self.singleStep:
+                        self._waiting = self._stepped(act)
+                    elif M6PAT.search(act):  # tool change: the next lines
                         self._waiting = self._done()  # may depend on it
         finally:
             self._feeding = False
@@ -394,6 +399,18 @@ class Sender:
             return not self.sio_wait
         return done
 
+    # Condition of the single step mode (#1272): the line executed, resumed
+    def _stepped(self, line):
+        done = self._done()
+
+        def stepped():
+            if done():
+                self._pause = self._stepWait = True
+                self._msg = _("Done: {}").format(line)
+                self._waiting = lambda: not self._stepWait
+            return False
+        return stepped
+
     # ----------------------------------------------------------------------
     # Job started by submit(job=True)
     # ----------------------------------------------------------------------
@@ -408,6 +425,7 @@ class Sender:
             raise RuntimeError(_("The controller is not Idle: {}")
                                .format(CNC.vars["state"]))
         self.clearError()
+        self._alarm = False  # else the messages of the job are red
         self._quit = 0
         self._pause = False
         self.running = True
@@ -466,6 +484,7 @@ class Sender:
         active = bool(self.programs)
         self.programs.clear()
         self._waiting = None
+        self._stepWait = False
         self.sio_wait = False
         return active
 
@@ -663,6 +682,7 @@ class Sender:
         self._msg = None
         self._alarm = False
         self._pause = False
+        self._stepWait = False
 
     # Pause/resume button: cycle start in a hold or a tool change
     def pause(self, event=None):

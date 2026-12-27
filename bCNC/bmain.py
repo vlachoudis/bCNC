@@ -2547,8 +2547,9 @@ class Application(Tk, Sender):
                     CNC.vars["color"] = STATECOLOR["Alarm"]
                 else:
                     CNC.vars["color"] = STATECOLORDEF
-            # Hold, or a tool change waiting for the cycle start
-            self._pause = "Hold" in state or self._toolChange
+            # Hold, or a tool change or single step waiting for the cycle start
+            self._pause = ("Hold" in state or self._toolChange
+                           or self._stepWait)
             self.toolChangeWidgetsUpdate()
             self.dro.updateState()
             self.dro.updateCoords()
