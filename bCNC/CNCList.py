@@ -208,13 +208,7 @@ class CNCListbox(Listbox):
     # during the TTK rewrite replace it with a column of a ttk.Treeview
     # ----------------------------------------------------------------------
     def drawGutter(self):
-        first = []  # line in the file of the header and first line of blocks
-        n = 0
-        for block in self.gcode.blocks:
-            # saved with the block headers?
-            h = self.gcode.blockHeaders and block.write_header().count("\n")
-            first.append((n + 1, n + 1 + h))
-            n += h + len(block)
+        first, n = self.gcode.fileLines()
 
         self.gutter.delete("all")
         width = self.font.measure(f" {n} ")

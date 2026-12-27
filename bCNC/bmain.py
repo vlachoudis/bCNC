@@ -2377,18 +2377,25 @@ class Application(Tk, Sender):
 
     # -----------------------------------------------------------------------
     # The run of the file appended to job.log (#1621): start, end, time
-    # without the holds, how it ended, the lines of the file run
+    # without the holds, how it ended, the lines of the file run, the last
+    # line marked in the editor, the machine position
     # -----------------------------------------------------------------------
     def runEnded(self, done=False):
         job, self._jobLog = self._jobLog, None
         if job:
             start, filename, total = job
             err = (CNC.vars.get("errline") or "").strip()
-            # the line of the file of the last line acknowledged
-            i, j = next(filter(None, reversed(self._paths[:self._acked])),
-                        (0, -1))
+            # the last line acknowledged, maybe after the last monitor tick
+            i, j = self.gcode.done = next(
+                filter(None, reversed(self._paths[:self._acked])), (-1, -1))
+            self.editor.markDone()
+            blocks = self.gcode.blocks
             n = total if done else \
-                sum(len(b) for b in self.gcode.blocks[:i] if b.enable) + j + 1
+                sum(len(b) for b in blocks[:max(i, 0)] if b.enable) + j + 1
+            last = "" if i < 0 else \
+                f"line {self.gcode.fileLines()[0][i][1] + j}: {blocks[i][j]}"
+            axes = "xyzabc" if CNC.enable6axisopt else "xyz"
+            pos = ",".join(f"{CNC.vars['m' + a]:.3f}" for a in axes)
             elapsed = int(time.time() - self.statusbar.t0)
             how = "ended" if done else f"aborted: {err}" if err else "stopped"
             try:
@@ -2397,7 +2404,8 @@ class Application(Tk, Sender):
                     f.write(f"{start:%Y-%m-%d %H:%M:%S}\t"
                             f"{datetime.now():%Y-%m-%d %H:%M:%S}\t"
                             f"{timedelta(seconds=elapsed)}\t{how}\t"
-                            f"{filename}\t({n}/{total} lines)\n")
+                            f"{filename}\t({n}/{total} lines)\t{last}\t"
+                            f"MPos:{pos}\n")
             except OSError:
                 pass
         Sender.runEnded(self, done)

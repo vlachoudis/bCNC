@@ -71,6 +71,13 @@ class TestFollowDone(unittest.TestCase):
         lst._blockPos[2] = None
         self.assertEqual(lst.run((2, 5)), [20])
 
+    def test_lines_in_the_file(self):
+        gcode = FakeList((3, True), (2, True)).gcode
+        gcode.blockHeaders = False
+        self.assertEqual(gcode.fileLines(), ([(1, 1), (4, 4)], 5))
+        gcode.blockHeaders = True  # 3 lines each
+        self.assertEqual(gcode.fileLines(), ([(1, 4), (7, 10)], 11))
+
 
 if __name__ == "__main__":
     unittest.main()

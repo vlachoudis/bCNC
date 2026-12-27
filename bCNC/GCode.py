@@ -1051,6 +1051,20 @@ class GCode:
         return True
 
     # ----------------------------------------------------------------------
+    # Line in the file of the header and of the first line of each block, and
+    # the number of lines of the file
+    # ----------------------------------------------------------------------
+    def fileLines(self):
+        first = []
+        n = 0
+        for block in self.blocks:
+            # saved with the block headers?
+            h = self.blockHeaders and block.write_header().count("\n")
+            first.append((n + 1, n + 1 + h))
+            n += h + len(block)
+        return first, n
+
+    # ----------------------------------------------------------------------
     # Save to a file
     # ----------------------------------------------------------------------
     def save(self, filename=None):
