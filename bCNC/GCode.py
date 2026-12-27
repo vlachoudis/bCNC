@@ -36,6 +36,10 @@ from CNC import CNC, ERROR_HANDLING, SKIP, XY, XZ, YZ
 IDPAT = re.compile(r".*\bid:\s*(.*?)\)")
 OPPAT = re.compile(r"(.*)\[(.*)\]")
 BLOCKPAT = re.compile(r"^\(Block-([A-Za-z]+):\s*(.*)\)")
+# brackets of a disabled line: a comment cannot have parentheses inside
+COMMENTED = str.maketrans({"(": "[", ")": "]", "[": r"\[", "]": r"\]"})
+UNCOMMENTED = {"[": "(", "]": ")", r"\[": "[", r"\]": "]"}
+UNCOMMENT = re.compile(r"\\?[\[\]]")
 
 TOLERANCE = 1e-7
 # decimals of the coordinates bCNC writes, far below EPS: the code is the
@@ -752,23 +756,13 @@ class Block(list):
             header += f"(Block-color: {self.color})\n"
         return header
 
-    def write(self, f):
-        f.write(self.write_header())
-        for line in self:
-            if self.enable:
-                f.write(f"{line}\n")
-            else:
-                f.write(
-                    f"(Block-X: {line.replace('(', '[').replace(')', ']')})\n")
+    def text(self):
+        lines = self if self.enable else (
+            f"(Block-X: {line.translate(COMMENTED)})" for line in self)
+        return self.write_header() + "".join(f"{line}\n" for line in lines)
 
-    def write_encoded(self, f):
-        f.write(self.write_header().encode())
-        for line in self:
-            if self.enable:
-                f.write(f"{line}\n".encode())
-            else:
-                f.write(
-                    f"(Block-X: {line.replace('(', '[').replace(')', ']')})\n".encode())
+    def write(self, f):
+        f.write(self.text())
 
     # ----------------------------------------------------------------------
     # Return a dump object for pickler
@@ -812,8 +806,8 @@ class Block(list):
                     self.color = value
                     return
                 elif name == "X":  # uncomment
-                    list.append(
-                        self, value.replace("[", "(").replace("]", ")"))
+                    list.append(self, UNCOMMENT.sub(
+                        lambda m: UNCOMMENTED[m.group()], value))
                     return
         if self._name is None and ("id:" in line) and ("End" not in line):
             pat = IDPAT.match(line)

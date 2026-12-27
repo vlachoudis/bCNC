@@ -27,11 +27,12 @@ class TestBlock(unittest.TestCase):
     def test_write_and_read_back(self):
         # a disabled block is saved commented out, its header restores it
         block = Block("part")
-        block.extend(["g0 x1 (start)", "g1 x2"])
+        block.extend(["g0 x1 (start)", "g1 x[1+2]"])
         block.enable, block.expand, block.color = False, True, "red"
         f = io.StringIO()
         block.write(f)
         self.assertIn("(Block-X: g0 x1 [start])", f.getvalue())
+        self.assertIn(r"(Block-X: g1 x\[1+2\])", f.getvalue())
         read = Block()
         for line in f.getvalue().splitlines():
             read.append(line)

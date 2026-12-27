@@ -180,7 +180,7 @@ class Pendant(httpserver.BaseHTTPRequestHandler):
             #Provide loaded g-code via web interface, so we can use nice webgl preview in the future
             self.do_HEAD(200, content="text/text", headers_extra=[['Access-Control-Allow-Origin', '*']])
             for block in httpd.app.gcode.blocks:
-                block.write_encoded(f=self.wfile)
+                self.wfile.write(block.text().encode())
 
         else:
             self.mainPage(page[1:])
