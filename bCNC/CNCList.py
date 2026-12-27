@@ -2,7 +2,6 @@
 # SPDX-FileCopyrightText: 2014-2017 @vlachoudis Vasilis Vlachoudis <vvlachoudis@gmail.com>
 
 import contextlib
-import json
 import re
 from tkinter import (
     TclError,
@@ -24,8 +23,6 @@ from GCode import Block
 BLOCK_COLOR = "LightYellow"
 COMMENT_COLOR = "Blue"
 DISABLE_COLOR = "Gray"
-
-MAXINT = 1000000000  # python3 doesn't have maxint
 
 
 # =============================================================================
@@ -234,18 +231,15 @@ class CNCListbox(Listbox):
                 font=self.font, fill=DISABLE_COLOR)
 
     # ----------------------------------------------------------------------
-    # Copy selected items to clipboard
+    # Copy selected items to clipboard, as they are saved to a file
     # ----------------------------------------------------------------------
     def copy(self, event=None):
-        jsonobj = []
-        for block, line in self.getCleanSelection():
-            if line is None:
-                jsonobj.append(self.gcode.blocks[block].dump())
-            else:
-                jsonobj.append(self.gcode.blocks[block][line])
+        text = ""
+        for bid, lid in self.getCleanSelection():
+            block = self.gcode.blocks[bid]
+            text += block.text() if lid is None else f"{block[lid]}\n"
         self.clipboard_clear()
-        jsonstring = json.dumps(jsonobj)
-        self.clipboard_append(jsonstring)
+        self.clipboard_append(text)
         return "break"
 
     # ----------------------------------------------------------------------
@@ -263,58 +257,27 @@ class CNCListbox(Listbox):
 
         ypos = self.yview()[0]
         # paste them after the last selected item
-        # bid,lid push them to self so it can be accessed from addLines()
-        # python3 might fix this with the inner scope
         try:
-            self._bid, self._lid = self._items[self.curselection()[-1]]
-        except Exception:
-            try:
-                self._bid, self._lid = self._items[-1]
-            except Exception:
-                self._bid = 0
-                self._lid = None
+            bid, lid = self._items[(self.curselection() or (-1,))[-1]]
+        except IndexError:
+            bid, lid = 0, None
 
         selitems = []
         undoinfo = []
-
-        def addLines(lines):
-            for line in lines.splitlines():
-                # Create a new block
-                if self._lid is None:
-                    self._bid += 1
-                    if self._bid > len(self.gcode.blocks):
-                        self._bid = len(self.gcode.blocks)
-                    self._lid = MAXINT
-                    block = Block()
-                    undoinfo.append(self.gcode.addBlockUndo(self._bid, block))
-                    selitems.append((self._bid, None))
-                else:
-                    block = self.gcode.blocks[self._bid]
-
-                if self._lid == MAXINT:
-                    self._lid = len(block)
-                    selitems.append((self._bid, len(block)))
-                else:
-                    self._lid += 1
-                    selitems.append((self._bid, self._lid))
-                undoinfo.append(
-                    self.gcode.insLineUndo(self._bid, self._lid, line))
-
-        try:
-            objs = json.loads(clipboard)
-        except Exception:
-            objs = [clipboard]
-        for obj in objs:
-            if isinstance(obj, list):
-                obj = tuple(obj)
-            if isinstance(obj, tuple):
-                block = Block.load(obj)
-                self._bid += 1
-                undoinfo.append(self.gcode.addBlockUndo(self._bid, block))
-                selitems.append((self._bid, None))
-                self._lid = None
+        block = None  # new block, when not pasting lines into an existing one
+        for line in clipboard.splitlines():
+            if (line.startswith("(Block-name:")
+                    or (block is None and lid is None)):
+                bid = min(bid + 1, len(self.gcode.blocks))
+                block = Block()
+                undoinfo.append(self.gcode.addBlockUndo(bid, block))
+                selitems.append((bid, None))
+            if block is not None:
+                block.append(line)
             else:
-                addLines(obj)
+                lid += 1
+                undoinfo.append(self.gcode.insLineUndo(bid, lid, line))
+                selitems.append((bid, lid))
         if not undoinfo:
             return
 
