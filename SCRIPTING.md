@@ -30,11 +30,12 @@ Expressions can read the variables of bCNC, e.g. the current position:
 
 ```gcode
 G0 X[wx + 10]                 ; 10 mm right of where the machine is now
-G0 Z[prbz + 1]                ; 1 mm above the last probe point
+G53 G0 Z[prbz + 1]            ; 1 mm above the last probe point
 ```
 
 Useful variables: `wx wy wz` (work position), `mx my mz` (machine
-position), `prbx prby prbz` (last probe), `wcox wcoy wcoz` (work offset),
+position), `prbx prby prbz` (last probe, machine position: use them with
+`G53`), `wcox wcoy wcoz` (work offset),
 `TLO`, `tool`, `diameter`, `cutfeed`, `state`.
 
 Functions: `sin cos tan asin acos atan atan2 sqrt floor ceil pi abs round
@@ -100,6 +101,16 @@ G0 X10
 
 %state                      ; ask the controller for its modes ($G of GRBL),
 %wait                       ; ...feed, spindle... are then in the variables
+```
+
+Put `%wait` after a probe too, before using its result. Without it `prbz`
+is still the point of the previous probe:
+
+```gcode
+G91 G38.2 Z-5 F100
+%wait                       ; wait until the probe is done
+G53 G0 Z[prbz + 1]          ; 1 mm above the point just probed
+G90
 ```
 
 After every `M6` (tool change sent to the controller) the program waits by
