@@ -41,6 +41,7 @@ class Pendant(httpserver.BaseHTTPRequestHandler):
     camera = None
 
     # ----------------------------------------------------------------------
+    @staticmethod
     def get_file_size(fh):
 	# Returns file length. 
 	# This is workaround for os.path.getsize() function - IDK why, 
