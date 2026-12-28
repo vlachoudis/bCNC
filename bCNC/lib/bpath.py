@@ -401,6 +401,22 @@ class Segment:
     def orthogonalEnd(self):
         return self._orthogonal(self.B)
 
+    # ----------------------------------------------------------------------
+    # The edge this segment of an offset path was made from, extended past
+    # its ends: a long line or the whole circle (of an arc around a corner of
+    # the original path only the corner, a point, which crosses nothing).
+    # P is on the segment.
+    # ----------------------------------------------------------------------
+    def offsetEdge(self, P, offset):
+        O = self._orthogonal(P) * offset
+        E = P - O
+        if self.type == Segment.LINE:
+            far = O.orthogonal() * 1000.0
+            return Segment(Segment.LINE, E - far, E + far)
+        if eq(E, self.C):
+            return Segment(Segment.LINE, E, E)
+        return Segment(self.type, E, E, self.C)
+
     # Unit tangent vector, in the direction of the segment
     def tangentStart(self):
         o = self.orthogonalStart()
@@ -1262,11 +1278,18 @@ class Path(list):
                    if i not in exclude]
 
     # ----------------------------------------------------------------------
-    # Perform overcut movements on corners, moving at half angle by
-    # a certain distance, until the tool reaches the corner of the original
-    # path (or its fillet, which needs less)
+    # Perform overcut movements on corners, moving towards the corner of the
+    # original path until the tool reaches it (or its fillet, which needs
+    # less)
     # ----------------------------------------------------------------------
     def overcut(self, offset, path):
+        def nearest(A, seg, others):  # crossing, from A (0 for none)
+            return min((P - A for s in others
+                        if s.minx <= seg.maxx and s.maxx >= seg.minx
+                        and s.miny <= seg.maxy and s.maxy >= seg.miny
+                        for P in seg.intersect(s) if P is not None),
+                       key=Vector.length, default=Vector(0.0, 0.0))
+
         radius = abs(offset)
         i = 0 if self.isClosed() else 1  # closed path has corner at start
         while i < len(self):
@@ -1274,31 +1297,26 @@ class Path(list):
             O1 = prev.orthogonalEnd()
             O2 = segment.orthogonalStart()
             cross = O2[0] * O1[1] - O2[1] * O1[0]
-            # inner corners between two lines only
-            if (
-                prev.type == Segment.LINE
-                and segment.type == Segment.LINE
-                and cross * offset < -EPS
-            ):
-                # direction towards the corner, at half angle
-                D = O1 + O2
-                D.normalize()
-                if offset > 0.0:
-                    D = -D
-                # distance to the corner, if the original one is sharp
-                reach = radius / sqrt((1.0 + O1 * O2) / 2.0)
-                # rounded original corner is closer
-                # (ray is longer, to surely hit the sharp corner too)
+            # inner corners only (nearly straight ones are reached anyway,
+            # skipping them here is just faster)
+            if cross * offset < -EPS and O1 * O2 < 0.98:
+                # the original corner is where the edges of both meet
+                edges = [s.offsetEdge(segment.A, offset)
+                         for s in (prev, segment)]
+                D = nearest(segment.A, edges[0], edges[1:])
+                reach = D.norm()
+                # (ray is a bit longer, to surely hit the corner)
                 ray = Segment(Segment.LINE, segment.A,
-                              segment.A + D * 2.0 * reach)
-                for s in path:
-                    for P in ray.intersect(s):
-                        if P is not None:
-                            reach = min(reach, (P - segment.A).length())
-                # move until the tool edge reaches it
-                # (skip tiny moves, as removeZeroLength() would do)
-                if reach - radius >= radius / 100.0:
-                    tip = segment.A + D * (reach - radius)
+                              segment.A + D * (reach + radius / 10.0))
+                # move until the tool edge reaches it, or its fillet, which is
+                # closer (nothing is there in a neck too narrow for the tool)
+                # (skip tiny moves, as removeZeroLength() would do, and
+                # corners behind a curved edge)
+                move = nearest(segment.A, ray, path).length() - radius
+                if (move >= radius / 100.0
+                        and nearest(segment.A, ray, edges).length()
+                        >= reach - radius / 100.0):
+                    tip = segment.A + D * move
                     self[i:i] = [
                         Segment(Segment.LINE, segment.A, tip),
                         Segment(Segment.LINE, tip, segment.A),

@@ -559,6 +559,60 @@ class TestOvercut(unittest.TestCase):
         for fillet in (self.R - 0.001, self.R + 0.001, 2.0):
             self.assertEqual(self.overcuts(fillet), [], fillet)
 
+    def bulge(self, s, h):
+        # line to an arc, its middle moved h to the right
+        if h:
+            a = s.length() / 2
+            C = s.midPoint() + s.orthogonalStart() * (
+                (a * a - h * h) / (2 * h))
+            s.type = Segment.CCW if h > 0 else Segment.CW
+            s.setCenter(C)
+
+    def square_with_arcs(self, *bulges):
+        path = polyline([(0, 0), (20, 0), (20, 20), (0, 20)])
+        for s, h in zip(path, bulges):
+            self.bulge(s, h)
+        return path
+
+    def test_corners_with_arcs(self):
+        # the tool edge exactly reaches corners of arcs bulging out and in
+        for bulges in ((3, 0, 3, 0), (-3, 0, -3, 0), (3, -3, 3, -3),
+                       (-3, -3, -3, -3)):
+            for inverted in (False, True):
+                path = self.square_with_arcs(*bulges)
+                if inverted:
+                    path.invert()
+                result = path.offsetClean(-self.R, overcut=True)
+                self.assertEqual(len(result), 1)
+                self.assertTrue(result[0].isClosed())
+                for P in [s.A for s in path]:
+                    with self.subTest(bulges=bulges, inverted=inverted, P=P):
+                        self.assertAlmostEqual(
+                            result[0].distance(P), self.R, 4)
+
+    def test_narrow_neck_is_not_a_corner(self):
+        # walls (lines, or arcs bulging 1 inside) narrowing to a neck 2 wide:
+        # the tool must not be moved in, where they would meet behind it
+        for bulge in (0, -1):
+            path = polyline([(0, 0), (20, 9), (20, 0), (30, 0),
+                             (30, 20), (20, 20), (20, 11), (0, 20)])
+            self.bulge(path[0], bulge)
+            self.bulge(path[6], bulge)
+            result = path.offsetClean(-self.R, overcut=True)
+            with self.subTest(bulge=bulge):
+                self.assertEqual(len(result), 2)
+                for P in (Vector(20, 9), Vector(20, 11)):
+                    self.assertGreater(
+                        min(p.distance(P) for p in result), self.R - 1e-4)
+
+    def test_curved_wall_in_the_way(self):
+        # the corners are behind the arcs, moving straight towards them would
+        # only cut into the arcs
+        shape = (-8.6, 0, -8.6, 0)
+        result = self.square_with_arcs(*shape).offsetClean(-self.R, True)
+        plain = self.square_with_arcs(*shape).offsetClean(-self.R)
+        self.assertEqual(list(map(len, result)), list(map(len, plain)))
+
 
 class TestOffsetCusp(unittest.TestCase):
     """Heart shaped island: two arcs meet in a cusp, where the path turns
