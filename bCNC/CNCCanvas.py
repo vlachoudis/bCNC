@@ -2623,6 +2623,19 @@ class CNCCanvas(GLCanvas):
                 glBindBuffer(GL_ARRAY_BUFFER, 0)
                 self.queueDraw()
 
+    def setColors(self, colors):
+        """Recolor paths until the next redraw, colors = {path id: 0xRRGGBB},
+        the other ones get their original color back"""
+        base = {i: (r << 16) + (g << 8) + b
+                for i, (_xyz, (r, g, b), *_rest) in self.pathDict.items()}
+        base.update(colors)
+        lines16 = self.pathVertices.reshape((-1, 16))
+        lines16[:, 5] = lines16[:, 13] = [base[i] for i in lines16[:, 0]]
+        glBindBuffer(GL_ARRAY_BUFFER, self.pathVBO)
+        glBufferSubData(GL_ARRAY_BUFFER, 0, self.pathVertices.nbytes, self.pathVertices)
+        glBindBuffer(GL_ARRAY_BUFFER, 0)
+        self.queueDraw()
+
     def deleteLines(self, lines, linesVertices, linesBuffer, updateModelDimensions = False):
         lines.clear()
         linesVertices = self.update_lines_buffer(linesBuffer, lines, updateModelDimensions)
