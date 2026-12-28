@@ -88,7 +88,7 @@ class Tool(Plugin):
 	def __init__(self, master):
 		#  DataBase.__init__(self, master, "Stock")
 		Plugin.__init__(self, master,"LaserCut")	# LaserCut: is the name of the plugin show in the tool ribbon button.
-		self.icon = "lasercut"						# Name of gif file for the ribbon button. Installed in the "icons" subfolder.
+		self.icon = "lasercut"						# Icon used for the button. Installed in the "icons" subfolder.
 		self.group = "CAM"							# This is the name of group that plugin belongs
 		self.order = 30
 		#  self.values = {}  # database of values

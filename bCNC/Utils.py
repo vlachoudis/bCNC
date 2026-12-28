@@ -144,26 +144,26 @@ _FONT_SECTION = "Font"
 def loadIcons():
     global icons
     icons = {}
-    for img in glob.glob(f"{prgpath}{os.sep}icons{os.sep}*.gif"):
+    for img in glob.glob(f"{prgpath}{os.sep}icons{os.sep}*.png"):
         name, ext = os.path.splitext(os.path.basename(img))
         try:
             icons[name] = PhotoImage(file=img)
             if getBool("CNC", "doublesizeicon"):
                 icons[name] = icons[name].zoom(2, 2)
-        except TclError:
-            pass
+        except TclError as e:
+            print(f"Cannot load {img}: {e}")
 
     # Images
     global images
     images = {}
-    for img in glob.glob(f"{prgpath}{os.sep}images{os.sep}*.gif"):
+    for img in glob.glob(f"{prgpath}{os.sep}images{os.sep}*.png"):
         name, ext = os.path.splitext(os.path.basename(img))
         try:
             images[name] = PhotoImage(file=img)
             if getBool("CNC", "doublesizeicon"):
                 images[name] = images[name].zoom(2, 2)
-        except TclError:
-            pass
+        except TclError as e:
+            print(f"Cannot load {img}: {e}")
 
 
 # -----------------------------------------------------------------------------
