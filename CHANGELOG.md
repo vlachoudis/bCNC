@@ -8,6 +8,7 @@ There are too much commits, so i've created this brief overview of new features 
   - Voronoi for PCB isolation is now separate plugin
   - Continue a job from any line #805
   - V-Carving, B-Carving, V-Inlay plugin
+  - End mill database: secondary dimension, the largest diameter a V-bit cuts (simulator and V-Carve used the shank diameter before, please fill it in for your V-bits)
 
 ## 1.0.4
 - Breaking changes:

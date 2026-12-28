@@ -842,7 +842,7 @@ class EndMill(DataBase):
             "Every end mill has a unique T number\nfor tool changes "
             "(e.g. T2 M6).\nNew end mills get the lowest free one.\n"
             "Elsewhere it is referred to by its T number."
-        )
+        ) + "\n\n#endmills"
         self.variables = [
             ("endmill", "db", "", _("End Mill")),
             ("number", "int", 0, _("T number")),
@@ -850,6 +850,7 @@ class EndMill(DataBase):
             ("", "sep", "", _("Geometry")),
             ("shape", "list", "", _("Shape")),
             ("diameter", "mm", 3.175, _("Diameter")),
+            ("secondary", "mm", "", _("Secondary dimension")),
             ("axis", "mm", 3.175, _("Shank diameter")),
             ("angle", "float", "", _("Angle")),
             ("length", "mm", 20.0, _("Length")),

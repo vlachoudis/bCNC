@@ -288,7 +288,7 @@ class Tool(Plugin):
         ]
         self.help = _("""V-carving of the selected closed shapes (outlines inside of other ones are holes). The tool goes along the middle of the shape, as deep as it fits between the walls, and rises into the corners. Islands are not regarded.
 
-The end mill needs the shape V-cutting or Ball End. The diameter of a V-bit is the one of its flat tip (0 for a sharp one), the shank diameter is the largest one it cuts, and the angle is the included one.
+The end mill needs the shape V-cutting or Ball End. The diameter of a V-bit is the one of its flat tip (0 for a sharp one), the secondary dimension is the largest diameter it cuts, and the angle is the included one.
 
 Where the shape is wider than the tool cuts in the largest depth, only its edges are cut and a flat area stays in the middle. To clear it, select a flat end mill and/or a V-bit stepover. That adds up to two blocks:
 - [floor:depth] before the V-carving, the outline of the flat area (selected when done): use Offset (full pocket) with the flat end mill, and then Cut to the depth in its name.
@@ -329,7 +329,7 @@ The toolpath already has its depth, don't use Cut on it. Check it in the simulat
             _shape, radius, slope, tip = params
             if radius <= tip:
                 error = _("The V-bit has no taper: its diameter is the one "
-                          "of the flat tip, the shank diameter has to be "
+                          "of the flat tip, the secondary dimension has to be "
                           "larger")
         step = self.fromMm("step")
         if step <= 0.0:

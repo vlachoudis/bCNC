@@ -230,7 +230,7 @@ void main()
 
     else if (toolType == 2) // ============== V-BIT ==============
     {
-        // Flat tip of tipRadius, then a cone up to toolRadius (the shank):
+        // Flat tip of tipRadius, then a cone up to toolRadius (secondary dimension):
         // cutterZ = tipZ + (dist_xy - tipRadius) * toolSlope
         vec2 d = pB.xy - pA.xy;
         float L2 = dot(d, d);
