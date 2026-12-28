@@ -717,7 +717,7 @@ NB : This plugin does not work for flat surfaces, please use Offset, Profile, Cu
 		if name=="default" or name=="": name=None
 		file = self["file"]
 		tool = app.tools["EndMill"]
-		diameter = app.tools.fromMm(tool["diameter"])
+		diameter = tool.cutDiameter()
 		toolLength = app.tools.fromMm(tool["length"])
 		try:
 			stepover = tool["stepover"] / 100.0

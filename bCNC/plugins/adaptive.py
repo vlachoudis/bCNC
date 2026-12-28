@@ -648,7 +648,7 @@ The stepover is the largest distance between the revolutions, in most places the
         if self["endmill"]:
             self.master["endmill"].makeCurrent(self["endmill"])
         endmill = app.tools["EndMill"]
-        diameter = app.tools.fromMm(endmill["diameter"])
+        diameter = endmill.cutDiameter()
         if not diameter or diameter <= 0:
             messagebox.showerror(_("Adaptive"),
                                  _("The end mill has no diameter"),

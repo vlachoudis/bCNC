@@ -24,11 +24,11 @@ def endmill(r, dia, rough_offset=0.0):
     return 0
 
 
-def vee_common(angle, rough_offset=0.0):
+def vee_common(angle, rough_offset=0.0, tip=0.0):
     slope = math.tan(math.pi / 2.0 - (angle / 2.0) * math.pi / 180.0)
 
     def f(r, dia):
-        return r * slope
+        return max(r - tip / 2.0, 0.0) * slope
 
     return f
 

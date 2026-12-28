@@ -468,9 +468,9 @@
      inkscape:pageopacity="0"
      inkscape:pagecheckerboard="0"
      inkscape:deskcolor="#d1d1d1"
-     inkscape:zoom="1.0132212"
-     inkscape:cx="512.22776"
-     inkscape:cy="372.57414"
+     inkscape:zoom="0.71645558"
+     inkscape:cx="482.93294"
+     inkscape:cy="292.41171"
      inkscape:window-width="1920"
      inkscape:window-height="1032"
      inkscape:window-x="0"
@@ -561,12 +561,12 @@
          id="path48" />
     </g>
     <path
-       style="fill:#0000ff;fill-opacity:1;fill-rule:evenodd;stroke:#ff0000;stroke-width:9.28933;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1;marker-start:url(#Triangle-64-1);marker-end:url(#Triangle-64-1)"
+       style="fill:#0000ff;fill-opacity:1;fill-rule:evenodd;stroke:#ffa400;stroke-width:9.28933;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1;marker-start:url(#Triangle-64-1);marker-end:url(#Triangle-64-1)"
        d="m 909.18506,510.52015 h 16.56662"
        id="path2-0-3"
        sodipodi:nodetypes="cc" />
     <path
-       style="fill:#0000ff;fill-opacity:1;fill-rule:evenodd;stroke:#ff0000;stroke-width:2.33376;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1;marker-start:url(#Triangle-64-1-4);marker-end:url(#Triangle-64-1-4)"
+       style="fill:#ffa400;fill-opacity:1;fill-rule:evenodd;stroke:#ffa400;stroke-width:2.33376;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1;marker-start:url(#Triangle-64-1-4);marker-end:url(#Triangle-64-1-4)"
        d="m 726.35487,509.98385 h 1.04562"
        id="path2-0-3-2"
        sodipodi:nodetypes="cc" />
@@ -581,7 +581,7 @@
        id="path1"
        sodipodi:nodetypes="cc" />
     <path
-       style="fill:#0000ff;fill-opacity:1;fill-rule:evenodd;stroke:#ffa400;stroke-width:10.6301;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1;marker-start:url(#Triangle-90-6);marker-end:url(#Triangle-90-6)"
+       style="fill:#0000ff;fill-opacity:1;fill-rule:evenodd;stroke:#ff0000;stroke-width:10.6301;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1;marker-start:url(#Triangle-90-6);marker-end:url(#Triangle-90-6)"
        d="m 894.0738,330.03833 h 49.32867"
        id="path2-1-2"
        sodipodi:nodetypes="cc" />
@@ -601,7 +601,7 @@
        id="path2-1-2-70"
        sodipodi:nodetypes="cc" />
     <path
-       style="fill:#0000ff;fill-opacity:1;fill-rule:evenodd;stroke:#ffa400;stroke-width:10.6301;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1;marker-start:url(#Triangle-90-6-9);marker-end:url(#Triangle-90-6-9)"
+       style="fill:#0000ff;fill-opacity:1;fill-rule:evenodd;stroke:#ff0000;stroke-width:10.6301;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1;marker-start:url(#Triangle-90-6-9);marker-end:url(#Triangle-90-6-9)"
        d="M 674.28787,425.80164 H 780.8427"
        id="path2-1-2-7"
        sodipodi:nodetypes="cc" />
@@ -695,7 +695,7 @@
          sodipodi:role="line"
          id="tspan22"
          x="82.783218"
-         y="606.40839">￭ TIP DIAMETER</tspan></text>
+         y="606.40839">￭ DIAMETER</tspan></text>
     <text
        xml:space="preserve"
        style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:48px;line-height:37.5px;font-family:'Arial Black';-inkscape-font-specification:'Arial Black, ';letter-spacing:0px;word-spacing:0px;fill:#00dd00;fill-opacity:1;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
@@ -735,7 +735,7 @@
          sodipodi:role="line"
          id="tspan22-7"
          x="708.08368"
-         y="605.50555">￭ SECONDARY</tspan></text>
+         y="605.50555">￭ TIP</tspan></text>
     <text
        xml:space="preserve"
        style="font-size:32px;line-height:25px;font-family:'Arial Black';-inkscape-font-specification:'Arial Black, ';letter-spacing:0px;word-spacing:0px;fill:#ffa400;fill-opacity:1;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"

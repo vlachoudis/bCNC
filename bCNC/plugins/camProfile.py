@@ -183,7 +183,7 @@ class Tool(Plugin):
         pocket=False,
     ):
         tool = app.tools["EndMill"]
-        ofs = app.tools.fromMm(tool["diameter"]) / 2.0
+        ofs = tool.cutDiameter() / 2.0
         sign = 1.0
 
         if direction is None:
@@ -203,7 +203,7 @@ class Tool(Plugin):
         except Exception:
             pass
 
-        diameter = app.tools.fromMm(tool["diameter"])
+        diameter = tool.cutDiameter()
         try:
             stepover = tool["stepover"] / 100.0
         except TypeError:

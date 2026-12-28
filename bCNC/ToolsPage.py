@@ -850,7 +850,15 @@ class EndMill(DataBase):
             ("", "sep", "", _("Cut Geometry")),
             ("shape", "list", "", _("Shape")),
             ("diameter", "mm", 3.175, _("Diameter")),
-            ("secondary", "mm", "", _("Secondary dimension")),
+            (
+                "tip",
+                "mm",
+                "",
+                _("Tip"),
+                _("V-cutting: diameter of the flat tip, 0 for a sharp one. "
+                  "Offset, Pocket etc. use it instead of the diameter, "
+                  "unless it is 0. Radiused: radius of the corners"),
+            ),
             ("angle", "float", "", _("Angle")),
             ("length", "mm", 20.0, _("Length")),
             ("stepover", "float", 40.0, _("Stepover %")),
@@ -867,9 +875,21 @@ class EndMill(DataBase):
     # Update variables after edit command
     # ----------------------------------------------------------------------
     def update(self):
-        self.master.cnc()["diameter"] = self.fromMm("diameter")
+        self.master.cnc()["diameter"] = self.cutDiameter()
         self.master.cnc()["stepover"] = self["stepover"]
         return True  # the label in the selection row may have changed
+
+    # ----------------------------------------------------------------------
+    def _size(self, name, i):
+        return self.master.fromMm(
+            float(self.values.get("%s.%s" % (name, i)) or 0))
+
+    def cutDiameter(self, i=None):
+        """Diameter the paths are offset for, a V-bit cuts with its tip"""
+        if i is None:
+            i = self.current
+        vbit = self.values.get("shape.%s" % (i)) == "V-cutting"
+        return vbit and self._size("tip", i) or self._size("diameter", i)
 
     # ----------------------------------------------------------------------
     # Every end mill has a unique positive T number, its key
@@ -895,12 +915,14 @@ class EndMill(DataBase):
 
     # ----------------------------------------------------------------------
     def _label(self, i):
-        diameter = self.master.fromMm(
-            float(self.values.get("diameter.%d" % (i)) or 0))
-        return "[T%02d] %s (%g%s)" % (
+        sizes = ["%g%s" % (round(size, self.master.digits),
+                           "in" if self.master.inches else "mm")
+                 for size in (self._size("diameter", i), self.cutDiameter(i))]
+        if sizes[0] == sizes[1]:
+            del sizes[1]
+        return "[T%02d] %s (%s)" % (
             self._num(i), self.values.get("name.%d" % (i), ""),
-            round(diameter, self.master.digits),
-            "in" if self.master.inches else "mm")
+            ", tip ".join(sizes))
 
     # ----------------------------------------------------------------------
     def items(self):

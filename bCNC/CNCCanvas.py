@@ -4369,8 +4369,8 @@ class CNCCanvas(GLCanvas):
         """(millType, toolRadius, toolSlope, tipRadius) of the end mill with
         T number key (default: the menu's), or None when there is none or
         the simulator can't mill its shape.
-        A V-bit has a flat tip of its diameter, the V widens up to its
-        secondary dimension."""
+        A V-bit has a flat tip (sharp when not set), the V widens up to its
+        diameter."""
         tools = self.app.tools
         endmill = tools["EndMill"]
         key = key or self.millTool.get()
@@ -4391,12 +4391,11 @@ class CNCCanvas(GLCanvas):
                 angle = MILL_ANGLE
             angle = min(max(angle, 1.0), 179.0)
             toolSlope = 1.0 / math.tan(math.radians(angle) * 0.5)
-            tipRadius = toolRadius
             try:
-                secondary = tools.fromMm(float(endmill.get(key, "secondary"))) / 2.
+                tipRadius = tools.fromMm(float(endmill.get(key, "tip"))) / 2.
             except ValueError:
-                secondary = 0.0
-            toolRadius = max(toolRadius, secondary)
+                pass
+            tipRadius = min(tipRadius, toolRadius)
         return millType, toolRadius, toolSlope, tipRadius
 
     def simParams(self):
