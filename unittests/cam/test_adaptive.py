@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: GPL-2.0-only
 # Adaptive plugin: clears the pocket with constant engagement of the tool
+import itertools
 import math
 import unittest
 from unittest.mock import patch
@@ -25,6 +26,10 @@ vars(adaptive).update(cv2=cv2, shapely=shapely)
 
 def points(path, step=D / 20):  # the arcs as short lines
     return [path[0].A[:2]] + [s.B[:2] for s in path.linearize(step)]
+
+
+def drawn(paths, step=D / 20):
+    return unary_union([LineString(points(p, step)) for p in paths])
 
 
 def clear(region, stepover=0.15, climb=True, linking=True, progress=None):
@@ -211,7 +216,8 @@ class TestAdaptive(unittest.TestCase):
         clearing = adaptive.Clearing(region, D, 0.4, True, True)
         for cut, tolerance, times in ((clearing.run, 0.01, 3),
                                       (clearing.finishing, 0.001, 5)):
-            with self.subTest(cut.__name__):
+            with self.subTest(cut.__name__), patch.object(
+                    adaptive.Clearing, "enter", lambda self, path, *_: path):
                 arcs = cut("x")
                 with patch.object(adaptive.Path, "arcFit", lambda p, *_: p):
                     lines = cut("x")
@@ -222,6 +228,110 @@ class TestAdaptive(unittest.TestCase):
                         LineString(points(a, D / 50)).hausdorff_distance(
                             LineString(points(b, D / 50))),
                         tolerance * D + 1e-3)
+
+    def test_finishing_stock(self):
+        region = box(0, 0, 20, 16)
+        for leave, left in ((0, 0.02), (0.1, 0.1), (0.5, 0.25)):
+            with self.subTest(leave=leave):
+                paths = adaptive.Clearing(
+                    region, D, 0.5, True, True, leave=leave).run("pocket")
+                x0, y0, x1, y1 = drawn(paths).bounds
+                for wall in (x0, y0, 20 - x1, 16 - y1):
+                    self.assertAlmostEqual(wall / D, 0.5 + left, delta=0.011)
+
+    # the finishing pass goes down in the cleared area, not into the material
+    def test_entry(self):
+        square = box(0, 0, 40, 40)
+        for (name, region), climb, leave in itertools.product({
+                "island": square.difference(Point(24, 20).buffer(6, 32)),
+                "circle": Point(0, 0).buffer(1.2 * D, 64),
+                "L": box(0, 0, 40, 1.5 * D).union(box(0, 0, 1.5 * D, 40)),
+                "slot": box(0, 0, 14, 14).union(box(0, 0, 60, 1.02 * D)),
+                }.items(), (True, False), (0.03, 0.15)):
+            with self.subTest(shape=name, climb=climb, leave=leave):
+                c = adaptive.Clearing(
+                    region, D, 0.2, climb, True, leave=leave)
+                walls = region.buffer(-D / 2, quad_segs=16).boundary
+                paths = c.finishing("x", True)
+                self.assertEqual(
+                    len(paths), len(shapely.get_parts(walls)))
+                for path in paths:
+                    self.assertTrue(path.isClosed())
+                    for a, b in zip(path, path[1:]):
+                        self.assertLess((a.B - b.A).length(), 1e-6)
+                    self.assertGreater(
+                        region.boundary.distance(Point(path[0].A[:2])),
+                        (0.5 + leave) * D)
+                    # tangential at both ends
+                    for a, b in (path[:2], path[-3:-1]):
+                        self.assertGreater(
+                            a.tangentEnd() * b.tangentStart(), 0.999)
+                cut = drawn(paths, D / 100)
+                self.assertLess(
+                    walls.difference(cut.buffer(0.01)).length, 1e-3)
+                with patch.object(c, "enter", lambda p, *_: p):
+                    swept = drawn(c.finishing("x", True), D / 100)
+                self.assertLess(cut.buffer(D / 2, 32).difference(
+                    region.union(swept.buffer(D / 2 + 0.02, 32))).area,
+                    1e-3)
+
+    # A mark on the wall is less visible near a corner: as close to an inside
+    # one as the arc fits, right at the edge of an outside one
+    def test_entry_corner(self):
+        region = box(0, 0, 60, 60).difference(box(20, 20, 40, 40))
+        for climb in (True, False):
+            with self.subTest(climb=climb):
+                paths = adaptive.Clearing(
+                    region, D, 0.2, climb, True).finishing("x")
+                for path, ring, far in zip(
+                        paths, (region.exterior, *region.interiors),
+                        (math.hypot(D, D / 2), D / 2)):
+                    corners = shapely.MultiPoint(ring.coords)
+                    self.assertAlmostEqual(
+                        corners.distance(Point(path[1].A[:2])), far, places=3)
+
+    # cut-here before each pocket and each finishing contour
+    def test_split(self):
+        c = adaptive.Clearing(box(0, 0, 24, 24).difference(
+            box(10, 10, 14, 14)), D, 0.5, True, True)
+        two = adaptive.Clearing(box(0, 0, 20, 20).union(
+            box(30, 0, 50, 20)), D, 0.5, True, False)  # with retracts
+        finish = c.finishing("x")
+        rough = two.run("x")
+        self.assertGreater(len(rough), 2)
+        for paths, parts in ((c.run("x") + finish, 3), (finish, 2),
+                             (rough + two.finishing("x"), 4)):
+            gcode = GCode()
+            gcode.importPath(None, paths, multiblock=False)
+            self.assertEqual(len(gcode.toPath(0)), len(paths))
+            _undo, bids = gcode.splitBlocksUndo([0])
+            self.assertEqual(len(bids), parts)
+            self.assertEqual([len(gcode.toPath(bid)) for bid in bids[-2:]],
+                             [1, 1])
+
+    def test_entry_narrow(self):  # no room for it
+        path, = adaptive.Clearing(
+            box(0, 0, 40, 1.05 * D), D, 0.2, True, True).finishing("x")
+        self.assertTrue(path.isClosed())
+        self.assertEqual(len(path), 4)
+
+    def test_overcut(self):  # sharp inside corners only, of holes too
+        region = box(0, 0, 40, 40).difference(  # 4 corners, the hole has 1
+            box(12, 12, 28, 28).difference(box(20, 20, 28, 28)))
+        for climb in (True, False):
+            with self.subTest(climb=climb):
+                c = adaptive.Clearing(region, D, 0.2, climb, True)
+                plain, cut = (drawn(c.finishing("x", overcut))
+                              for overcut in (False, True))
+                self.assertAlmostEqual(cut.difference(plain).length,
+                                       5 * D * (0.5 ** 0.5 - 0.5), places=2)
+                for corner in ((0, 0), (40, 0), (40, 40), (0, 40), (20, 20)):
+                    self.assertAlmostEqual(cut.distance(Point(corner)), D / 2,
+                                           places=2)
+                c.region = box(0, 0, 40, 40).buffer(-4).buffer(4, 32)
+                self.assertEqual(*(
+                    [len(p) for p in c.finishing("x", overcut)]
+                    for overcut in (False, True)))
 
     def test_pins(self):  # tiny islands are not crumbs
         region = box(0, 0, 40, 30).difference(unary_union(

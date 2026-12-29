@@ -10,7 +10,9 @@
 # numpy/OpenCV. The Engagement plugin can check the result.
 
 import heapq
+import itertools
 import math
+from copy import copy
 
 import numpy
 from tkinter import messagebox
@@ -21,20 +23,22 @@ from ToolsPage import Plugin
 
 __author__ = "bCNC"
 __name__ = _("Adaptive")
-__version__ = "0.6"
+__version__ = "0.7"
 
 GRID = 64  # raster cells per tool diameter
 MAX_CELLS = 16e6  # of the raster, coarser for large pockets
 STEPS = 8  # steps of the tool per its radius
 MAX_STEPOVER = 0.75  # of the diameter, there is nothing to steer by in a slot
+LEAVE = 0.02, 0.25  # of the diameter for finishing: inaccuracy of the roughing,
+#                     and too much of the pocket would be left to a full slot
 CLEARED = 12  # of 255, less is no material but inaccuracy of the raster
 CUTS = 2.0  # degrees of contact, less is inaccuracy of the raster
 RAISE = 1.25  # times the stepover, each time the tool is stuck at a place
 
 
 # =============================================================================
-def adaptive(selectedblocks, engagement, climb, finish, ignoreIslands,
-             linking, rapid, diameter, gcode, app):
+def adaptive(selectedblocks, engagement, climb, leave, finish, overcut,
+             ignoreIslands, linking, rapid, diameter, gcode, app):
     from medialaxis import region as area
 
     warnings = []
@@ -72,7 +76,7 @@ def adaptive(selectedblocks, engagement, climb, finish, ignoreIslands,
         status = _("Adaptive clearing") + f" - {block.name()}"
         app.setStatus(status, True)
         clearing = Clearing(region, diameter, engagement, climb, linking,
-                            rapid)
+                            rapid, leave)
 
         def progress(done, status=status):
             app.setStatus(f"{status} {done:.0%}", True)
@@ -82,7 +86,7 @@ def adaptive(selectedblocks, engagement, climb, finish, ignoreIslands,
         if paths is None:
             return None
         if finish:
-            paths.extend(clearing.finishing(block.name()))
+            paths.extend(clearing.finishing(block.name(), overcut))
         if not paths:
             warnings.append(
                 _("Block '{}': the tool doesn't fit").format(block.name()))
@@ -112,7 +116,7 @@ def _polygons(geom):
 # =============================================================================
 class Clearing:
     def __init__(self, region, diameter, engagement, climb, linking,
-                 rapid=False):
+                 rapid=False, leave=0.03):
         self.region = region
         self.climb = climb
         self.linking = linking
@@ -120,7 +124,8 @@ class Clearing:
         self.D = diameter
         self.r = diameter / 2.0
         self.delta = min(max(engagement, 0.01), MAX_STEPOVER) * diameter
-        self.leave = 0.03 * diameter  # left for the finishing pass
+        # left for the finishing pass
+        self.leave = min(max(leave, LEAVE[0]), LEAVE[1]) * diameter
 
     # ------------------------------------------------------------------
     # Roughing: list of bCNC paths. progress(done 0..1) returns True to
@@ -132,6 +137,7 @@ class Clearing:
             self.region.buffer(-(self.r + self.leave)), lambda p: p * mirror))
         paths = []
         for i, poly in enumerate(polys):
+            first = len(paths)
             self._raster(poly)
             lines = self._pocket(progress and (
                 lambda done, i=i: progress((i + done) / len(polys))))
@@ -145,6 +151,7 @@ class Clearing:
                         name, self.snap(points) * mirror,
                         max(0.01 * self.D, 0.3 * self.h), link))
                 if path:
+                    path.cutHere = len(paths) == first
                     paths.append(path)
         return paths
 
@@ -536,15 +543,70 @@ class Clearing:
     # ------------------------------------------------------------------
     # Finishing pass along the walls, at the tool radius
     # ------------------------------------------------------------------
-    def finishing(self, name):
+    def finishing(self, name, overcut=False):
         paths = []
+        walls = overcut and [
+            seg for ring in shapely.get_rings(_polygons(self.region))
+            for seg in self.fit(name, ring.coords, 0.001 * self.D)]
+        # where the tool can go down, a bit further from what is left
+        cleared = self.region.buffer(-self.r - self.leave - 0.02 * self.D)
+        shapely.prepare(cleared)
         for poly in _polygons(self.region.buffer(-self.r, quad_segs=16)):
             # exterior CCW, holes CW: the material on the right (climb)
             poly = shapely.geometry.polygon.orient(
                 poly, 1.0 if self.climb else -1.0)
-            for ring in (poly.exterior, *poly.interiors):
-                paths.append(self.fit(name, ring.coords, 0.001 * self.D))
+            area = poly.buffer(0.002 * self.D)  # tolerance of the path
+            shapely.prepare(area)
+            for ring in shapely.get_rings(poly):
+                path = self.fit(name, ring.coords, 0.001 * self.D)
+                if overcut:
+                    path.overcut(self.r if self.climb else -self.r, walls)
+                path.cutHere = True
+                paths.append(self.enter(path, area, cleared))
         return paths
+
+    # ------------------------------------------------------------------
+    # The closed path entered on an arc from the cleared area, left on another
+    # one a bit after its start, and back to where the tool went down. That is
+    # in the longest segment with room for it, as close to its start as
+    # possible: a mark on the wall is less visible near a corner. If there is
+    # no room anywhere, the path stays as it is.
+    # ------------------------------------------------------------------
+    def enter(self, path, area, cleared):
+        # quarter of a circle between the path at P and the cleared area
+        def arc(P, radius, out):
+            normal = seg._orthogonal(P) * radius  # to the left
+            C = P + normal if self.climb else P - normal
+            back = normal.orthogonal()  # against the way of the path
+            ends = (P, C - back) if out else (C + back, P)
+            return Segment(Segment.CCW if self.climb else Segment.CW, *ends, C)
+
+        if not area.intersects(cleared):
+            return path
+        for i, seg in sorted(enumerate(path), key=lambda s: -s[1].length()):
+            length = seg.length()
+            if length < 0.02 * self.D:
+                break
+            for room, start in itertools.product(
+                    (0.3, 0.1, 0.05), (0, 0.25, 0.5, 1, 2, math.inf)):
+                radius = self.leave + room * self.D
+                start = min(start * self.D, length / 2)
+                P = seg.extrapolatePoint(start)
+                Q = seg.extrapolatePoint(
+                    start + min(length / 4, 0.1 * self.D))
+                enter = arc(P, radius, False)
+                leave = arc(Q, radius, True)
+                back = Segment(Segment.LINE, leave.B, enter.A)
+                if (cleared.covers(shapely.LineString((back.A, back.B)))
+                        and area.covers(shapely.LineString([Q] + [
+                            s.B for part in (leave, back, enter)
+                            for s in part.linearize(self.D / 50)]))):
+                    first = seg.split(P) or seg  # None at the start of seg
+                    path[:] = [enter, first, first.split(Q), *path[i + 1:],
+                               *path[:i], *([seg] if start else []),
+                               copy(first), leave, back]
+                    return path
+        return path
 
 
 class Tool(Plugin):
@@ -585,6 +647,24 @@ class Tool(Plugin):
                   "is left on the walls."),
             ),
             (
+                "FinishStock",
+                "float",
+                3.0,
+                _("Finishing stock (% of diameter)"),
+                _("Material left on the walls for the finishing pass in % of "
+                  "the tool diameter, 2-25 %. Should not be more than the "
+                  "stepover. Places narrower than the tool with this on both "
+                  "sides are cut only by the finishing pass, as a slot."),
+            ),
+            (
+                "Overcuts",
+                "bool",
+                False,
+                _("Overcut corners"),
+                _("Move into sharp inside corners in the finishing pass until "
+                  "the tool reaches them"),
+            ),
+            (
                 "ignoreIslands",
                 "Regard all islands except tabs,Ignore all islands,Regard only selected islands",
                 "Regard all islands except tabs",
@@ -614,6 +694,14 @@ class Tool(Plugin):
 Selected closed shapes are pocketed (outlines inside of other ones are holes), islands are left standing. Each area starts with a helix circle in its widest place: use Cut with the ramp strategy to enter the material. The path is in 2D, the depth comes from Cut.
 
 From the helix the tool goes in a spiral. Where it runs into a wall the pass ends, and the tool returns through the cleared area to the start of the next one. These returns hardly cut anything. The engagement gets higher only in places hardly wider than the tool, and in the sharp corners of the finishing pass.
+
+The finishing pass enters the wall and leaves it on an arc from the cleared area, so the tool doesn't go down into the material. It does that close to a corner, where a mark is less visible. Only where there is no room for that it goes down at the wall: use the ramp strategy of Cut there too.
+
+There is a cut-here mark before each separate pocket and before each contour of the finishing pass. Split the block there to use another feed or tool for some of them, before Cut or after it.
+
+Finishing stock is what stays on the walls for the finishing pass (or for another tool, when the finishing pass is off). About 3-10 % is good: with as much as the stepover, the finishing pass has the same engagement on straight walls as the rest. More of it means more engagement, mostly in the corners, and wider places where only the finishing pass fits, which is a full slot there: up to 1.2 of the tool diameter with 10 %, 1.5 with 25 %.
+
+Overcut corners makes room for a part with sharp corners. The tool gets up to a half of its edge into the material there, for a short while. In hard materials it is better to draw larger reliefs in the corners, with a radius clearly over the one of the tool, so that most of it is cleared before the finishing pass.
 
 Rapid links make these returns G0 instead of G1, to tell them from the cuts. This is NOT RECOMMENDED for anything other than debug: G0 goes at full speed at the cutting depth, close to the walls and to the remaining material, and some machines don't move straight on G0. Cut takes each pass as a separate path then, so it retracts and enters the material again for each of them.
 
@@ -651,7 +739,9 @@ Large pockets take a while, Escape cancels. Use the Engagement plugin on the res
                 selectedblocks,
                 float(self["Engagement"] or 10.0) / 100.0,
                 bool(self["CutDir"]),
+                float(self["FinishStock"] or 0.0) / 100.0,
                 bool(self["Finish"]),
+                bool(self["Overcuts"]),
                 self["ignoreIslands"],
                 bool(self["allowG1"]),
                 bool(self["RapidLinks"]),
