@@ -40,11 +40,7 @@ def polygonPaths(polygons, label, scale, outside=1):
         for ring, direction in [(polygon.exterior, outside),
                                 *((hole, -outside)
                                   for hole in polygon.interiors)]:
-            path = Path(label)
-            points = [point(xy, scale) for xy in ring.coords]
-            path.extend(Segment(Segment.LINE, A, B)
-                        for A, B in zip(points, points[1:]) if A != B)
-            path = path.mergeLines(LINE_FIT * scale).arcFit(ARC_FIT * scale, 3)
+            path = next(linePaths([ring], label, scale))
             if path:
                 path.directionSet(direction)
                 yield path
@@ -54,13 +50,13 @@ def linePaths(lines, label, scale):
     """Paths of shapely LineStrings with arcs fitted"""
     for line in lines:
         path = Path(label)
-        points = [point(xy, scale) for xy in line.coords]
+        points = [point(xy, scale) for xy in line.simplify(LINE_FIT).coords]
         path.extend(Segment(Segment.LINE, A, B)
                     for A, B in zip(points, points[1:]) if A != B)
-        yield path.mergeLines(LINE_FIT * scale).arcFit(ARC_FIT * scale, 3)
+        yield path.arcFit(ARC_FIT * scale, 3)
 
 
-def voronoiPaths(geometry, label, scale, margin=VORONOI_MARGIN, step=0.05):
+def voronoiPaths(geometry, label, scale, margin=VORONOI_MARGIN, step=0.025):
     """Paths of the Voronoi isolation of a geometry in mm, named with the
     widest tool that misses it"""
     from shapely.geometry import MultiLineString

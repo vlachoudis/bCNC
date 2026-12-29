@@ -85,7 +85,7 @@ class Tool(Plugin):
             name = None
 
         tool = app.tools["EndMill"]
-        diameter = app.tools.fromMm(tool["diameter"])
+        diameter = tool.cutDiameter()
         try:
             stepover = tool["stepover"] / 100.0
         except TypeError:

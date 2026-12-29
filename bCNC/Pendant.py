@@ -41,6 +41,7 @@ class Pendant(httpserver.BaseHTTPRequestHandler):
     camera = None
 
     # ----------------------------------------------------------------------
+    @staticmethod
     def get_file_size(fh):
 	# Returns file length. 
 	# This is workaround for os.path.getsize() function - IDK why, 
@@ -132,10 +133,10 @@ class Pendant(httpserver.BaseHTTPRequestHandler):
         elif page == "/icon":
             if arg is None:
                 return
-            filename = os.path.join(iconpath, os.path.basename(arg["name"]) + ".gif")
+            filename = os.path.join(iconpath, os.path.basename(arg["name"]) + ".png")
             try:
                 f = open(filename,"rb")
-                self.do_HEAD(200, content="image/gif", cl=self.get_file_size(f))
+                self.do_HEAD(200, content="image/png", cl=self.get_file_size(f))
                 self.wfile.write(f.read())
                 f.close()
             except Exception:
@@ -147,15 +148,15 @@ class Pendant(httpserver.BaseHTTPRequestHandler):
                 if img is None:
                     raise RuntimeError("canvas screenshot unavailable")
                 with io.BytesIO() as out:
-                    img.save(out, "gif")
+                    img.save(out, "png")
                     data = out.getvalue()
-                self.do_HEAD(200, content="image/gif", cl=len(data))
+                self.do_HEAD(200, content="image/png", cl=len(data))
                 self.wfile.write(data)
             except Exception:
                 try:
-                    with open(os.path.join(iconpath, "warn.gif"), "rb") as f:
+                    with open(os.path.join(iconpath, "warn.png"), "rb") as f:
                         data = f.read()
-                    self.do_HEAD(200, content="image/gif", cl=len(data))
+                    self.do_HEAD(200, content="image/png", cl=len(data))
                     self.wfile.write(data)
                 except Exception:
                     pass
@@ -180,7 +181,7 @@ class Pendant(httpserver.BaseHTTPRequestHandler):
             #Provide loaded g-code via web interface, so we can use nice webgl preview in the future
             self.do_HEAD(200, content="text/text", headers_extra=[['Access-Control-Allow-Origin', '*']])
             for block in httpd.app.gcode.blocks:
-                block.write_encoded(f=self.wfile)
+                self.wfile.write(block.text().encode())
 
         else:
             self.mainPage(page[1:])

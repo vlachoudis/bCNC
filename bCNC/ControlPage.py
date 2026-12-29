@@ -389,6 +389,24 @@ class RunGroup(CNCRibbon.ButtonGroup):
                  + "empty the buffer.")
         )
 
+        # Not disabled while running: switched off, Pause runs the rest
+        self.singleStep = BooleanVar()
+        b = Ribbon.LabelCheckbutton(
+            self.frame,
+            image=Utils.icons["validate32"],
+            text=_("Step"),
+            compound=TOP,
+            variable=self.singleStep,
+            command=lambda: setattr(
+                app, "singleStep", self.singleStep.get()),
+        )
+        b.config(selectcolor=Sender.STATECOLOR["Check"])
+        b.pack(side=LEFT, fill=BOTH)
+        tkExtra.Balloon.set(
+            b, _("Run line by line: wait after each line until Pause is "
+                 "clicked. Switch on before Start, lines queued already "
+                 "run without waiting."))
+
 
 # =============================================================================
 # DRO Frame

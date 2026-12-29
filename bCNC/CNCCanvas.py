@@ -2623,6 +2623,19 @@ class CNCCanvas(GLCanvas):
                 glBindBuffer(GL_ARRAY_BUFFER, 0)
                 self.queueDraw()
 
+    def setColors(self, colors):
+        """Recolor paths until the next redraw, colors = {path id: 0xRRGGBB},
+        the other ones get their original color back"""
+        base = {i: (r << 16) + (g << 8) + b
+                for i, (_xyz, (r, g, b), *_rest) in self.pathDict.items()}
+        base.update(colors)
+        lines16 = self.pathVertices.reshape((-1, 16))
+        lines16[:, 5] = lines16[:, 13] = [base[i] for i in lines16[:, 0]]
+        glBindBuffer(GL_ARRAY_BUFFER, self.pathVBO)
+        glBufferSubData(GL_ARRAY_BUFFER, 0, self.pathVertices.nbytes, self.pathVertices)
+        glBindBuffer(GL_ARRAY_BUFFER, 0)
+        self.queueDraw()
+
     def deleteLines(self, lines, linesVertices, linesBuffer, updateModelDimensions = False):
         lines.clear()
         linesVertices = self.update_lines_buffer(linesBuffer, lines, updateModelDimensions)
@@ -4369,8 +4382,8 @@ class CNCCanvas(GLCanvas):
         """(millType, toolRadius, toolSlope, tipRadius) of the end mill with
         T number key (default: the menu's), or None when there is none or
         the simulator can't mill its shape.
-        A V-bit has a flat tip of its diameter, the V widens up to its
-        mount axis (shank) diameter."""
+        A V-bit has a flat tip (sharp when not set), the V widens up to its
+        diameter."""
         tools = self.app.tools
         endmill = tools["EndMill"]
         key = key or self.millTool.get()
@@ -4391,12 +4404,11 @@ class CNCCanvas(GLCanvas):
                 angle = MILL_ANGLE
             angle = min(max(angle, 1.0), 179.0)
             toolSlope = 1.0 / math.tan(math.radians(angle) * 0.5)
-            tipRadius = toolRadius
             try:
-                shank = tools.fromMm(float(endmill.get(key, "axis"))) / 2.
+                tipRadius = tools.fromMm(float(endmill.get(key, "tip"))) / 2.
             except ValueError:
-                shank = 0.0
-            toolRadius = max(toolRadius, shank)
+                pass
+            tipRadius = min(tipRadius, toolRadius)
         return millType, toolRadius, toolSlope, tipRadius
 
     def simParams(self):

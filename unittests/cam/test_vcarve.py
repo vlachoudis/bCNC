@@ -19,7 +19,7 @@ if gerber.available():
     import numpy
     import shapely
     from shapely.geometry import LineString, Point, Polygon, box
-    from medialaxis import Cutter, carve, floor
+    from medialaxis import Cutter, carve, floor, region
 
 STEP = 0.1
 TOL = 0.02
@@ -81,6 +81,21 @@ class TestCarve(unittest.TestCase):
             for name, cutter in self.cutters().items():
                 with self.subTest(shape=shape, cutter=name):
                     self.check(region, cutter)
+
+    def test_region_open_paths(self):  # closed from the last point
+        g = GCode()
+        for lines, area in (
+                (["g0 x0 y0", "g1 x10", "g1 y10", "g1 x0"], 100),
+                (["g0 x0 y0", "g1 x10", "g1 y10"], 50),
+                (["g0 x5 y0", "g3 x-5 y0 i-5 j0"], 12.5 * math.pi),
+                (["g0 x0 y0", "g1 x10"], 0),
+                (["g0 x0 y0", "g1 x10", "g1 y10", "g1 x0", "g1 y0"], 100)):
+            with self.subTest(lines=lines):
+                g.blocks = [block("open", lines)]
+                paths = g.toPath(0)
+                before = len(paths[0])
+                self.assertAlmostEqual(region(paths, 0.01).area, area, 3)
+                self.assertEqual(len(paths[0]), before)
 
     def test_limit(self):
         for shape, region in self.shapes().items():

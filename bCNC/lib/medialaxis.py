@@ -61,7 +61,10 @@ def region(paths, step):
     outlines inside of others are holes. Open paths are closed."""
     areas = [Polygon()]
     for path in paths:
-        points = [seg.A[:2] for seg in path.linearize(step)]
+        path = path.linearize(step)
+        if path and not path.isClosed():
+            path.close()
+        points = [seg.A[:2] for seg in path]
         if len(points) > 2:
             # buffer drops the lines make_valid may return
             areas.append(shapely.make_valid(Polygon(points)).buffer(0))
@@ -205,7 +208,7 @@ def voronoiEdges(points):
 
 
 # -----------------------------------------------------------------------------
-def voronoi(geometry, margin, step=0.05):
+def voronoi(geometry, margin, step=0.025):
     """Voronoi isolation of the polygons of a geometry: the lines halfway
     between each two neighbouring polygons and around them all, halfway
     to a box margin away from their bounds. Each polygon gets the area

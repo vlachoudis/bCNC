@@ -139,7 +139,7 @@ class Tool(Plugin):
         tool = app.tools["EndMill"]
         tool_shape = tool["shape"]
 
-        tool_diameter = CNC.vars["diameter"]
+        tool_diameter = tool.fromMm("diameter")
         feed_rate = CNC.vars["cutfeed"]
 
         zStep = CNC.vars["stepz"]
@@ -148,7 +148,7 @@ class Tool(Plugin):
         rough_feed = CNC.vars["cutfeed"]
 
         plunge_feed = CNC.vars["cutfeedz"]
-        stepover = tool_diameter * CNC.vars["stepover"] / 100.0
+        stepover = tool.cutDiameter() * CNC.vars["stepover"] / 100.0
         step = max(1, int(math.floor(float(stepover) / pixel_size)))
 
         edge_offset = 0
@@ -169,7 +169,8 @@ class Tool(Plugin):
                 )
                 return
             TOOL = make_tool_shape(
-                NUMPY, vee_common(v_angle), tool_diameter, pixel_size
+                NUMPY, vee_common(v_angle, tip=tool.fromMm("tip")),
+                tool_diameter, pixel_size
             )
         else:  # "Ball End"
             TOOL = make_tool_shape(NUMPY, ball_tool, tool_diameter, pixel_size)

@@ -2,7 +2,6 @@
 # SPDX-FileCopyrightText: 2014-2017 @vlachoudis Vasilis Vlachoudis <vvlachoudis@gmail.com>
 
 import contextlib
-import json
 import re
 from tkinter import (
     TclError,
@@ -24,8 +23,7 @@ from GCode import Block
 BLOCK_COLOR = "LightYellow"
 COMMENT_COLOR = "Blue"
 DISABLE_COLOR = "Gray"
-
-MAXINT = 1000000000  # python3 doesn't have maxint
+DONE_COLOR = "DarkGreen"
 
 
 # =============================================================================
@@ -92,8 +90,13 @@ class CNCListbox(Listbox):
         self._selectUnderCursor(event)
         self.focus_set()
 
+        bid, lid = self._items[self.nearest(event.y)] \
+            if self._items else (0, 0)
         menu = Menu(self, tearoff=0)
         for item in (
+            (_("Run from here"), "start",
+             lambda: self.app.run((bid, lid or 0))),
+            None,
             (_("Clip"), "cut", self.cut),
             (_("Copy"), "copy", self.copy),
             (_("Paste"), "paste", self.paste),
@@ -210,13 +213,7 @@ class CNCListbox(Listbox):
     # during the TTK rewrite replace it with a column of a ttk.Treeview
     # ----------------------------------------------------------------------
     def drawGutter(self):
-        first = []  # line in the file of the header and first line of blocks
-        n = 0
-        for block in self.gcode.blocks:
-            # saved with the block headers?
-            h = self.gcode.blockHeaders and block.write_header().count("\n")
-            first.append((n + 1, n + 1 + h))
-            n += h + len(block)
+        first, n = self.gcode.fileLines()
 
         self.gutter.delete("all")
         width = self.font.measure(f" {n} ")
@@ -231,21 +228,50 @@ class CNCListbox(Listbox):
             self.gutter.create_text(
                 width, bbox[1] + bbox[3] // 2, anchor=E,
                 text=f"{header if lid is None else line + lid} ",
-                font=self.font, fill=DISABLE_COLOR)
+                font=self.font)
+        self.markDone()
 
     # ----------------------------------------------------------------------
-    # Copy selected items to clipboard
+    # Color the visible rows run already (acknowledged by the controller, the
+    # last ones can be still in its planner). Kept after the end of the run.
+    # ----------------------------------------------------------------------
+    def markDone(self):
+        # zip: scrolled and not redrawn yet, there can be less rows than texts
+        rows = range(max(self.nearest(0), 0), len(self._items))
+        for i, text in zip(rows, self.gutter.find_all()):
+            bid, lid = self._items[i]
+            done = (self.gcode[bid].enable
+                    and (bid, -1 if lid is None else lid) <= self.gcode.done)
+            self.gutter.itemconfig(
+                text, fill=DONE_COLOR if done else DISABLE_COLOR)
+
+    # ----------------------------------------------------------------------
+    # Mark the progress and scroll to it, a page at once. Not if the user
+    # scrolled away: the last (block, line) marked is not visible.
+    # ----------------------------------------------------------------------
+    def followDone(self, last):
+        def row(bid, lid):  # of the header if not expanded, None if filtered
+            y = self._blockPos[bid]
+            return y if y is None or not self.gcode[bid].expand \
+                else y + 1 + lid
+
+        y = row(*self.gcode.done)
+        if y is not None and self.bbox(y) is None:
+            y0 = None if last[0] < 0 else row(*last)
+            if y0 is None or self.bbox(y0) is not None:
+                self.yview(y)
+        self.markDone()
+
+    # ----------------------------------------------------------------------
+    # Copy selected items to clipboard, as they are saved to a file
     # ----------------------------------------------------------------------
     def copy(self, event=None):
-        jsonobj = []
-        for block, line in self.getCleanSelection():
-            if line is None:
-                jsonobj.append(self.gcode.blocks[block].dump())
-            else:
-                jsonobj.append(self.gcode.blocks[block][line])
+        text = ""
+        for bid, lid in self.getCleanSelection():
+            block = self.gcode.blocks[bid]
+            text += block.text() if lid is None else f"{block[lid]}\n"
         self.clipboard_clear()
-        jsonstring = json.dumps(jsonobj)
-        self.clipboard_append(jsonstring)
+        self.clipboard_append(text)
         return "break"
 
     # ----------------------------------------------------------------------
@@ -263,58 +289,27 @@ class CNCListbox(Listbox):
 
         ypos = self.yview()[0]
         # paste them after the last selected item
-        # bid,lid push them to self so it can be accessed from addLines()
-        # python3 might fix this with the inner scope
         try:
-            self._bid, self._lid = self._items[self.curselection()[-1]]
-        except Exception:
-            try:
-                self._bid, self._lid = self._items[-1]
-            except Exception:
-                self._bid = 0
-                self._lid = None
+            bid, lid = self._items[(self.curselection() or (-1,))[-1]]
+        except IndexError:
+            bid, lid = 0, None
 
         selitems = []
         undoinfo = []
-
-        def addLines(lines):
-            for line in lines.splitlines():
-                # Create a new block
-                if self._lid is None:
-                    self._bid += 1
-                    if self._bid > len(self.gcode.blocks):
-                        self._bid = len(self.gcode.blocks)
-                    self._lid = MAXINT
-                    block = Block()
-                    undoinfo.append(self.gcode.addBlockUndo(self._bid, block))
-                    selitems.append((self._bid, None))
-                else:
-                    block = self.gcode.blocks[self._bid]
-
-                if self._lid == MAXINT:
-                    self._lid = len(block)
-                    selitems.append((self._bid, len(block)))
-                else:
-                    self._lid += 1
-                    selitems.append((self._bid, self._lid))
-                undoinfo.append(
-                    self.gcode.insLineUndo(self._bid, self._lid, line))
-
-        try:
-            objs = json.loads(clipboard)
-        except Exception:
-            objs = [clipboard]
-        for obj in objs:
-            if isinstance(obj, list):
-                obj = tuple(obj)
-            if isinstance(obj, tuple):
-                block = Block.load(obj)
-                self._bid += 1
-                undoinfo.append(self.gcode.addBlockUndo(self._bid, block))
-                selitems.append((self._bid, None))
-                self._lid = None
+        block = None  # new block, when not pasting lines into an existing one
+        for line in clipboard.splitlines():
+            if (line.startswith("(Block-name:")
+                    or (block is None and lid is None)):
+                bid = min(bid + 1, len(self.gcode.blocks))
+                block = Block()
+                undoinfo.append(self.gcode.addBlockUndo(bid, block))
+                selitems.append((bid, None))
+            if block is not None:
+                block.append(line)
             else:
-                addLines(obj)
+                lid += 1
+                undoinfo.append(self.gcode.insLineUndo(bid, lid, line))
+                selitems.append((bid, lid))
         if not undoinfo:
             return
 

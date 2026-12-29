@@ -641,7 +641,7 @@ Grey is simulation of how part will look after machining
                 self["CustomRecursiveDepth"],
                 self["ignoreIslands"],
                 bool(self["allowG1"]),
-                app.tools.fromMm(endmill["diameter"]),
+                endmill.cutDiameter(),
                 stepover,
                 app.gcode,
                 app,

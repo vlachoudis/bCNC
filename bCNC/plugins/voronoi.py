@@ -64,7 +64,7 @@ class Tool(Plugin):
             (
                 "step",
                 "mm",
-                0.05,
+                0.025,
                 _("Resolution"),
                 _("Sampling distance of the outlines. Smaller is slower."),
             ),

@@ -10,6 +10,7 @@ import sys
 import time
 import traceback
 import webbrowser
+from itertools import chain
 from datetime import datetime, timedelta
 import tkinter
 from queue import Empty
@@ -2336,10 +2337,12 @@ class Application(Tk, Sender):
     # -----------------------------------------------------------------------
     # Send enabled gcode file to the CNC machine
     # -----------------------------------------------------------------------
-    def run(self):
+    # start: (block, line) to run from, None all
+    def run(self, start=None):
         # Hold or tool change: Start is the cycle start, also when no
         # program runs (a feed hold in Idle, #1654)
-        if self._pause and not self._purge:  # its hold is not one to resume
+        if start is None and self._pause \
+                and not self._purge:  # its hold is not one to resume
             self.resume()
             return
         lines = [line for block in self.gcode.blocks if block.enable
@@ -2364,29 +2367,68 @@ class Application(Tk, Sender):
         if errors:
             self.refused(errors)
             return
+        job = self.gcode.compile() if start is None else self.runFrom(start)
+        if job is None:
+            return
         self.editor.selectClear()
         self.selectionChange()
         self.canvas.clearSelection()
-        self.submit(self.gcode.compile(), sandbox=True,
-                    python=self.pythonAllowed, job=True)
+        self.submit(job, sandbox=True, python=self.pythonAllowed, job=True)
         if self.running:
+            self.gcode.done = (start[0], start[1] - 1) if start else (-1, -1)
+            self.editor.markDone()
             self.statusbar.setLimits(0, len(lines))
             self._jobLog = (datetime.now(), self.gcode.filename, len(lines))
 
     # -----------------------------------------------------------------------
+    # The job from a line (#805), None if refused. It stops above the start
+    # until resumed, like a step.
+    # -----------------------------------------------------------------------
+    def runFrom(self, start):
+        try:
+            above, down, job, tool = self.gcode.compileFrom(start)
+        except ValueError as e:
+            messagebox.showerror(_("Run from here"), str(e), parent=self)
+            return None
+        if not messagebox.askokcancel(
+                _("Run from here"),
+                _("All the lines before the line {} must be cut already, "
+                  "with the same work zero.\nTool needed: {}\n\n"
+                  "Moves above the start and waits there:\n{}\n\n"
+                  "Then click Pause to go down and continue, or Stop:\n{}"
+                  ).format(self.gcode.fileLines()[0][start[0]][1] + start[1],
+                           f"T{tool}" if tool else "-",
+                           "  ".join(above), "  ".join(down)),
+                icon=messagebox.WARNING, default=messagebox.CANCEL,
+                parent=self):
+            return None
+
+        def wait():
+            self._waiting = self._stepped(above[-1])
+        return chain(above, [wait], down, job)
+
+    # -----------------------------------------------------------------------
     # The run of the file appended to job.log (#1621): start, end, time
-    # without the holds, how it ended, the lines of the file run
+    # without the holds, how it ended, the lines of the file run, the last
+    # line marked in the editor, the machine position
     # -----------------------------------------------------------------------
     def runEnded(self, done=False):
         job, self._jobLog = self._jobLog, None
         if job:
             start, filename, total = job
             err = (CNC.vars.get("errline") or "").strip()
-            # the line of the file of the last line acknowledged
-            i, j = next(filter(None, reversed(self._paths[:self._acked])),
-                        (0, -1))
+            # the last line acknowledged, maybe after the last monitor tick
+            i, j = self.gcode.done = next(
+                filter(None, reversed(self._paths[:self._acked])),
+                self.gcode.done)
+            self.editor.markDone()
+            blocks = self.gcode.blocks
             n = total if done else \
-                sum(len(b) for b in self.gcode.blocks[:i] if b.enable) + j + 1
+                sum(len(b) for b in blocks[:max(i, 0)] if b.enable) + j + 1
+            last = "" if j < 0 else \
+                f"line {self.gcode.fileLines()[0][i][1] + j}: {blocks[i][j]}"
+            axes = "xyzabc" if CNC.enable6axisopt else "xyz"
+            pos = ",".join(f"{CNC.vars['m' + a]:.3f}" for a in axes)
             elapsed = int(time.time() - self.statusbar.t0)
             how = "ended" if done else f"aborted: {err}" if err else "stopped"
             try:
@@ -2395,7 +2437,8 @@ class Application(Tk, Sender):
                     f.write(f"{start:%Y-%m-%d %H:%M:%S}\t"
                             f"{datetime.now():%Y-%m-%d %H:%M:%S}\t"
                             f"{timedelta(seconds=elapsed)}\t{how}\t"
-                            f"{filename}\t({n}/{total} lines)\n")
+                            f"{filename}\t({n}/{total} lines)\t{last}\t"
+                            f"MPos:{pos}\n")
             except OSError:
                 pass
         Sender.runEnded(self, done)
@@ -2545,8 +2588,9 @@ class Application(Tk, Sender):
                     CNC.vars["color"] = STATECOLOR["Alarm"]
                 else:
                     CNC.vars["color"] = STATECOLORDEF
-            # Hold, or a tool change waiting for the cycle start
-            self._pause = "Hold" in state or self._toolChange
+            # Hold, or a tool change or single step waiting for the cycle start
+            self._pause = ("Hold" in state or self._toolChange
+                           or self._stepWait)
             self.toolChangeWidgetsUpdate()
             self.dro.updateState()
             self.dro.updateCoords()
@@ -2589,13 +2633,16 @@ class Application(Tk, Sender):
             self.bufferbar.setProgress(Sender.getBufferFill(self))
             self.bufferbar.setText(f"{Sender.getBufferFill(self):3.0f}%")
 
+            done = self.gcode.done
             while self._selectI < min(self._acked, len(self._paths)):
                 if self._paths[self._selectI]:
-                    i, j = self._paths[self._selectI]
+                    i, j = self.gcode.done = self._paths[self._selectI]
                     path = self.gcode[i].path(j)
                     if path:
                         self.lastProcessedPath = path
                 self._selectI += 1
+            if self.gcode.done != done:
+                self.editor.followDone(done)
 
     # -----------------------------------------------------------------------
     # "thread" timed function looking for messages in the serial thread
