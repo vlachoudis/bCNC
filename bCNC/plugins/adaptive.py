@@ -473,13 +473,13 @@ class Clearing:
     # The way from a to b through the free area: the points between them,
     # None to retract
     # ------------------------------------------------------------------
-    def link(self, a, b):
+    def link(self, a, b, k=None):
         if not self.linking:
             return None
         if self.straight(a, b):
             return []
-        # A* on a coarser grid
-        k = max(1, int(self.R / 8))
+        # A* on a grid of each k-th point, on a finer one where that fails
+        k = k or max(2, int(self.R / 8))
         grid = [row.tobytes() for row in self.free[::k, ::k]]
         start, end = (tuple(int(round(v / 2 / k)) for v in p) for p in (a, b))
         came = {start: None}
@@ -500,7 +500,7 @@ class Clearing:
                     came[v] = u
                     heapq.heappush(heap, (c + math.dist(v, end), v))
         else:
-            return None
+            return self.link(a, b, k // 2) if k > 1 else None
         way = [b]
         u = came[end]
         while u not in (None, start):
@@ -519,7 +519,11 @@ class Clearing:
                     j = middle
                 else:
                     last = middle - 1
-            res.append(way[j])
+            # neighbours in the grid can still have a corner between them
+            step = self.link(way[i], way[j], k // 2) if k > 1 else []
+            if step is None:
+                return None
+            res += [*step, way[j]]
             i = j
         return res[:-1]
 
