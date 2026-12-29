@@ -61,7 +61,10 @@ def region(paths, step):
     outlines inside of others are holes. Open paths are closed."""
     areas = [Polygon()]
     for path in paths:
-        points = [seg.A[:2] for seg in path.linearize(step)]
+        path = path.linearize(step)
+        if path and not path.isClosed():
+            path.close()
+        points = [seg.A[:2] for seg in path]
         if len(points) > 2:
             # buffer drops the lines make_valid may return
             areas.append(shapely.make_valid(Polygon(points)).buffer(0))
