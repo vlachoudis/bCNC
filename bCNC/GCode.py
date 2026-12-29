@@ -1267,7 +1267,7 @@ class GCode:
         def addSegment(segment, end, z=None):
             words = [self.fmt("x", end[0], DECIMALS),
                      self.fmt("y", end[1], DECIMALS)]
-            g = 1
+            g = 0 if segment.rapid else 1
             # An arc bulging less than EPS from its chord is a line. Its
             # ends could be written the same, or (on GRBL) its angle be too
             # small to tell from 0: a controller cuts both as full circles.

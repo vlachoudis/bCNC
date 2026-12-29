@@ -52,6 +52,7 @@ class Segment:
     CCW = 3
     _TYPES = ["LINE", "CW  ", "CCW "]
     tag = None  # user data (e.g. the path it was made from), kept by split()
+    rapid = False  # a line written as G0 by GCode.fromPath(), kept by split()
 
     # ----------------------------------------------------------------------
     def __init__(self, t, s, e, c=None):
@@ -695,6 +696,7 @@ class Segment:
 
         new = Segment(self.type, P, self.B)
         new.tag = self.tag
+        new.rapid = self.rapid
         new._cross = self._cross
         new._inside = list(self._inside)
         self._cross = True

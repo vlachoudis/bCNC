@@ -1,14 +1,15 @@
 # SPDX-License-Identifier: GPL-2.0-only
 # SPDX-FileCopyrightText: 2026-2027 @harvie Tomas Mudrunka
 #
-# Adaptive 2D pocket clearing: a morphed spiral
+# Adaptive 2D pocket clearing with constant tool engagement
 # Based on the UX of the Offset plugin (endmilloffset.py)
 #
-# One smooth spiral from the center of the pocket, morphing into its
-# outline, with the revolutions at most a stepover apart (see Clearing).
-# Islands get their own spirals. Exact geometry (pocket, islands, finishing
-# pass) is done with shapely, the field with numpy/OpenCV.
+# The tool is steered step by step in a map of the material, so that the part
+# of its edge in the material stays the same (see Clearing). Exact geometry
+# (pocket, islands, finishing pass) is done with shapely, the map with
+# numpy/OpenCV. The Engagement plugin can check the result.
 
+import heapq
 import math
 
 import numpy
@@ -20,60 +21,66 @@ from ToolsPage import Plugin
 
 __author__ = "bCNC"
 __name__ = _("Adaptive")
-__version__ = "0.1"
+__version__ = "0.2"
 
-GRID = 16  # raster cells per tool diameter
-PERCENTILE = 15  # of the ring points where the revolutions may be further
-#                  apart than the stepover (sharp turns of the rings)
+GRID = 64  # raster cells per tool diameter
+MAX_CELLS = 16e6  # of the raster, coarser for large pockets
+STEPS = 8  # steps of the tool per its radius
+MAX_STEPOVER = 0.75  # of the diameter, there is nothing to steer by in a slot
+CLEARED = 12  # of 255, less is no material but inaccuracy of the raster
+CUTS = 2.0  # degrees of contact, less is inaccuracy of the raster
+RAISE = 1.25  # times the stepover, each time the tool is stuck at a place
 
 
 # =============================================================================
 def adaptive(selectedblocks, engagement, climb, finish, ignoreIslands,
-             linking, diameter, gcode, app):
+             linking, rapid, diameter, gcode, app):
+    from medialaxis import region as area
+
     warnings = []
     results = []
     allblocks = gcode.blocks
 
-    def polygons(bid):
-        polys = []
-        for path in gcode.toPath(bid):
+    def toPath(bid):
+        paths = gcode.toPath(bid)
+        for path in paths:
             if not path.isClosed():
                 m = _("Path: '{}' is OPEN").format(path.name)
                 if m not in warnings:
                     warnings.append(m)
-            poly = _toPolygon(path, diameter / 20.0)
-            if poly is not None:
-                polys.append(poly)
-        return polys
+        return paths
 
     regarded = {
         "Regard all islands except tabs": range(len(allblocks)),
         "Regard only selected islands": selectedblocks,
     }.get(ignoreIslands, [])
-    islands = unary_union([
-        poly for bid in regarded
+    islands = shapely.union_all([
+        area([path], diameter / 20.0) for bid in regarded
         if allblocks[bid].operationTest("island")
         and not allblocks[bid].operationTest("tab")
-        for poly in polygons(bid)])
+        for path in toPath(bid)])
 
     for bid in reversed(selectedblocks):
         block = allblocks[bid]
         if (block.name() in ("Header", "Footer")
                 or block.operationTest("island")):
             continue
-        # even-odd rule: outlines inside of others are holes
-        region = None
-        for poly in polygons(bid):
-            region = poly if region is None \
-                else region.symmetric_difference(poly)
-        if region is None:
+        region = area(toPath(bid), diameter / 20.0)
+        if region.is_empty:
             continue
         region = region.difference(islands)
         status = _("Adaptive clearing") + f" - {block.name()}"
         app.setStatus(status, True)
-        clearing = Clearing(region, diameter, engagement, climb, linking)
-        paths = clearing.run(block.name(), lambda done, status=status: app.setStatus(
-            f"{status} {done:.0%}", True))
+        clearing = Clearing(region, diameter, engagement, climb, linking,
+                            rapid)
+
+        def progress(done, status=status):
+            app.setStatus(f"{status} {done:.0%}", True)
+            return app.cancelled()
+
+        paths = clearing.run(block.name(), progress)
+        if paths is None:
+            return None
         if finish:
             paths.extend(clearing.finishing(block.name()))
         if not paths:
@@ -87,490 +94,441 @@ def adaptive(selectedblocks, engagement, climb, finish, ignoreIslands,
     return "\n".join(warnings)
 
 
-# Closed bCNC path to a valid shapely polygon (arcs linearized)
-def _toPolygon(path, maxseg):
-    points = [(seg.A[0], seg.A[1]) for seg in path.linearize(maxseg)]
-    if len(points) < 3:
-        return None
-    poly = unary_union(_polygons(shapely.make_valid(Polygon(points))))
-    return None if poly.is_empty else poly
-
-
-# The polygons of a geometry (make_valid may return a collection of
-# multipolygons and lines)
 def _polygons(geom):
-    if geom.geom_type == "Polygon":
-        return [] if geom.is_empty else [geom]
-    return [p for g in getattr(geom, "geoms", []) for p in _polygons(g)]
+    return [poly for poly in shapely.get_parts(geom) if poly.area]
 
 
 # =============================================================================
-# Clearing of one region by a morphed spiral
+# Clearing of one region with constant engagement
 #
-# A "time" field u on a raster of the area the tool center may reach: 0 in
-# its center (the largest inscribed circle), 1 on its boundary,
-#   u = d_center / (d_center + d_wall)
-# d_center the geodesic distance from the center (around the islands),
-# d_wall the distance to the boundary (smoothed far from it). Rings of u
-# are morphs of a circle around the center into the boundary. The levels of
-# the rings are as far apart as the stepover allows, and each revolution
-# of the spiral goes from one ring to the next one (its points slid along
-# the field down to the level for their position along the revolution).
-# Where a ring closes around an island it splits: the new loop around the
-# island is cut as a spiral of its own, onto the island.
+# The tool moves in small steps in a raster of the material. For each step it
+# reads how much of its edge would be in the material in several directions,
+# and takes the one with the most of it within the limit, the material is on its
+# right. That gives a spiral from the entry hole on. The tool slides along the
+# walls. A pass ends when there is nothing to cut next to it, the next one
+# starts where the nearest edge of the material leaves a wall.
+#
+# Conventional milling is climb milling of the mirrored region.
 # =============================================================================
 class Clearing:
-    def __init__(self, region, diameter, engagement, climb, linking):
+    def __init__(self, region, diameter, engagement, climb, linking,
+                 rapid=False):
         self.region = region
         self.climb = climb
         self.linking = linking
+        self.rapid = rapid  # returns between the passes by G0
         self.D = diameter
         self.r = diameter / 2.0
-        self.delta = min(max(engagement, 0.01), 1.0) * diameter  # stepover
+        self.delta = min(max(engagement, 0.01), MAX_STEPOVER) * diameter
         self.leave = 0.03 * diameter  # left for the finishing pass
 
     # ------------------------------------------------------------------
-    # Roughing: list of bCNC paths
+    # Roughing: list of bCNC paths. progress(done 0..1) returns True to
+    # cancel, the result is None then.
     # ------------------------------------------------------------------
     def run(self, name, progress=None):
-        allowed = self.region.buffer(-(self.r + self.leave))
-        polys = [p for p in getattr(allowed, "geoms", [allowed])
-                 if not p.is_empty and p.geom_type == "Polygon"]
+        mirror = numpy.array((1.0 if self.climb else -1.0, 1.0))
+        polys = _polygons(shapely.transform(
+            self.region.buffer(-(self.r + self.leave)), lambda p: p * mirror))
         paths = []
         for i, poly in enumerate(polys):
-            if progress is not None:
-                progress(i / len(polys))
-            for line in self._pocket(poly):
-                line = LineString(self.snap(poly, line)) \
-                    .simplify(0.005 * self.D)
-                coords = list(line.coords)
+            self._raster(poly)
+            lines = self._pocket(progress and (
+                lambda done, i=i: progress((i + done) / len(polys))))
+            if lines is None:
+                return None
+            for line in lines:
                 path = Path(name)
-                for a, b in zip(coords, coords[1:]):
-                    path.append(Segment(Segment.LINE, Vector(*a), Vector(*b)))
+                for link, points in line:
+                    points = self.origin + numpy.array(points) * self.h
+                    coords = list(shapely.LineString(
+                        self.snap(poly, points) * mirror
+                    ).simplify(0.003 * self.D).coords)
+                    for a, b in zip(coords, coords[1:]):
+                        if a == b:
+                            continue
+                        path.append(Segment(
+                            Segment.LINE, Vector(*a), Vector(*b)))
+                        path[-1].rapid = link and self.rapid
                 if path:
                     paths.append(path)
         return paths
 
-    # points of the polyline outside of poly (by the inaccuracy of the
-    # raster) moved onto its boundary
-    def snap(self, poly, line):
-        p = numpy.array(line, float)
-        out = ~shapely.contains_xy(poly, p[:, 0], p[:, 1])
-        if out.any():
-            # the nearest points of the boundary
-            near = shapely.shortest_line(poly.boundary,
-                                         shapely.points(p[out]))
-            p[out] = shapely.get_coordinates(near)[::2]
-        return p
+    # points outside of poly (by the inaccuracy of the raster) moved onto its
+    # boundary
+    def snap(self, poly, points):
+        out = ~shapely.contains_xy(poly, points[:, 0], points[:, 1])
+        near = shapely.shortest_line(poly.boundary,
+                                     shapely.points(points[out]))
+        points[out] = shapely.get_coordinates(near)[::2]
+        return points
 
     # ------------------------------------------------------------------
-    def _grid(self, poly):
-        minx, miny, maxx, maxy = poly.bounds
-        h = max(self.D / GRID, max(maxx - minx, maxy - miny) / 800.0)
-        m = self.r + 3 * h  # room for the area swept by the tool
-        self.h = h
-        self.x0, self.y0 = minx - m, miny - m
-        W = int(math.ceil((maxx - minx + 2 * m) / h)) + 1
-        H = int(math.ceil((maxy - miny + 2 * m) / h)) + 1
-        mask = numpy.zeros((H, W), numpy.uint8)
-        rings = [numpy.round(self.topx(numpy.array(ring.coords)) * 16)
+    # The area of the tool centers in the raster: list of continuous lines, each
+    # a list of (True for a return between passes, points in the raster)
+    # ------------------------------------------------------------------
+    def _pocket(self, progress):
+        # entry: a helix circle in the widest place
+        y, x = numpy.unravel_index(numpy.argmax(self.wall), self.wall.shape)
+        hr = max(0.0, min(0.8 * self.R, self.wall[y, x] - 1.0))
+        a = numpy.linspace(0, 2 * math.pi, 48)
+        points = list(numpy.stack((x + hr * numpy.cos(a),
+                                   y + hr * numpy.sin(a)), 1))
+        self.mill(self.stock, points)
+        self.update(points)
+        lines = [[(False, points)]]
+        stuck = {}  # start of a pass: how many times it didn't get anywhere
+        total = max(1, numpy.count_nonzero(self.wall[::2, ::2] > 0))
+
+        def cancelled():
+            return progress and progress(
+                min(1.0, numpy.count_nonzero(self.free) / total))
+
+        while not cancelled():
+            pos = lines[-1][-1][1][-1]
+            starts = []
+            for P, heading in self.starts(pos):
+                key = tuple(numpy.round(P / (self.R / 4)).astype(int))
+                level = stuck.get(key, 0)
+                if level < len(self.limits):
+                    starts.append((level, math.dist(P, pos), key, P, heading))
+            if not starts:
+                return lines
+            level, _d, key, P, heading = min(starts, key=lambda s: s[:3])
+            points = self.cut(P, heading, level, cancelled)
+            link = self.link(pos, P) if len(points) > 1 else None
+            if len(points) < 2 or not self.update(points):
+                stuck[key] = level + 1
+                if len(points) < 2:
+                    continue
+            if link is None:
+                lines.append([])
+            else:
+                lines[-1].append((True, [pos, *link, P]))
+            lines[-1].append((False, points))
+        return None
+
+    # ------------------------------------------------------------------
+    # stock: the material (255, antialiased), wall: distance from the walls
+    # (negative behind them), free: where the tool center may be without
+    # cutting anything (a half of the resolution)
+    # ------------------------------------------------------------------
+    def _raster(self, poly):
+        x0, y0, x1, y1 = poly.bounds
+        m = 1.3 * self.r  # room for the area swept by the tool
+        size = numpy.array((x1 - x0, y1 - y0)) + 2 * m
+        self.h = h = max(self.D / GRID, math.sqrt(size.prod() / MAX_CELLS))
+        self.origin = numpy.array((x0 - m, y0 - m))
+        W, H = (2 * int(s / h / 2 + 2) for s in size)
+        # A little larger, else the narrow places would get lost between
+        # the cells. The path is snapped back at the end.
+        rings = [numpy.round((numpy.array(ring.coords) - self.origin) / h * 16)
                  .astype(numpy.int32)
-                 for ring in [poly.exterior] + list(poly.interiors)]
+                 for g in _polygons(poly.buffer(1.2 * h, join_style="mitre"))
+                 for ring in (g.exterior, *g.interiors)]
+        mask = numpy.zeros((H, W), numpy.uint8)
         cv2.fillPoly(mask, rings, 1, cv2.LINE_8, 4)
-        return mask
+        self.room = poly.buffer(0.02 * self.D)  # for the links, exact
+        shapely.prepare(self.room)
+        self.wall = self.distance(mask) - self.distance(1 - mask)
+        self.stock = numpy.full((H, W), 255, numpy.uint8)
+        self.free = numpy.zeros((H // 2, W // 2), numpy.uint8)
+        self.R = self.r / h
+        self.step = self.R / STEPS
+        # points of the edge of the tool by its direction in degrees: of the
+        # front half, and of the part to the left of a straight cut
+        a = numpy.radians(numpy.arange(360))
+        edge = ((self.R - 0.25) * numpy.stack(
+            (numpy.cos(a), numpy.sin(a)))).astype(numpy.float32)
+        left = int(math.degrees(math.acos(1 - 2 * self.delta / self.D)) - 70)
+        self.front, self.left = (
+            edge[:, (numpy.arange(360)[:, None]
+                     + numpy.arange(start, 101, 3)) % 360]
+            for start in (-100, left))
+        # contact allowed: raised up to a slot where the tool is stuck
+        limits = self.limits = [self.straight(self.delta)]
+        while limits[-1] < 360.0:
+            limits.append(self.straight(self.delta * RAISE ** len(limits)))
 
-    # world <-> raster coordinates (x = column, y = row)
-    def topx(self, xy):
-        xy = numpy.asarray(xy, float)
-        return numpy.stack(((xy[..., 0] - self.x0) / self.h,
-                            (xy[..., 1] - self.y0) / self.h), -1)
+    @staticmethod
+    def distance(mask):
+        return cv2.distanceTransform(mask, cv2.DIST_L2, cv2.DIST_MASK_PRECISE)
 
-    def toworld(self, p):
-        p = numpy.asarray(p, float)
-        return numpy.stack((p[..., 0] * self.h + self.x0,
-                            p[..., 1] * self.h + self.y0), -1)
+    # bilinear values of img
+    @staticmethod
+    def sample(img, x, y):
+        return cv2.remap(img, x.astype(numpy.float32), y.astype(numpy.float32),
+                         cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
 
-    # bilinear values of img at the points p (n x 2, raster)
-    def sample(self, img, p):
-        p = numpy.asarray(p, numpy.float32).reshape(-1, 1, 2)
-        return cv2.remap(img, p[..., 0], p[..., 1], cv2.INTER_LINEAR,
-                         borderMode=cv2.BORDER_REPLICATE).ravel()
+    # remove the material under the tool
+    def mill(self, stock, points):
+        for x, y in points:
+            cv2.circle(stock, (round(x * 16), round(y * 16)),
+                       round((self.R - 0.4) * 16), 0, -1, cv2.LINE_AA, 4)
+
+    # update the free area around milled points, returns if it has grown
+    def update(self, points):
+        p = numpy.array(points) / 2
+        k = int(self.R / 2) + 2
+        H, W = self.free.shape
+        x0, y0 = numpy.maximum(p.min(axis=0).astype(int) - 2 * k, 0)
+        x1, y1 = numpy.minimum(p.max(axis=0).astype(int) + 2 * k + 1, (W, H))
+        # the distance needs the material around
+        X, Y = max(0, x0 - k), max(0, y0 - k)
+        stock = self.stock[2 * Y:2 * (y1 + k), 2 * X:2 * (x1 + k)]
+        # the most of 2x2 cells, not to miss slivers
+        cleared = cv2.dilate(stock, numpy.ones((2, 2), numpy.uint8),
+                             anchor=(0, 0))[::2, ::2] < CLEARED
+        free = self.distance(cleared.astype(numpy.uint8)) > self.R / 2 - 1.1
+        free = free[y0 - Y:y1 - Y, x0 - X:x1 - X]
+        area = numpy.s_[y0:y1, x0:x1]
+        free &= self.wall[::2, ::2][area] > -1
+        grown = (free > self.free[area]).any()
+        self.free[area] = free
+        return grown
 
     # ------------------------------------------------------------------
-    # Geodesic distance (raster cells) in mask from src, computed on a
-    # coarse grid (16 neighbours: close to the euclidean distance)
+    # Where a pass can start: [(point, heading)]. The outline of the free
+    # area consists of walls and edges of the material, a pass starts at the
+    # beginning of an edge.
     # ------------------------------------------------------------------
-    def geodesic(self, mask, src):
-        H, W = mask.shape
-        k = max(1, int(math.ceil(max(H, W) / 160.0)))
-        cw, ch = int(math.ceil(W / k)), int(math.ceil(H / k))
-        cm = cv2.resize(mask.astype(numpy.float32), (cw, ch),
-                        interpolation=cv2.INTER_AREA) > 0
-        big = 1e9
-        d = numpy.full((ch, cw), big, numpy.float32)
-        sy, sx = min(int(src[1] / k), ch - 1), min(int(src[0] / k), cw - 1)
-        cm[sy, sx] = True
-        d[sy, sx] = 0.0
-        steps = [(dy, dx, math.hypot(dy, dx))
-                 for dy in range(-2, 3) for dx in range(-2, 3)
-                 if (dy or dx) and math.gcd(abs(dy), abs(dx)) == 1]
-        pad = numpy.full((ch + 4, cw + 4), big, numpy.float32)
-        for _it in range(4 * (ch + cw)):
-            pad[2:-2, 2:-2] = d
-            n = d.copy()
-            for dy, dx, c in steps:
-                numpy.minimum(
-                    n, pad[2 + dy:2 + dy + ch, 2 + dx:2 + dx + cw] + c, out=n)
-            n[~cm] = big
-            if numpy.array_equal(n, d):
-                break
-            d = n
-        reached = d < big / 2
-        d[~reached] = d[reached].max() if reached.any() else 0.0
-        return cv2.resize(d, (W, H), interpolation=cv2.INTER_LINEAR) * k
-
-    # ------------------------------------------------------------------
-    # The spirals of one connected area: list of polylines (world)
-    # ------------------------------------------------------------------
-    def _pocket(self, poly):
-        mask = self._grid(poly)
-        h = self.h
-        dt = cv2.distanceTransform(mask, cv2.DIST_L2, cv2.DIST_MASK_PRECISE)
-        dwall = numpy.maximum(dt - 0.5, 0.0) * h  # mm
-        # center: the largest inscribed circle
-        sy, sx = numpy.unravel_index(numpy.argmax(dwall), dwall.shape)
-        S = numpy.array([sx, sy], float)
-        room = dwall[sy, sx]
-        # wall distance smoothed far from the walls, exact near them
-        blur = cv2.GaussianBlur(dwall, (0, 0), 0.6 * self.r / h)
-        w = numpy.clip(dwall / (1.5 * self.r), 0.0, 1.0)
-        dw = (1 - w) * dwall + w * numpy.minimum(blur, dwall)
-        dsrc = self.geodesic(mask, S) * h
-        u = dsrc / numpy.maximum(dsrc + dw, 1e-9)
-        u[mask == 0] = 1.0
-        u = cv2.GaussianBlur(u.astype(numpy.float32), (0, 0), 1.0)
-        u[mask == 0] = 1.0
-        gy, gx = numpy.gradient(u)  # per raster cell
-        self.u = u
-        self.gx = gx.astype(numpy.float32)
-        self.gy = gy.astype(numpy.float32)
-        self.mask = mask
-        self.dwall = dwall
-        self.cleared = numpy.zeros_like(mask)  # area swept by the tool
-
-        # the first level: inside of the hole of the helix in the center
-        hr = max(0.0, min(0.4 * self.D, room - 0.05))
-        a = numpy.linspace(0, 2 * math.pi, 64)
-        rc = min(max(hr / h, 3.0), room / h - 0.5)  # loops of 3+ cells
-        circ = S + rc * numpy.stack((numpy.cos(a), numpy.sin(a)), 1)
-        c = float(self.sample(u, circ).min()) if rc > 0 else 0.0
-        # the exact boundary for the last level
-        exact = []
-        opoly = shapely.geometry.polygon.orient(poly, 1.0)
-        for k, ring in enumerate([opoly.exterior] + list(opoly.interiors)):
-            pts = self.topx(numpy.array(ring.coords)[:-1])
-            if not self.climb:
-                pts = pts[::-1]
-            exact.append((pts, k == 0, None if k == 0 else 0))
-
-        # Families of loops, each one cut as one spiral. The loops of
-        # u <= level grow with the level: an outer loop continues as the
-        # loop around it on the next level, a loop around an island as the
-        # loop inside of it. A new outer loop (u has more minima: an open
-        # area behind a narrow passage) starts a family with its own entry,
-        # loops merging start a family cut after all of them, a loop around
-        # an island splitting or appearing starts a family cut after the
-        # one it came from.
-        families = []
-        active = []
-        loops = self.contours(c)
-        while not loops and c < 1.0:  # u lowest off S (blur, coarse geodesic)
-            c = min(1.0, c + 0.2 * self.delta / h * max(
-                self.gradients([circ]), 1e-4))
-            loops = self.contours(c) if c < 0.999 else exact
-        for _k in range(100000):
-            active = self.track(families, active, loops, c, S)
-            if c >= 1.0 or not active:
-                break
-            # the next level: the rings at most a stepover apart
-            g = self.gradients([f["rings"][-1][1] for f in active])
-            c = min(1.0, c + 0.95 * self.delta / h * max(g, 1e-4))
-            loops = None if c > 0.999 else self.contours(c)
-            if not loops:
-                c, loops = 1.0, exact
-        if not families:
-            return []
-
-        # the families one after the other (after the ones they came from),
-        # the nearest first
-        out = []
-        cur = []  # polyline being built (the tool stays down)
-        done = set()
-        todo = list(families)
-        while todo:
-            pos = numpy.array(cur[-1]) if cur else None
-            ready = [f for f in todo
-                     if all(id(p) in done for p in f["parents"])]
-            if not ready:  # should not happen
-                ready = todo
-            if pos is None:
-                f = ready[0]
-            else:
-                f = min(ready, key=lambda f: numpy.hypot(
-                    *(self.toworld(f["rings"][0][1]) - pos).T).min())
-            todo = [g for g in todo if g is not f]
-            done.add(id(f))
-            if not f["parents"]:
-                # entry: a helix circle, in the center of the loop
-                if cur:
-                    out.append(cur)
-                E = f["entry"]
-                hr = max(0.0, min(0.4 * self.D,
-                                  float(self.sample(dwall, [E])[0]) - 0.05))
-                C = self.toworld(E)
-                if hr > 0.05:
-                    a = numpy.linspace(0, 2 * math.pi, 48)
-                    sgn = 1 if self.climb else -1
-                    cur = list(zip(C[0] + hr * numpy.cos(sgn * a),
-                                   C[1] + hr * numpy.sin(sgn * a)))
-                else:
-                    cur = [tuple(C)]
-                pts = self.spiralOf(f, cur[-1], True)
-            else:
-                pts = self.spiralOf(f, cur[-1], False)
-                if not self.linkOk(pos, pts[0]):
-                    out.append(cur)
-                    cur = []
-            start = len(cur)
-            cur.extend(map(tuple, pts))
-            self.sweep(cur[max(0, start - 50):])
-        out.append(cur)
-        clean = []
-        for line in out:
-            p = numpy.array(line)
-            keep = numpy.concatenate(
-                ([True], numpy.hypot(*numpy.diff(p, axis=0).T) > 1e-4))
-            if keep.sum() > 1:
-                clean.append(list(map(tuple, p[keep])))
-        return clean
-
-    # mean distance (raster) of the points of loop a from loop b
-    def ringDistance(self, a, b):
-        idx = numpy.linspace(0, len(a) - 1, min(len(a), 40)).astype(int)
-        return float(shapely.distance(shapely.points(a[idx]),
-                                      LinearRing(b)).mean())
-
-    # the spiral of a family of loops (world)
-    def spiralOf(self, f, last, entry):
-        rings = f["rings"]
+    def starts(self, pos):
+        around = numpy.mgrid[-1:2, -1:2].reshape(2, 1, 9)
+        contours, hier = cv2.findContours(self.free, cv2.RETR_CCOMP,
+                                          cv2.CHAIN_APPROX_NONE)
         res = []
-        if not entry:
-            # a full turn on its first loop, from the point next to the tool
-            p0 = self.rotateTo(rings[0][1], self.topx(numpy.array(last)))
-            res.append(numpy.vstack((p0, p0[:1])))
-            last = self.toworld(p0[0])
-        for (a, _ra), (b, rb) in zip(rings, rings[1:]):
-            rev = self.revolution(rb, a, b, last)
-            res.append(rev)
-            last = self.toworld(rev[-1])
-        # a full turn on the last loop
-        pl = self.rotateTo(rings[-1][1], self.topx(numpy.array(last)))
-        res.append(numpy.vstack((pl, pl[:1])))
-        return self.toworld(numpy.vstack(res))
+        for contour, (_n, _p, _c, parent) in zip(
+                contours, hier[0] if contours else ()):
+            c = contour[:, 0, :]
+            n = len(c)
+            if n < 4:
+                continue
+            # with the material on the right
+            if (cv2.contourArea(contour, True) > 0) != (parent < 0):
+                c = c[::-1]
+            x, y = c.T[:, :, None] + around
+            edge = ((self.wall[2 * y, 2 * x] >= 1)
+                    & (self.free[y, x] == 0)).any(axis=1)
+            p = c * 2.0
+            if edge.all():
+                k = int(numpy.argmin(numpy.hypot(*(p - pos).T)))
+                res.append((p[k], p[(k + 6) % n] - p[k]))
+                continue
+            first = numpy.flatnonzero(edge & ~numpy.roll(edge, 1))
+            for k in first[edge[(first + 1) % n]]:
+                ahead = 1
+                while ahead < 6 and edge[(k + ahead + 1) % n]:
+                    ahead += 1
+                res.append((p[k - 1], p[(k + ahead) % n] - p[k]))
+        return [(P, math.atan2(d[1], d[0])) for P, d in res]
 
     # ------------------------------------------------------------------
-    # Next level of the families: the loops (from contours) of level c.
-    # Returns the active families.
+    # The part of the edge (degrees) in the material, for the tool at the
+    # points q going in the directions (radians)
     # ------------------------------------------------------------------
-    def track(self, families, active, loops, c, S):
-        polys = [Polygon(pts).buffer(1.0) for pts, _o, _p in loops]
-        fam = {}  # loop index -> family continued or started by it
-        # outer loops: the old ones they contain
-        olds = [f for f in active if f["outer"]]
-        into = {}
-        for f in olds:
-            fr = [self.inside(f["rings"][-1][1], polys[j]) if loops[j][1]
-                  else 0.0 for j in range(len(loops))]
-            if fr and max(fr) > 0.5:
-                into.setdefault(int(numpy.argmax(fr)), []).append(f)
-        taken = {id(g) for v in into.values() for g in v}
-        left = [f for f in olds if id(f) not in taken]
-        for j, (pts, outer, _p) in enumerate(loops):
-            if not outer:
-                continue
-            m = into.get(j, [])
-            if not m and left:  # lost by the inaccuracy of the loops
-                d = [self.ringDistance(pts, f["rings"][-1][1]) for f in left]
-                k = int(numpy.argmin(d))
-                if d[k] <= 4.0 * self.delta / self.h + 3.0:
-                    m = [left.pop(k)]
-            if len(m) == 1:
-                m[0]["rings"].append((c, pts))
-                fam[j] = m[0]
-                continue
-            f = {"rings": [(c, pts)], "outer": True, "parents": m}
-            if not m:  # a new minimum of the field
-                P = Polygon(pts)
-                f["entry"] = S if P.contains(shapely.Point(S)) \
-                    else numpy.array(P.representative_point().coords[0])
-            families.append(f)
-            fam[j] = f
-        # loops around islands: the old one around them
-        olds = [f for f in active if not f["outer"]]
-        groups = {}
-        for j, (pts, outer, par) in enumerate(loops):
-            if outer:
-                continue
-            fr = [self.inside(pts, Polygon(f["rings"][-1][1]).buffer(1.0))
-                  for f in olds]
-            if fr and max(fr) > 0.5:
-                groups.setdefault(int(numpy.argmax(fr)), []).append(j)
-            elif par in fam:  # a loop closed around an island
-                f = {"rings": [(c, pts)], "outer": False,
-                     "parents": [fam[par]]}
-                families.append(f)
-                fam[j] = f
-        for k, lst in groups.items():
-            f = olds[k]
-            cont = max(lst, key=lambda j: len(loops[j][0]))
-            f["rings"].append((c, loops[cont][0]))
-            fam[cont] = f
-            for j in lst:
-                if j != cont:  # split: around two islands now
-                    child = {"rings": [(c, loops[j][0])], "outer": False,
-                             "parents": [f]}
-                    families.append(child)
-                    fam[j] = child
-        return list({id(f): f for f in fam.values()}.values())
+    def contact(self, stock, q, directions, edge=None):
+        edge = self.front if edge is None else edge
+        x, y = edge[:, numpy.degrees(directions).round().astype(int)]
+        return self.sample(stock, q[:, :1] + x,
+                           q[:, 1:] + y).sum(axis=1) * (3 / 255)
 
-    # fraction of the points of the loop pts inside of the polygon P
-    def inside(self, pts, P):
-        idx = numpy.linspace(0, len(pts) - 1, min(len(pts), 40)).astype(int)
-        return float(shapely.contains_xy(P, pts[idx, 0], pts[idx, 1]).mean())
+    # The contact read in a straight cut. It is less than the real one: the
+    # edge next to the last step can't be told from the cleared area.
+    def straight(self, delta):
+        delta /= self.h
+        if delta >= 2 * self.R:
+            return 360.0
+        n = int(2 * self.R) + 8
+        res = []
+        for f in numpy.arange(0, 1, 0.125):  # positions within a cell
+            x, y = n + f, n / 2 + f
+            rows = numpy.clip(y - self.R + delta + 0.5 - numpy.arange(n), 0, 1)
+            stock = numpy.repeat(numpy.round(255 * rows).astype(numpy.uint8),
+                                 2 * n).reshape(n, 2 * n)
+            self.mill(stock, [(x - k * self.step, y) for k in range(12, 0, -1)])
+            res.append(self.contact(stock, numpy.array([[x, y]]),
+                                    numpy.zeros(1))[0])
+        return float(numpy.mean(res))
 
-    # mark the area swept by the tool along the polyline (world)
-    def sweep(self, line):
-        if len(line) < 2:
-            return
-        p = numpy.round(self.topx(numpy.array(line)) * 16).astype(numpy.int32)
-        cv2.polylines(self.cleared, [p], False, 1,
-                      max(1, int(self.D / self.h) - 1), cv2.LINE_8, 4)
-
-    # a move between two spirals through the cleared area
-    def linkOk(self, A, B):
-        if not self.linking or numpy.hypot(*(B - A)) > 3 * self.D:
-            return False
-        dt = cv2.distanceTransform(self.cleared, cv2.DIST_L2, 3)
-        seg = self.topx(numpy.linspace(A, B, 30))
-        return bool((self.sample(dt, seg) >= self.r / self.h - 1.5).all())
+    # points behind the walls moved onto them, returns them and which ones
+    def slide(self, q):
+        x, y = q[:, 0], q[:, 1]
+        behind = self.sample(self.wall, x, y).ravel() < 0.5
+        if behind.any():
+            for _i in range(2):
+                gx, gy = (
+                    (self.sample(self.wall, x + dx, y + dy)
+                     - self.sample(self.wall, x - dx, y - dy)).ravel()
+                    for dx, dy in ((1, 0), (0, 1)))
+                move = numpy.minimum(
+                    self.sample(self.wall, x, y).ravel() - 0.5, 0.0) \
+                    / numpy.maximum(numpy.hypot(gx, gy), 1e-3)
+                x, y = x - gx * move, y - gy * move
+        return numpy.stack((x, y), 1), behind
 
     # ------------------------------------------------------------------
-    # The loops of u == c (raster): [(points, outer loop, index of the
-    # outer loop around a loop around an island)], oriented with the
-    # material on the right for climb milling (outer loops CCW, loops
-    # around islands CW)
+    # One pass from the point p: its points. The level (of the limits) of a
+    # stuck tool is only for the first radius of the way.
     # ------------------------------------------------------------------
-    def contours(self, c):
-        m = ((self.u <= c) & (self.mask > 0)).astype(numpy.uint8)
-        cs, hier = cv2.findContours(m, cv2.RETR_CCOMP, cv2.CHAIN_APPROX_NONE)
-        loops = []
-        index = {}
-        for i, cnt in enumerate(cs):
-            p = cnt[:, 0, :].astype(float)
-            if len(p) < 8:
-                continue
-            p = self.project(p, c)
-            # repair small self intersections from the projection
-            parts = _polygons(shapely.make_valid(Polygon(p)))
-            if not parts:
-                continue
-            poly = max(parts, key=lambda g: g.area)
-            ring = LinearRing(poly.exterior.simplify(0.3).coords)
-            if ring.length < 4:
-                continue
-            outer = hier[0][i][3] < 0
-            pts = numpy.array(ring.coords)[:-1]
-            if ring.is_ccw != (outer if self.climb else not outer):
-                pts = pts[::-1]
-            index[i] = len(loops)
-            loops.append((pts, outer, None if outer else hier[0][i][3]))
-        # outer loops by their index in loops (or None if dropped)
-        return [(p, o, None if o else index.get(par))
-                for p, o, par in loops]
+    TURNS = [numpy.radians(a) for a in (
+        numpy.concatenate((numpy.arange(165, 15, -10),
+                           numpy.arange(15, -16, -3))),
+        numpy.arange(170, -171, -10))]  # the first step
 
-    # move the points p (raster) along the field to the levels t
-    def project(self, p, t, iters=4):
-        p = p.copy()
-        t = numpy.broadcast_to(numpy.asarray(t, float), (len(p),))
-        for _ in range(iters):
-            f = self.sample(self.u, p) - t
-            gx = self.sample(self.gx, p)
-            gy = self.sample(self.gy, p)
-            g2 = numpy.maximum(gx * gx + gy * gy, 1e-12)
-            dx = -f * gx / g2
-            dy = -f * gy / g2
-            s = numpy.minimum(1.0, 2.0 / numpy.maximum(numpy.hypot(dx, dy),
-                                                       1e-12))
-            p[:, 0] += dx * s
-            p[:, 1] += dy * s
-        return p
+    def cut(self, p, heading, level, cancelled):
+        points = [p]
+        idle = 0  # last steps, without cutting: not milled, dropped at the end
+        while idle < 5 and (len(points) % 500 or not cancelled()):
+            if len(points) > STEPS:
+                level = 0
+            limit = self.limits[level]
+            turns = self.TURNS[len(points) == 1]
+            a = heading + turns
+            q, wall = self.slide(p + self.step * numpy.stack(
+                (numpy.cos(a), numpy.sin(a)), 1))
+            d = q - p
+            directions = numpy.arctan2(d[:, 1], d[:, 0])
+            contact = self.contact(self.stock, q, directions)
+            ok = ((contact <= limit)
+                  & (numpy.hypot(d[:, 0], d[:, 1]) > 0.35 * self.step))
+            i = int(numpy.argmin(abs(turns)))  # straight on
+            if level:  # where there is the most to cut
+                i = int(numpy.argmax(numpy.where(ok, contact, -1.0)))
+                i = i if ok[i] else -1
+            elif ok[i]:
+                # to the right as long as there is more to cut, up to the
+                # limit or a wall
+                while (i + 1 < len(a) and ok[i + 1] and not wall[i]
+                       and contact[i + 1] > contact[i]):
+                    i += 1
+                # Nothing may stay on the left: where the material ends at an
+                # area cleared before, or is a strip thinner than the stepover
+                left = self.contact(self.stock, q, directions, self.left)
+                while (i > 0 and ok[i - 1] and left[i] > CUTS
+                       and not wall[i]):
+                    i -= 1
+            else:  # too much, to the left
+                while i >= 0 and not ok[i]:
+                    i -= 1
+            if i < 0:
+                break
+            new = q[i]
+            if (not level and i + 1 < len(a) and contact[i + 1] > limit
+                    and not wall[i] and not wall[i + 1]):
+                # the limit is between the two directions
+                b = a[i] + (a[i + 1] - a[i]) * (limit - contact[i]) \
+                    / (contact[i + 1] - contact[i])
+                new = p + self.step * numpy.array((math.cos(b), math.sin(b)))
+            heading = math.atan2(new[1] - p[1], new[0] - p[0])
+            p = new
+            points.append(p)
+            idle += 1
+            # A stuck tool also cleans up crumbs. Turning right as much as
+            # possible is not for cutting: the material ended, and turning
+            # around its tip would be sharp.
+            if contact[i] >= (0.1 if level else CUTS) and (
+                    level or wall[i] or i < len(a) - 1):
+                self.mill(self.stock, points[-idle:])
+                idle = 0
+        del points[len(points) - idle:]
+        # Straight on and a bit over the edge of the area cleared before, else
+        # cusps would stay between the ends of the passes.
+        if len(points) > STEPS:
+            step = points[-1] - points[-2]
+            step *= self.step / math.hypot(*step)
+            q, wall = self.slide(
+                points[-1] + step * numpy.arange(1, 4 * STEPS)[:, None])
+            contact = self.contact(self.stock, q,
+                                   numpy.arctan2(step[1:], step[:1]))
+            n = int(numpy.argmax(contact < 0.1))  # 0: none, or already out
+            n = n and n + 2
+            if n and not wall[:n].any() and contact[:n].max() <= limit:
+                points.extend(q[:n])
+                self.mill(self.stock, q[:n])
+        return points
 
-    # the gradient of the field along the loops, a low percentile
-    def gradients(self, loops):
-        g = numpy.concatenate([
-            numpy.hypot(self.sample(self.gx, p), self.sample(self.gy, p))
-            for p in loops])
-        return float(numpy.percentile(g, PERCENTILE)) if len(g) else 1e-3
+    # ------------------------------------------------------------------
+    # The way from a to b through the free area: the points between them,
+    # None to retract
+    # ------------------------------------------------------------------
+    def link(self, a, b):
+        if not self.linking:
+            return None
+        free = cv2.dilate(self.free, numpy.ones((3, 3), numpy.uint8))
 
-    # points every step along the closed polyline, with their position
-    # along it (0..1)
-    def resample(self, pts, step):
-        closed = numpy.vstack((pts, pts[:1]))
-        seg = numpy.hypot(*numpy.diff(closed, axis=0).T)
-        L = numpy.concatenate(([0], numpy.cumsum(seg)))
-        n = max(8, int(L[-1] / step))
-        s = numpy.linspace(0, L[-1], n, endpoint=False)
-        return (numpy.stack((numpy.interp(s, L, closed[:, 0]),
-                             numpy.interp(s, L, closed[:, 1])), 1),
-                s / L[-1])
+        def straight(a, b):
+            q = numpy.linspace(a, b, int(math.dist(a, b) / 2) + 2)
+            x, y = numpy.round(q / 2).astype(int).T
+            return free[y, x].all() and self.room.covers(
+                shapely.LineString(self.origin + q[[0, -1]] * self.h))
 
-    def rotateTo(self, pts, P):
-        k = int(numpy.argmin(numpy.hypot(*(pts - P).T)))
-        return numpy.roll(pts, -k, axis=0)
-
-    # one revolution, from level a to level b, along the ring of level b
-    def revolution(self, ring, a, b, last):
-        pts = self.rotateTo(ring, self.topx(numpy.array(last)))
-        pts, s = self.resample(pts, max(0.5, 0.25 * self.r / self.h))
-        q = self.project(pts, a + s * (b - a), iters=6)
-        return numpy.vstack((q, pts[:1]))
+        if straight(a, b):
+            return []
+        # A* on a coarser grid
+        k = max(1, int(self.R / 8))
+        grid = self.free[::k, ::k].tolist()
+        start, end = (tuple(int(round(v / 2 / k)) for v in p) for p in (a, b))
+        came = {start: None}
+        cost = {start: 0.0}
+        heap = [(0.0, start)]
+        while heap:
+            u = heapq.heappop(heap)[1]
+            if u == end:
+                break
+            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1),
+                           (1, 1), (1, -1), (-1, 1), (-1, -1)):
+                v = x, y = u[0] + dx, u[1] + dy
+                if not grid[y][x] and v != end:
+                    continue
+                c = cost[u] + math.hypot(dx, dy)
+                if c < cost.get(v, math.inf):
+                    cost[v] = c
+                    came[v] = u
+                    heapq.heappush(heap, (c + math.dist(v, end), v))
+        else:
+            return None
+        way = [b]
+        u = came[end]
+        while u not in (None, start):
+            way.append(numpy.array(u) * 2.0 * k)
+            u = came[u]
+        way.append(a)
+        way.reverse()
+        # skip the points that are not needed
+        res = []
+        i = 0
+        while i < len(way) - 1:
+            j, last = i + 1, len(way) - 1
+            while j < last:
+                middle = (j + last + 1) // 2
+                if straight(way[i], way[middle]):
+                    j = middle
+                else:
+                    last = middle - 1
+            res.append(way[j])
+            i = j
+        return res[:-1]
 
     # ------------------------------------------------------------------
     # Finishing pass along the walls, at the tool radius
     # ------------------------------------------------------------------
     def finishing(self, name):
-        geom = self.region.buffer(-self.r, quad_segs=16)
         paths = []
-        for poly in getattr(geom, "geoms", [geom]):
-            if poly.is_empty or poly.geom_type != "Polygon":
-                continue
+        for poly in _polygons(self.region.buffer(-self.r, quad_segs=16)):
             # exterior CCW, holes CW: the material on the right (climb)
-            poly = shapely.geometry.polygon.orient(poly, 1.0)
-            for ring in [poly.exterior] + list(poly.interiors):
-                coords = list(ring.coords)
-                if not self.climb:
-                    coords.reverse()
+            poly = shapely.geometry.polygon.orient(
+                poly, 1.0 if self.climb else -1.0)
+            for ring in (poly.exterior, *poly.interiors):
                 path = Path(name)
-                for a, b in zip(coords, coords[1:]):
+                for a, b in zip(ring.coords, ring.coords[1:]):
                     path.append(Segment(Segment.LINE, Vector(*a),
                                         Vector(*b)))
-                if path:
-                    paths.append(path)
+                paths.append(path)
         return paths
 
 
 class Tool(Plugin):
-    __doc__ = _("Adaptive pocket clearing with a smooth morphed spiral")
+    __doc__ = _("Adaptive pocket clearing with constant tool engagement")
 
     def __init__(self, master):
         Plugin.__init__(self, master, "Adaptive")
@@ -585,9 +543,10 @@ class Tool(Plugin):
                 "float",
                 10.0,
                 _("Stepover (% of diameter)"),
-                _("Largest distance between the revolutions of the spiral "
-                  "in % of the tool diameter (in most places they are "
-                  "closer). For aluminum on a light machine about 5-15 %."),
+                _("Distance between the passes in % of the tool diameter, on "
+                  "a straight cut. Elsewhere it changes to keep the same "
+                  "part of the tool in the material. At most 75 %. For "
+                  "aluminum on a light machine about 5-15 %."),
             ),
             (
                 "CutDir",
@@ -618,27 +577,37 @@ class Tool(Plugin):
                 "bool",
                 True,
                 _("Link segments"),
-                _("Move between the spirals through the cleared area instead "
-                  "of retracting, where possible"),
+                _("Move between the passes through the cleared area instead "
+                  "of retracting"),
+            ),
+            (
+                "RapidLinks",
+                "bool",
+                False,
+                _("Rapid links"),
+                _("Use G0 instead of G1 for the moves between the linked "
+                  "passes. Not recommended for anything other than debug."),
             ),
         ]
-        self.help = """EXPERIMENTAL, NOT READY!!!!\n\nAdaptive pocket clearing with a morphed spiral: one smooth spiral from the center of the pocket, gradually changing its shape into the outline of the pocket, with a small stepover. The tool never slots and never changes its direction abruptly. That allows deep cuts with small stepover.
+        self.help = """EXPERIMENTAL, NOT READY!!!!\n\nAdaptive pocket clearing: the tool is steered so that the part of its edge in the material stays the same. That allows deep cuts with small stepover.
 
-Selected closed shapes are pocketed (outlines inside of other ones are holes), islands are left standing: each island gets a spiral of its own, onto it. Each area starts with a helix circle in its center: use Cut with the ramp strategy to enter the material. The path is in 2D, the depth comes from Cut.
+Selected closed shapes are pocketed (outlines inside of other ones are holes), islands are left standing. Each area starts with a helix circle in its widest place: use Cut with the ramp strategy to enter the material. The path is in 2D, the depth comes from Cut.
 
-The stepover is the largest distance between the revolutions, in most places they are closer. Where the spiral turns sharply (in corners, where its parts coming around an island meet) the tool cuts more.
+From the helix the tool goes in a spiral. Where it runs into a wall the pass ends, and the tool returns through the cleared area to the start of the next one. These returns hardly cut anything. The engagement gets higher only in places hardly wider than the tool, and in the sharp corners of the finishing pass.
+
+Rapid links make these returns G0 instead of G1, to tell them from the cuts. This is NOT RECOMMENDED for anything other than debug: G0 goes at full speed at the cutting depth, close to the walls and to the remaining material, and some machines don't move straight on G0. Cut takes each pass as a separate path then, so it retracts and enters the material again for each of them.
+
+Large pockets take a while, Escape cancels. Use the Engagement plugin on the result of Cut to see how much of the tool is in the material.
 """
         self.buttons.append("exe")
 
     # ----------------------------------------------------------------------
     def execute(self, app):
         # Slow to import, imported on the first use
-        global cv2, shapely, LinearRing, LineString, Polygon, unary_union
+        global cv2, shapely
         try:
             import cv2
             import shapely
-            from shapely.geometry import LinearRing, LineString, Polygon
-            from shapely.ops import unary_union
         except ImportError:
             messagebox.showerror(
                 _("Adaptive"),
@@ -655,23 +624,31 @@ The stepover is the largest distance between the revolutions, in most places the
                                  parent=app)
             return
         app.busy()
+        app.setCancellable(True)
         selectedblocks = app.editor.getSelectedBlocks()
-        msg = adaptive(
-            selectedblocks,
-            float(self["Engagement"] or 10.0) / 100.0,
-            bool(self["CutDir"]),
-            bool(self["Finish"]),
-            self["ignoreIslands"],
-            bool(self["allowG1"]),
-            diameter,
-            app.gcode,
-            app,
-        )
+        try:
+            msg = adaptive(
+                selectedblocks,
+                float(self["Engagement"] or 10.0) / 100.0,
+                bool(self["CutDir"]),
+                bool(self["Finish"]),
+                self["ignoreIslands"],
+                bool(self["allowG1"]),
+                bool(self["RapidLinks"]),
+                diameter,
+                app.gcode,
+                app,
+            )
+        finally:
+            app.setCancellable(False)
+            app.notBusy()
+        if msg is None:
+            app.setStatus(_("Adaptive clearing cancelled"))
+            return
         if msg:
             messagebox.showwarning(_("Adaptive"), _("WARNING: {}").format(msg),
                                    parent=app)
         app.editor.fill()
         app.editor.selectBlocks(selectedblocks)
         app.draw()
-        app.notBusy()
         app.setStatus(_("Adaptive clearing") + "..done")

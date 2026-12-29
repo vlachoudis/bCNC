@@ -181,14 +181,11 @@ class TestEngagement(unittest.TestCase):
         try:
             import cv2
             import shapely
-            from shapely.geometry import LinearRing, LineString, Polygon, box
-            from shapely.ops import unary_union
+            from shapely.geometry import box
         except ImportError:
             self.skipTest("adaptive needs shapely and opencv")
         import plugins.adaptive as adaptive
-        vars(adaptive).update(
-            cv2=cv2, shapely=shapely, LinearRing=LinearRing,
-            LineString=LineString, Polygon=Polygon, unary_union=unary_union)
+        vars(adaptive).update(cv2=cv2, shapely=shapely)
         path, = adaptive.Clearing(
             box(0, 0, 30, 30), D, 0.1, True, True).run("square")
         lines = ["g0 z5", f"g0 x{path[0].A[0]:.4f} y{path[0].A[1]:.4f}",

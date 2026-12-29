@@ -11,6 +11,7 @@ There are too much commits, so i've created this brief overview of new features 
   - End mill database: new Tip field. The diameter of a V-bit is now the largest one it cuts, not the one of its tip, and the shank diameter is only informative (please update your V-bits). Offset, Pocket etc. use the tip of a V-bit, or its diameter when the tip is not set
   - Overcuts also work in corners made of arcs
   - Engagement plugin: measures the radial, axial and volumetric engagement of the tool on every line, colors the toolpath by it and exports the g-code annotated with it
+  - Adaptive plugin: new algorithm keeping the engagement of the tool constant, instead of a spiral morphed into the shape of the pocket
 
 ## 1.0.4
 - Breaking changes:
