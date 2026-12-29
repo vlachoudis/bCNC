@@ -2,6 +2,7 @@
 # Adaptive plugin: clears the pocket with constant engagement of the tool
 import math
 import unittest
+from unittest.mock import patch
 
 import numpy
 
@@ -10,6 +11,7 @@ from test_engagement import D, measure  # sets up the imports too
 try:
     import cv2
     import shapely
+    from shapely.affinity import rotate
     from shapely.geometry import LinearRing, LineString, Point, box
     from shapely.ops import unary_union
 except ImportError:
@@ -30,7 +32,10 @@ def clear(region, stepover=0.15, climb=True, linking=True, progress=None):
 class TestAdaptive(unittest.TestCase):
     # everything but what is left for finishing is cleared, nothing else
     def check(self, region, lines):
-        swept = unary_union([LineString(li).buffer(D / 2, 32) for li in lines])
+        # in short pieces, much faster where the line crosses itself
+        swept = unary_union([
+            LineString(line[i:i + 9]).buffer(D / 2, 32)
+            for line in lines for i in range(0, len(line) - 1, 8)])
         self.assertLess(swept.difference(region.buffer(1e-3)).area, 1e-3)
         reach = region.buffer(-0.53 * D).buffer(D / 2, 32)
         self.assertLess(reach.difference(swept.buffer(0.02 * D)).area,
@@ -131,6 +136,35 @@ class TestAdaptive(unittest.TestCase):
                     (c.stock >= adaptive.CLEARED).astype(numpy.uint8))[2]
                 cells = sorted(stats[1:, cv2.CC_STAT_AREA])
                 self.assertLess(sum(cells[:-1]), 5)  # but the largest piece
+
+    # A front must not be given up because the tool gets stuck at its beginning
+    def test_stuck_start(self):
+        cut = adaptive.Clearing.cut
+
+        def stuck(self, p, *args):
+            x, y = self.origin + p * self.h
+            if abs(y) > 1.6 and 23.5 < abs(x) < 26:
+                return [p]
+            return cut(self, p, *args)
+
+        region = unary_union([Point(0, 0).buffer(12), box(0, -5, 45, 5)])
+        for climb in (True, False):
+            with patch.object(adaptive.Clearing, "cut", stuck):
+                self.check(region, clear(region, 0.4, climb))
+
+    # The raster of a large pocket is coarse. The tool may neither zigzag, with
+    # the passes too close to each other, nor go through a slot along a wall.
+    def test_coarse_raster(self):
+        target = math.degrees(math.acos(1 - 2 * 0.75))
+        region = Point(0, 0).buffer(14).union(
+            rotate(box(0, -7, 70, 7), -20, origin=(0, 0)))
+        with patch.object(adaptive, "GRID", 21):
+            line, = clear(region, stepover=0.75)
+        radial, length = self.engagement(line)
+        close = (radial > 0.6 * target) & (radial < 0.93 * target)
+        slot = radial > 1.3 * target
+        self.assertLess(length[close].sum() / length.sum(), 0.15)
+        self.assertLess(length[slot].sum() / length.sum(), 0.05)
 
     def test_large_stepover(self):
         region = box(0, 0, 36, 36).difference(Point(24, 18).buffer(4))

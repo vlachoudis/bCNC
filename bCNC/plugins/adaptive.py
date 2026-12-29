@@ -21,7 +21,7 @@ from ToolsPage import Plugin
 
 __author__ = "bCNC"
 __name__ = _("Adaptive")
-__version__ = "0.2"
+__version__ = "0.3"
 
 GRID = 64  # raster cells per tool diameter
 MAX_CELLS = 16e6  # of the raster, coarser for large pockets
@@ -142,7 +142,7 @@ class Clearing:
                 for link, points in line:
                     points = self.origin + numpy.array(points) * self.h
                     coords = list(shapely.LineString(
-                        self.snap(poly, points) * mirror
+                        self.snap(points) * mirror
                     ).simplify(0.003 * self.D).coords)
                     for a, b in zip(coords, coords[1:]):
                         if a == b:
@@ -154,11 +154,11 @@ class Clearing:
                     paths.append(path)
         return paths
 
-    # points outside of poly (by the inaccuracy of the raster) moved onto its
-    # boundary
-    def snap(self, poly, points):
-        out = ~shapely.contains_xy(poly, points[:, 0], points[:, 1])
-        near = shapely.shortest_line(poly.boundary,
+    # points outside of the area (by the inaccuracy of the raster) moved onto
+    # its boundary
+    def snap(self, points):
+        out = ~shapely.contains_xy(self.poly, points[:, 0], points[:, 1])
+        near = shapely.shortest_line(self.outline,
                                      shapely.points(points[out]))
         points[out] = shapely.get_coordinates(near)[::2]
         return points
@@ -177,7 +177,7 @@ class Clearing:
         self.mill(self.stock, points)
         self.update(points)
         lines = [[(False, points)]]
-        stuck = {}  # start of a pass: how many times it didn't get anywhere
+        self.stuck = {}  # start: how many times it didn't get anywhere
         total = max(1, numpy.count_nonzero(self.wall[::2, ::2] > 0))
 
         def cancelled():
@@ -188,17 +188,17 @@ class Clearing:
             pos = lines[-1][-1][1][-1]
             starts = []
             for P, heading in self.starts(pos):
-                key = tuple(numpy.round(P / (self.R / 4)).astype(int))
-                level = stuck.get(key, 0)
-                if level < len(self.limits):
-                    starts.append((level, math.dist(P, pos), key, P, heading))
+                key = self.key(P)
+                # behind a corner counts as further away
+                d = math.dist(P, pos) * (1 if self.straight(pos, P) else 2)
+                starts.append((self.stuck.get(key, 0), d, key, P, heading))
             if not starts:
                 return lines
             level, _d, key, P, heading = min(starts, key=lambda s: s[:3])
             points = self.cut(P, heading, level, cancelled)
             link = self.link(pos, P) if len(points) > 1 else None
             if len(points) < 2 or not self.update(points):
-                stuck[key] = level + 1
+                self.stuck[key] = level + 1
                 if len(points) < 2:
                     continue
             if link is None:
@@ -207,6 +207,12 @@ class Clearing:
                 lines[-1].append((True, [pos, *link, P]))
             lines[-1].append((False, points))
         return None
+
+    def key(self, P):
+        return tuple(numpy.round(P / (self.R / 4)).astype(int))
+
+    def hopeless(self, P):
+        return self.stuck.get(self.key(P), 0) >= len(self.limits)
 
     # ------------------------------------------------------------------
     # stock: the material (255, antialiased), wall: distance from the walls
@@ -228,9 +234,11 @@ class Clearing:
                  for ring in (g.exterior, *g.interiors)]
         mask = numpy.zeros((H, W), numpy.uint8)
         cv2.fillPoly(mask, rings, 1, cv2.LINE_8, 4)
+        self.poly, self.outline = poly, poly.boundary
         self.room = poly.buffer(0.02 * self.D)  # for the links, exact
-        shapely.prepare(self.room)
+        shapely.prepare((self.room, self.outline))
         self.wall = self.distance(mask) - self.distance(1 - mask)
+        self.inside = (self.wall[::2, ::2] >= 1).astype(numpy.uint8)
         self.stock = numpy.full((H, W), 255, numpy.uint8)
         self.free = numpy.zeros((H // 2, W // 2), numpy.uint8)
         self.R = self.r / h
@@ -246,9 +254,9 @@ class Clearing:
                      + numpy.arange(start, 101, 3)) % 360]
             for start in (-100, left))
         # contact allowed: raised up to a slot where the tool is stuck
-        limits = self.limits = [self.straight(self.delta)]
+        limits = self.limits = [self.reading(self.delta)]
         while limits[-1] < 360.0:
-            limits.append(self.straight(self.delta * RAISE ** len(limits)))
+            limits.append(self.reading(self.delta * RAISE ** len(limits)))
 
     @staticmethod
     def distance(mask):
@@ -285,15 +293,16 @@ class Clearing:
         free &= self.wall[::2, ::2][area] > -1
         grown = (free > self.free[area]).any()
         self.free[area] = free
+        self.ways = cv2.dilate(self.free, None)  # for straight()
         return grown
 
     # ------------------------------------------------------------------
     # Where a pass can start: [(point, heading)]. The outline of the free
     # area consists of walls and edges of the material, a pass starts at the
-    # beginning of an edge.
+    # beginning of an edge, or further along it if the tool got stuck there.
     # ------------------------------------------------------------------
     def starts(self, pos):
-        around = numpy.mgrid[-1:2, -1:2].reshape(2, 1, 9)
+        material = cv2.dilate(cv2.subtract(self.inside, self.free), None)
         contours, hier = cv2.findContours(self.free, cv2.RETR_CCOMP,
                                           cv2.CHAIN_APPROX_NONE)
         res = []
@@ -306,21 +315,24 @@ class Clearing:
             # with the material on the right
             if (cv2.contourArea(contour, True) > 0) != (parent < 0):
                 c = c[::-1]
-            x, y = c.T[:, :, None] + around
-            edge = ((self.wall[2 * y, 2 * x] >= 1)
-                    & (self.free[y, x] == 0)).any(axis=1)
+            edge = material[c[:, 1], c[:, 0]] > 0
             p = c * 2.0
             if edge.all():
-                k = int(numpy.argmin(numpy.hypot(*(p - pos).T)))
-                res.append((p[k], p[(k + 6) % n] - p[k]))
+                for k in numpy.argsort(numpy.hypot(*(p - pos).T)):
+                    if not self.hopeless(p[k]):
+                        res.append((p[k], p[(k + 6) % n] - p[k]))
+                        break
                 continue
             first = numpy.flatnonzero(edge & ~numpy.roll(edge, 1))
             for k in first[edge[(first + 1) % n]]:
+                while self.hopeless(p[k - 1]) and edge[(k + 1) % n]:
+                    k = (k + 1) % n
                 ahead = 1
                 while ahead < 6 and edge[(k + ahead + 1) % n]:
                     ahead += 1
                 res.append((p[k - 1], p[(k + ahead) % n] - p[k]))
-        return [(P, math.atan2(d[1], d[0])) for P, d in res]
+        return [(P, math.atan2(d[1], d[0])) for P, d in res
+                if not self.hopeless(P)]
 
     # ------------------------------------------------------------------
     # The part of the edge (degrees) in the material, for the tool at the
@@ -334,7 +346,7 @@ class Clearing:
 
     # The contact read in a straight cut. It is less than the real one: the
     # edge next to the last step can't be told from the cleared area.
-    def straight(self, delta):
+    def reading(self, delta):
         delta /= self.h
         if delta >= 2 * self.R:
             return 360.0
@@ -389,8 +401,10 @@ class Clearing:
             d = q - p
             directions = numpy.arctan2(d[:, 1], d[:, 0])
             contact = self.contact(self.stock, q, directions)
+            # Short steps along a wall could zigzag through a slot, each of
+            # them cutting just a part of it
             ok = ((contact <= limit)
-                  & (numpy.hypot(d[:, 0], d[:, 1]) > 0.35 * self.step))
+                  & (numpy.hypot(d[:, 0], d[:, 1]) > 0.7 * self.step))
             i = int(numpy.argmin(abs(turns)))  # straight on
             if level:  # where there is the most to cut
                 i = int(numpy.argmax(numpy.where(ok, contact, -1.0)))
@@ -412,7 +426,7 @@ class Clearing:
                     i -= 1
             if i < 0:
                 break
-            new = q[i]
+            new = q[i].copy()  # a view would keep all of q in the memory
             if (not level and i + 1 < len(a) and contact[i + 1] > limit
                     and not wall[i] and not wall[i + 1]):
                 # the limit is between the two directions
@@ -424,10 +438,11 @@ class Clearing:
             points.append(p)
             idle += 1
             # A stuck tool also cleans up crumbs. Turning right as much as
-            # possible is not for cutting: the material ended, and turning
-            # around its tip would be sharp.
+            # possible for a little contact is not for cutting: the material
+            # ended, and turning around its tip would be sharp.
             if contact[i] >= (0.1 if level else CUTS) and (
-                    level or wall[i] or i < len(a) - 1):
+                    level or wall[i] or i < len(a) - 1
+                    or contact[i] > 0.25 * limit):
                 self.mill(self.stock, points[-idle:])
                 idle = 0
         del points[len(points) - idle:]
@@ -447,6 +462,13 @@ class Clearing:
                 self.mill(self.stock, q[:n])
         return points
 
+    # if the straight way from a to b is free
+    def straight(self, a, b):
+        q = numpy.linspace(a, b, int(math.dist(a, b) / 2) + 2)
+        x, y = numpy.round(q / 2).astype(int).T
+        return self.ways[y, x].all() and self.room.covers(
+            shapely.LineString(self.snap(self.origin + q[[0, -1]] * self.h)))
+
     # ------------------------------------------------------------------
     # The way from a to b through the free area: the points between them,
     # None to retract
@@ -454,19 +476,11 @@ class Clearing:
     def link(self, a, b):
         if not self.linking:
             return None
-        free = cv2.dilate(self.free, numpy.ones((3, 3), numpy.uint8))
-
-        def straight(a, b):
-            q = numpy.linspace(a, b, int(math.dist(a, b) / 2) + 2)
-            x, y = numpy.round(q / 2).astype(int).T
-            return free[y, x].all() and self.room.covers(
-                shapely.LineString(self.origin + q[[0, -1]] * self.h))
-
-        if straight(a, b):
+        if self.straight(a, b):
             return []
         # A* on a coarser grid
         k = max(1, int(self.R / 8))
-        grid = self.free[::k, ::k].tolist()
+        grid = [row.tobytes() for row in self.free[::k, ::k]]
         start, end = (tuple(int(round(v / 2 / k)) for v in p) for p in (a, b))
         came = {start: None}
         cost = {start: 0.0}
@@ -501,7 +515,7 @@ class Clearing:
             j, last = i + 1, len(way) - 1
             while j < last:
                 middle = (j + last + 1) // 2
-                if straight(way[i], way[middle]):
+                if self.straight(way[i], way[middle]):
                     j = middle
                 else:
                     last = middle - 1
