@@ -462,6 +462,7 @@ class Results(Toplevel):
         self.bind("<Escape>", lambda e: self.close())
         self.fill()
         self.paint()
+        app.canvas.clearSelection()  # its highlight would hide the colors
 
     # ----------------------------------------------------------------------
     # {text of the first column: ((block, line or None) or None, row)}
