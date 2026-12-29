@@ -21,7 +21,7 @@ from ToolsPage import Plugin
 
 __author__ = "bCNC"
 __name__ = _("Adaptive")
-__version__ = "0.3"
+__version__ = "0.4"
 
 GRID = 64  # raster cells per tool diameter
 MAX_CELLS = 16e6  # of the raster, coarser for large pockets
@@ -141,18 +141,21 @@ class Clearing:
                 path = Path(name)
                 for link, points in line:
                     points = self.origin + numpy.array(points) * self.h
-                    coords = list(shapely.LineString(
-                        self.snap(points) * mirror
-                    ).simplify(0.003 * self.D).coords)
-                    for a, b in zip(coords, coords[1:]):
-                        if a == b:
-                            continue
-                        path.append(Segment(
-                            Segment.LINE, Vector(*a), Vector(*b)))
-                        path[-1].rapid = link and self.rapid
+                    path.extend(self.fit(name, self.snap(points) * mirror,
+                                         0.01 * self.D, link))
                 if path:
                     paths.append(path)
         return paths
+
+    # path along the points: arcs within the tolerance, or a link of lines
+    def fit(self, name, points, tolerance, link=False):
+        coords = shapely.LineString(points).simplify(0.3 * tolerance).coords
+        path = Path(name)
+        for a, b in zip(coords, coords[1:]):
+            if a != b:
+                path.append(Segment(Segment.LINE, Vector(*a), Vector(*b)))
+                path[-1].rapid = link and self.rapid
+        return path if link else path.arcFit(tolerance, 3)
 
     # points outside of the area (by the inaccuracy of the raster) moved onto
     # its boundary
@@ -537,11 +540,7 @@ class Clearing:
             poly = shapely.geometry.polygon.orient(
                 poly, 1.0 if self.climb else -1.0)
             for ring in (poly.exterior, *poly.interiors):
-                path = Path(name)
-                for a, b in zip(ring.coords, ring.coords[1:]):
-                    path.append(Segment(Segment.LINE, Vector(*a),
-                                        Vector(*b)))
-                paths.append(path)
+                paths.append(self.fit(name, ring.coords, 0.001 * self.D))
         return paths
 
 

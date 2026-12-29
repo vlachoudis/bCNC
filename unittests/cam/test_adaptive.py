@@ -23,10 +23,14 @@ from GCode import GCode
 vars(adaptive).update(cv2=cv2, shapely=shapely)
 
 
+def points(path):  # the arcs as short lines
+    return [path[0].A[:2]] + [s.B[:2] for s in path.linearize(D / 20)]
+
+
 def clear(region, stepover=0.15, climb=True, linking=True, progress=None):
     paths = adaptive.Clearing(region, D, stepover, climb, linking).run(
         "pocket", progress)
-    return paths and [[p[0].A[:2]] + [s.B[:2] for s in p] for p in paths]
+    return paths and [points(p) for p in paths]
 
 
 class TestAdaptive(unittest.TestCase):
@@ -190,6 +194,22 @@ class TestAdaptive(unittest.TestCase):
         links = [li for li, old in zip(rapid, feed) if li != old]
         self.assertGreater(len(links), 10)
         self.assertEqual({li[:3] for li in links}, {"g0 "})
+
+    def test_arcs(self):  # fewer segments, but the same path
+        region = box(0, 0, 40, 40).difference(Point(26, 20).buffer(5))
+        clearing = adaptive.Clearing(region, D, 0.4, True, True)
+        for cut, tolerance, times in ((clearing.run, 0.01, 3),
+                                      (clearing.finishing, 0.001, 5)):
+            with self.subTest(cut.__name__):
+                arcs = cut("x")
+                with patch.object(adaptive.Path, "arcFit", lambda p, *_: p):
+                    lines = cut("x")
+                self.assertGreater(sum(map(len, lines)),
+                                   times * sum(map(len, arcs)))
+                for a, b in zip(lines, arcs):
+                    self.assertLess(
+                        LineString(points(a)).hausdorff_distance(
+                            LineString(points(b))), tolerance * D + 1e-3)
 
     def test_pins(self):  # tiny islands are not crumbs
         region = box(0, 0, 40, 30).difference(unary_union(

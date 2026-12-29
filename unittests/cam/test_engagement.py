@@ -188,12 +188,9 @@ class TestEngagement(unittest.TestCase):
         vars(adaptive).update(cv2=cv2, shapely=shapely)
         path, = adaptive.Clearing(
             box(0, 0, 30, 30), D, 0.1, True, True).run("square")
-        lines = ["g0 z5", f"g0 x{path[0].A[0]:.4f} y{path[0].A[1]:.4f}",
-                 "g1 z-2 f100"]
-        lines += [f"g1 x{s.B[0]:.4f} y{s.B[1]:.4f}" for s in path]
-        _g, _e, report = measure(["g0 z5"], lines)
+        _g, _e, report = measure(["g0 z5"], GCode().fromPath(path, z=-2))
         # without the helix at the start, a slot here
-        spiral = [s for (_b, lid), s in report.lines.items() if lid > 60]
+        spiral = [s for (_b, lid), s in report.lines.items() if lid > 5]
         self.assertGreater(len(spiral), 100)
         self.assertLess(max(s["radialMax"] for s in spiral), 120)
 

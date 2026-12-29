@@ -924,9 +924,12 @@ class Path(list):
                 bx, by = s.B[0] - C[0], s.B[1] - C[1]
                 if abs(hypot(bx, by) - r) > prec:
                     return None
-                if r - s.distance(C) > prec:
+                cross = ax * by - ay * bx
+                # the infinite line is quicker to check, and never further
+                if (abs(cross) < (r - prec) * hypot(bx - ax, by - ay)
+                        and r - s.distance(C) > prec):
                     return None
-                turn = atan2(ax * by - ay * bx, ax * bx + ay * by)
+                turn = atan2(cross, ax * bx + ay * by)
                 if turn * sweep < 0:
                     return None
                 sweep += turn
@@ -934,9 +937,9 @@ class Path(list):
             if abs(sweep) > PI2 + EPS or not closed and abs(sweep) >= PI2:
                 return None
             kind = Segment.CCW if sweep > 0 else Segment.CW
-            if closed:
-                return [Segment(kind, A, B, C), Segment(kind, B, A, C)]
-            return [Segment(kind, A, B, C)]
+            ends = ((A, B), (B, A)) if closed else ((A, B),)
+            # made only for the longest run that fits
+            return (Segment(kind, *AB, C) for AB in ends)
 
         return self._fitRuns(fit, max(2, numseg))
 
