@@ -21,7 +21,7 @@ from ToolsPage import Plugin
 
 __author__ = "bCNC"
 __name__ = _("Adaptive")
-__version__ = "0.4"
+__version__ = "0.5"
 
 GRID = 64  # raster cells per tool diameter
 MAX_CELLS = 16e6  # of the raster, coarser for large pockets
@@ -141,15 +141,17 @@ class Clearing:
                 path = Path(name)
                 for link, points in line:
                     points = self.origin + numpy.array(points) * self.h
-                    path.extend(self.fit(name, self.snap(points) * mirror,
-                                         0.01 * self.D, link))
+                    path.extend(self.fit(
+                        name, self.snap(points) * mirror,
+                        max(0.01 * self.D, 0.3 * self.h), link))
                 if path:
                     paths.append(path)
         return paths
 
     # path along the points: arcs within the tolerance, or a link of lines
     def fit(self, name, points, tolerance, link=False):
-        coords = shapely.LineString(points).simplify(0.3 * tolerance).coords
+        coords = shapely.LineString(points).simplify(
+            0.3 * tolerance, preserve_topology=False).coords
         path = Path(name)
         for a, b in zip(coords, coords[1:]):
             if a != b:

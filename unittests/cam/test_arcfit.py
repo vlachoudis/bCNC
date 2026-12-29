@@ -147,6 +147,18 @@ class TestArcFit(unittest.TestCase):
         fitted = path.arcFit(0.1, 3)
         self.assertTrue(all(s.type == Segment.LINE for s in fitted))
 
+    def test_noisy_shallow_arc(self):
+        # short lines zigzagging along an arc or a line: the noise must not
+        # look like a small radius, nor like a huge one
+        for r in (5, 50, 1e6):
+            with self.subTest(r=r):
+                points = [(x, r - math.sqrt(r * r - x * x) + 0.01 * (-1) ** i)
+                          for i, x in enumerate(i * 0.4 for i in range(12))]
+                fitted = polyline(points).arcFit(0.03, 3)
+                self.assertEqual(len(fitted), 1)
+                self.assertEqual(fitted[0].type,
+                                 Segment.LINE if r > 1e3 else Segment.CCW)
+
     def test_zigzag_is_no_arc(self):
         # vertices on a circle, but the lines go back and forth on it
         points = arc((0, 0), 5, 0, 1, 10)

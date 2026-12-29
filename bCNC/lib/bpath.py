@@ -12,7 +12,8 @@ from math import (
     hypot,
     pi,
     sin,
-    sqrt
+    sqrt,
+    tan
 )
 from operator import itemgetter
 
@@ -899,18 +900,28 @@ class Path(list):
             # C = M + t*(-uy, ux), so the arc starts at A and ends at B.
             # For a vertex P (relative to M) on the circle
             # |P - C|^2 = |A - C|^2, which is linear in t:
-            #     |P|^2 - L2/4 = 2*t*e      e = (-uy, ux) . P
-            # t is the least squares solution over all vertices.
+            #     q = |P|^2 - L2/4 = 2*t*e      e = (-uy, ux) . P
+            # 2*t is the slope of the line (e, q) nearest to all vertices
+            # (total least squares). Fitting only q would turn the noise
+            # of a shallow arc into a small radius.
             Mx, My = (A[0] + B[0]) / 2, (A[1] + B[1]) / 2
-            num = den = 0.0
+            num = den = sqq = 0.0
             for s in run:
                 px, py = s.B[0] - Mx, s.B[1] - My
                 e = py * ux - px * uy
-                num += (px * px + py * py - L2 / 4) * e
+                q = px * px + py * py - L2 / 4
+                num += q * e
                 den += e * e
+                sqq += q * q
             if den < EPS2 * L2:
                 return None  # vertices on the chord: a line, not an arc
-            t = num / (2 * den)
+            t = tan(atan2(2 * num, den - sqq) / 2) / 2
+            if not closed and L2 < (2 * prec * t) ** 2:
+                # Bulges less than prec / 4 (or is almost a full circle):
+                # a line, controllers are inaccurate with a huge radius
+                line = Segment(Segment.LINE, A, B)
+                if all(line.distance(s.B) <= prec for s in run):
+                    return [line]
             C = Vector(Mx - t * uy, My + t * ux)
             r = sqrt(L2 / 4 + t * t * L2)
 

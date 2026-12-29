@@ -23,8 +23,8 @@ from GCode import GCode
 vars(adaptive).update(cv2=cv2, shapely=shapely)
 
 
-def points(path):  # the arcs as short lines
-    return [path[0].A[:2]] + [s.B[:2] for s in path.linearize(D / 20)]
+def points(path, step=D / 20):  # the arcs as short lines
+    return [path[0].A[:2]] + [s.B[:2] for s in path.linearize(step)]
 
 
 def clear(region, stepover=0.15, climb=True, linking=True, progress=None):
@@ -208,8 +208,9 @@ class TestAdaptive(unittest.TestCase):
                                    times * sum(map(len, arcs)))
                 for a, b in zip(lines, arcs):
                     self.assertLess(
-                        LineString(points(a)).hausdorff_distance(
-                            LineString(points(b))), tolerance * D + 1e-3)
+                        LineString(points(a, D / 50)).hausdorff_distance(
+                            LineString(points(b, D / 50))),
+                        tolerance * D + 1e-3)
 
     def test_pins(self):  # tiny islands are not crumbs
         region = box(0, 0, 40, 30).difference(unary_union(
