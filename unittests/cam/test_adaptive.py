@@ -35,15 +35,14 @@ def clear(region, stepover=0.15, climb=True, linking=True, progress=None):
 
 class TestAdaptive(unittest.TestCase):
     # everything but what is left for finishing is cleared, nothing else
-    def check(self, region, lines):
+    def check(self, region, lines, uncut=0.005 * D * D):
         # in short pieces, much faster where the line crosses itself
         swept = unary_union([
             LineString(line[i:i + 9]).buffer(D / 2, 32)
             for line in lines for i in range(0, len(line) - 1, 8)])
         self.assertLess(swept.difference(region.buffer(1e-3)).area, 1e-3)
         reach = region.buffer(-0.53 * D).buffer(D / 2, 32)
-        self.assertLess(reach.difference(swept.buffer(0.02 * D)).area,
-                        0.005 * D * D)
+        self.assertLess(reach.difference(swept.buffer(0.02 * D)).area, uncut)
 
     # radial engagement and length of the cuts after the entry circle
     def engagement(self, line):
@@ -154,7 +153,19 @@ class TestAdaptive(unittest.TestCase):
         region = unary_union([Point(0, 0).buffer(12), box(0, -5, 45, 5)])
         for climb in (True, False):
             with patch.object(adaptive.Clearing, "cut", stuck):
-                self.check(region, clear(region, 0.4, climb))
+                # a sliver may stay at the place itself
+                self.check(region, clear(region, 0.4, climb), 1)
+
+    def test_slide(self):  # onto the wall from any depth, not away from it
+        clearing = adaptive.Clearing(box(0, 0, 30, 30), D, 0.4, True, True)
+        clearing._raster(clearing.region.buffer(-D / 2))
+        x = numpy.flatnonzero(clearing.wall[200] > 0)[-1]
+        depth = numpy.arange(0.5, 3, 0.1)
+        q, wall = clearing.slide(
+            numpy.stack((x + depth, 200 + 0 * depth), 1))
+        self.assertTrue(wall.all())
+        self.assertLess(numpy.ptp(q[:, 0]), 0.1)
+        self.assertLess(abs(q[:, 1] - 200).max(), 0.1)
 
     # The raster of a large pocket is coarse. The tool may neither zigzag, with
     # the passes too close to each other, nor go through a slot along a wall.

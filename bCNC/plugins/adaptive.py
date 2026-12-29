@@ -21,7 +21,7 @@ from ToolsPage import Plugin
 
 __author__ = "bCNC"
 __name__ = _("Adaptive")
-__version__ = "0.5"
+__version__ = "0.6"
 
 GRID = 64  # raster cells per tool diameter
 MAX_CELLS = 16e6  # of the raster, coarser for large pockets
@@ -175,7 +175,7 @@ class Clearing:
     def _pocket(self, progress):
         # entry: a helix circle in the widest place
         y, x = numpy.unravel_index(numpy.argmax(self.wall), self.wall.shape)
-        hr = max(0.0, min(0.8 * self.R, self.wall[y, x] - 1.0))
+        hr = max(0.0, min(0.8 * self.R, self.wall[y, x] - 0.5))
         a = numpy.linspace(0, 2 * math.pi, 48)
         points = list(numpy.stack((x + hr * numpy.cos(a),
                                    y + hr * numpy.sin(a)), 1))
@@ -243,7 +243,8 @@ class Clearing:
         self.room = poly.buffer(0.02 * self.D)  # for the links, exact
         shapely.prepare((self.room, self.outline))
         self.wall = self.distance(mask) - self.distance(1 - mask)
-        self.inside = (self.wall[::2, ::2] >= 1).astype(numpy.uint8)
+        self.wall -= numpy.sign(self.wall) / 2  # no jump at the wall
+        self.inside = (self.wall[::2, ::2] > 0).astype(numpy.uint8)
         self.stock = numpy.full((H, W), 255, numpy.uint8)
         self.free = numpy.zeros((H // 2, W // 2), numpy.uint8)
         self.R = self.r / h
@@ -295,7 +296,7 @@ class Clearing:
         free = self.distance(cleared.astype(numpy.uint8)) > self.R / 2 - 1.1
         free = free[y0 - Y:y1 - Y, x0 - X:x1 - X]
         area = numpy.s_[y0:y1, x0:x1]
-        free &= self.wall[::2, ::2][area] > -1
+        free &= self.wall[::2, ::2][area] > 0
         grown = (free > self.free[area]).any()
         self.free[area] = free
         self.ways = cv2.dilate(self.free, None)  # for straight()
@@ -370,7 +371,7 @@ class Clearing:
     # points behind the walls moved onto them, returns them and which ones
     def slide(self, q):
         x, y = q[:, 0], q[:, 1]
-        behind = self.sample(self.wall, x, y).ravel() < 0.5
+        behind = self.sample(self.wall, x, y).ravel() < 0.25
         if behind.any():
             for _i in range(2):
                 gx, gy = (
@@ -378,7 +379,7 @@ class Clearing:
                      - self.sample(self.wall, x - dx, y - dy)).ravel()
                     for dx, dy in ((1, 0), (0, 1)))
                 move = numpy.minimum(
-                    self.sample(self.wall, x, y).ravel() - 0.5, 0.0) \
+                    self.sample(self.wall, x, y).ravel() - 0.25, 0.0) \
                     / numpy.maximum(numpy.hypot(gx, gy), 1e-3)
                 x, y = x - gx * move, y - gy * move
         return numpy.stack((x, y), 1), behind
