@@ -12,6 +12,7 @@ There are too much commits, so i've created this brief overview of new features 
   - Overcuts also work in corners made of arcs
   - Engagement plugin: measures the radial, axial and volumetric engagement of the tool on every line, colors the toolpath by it and exports the g-code annotated with it
   - Adaptive plugin: new algorithm keeping the engagement of the tool constant, instead of a spiral morphed into the shape of the pocket
+  - Cut keeps the cut-here marks, so the block can be split after it too
 
 ## 1.0.4
 - Breaking changes:

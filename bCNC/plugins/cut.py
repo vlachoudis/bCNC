@@ -6,7 +6,7 @@ import re
 
 from bmath import Vector
 from CNC import CNC
-from GCode import Block
+from GCode import CUT_HERE, Block
 from ToolsPage import Plugin, run_on_selection
 
 __author__ = "Vasilis Vlachoudis"
@@ -301,6 +301,8 @@ def apply_cut(
             islandPathsClean = []
 
         for path in blockPaths(bid):
+            if newblock and path.cutHere:
+                newblock.append(CUT_HERE)
             z0 = surface + stepz if cutFromTop else surface
             cut_path(
                 gcode,

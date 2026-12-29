@@ -25,7 +25,7 @@ if "ToolsPage" not in sys.modules:
     sys.modules["ToolsPage"] = _tp
 
 from CNC import CNC  # noqa: E402
-from GCode import Block, GCode  # noqa: E402
+from GCode import CUT_HERE, Block, GCode  # noqa: E402
 import plugins.cut as cut  # noqa: E402
 from plugins.cut import apply_cut  # noqa: E402
 
@@ -79,6 +79,20 @@ class CutTestCase(unittest.TestCase):
         kwargs.setdefault("inplace", True)
         self.assertIsNone(apply_cut(self.gcode, [0], **kwargs))
         return list(self.gcode.blocks[0])
+
+
+class TestCutHere(CutTestCase):
+    def test_marks_kept(self):  # splitting after the cut is the same as before
+        other = [line.replace("X0", "X50") for line in SQUARE]
+        for kwargs in ({}, {"helix": True}, {"helix": True, "ramp": 1}):
+            with self.subTest(**kwargs):
+                kwargs.update(depth=-2.0, stepz=1.0)
+                parts = [self.cut(lines, **kwargs)
+                         for lines in (SQUARE, other)]
+                # one before the first path, or after the last one: dropped
+                lines = self.cut([CUT_HERE, *SQUARE, CUT_HERE, *other,
+                                  CUT_HERE], **kwargs)
+                self.assertEqual(lines, parts[0] + [CUT_HERE] + parts[1])
 
 
 class TestFlatCut(CutTestCase):

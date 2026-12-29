@@ -1154,6 +1154,7 @@ class GCode:
                 if path:
                     paths.append(path)
                     path = Path(block.name())
+                path.cutHere = True
             elif line == "(exiting)":
                 # the last pass of a path ends with it, the next path
                 # starts with its first pass (#1016)
@@ -1463,6 +1464,8 @@ class GCode:
             for path in paths:
                 if block is None:
                     block = Block(path.name)
+                elif path.cutHere:
+                    block.append(CUT_HERE)
                 block = self.fromPath(path, block)
                 if multiblock:
                     block.enable = enable

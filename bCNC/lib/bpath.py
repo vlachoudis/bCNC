@@ -722,6 +722,7 @@ class Path(list):
     def __init__(self, name, color=None):
         self.name = name
         self.color = color
+        self.cutHere = False  # split mark before it, see GCode.importPath
         self._length = None
 
     # ----------------------------------------------------------------------
