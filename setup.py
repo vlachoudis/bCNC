@@ -10,7 +10,7 @@ if not (sys.version_info.major == 3 and sys.version_info.minor >= 8):
 
 print("Running bCNC setup...")
 
-with open("README.md") as fh:
+with open("README.md", encoding="utf-8") as fh:
     long_description = fh.read()
 
 about = runpy.run_path("bCNC/_version.py")
