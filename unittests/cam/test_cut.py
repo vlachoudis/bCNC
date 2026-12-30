@@ -1,4 +1,5 @@
 """Headless tests for the Cut plugin: depth passes, strategies, islands."""
+import math
 import os
 import sys
 import types
@@ -235,8 +236,8 @@ class TestHelicalCut(CutTestCase):
                          [[(10, 0, -0.5)], [(0, 0, -1.0)], [(10, 0, -1.0)]])
 
     def test_ramp(self):
-        # a ramp of 20 mm: 10 x tool diameter, or absolute when negative
-        for ramp in (10, -20):
+        # a ramp of 20 mm: by its angle, or absolute when negative
+        for ramp in (math.degrees(math.atan(1 / 20)), -20):
             with self.subTest(ramp=ramp):
                 p = passes(self.cut(RECT, depth=-1.0, stepz=1.0, helix=True,
                                     ramp=ramp))
@@ -248,6 +249,14 @@ class TestHelicalCut(CutTestCase):
                 bottom = moves(p[1][1])
                 self.assertEqual(bottom[0], (20, 0, -1.0))
                 self.assertLess(len(bottom), 4)
+
+    def test_ramp_angle(self):  # both ways of an open path have it too
+        path = ["G0 X0 Y0", *(f"G1 X{x} Y0" for x in range(1, 41))]
+        lines = self.cut(path, depth=-2.0, stepz=2.0, helix=True, ramp=5)
+        ends = [(0, 0, 0.0), *moves(lines)]
+        slopes = {round(math.degrees(math.atan2(a[2] - b[2], abs(b[0] - a[0]))))
+                  for a, b in zip(ends, ends[1:]) if a[2] - b[2] > 0.08}
+        self.assertEqual(slopes, {5})
 
     def test_ramp_shorter_than_segment(self):
         p = passes(self.cut(SQUARE, depth=-1.0, stepz=1.0, helix=True,
@@ -356,8 +365,8 @@ class TestTool(unittest.TestCase):
             (dict(strategy="flat"), (False, False, 0)),
             (dict(strategy="helical+bottom"), (True, True, 0)),
             (dict(strategy="helical"), (True, False, 0)),
-            (dict(strategy="ramp", ramp=8), (True, True, 8)),
-            (dict(strategy="ramp", ramp=-2), (True, True, -20.0)),  # in mm
+            (dict(strategy="ramp", rampangle=2.5), (True, True, 2.5)),
+            (dict(strategy="ramp", rampangle=-2), (True, True, -20.0)),  # in mm
         ):
             with self.subTest(**values):
                 args, _ = self.run_tool(FakeTool(**values).execute)

@@ -3,6 +3,8 @@
 There are too much commits, so i've created this brief overview of new features in bCNC.
 
 ## 1.0.5
+- Breaking changes:
+  - Cut: the ramp is set by its angle in degrees (3 by default) instead of its length in tool diameters. A negative number is still the absolute length
 - New features
   - Button to highlight vertices
   - Voronoi for PCB isolation is now separate plugin

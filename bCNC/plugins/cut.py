@@ -3,6 +3,7 @@
 # SPDX-FileCopyrightText: 2018-2027 @harvie Tomas Mudrunka
 
 import re
+from math import radians, tan
 
 from bmath import Vector
 from CNC import CNC
@@ -38,7 +39,8 @@ def cut_path(
 
     # Calculate ramp
     if ramp > 0:
-        ramp = abs(ramp) * CNC.vars["diameter"]  # n times tool diameter
+        # angle, an open path descends a half of the step in each direction
+        ramp = (stepz if closed else stepz / 2) / tan(radians(ramp))
     if ramp < 0:
         ramp = abs(ramp)  # absolute
     if ramp == 0:
@@ -378,16 +380,16 @@ class Tool(Plugin):
                 ),
             ),
             (
-                "ramp",
-                "int",
-                10,
-                _("Ramp length"),
+                "rampangle",
+                "float",
+                3.0,
+                _("Ramp angle"),
                 _(
-                    "positive value = relative to tool diameter (5 to 10 "
-                    + "probably makes sense), negative = absolute ramp "
-                    + "distance (you probably don't need this). Also note "
-                    + "that ramp can't currently be shorter than affected "
-                    + "g-code segment."
+                    "Descent angle of the ramp strategy in degrees (about 1 "
+                    + "to 5 for metals, see the datasheet of the tool). "
+                    + "Negative = absolute ramp length (you probably don't "
+                    + "need this). The ramp is at most one loop of the path "
+                    + "long, and not shorter than its first segment."
                 ),
             ),
             ("cutFromTop", "bool", False, _("First cut at surface height")),
@@ -440,7 +442,7 @@ class Tool(Plugin):
             "For short paths, you should probably use helical cut with "
             + "bottom.",
             "For long toolpaths and pocketing you should use ramp cut "
-            + "(length around 10).",
+            + "(angle around 3).",
             "Also there's classic flat cuting strategy, but that will lead to "
             + "plunging straight down to material, which is not really "
             + "desirable (especially when milling harder materials).",
@@ -491,9 +493,9 @@ class Tool(Plugin):
 
         ramp = 0
         if strategy in ["ramp+bottom", "ramp"]:
-            ramp = self["ramp"]
+            ramp = self["rampangle"] or 0
             if ramp < 0:
-                ramp = self.master.fromMm(float(ramp))
+                ramp = self.master.fromMm(ramp)
 
         helixBottom = strategy in ["helical+bottom", "ramp+bottom", "ramp"]
 
