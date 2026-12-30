@@ -14,6 +14,7 @@ There are too much commits, so i've created this brief overview of new features 
   - Overcuts also work in corners made of arcs
   - Engagement plugin: measures the radial, axial and volumetric engagement of the tool on every line, colors the toolpath by it and exports the g-code annotated with it
   - Adaptive plugin: new algorithm keeping the engagement of the tool constant, instead of a spiral morphed into the shape of the pocket. Configurable stock for the finishing pass, overcuts
+  - Cut enters the material in a helix where the path has it marked by `(helical-entry-start)` and `(helical-entry-done)`, with any strategy. The Adaptive plugin marks its paths
   - Cut keeps the cut-here marks, so the block can be split after it too
 - Bug fixes:
   - Full circles are written as two arcs: by rounding, GRBL could take one for a tiny arc and skip it, so a helix went straight down

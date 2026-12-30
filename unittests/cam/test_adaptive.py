@@ -19,7 +19,7 @@ except ImportError:
     raise unittest.SkipTest("adaptive needs shapely and opencv")
 
 import plugins.adaptive as adaptive
-from GCode import GCode
+from GCode import HELICAL_DONE, HELICAL_START, GCode
 
 vars(adaptive).update(cv2=cv2, shapely=shapely)
 
@@ -195,6 +195,29 @@ class TestAdaptive(unittest.TestCase):
         lines = clear(region, linking=False)
         self.assertGreater(len(lines), 5)
         self.check(region, lines)
+
+    # a closed entry of each pocket, the other paths start in the cleared area
+    def test_marks(self):
+        pocket = box(0, 0, 20, 16)
+        narrow = box(30, 0, 60, 1.1 * D)
+        for climb in (True, False):
+            c = adaptive.Clearing(pocket.union(narrow), D, 0.5, climb, False)
+            paths = c.run("x")
+            self.assertGreater(len(paths), 3)
+            for path in paths:
+                self.assertEqual(path[0].marks, (HELICAL_START,)
+                                 if path.cutHere else adaptive.CLEARED_START)
+            wide, thin = sorted((p for p in paths if p.cutHere),
+                                key=lambda p: p[0].A[0])
+            for path, types in ((wide, {3 if climb else 2}), (thin, {1})):
+                self.assertEqual({s.type for s in path[:2]}, types)
+                self.assertEqual(path[0].A, path[1].B)
+                self.assertGreater(path[0].length(), 0.5 * D)
+                if len(path) > 2:
+                    self.assertEqual(path[2].marks, (HELICAL_DONE,))
+            # the finishing pass goes down in the material of the narrow one
+            self.assertEqual(sorted(p[0].marks for p in c.finishing("x")),
+                             [(), adaptive.CLEARED_START])
 
     def test_rapid_links(self):
         region = box(0, 0, 40, 14).union(box(0, 0, 14, 40))

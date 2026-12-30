@@ -53,6 +53,10 @@ UNSKIPPABLE = re.compile(r"[ABC]|G(10|43|52|92|93)(\.|$)")
 PLANE_WORD = {XY: "G17", XZ: "G18", YZ: "G19"}
 LINENUMBER = re.compile(r"^\s*(N\d+\s*)?", re.IGNORECASE)
 CUT_HERE = "( ---------- cut-here ---------- )"  # Join/Split marker
+# Around the closed start of a path: Cut repeats it down to the depth of each
+# pass. With nothing between them there is no material at the start.
+HELICAL_START = "(helical-entry-start)"
+HELICAL_DONE = "(helical-entry-done)"
 
 
 # the line with the motion G<g> written first (after its number)
@@ -1144,6 +1148,7 @@ class GCode:
         # get only first path that enters the surface
         # ignore the deeper ones
         passno = 0
+        marks = ()
         for line in block:
             # flatten helical paths
             line = re.sub(r"\s?z-?[0-9\.]+", "", line)
@@ -1163,7 +1168,12 @@ class GCode:
                 passno += 1
             if passno > 1:
                 continue
+            if line == HELICAL_START:
+                marks = (line,)
+            elif line == HELICAL_DONE:
+                marks += (line,)
 
+            count = len(path)
             cmds = CNC.parseLine(line)
             if cmds is None:
                 continue
@@ -1181,6 +1191,8 @@ class GCode:
                     xc, yc = self.cnc.motionCenter()
                     path.append(Segment(self.cnc.gcmd, start, end,
                                         Vector(xc, yc)))
+            if len(path) > count:
+                path[-1].marks, marks = marks, ()
             self.cnc.motionEnd()
             start = end
         if path:
@@ -1339,6 +1351,7 @@ class GCode:
                     segment = segments[-1].split(segment.midPoint())
                 segments.append(segment)
             for sid, segment in enumerate(segments):
+                block.extend(segment.marks)
                 zhprev = zh
 
                 # Ramp down
@@ -1392,6 +1405,10 @@ class GCode:
                     truncate -= segment.length()
                     if truncate <= -EPS:
                         break
+
+            if HELICAL_START in path[0].marks and not any(
+                    HELICAL_DONE in segment.marks for segment in path):
+                block.append(HELICAL_DONE)
 
             # Exit toolpath
             if exit_:

@@ -26,7 +26,8 @@ if "ToolsPage" not in sys.modules:
     sys.modules["ToolsPage"] = _tp
 
 from CNC import CNC  # noqa: E402
-from GCode import CUT_HERE, Block, GCode  # noqa: E402
+from GCode import (  # noqa: E402
+    CUT_HERE, HELICAL_DONE, HELICAL_START, Block, GCode)
 import plugins.cut as cut  # noqa: E402
 from plugins.cut import apply_cut  # noqa: E402
 
@@ -271,6 +272,77 @@ class TestHelicalCut(CutTestCase):
                           "(pass -1.000000 spring)"])
 
 
+class TestHelicalEntry(CutTestCase):
+    CIRCLE = ["G3 X-2 Y0 I-2 J0", "G3 X2 Y0 I2 J0"]
+    ZIGZAG = ["G1 X12 Y0", "G1 X2 Y0"]
+    REST = ["G1 X30 Y0", "G1 X30 Y9"]
+
+    def path(self, entry):
+        return ["G0 X2 Y0", HELICAL_START, *entry, HELICAL_DONE, *self.REST]
+
+    def test_repeated_down_then_flat(self):
+        for entry, lap in ((self.CIRCLE, 4 * math.pi), (self.ZIGZAG, 20)):
+            results = []
+            for kwargs in ({}, {"helix": True}, {"helix": True, "ramp": 1}):
+                lines = self.cut(self.path(entry), depth=-2.0, stepz=1.0,
+                                 entryAngle=3, **kwargs)
+                results.append(lines)
+            self.assertEqual(results[0], results[1])  # with any strategy
+            self.assertEqual(results[0], results[2])
+            laps = math.ceil(1 / math.tan(math.radians(3)) / lap)
+            for i, (_name, body) in enumerate(passes(lines)):
+                m = moves(body)
+                self.assertEqual(len(m), 2 * laps + 4)
+                for k, (_x, _y, z) in enumerate(m):
+                    self.assertAlmostEqual(
+                        z, -i - min((k + 1) / 2 / laps, 1), places=6)
+                self.assertEqual([p[:2] for p in m[-2:]], [(30, 0), (30, 9)])
+                self.assertEqual(body[0], "g0 z3")  # always the same way
+            # cut again: the same passes with more laps
+            again, = self.gcode.toPath(0)
+            self.assertEqual(len(cut.helical_entry(again)), 2 * laps + 2)
+
+    def test_empty(self):  # nothing to cut at the start: straight down
+        lines = self.cut(self.path([]), depth=-2.0, stepz=1.0, helix=True)
+        self.assertEqual([moves(body) for _, body in passes(lines)],
+                         [[(30, 0, z), (30, 9, z)] for z in (-1, -2)])
+
+    def test_only_entry(self):
+        path = self.path(self.CIRCLE)[:4]
+        lines = self.cut(path, depth=-1.0, stepz=1.0, entryAngle=3)
+        self.assertEqual(lines[-3:], [HELICAL_DONE, "(exiting)", "g0 z3"])
+
+    def test_refused(self):
+        for entry, kwargs, error in (
+                (self.CIRCLE[:1], {"entryAngle": 3}, "where it starts"),
+                (self.CIRCLE, {}, "ramp angle"),
+                (self.CIRCLE, {"entryAngle": -20}, "ramp angle")):
+            path = self.path(entry)
+            self.gcode.blocks = [block("path", path)]
+            self.assertIn(error, apply_cut(
+                self.gcode, [0], depth=-1.0, feed=5, **kwargs))
+            self.assertEqual(list(self.gcode.blocks[0]), path)
+            self.assertEqual(CNC.vars["cutfeed"], 1000.0)
+
+    def test_tab_in_entry(self):
+        tab = ["G0 X-3 Y-1", "G1 X-1 Y-1", "G1 X-1 Y1", "G1 X-3 Y1",
+               "G1 X-3 Y-1"]
+        self.gcode.blocks = [block("path", self.path(self.CIRCLE)),
+                             block("t [island,minz:-0.5]", tab)]
+        self.assertIsNone(apply_cut(self.gcode, [0, 1], depth=-1.0, stepz=1.0,
+                                    islandsLeave=True, inplace=True,
+                                    entryAngle=3))
+        z = [z for x, y, z in moves(self.gcode.blocks[0]) if x == -2]
+        self.assertGreater(len(z), 1)
+        self.assertGreaterEqual(min(z), -0.5)
+
+    def test_reversed_path_has_none(self):
+        self.gcode.blocks = [block("path", self.path(self.CIRCLE))]
+        path, = self.gcode.toPath(0)
+        path.invert()
+        self.assertFalse(any(segment.marks for segment in path))
+
+
 class TestIslands(CutTestCase):
     def cut_with_island(self, island, items=(0, 1), **kwargs):
         self.gcode.blocks = [block("rect", RECT), block(island, ISLAND)]
@@ -382,7 +454,7 @@ class TestTool(unittest.TestCase):
             self.assertEqual(args[:6], [-3.0, 0.5, None, 200.0, None, False])
             # islandsLeave, islandsCut, SelectedOnly, exitpoint, spring, comp.
             self.assertEqual(args[9:], [True, True, True, code, True, False])
-            self.assertEqual(kwargs, {"zigzag": False})
+            self.assertEqual(kwargs, {"zigzag": False, "entryAngle": 3.0})
 
 
 if __name__ == "__main__":

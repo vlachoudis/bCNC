@@ -190,7 +190,7 @@ class TestEngagement(unittest.TestCase):
             box(0, 0, 30, 30), D, 0.1, True, True).run("square")
         _g, _e, report = measure(["g0 z5"], GCode().fromPath(path, z=-2))
         # without the helix at the start, a slot here
-        spiral = [s for (_b, lid), s in report.lines.items() if lid > 5]
+        spiral = [s for (_b, lid), s in report.lines.items() if lid > 7]
         self.assertGreater(len(spiral), 100)
         self.assertLess(max(s["radialMax"] for s in spiral), 120)
 

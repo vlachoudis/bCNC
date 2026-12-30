@@ -3,11 +3,14 @@
 # SPDX-FileCopyrightText: 2018-2027 @harvie Tomas Mudrunka
 
 import re
-from math import radians, tan
+from copy import copy
+from itertools import takewhile
+from math import ceil, radians, tan
 
 from bmath import Vector
+from bpath import eq
 from CNC import CNC
-from GCode import CUT_HERE, Block
+from GCode import CUT_HERE, HELICAL_DONE, HELICAL_START, Block
 from ToolsPage import Plugin, run_on_selection
 
 __author__ = "Vasilis Vlachoudis"
@@ -16,6 +19,12 @@ __email__ = "Vasilis.Vlachoudis@cern.ch"
 
 # T3 M6, also commented out
 TOOLCHANGE = re.compile(r"[;\s]*T\d+\s*M0*6(?![\d.])", re.I)
+
+
+# Segments of the marked helical entry of the path, None without the marks
+def helical_entry(path):
+    if HELICAL_START in path[0].marks:
+        return list(takewhile(lambda s: HELICAL_DONE not in s.marks, path))
 
 
 def cut_path(
@@ -32,6 +41,7 @@ def cut_path(
     exitpoint=None,
     springPass=False,
     zigzag=True,
+    entryAngle=0,
 ):
     closed = path.isClosed()
     entry = True
@@ -45,6 +55,19 @@ def cut_path(
         ramp = abs(ramp)  # absolute
     if ramp == 0:
         ramp = None  # No ramp
+
+    # Marked helical entry: repeated down to the pass, then once more flat
+    laps = helical_entry(path)
+    if laps is not None:
+        helix = zigzag = False
+    if laps:
+        closed = False  # each pass has to start above the material
+        lap = sum(segment.length() for segment in laps)
+        count = ceil(stepz / tan(radians(entryAngle)) / lap)
+        ramp = count * lap
+        path[0].marks = ()
+        path[:0] = [copy(segment) for _i in range(count) for segment in laps]
+        path[0].marks = (HELICAL_START,)
 
     # Calculate exit point for thread milling
     centr = Vector(path.center())
@@ -101,6 +124,8 @@ def cut_path(
                     True,
                     True,
                     exit_,
+                    z + stepz if laps else z,
+                    ramp,
                     exitpoint=exitpoint
                 )
 
@@ -201,6 +226,7 @@ def apply_cut(
     springPass=False,
     islandsCompensate=False,
     zigzag=True,
+    entryAngle=0,  # degrees, of the marked helical entries
     inplace=None,  # see GCode.operationLinesUndo
 ):
     if surface is None:
@@ -284,6 +310,19 @@ def apply_cut(
     if not items:
         return _("You must select toolpaths along with islands!")
 
+    items = [bid for bid in items
+             if gcode.blocks[bid].name() not in ("Header", "Footer")]
+    paths = {bid: blockPaths(bid) for bid in items}
+    for bid in items:
+        for entry in filter(None, map(helical_entry, paths[bid])):
+            if not eq(entry[0].A, entry[-1].B):
+                return _("ERROR: Block '{}': the helical entry has to end "
+                         "where it starts").format(gcode.blocks[bid].name())
+            if not entryAngle > 0:
+                return _("ERROR: Block '{}' has a helical entry, please set "
+                         "the ramp angle of Cut above 0"
+                         ).format(gcode.blocks[bid].name())
+
     # override temporarily the feed if needed
     if feed is not None:  # swap feed with cnc[cutfeed]
         gcode.cnc["cutfeed"], feed = feed, gcode.cnc["cutfeed"]
@@ -293,8 +332,6 @@ def apply_cut(
     results = []
     for bid in items:
         block = gcode.blocks[bid]
-        if block.name() in ("Header", "Footer"):
-            continue
         newblock = Block(block.name())
 
         # Do not apply islands on islands:
@@ -302,7 +339,7 @@ def apply_cut(
         if bid in items and bid in islands:
             islandPathsClean = []
 
-        for path in blockPaths(bid):
+        for path in paths[bid]:
             if newblock and path.cutHere:
                 newblock.append(CUT_HERE)
             z0 = surface + stepz if cutFromTop else surface
@@ -320,6 +357,7 @@ def apply_cut(
                 exitpoint,
                 springPass,
                 zigzag,
+                entryAngle,
             )
         if newblock and TOOLCHANGE.match(block[0]):
             newblock.insert(0, block[0])
@@ -385,8 +423,10 @@ class Tool(Plugin):
                 3.0,
                 _("Ramp angle"),
                 _(
-                    "Descent angle of the ramp strategy in degrees (about 1 "
-                    + "to 5 for metals, see the datasheet of the tool). "
+                    "Descent angle in degrees (about 1 to 5 for metals, see "
+                    + "the datasheet of the tool). Used by the ramp strategy, "
+                    + "and by paths with a marked helical entry (from "
+                    + "Adaptive) with any strategy. "
                     + "Negative = absolute ramp length (you probably don't "
                     + "need this). The ramp is at most one loop of the path "
                     + "long, and not shorter than its first segment."
@@ -447,6 +487,10 @@ class Tool(Plugin):
             + "plunging straight down to material, which is not really "
             + "desirable (especially when milling harder materials).",
             "",
+            "Paths with a marked helical entry (from Adaptive) don't use the "
+            + "strategy: in each pass the entry is repeated down to the "
+            + "depth at the ramp angle, then the whole path is cut flat.",
+            "",
             "If you have generated tabs and want them to be left uncut, you "
             + "should check \"leave islands\" and uncheck "
             + "\"cut contours of islands\"",
@@ -463,7 +507,7 @@ class Tool(Plugin):
                 p.append(float(args[i]))
             except Exception:
                 p.append(None)
-        run_cut(app, *p)
+        run_cut(app, *p, entryAngle=self["rampangle"] or 0)
         app.setStatus(_("CUT selected paths"))
 
     def execute(self, app):
@@ -491,11 +535,10 @@ class Tool(Plugin):
 
         helix = strategy in ["helical+bottom", "helical", "ramp+bottom", "ramp"]
 
-        ramp = 0
-        if strategy in ["ramp+bottom", "ramp"]:
-            ramp = self["rampangle"] or 0
-            if ramp < 0:
-                ramp = self.master.fromMm(ramp)
+        entryAngle = self["rampangle"] or 0
+        ramp = entryAngle if strategy in ["ramp+bottom", "ramp"] else 0
+        if ramp < 0:
+            ramp = self.master.fromMm(ramp)
 
         helixBottom = strategy in ["helical+bottom", "ramp+bottom", "ramp"]
 
@@ -525,5 +568,6 @@ class Tool(Plugin):
             springPass,
             islandsCompensate,
             zigzag=self["zigzag"],
+            entryAngle=entryAngle,
         )
         app.setStatus(_("CUT selected paths"))

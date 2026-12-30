@@ -19,11 +19,12 @@ from tkinter import messagebox
 
 from bmath import Vector
 from bpath import Path, Segment
+from GCode import HELICAL_DONE, HELICAL_START
 from ToolsPage import Plugin
 
 __author__ = "bCNC"
 __name__ = _("Adaptive")
-__version__ = "0.7"
+__version__ = "0.8"
 
 GRID = 64  # raster cells per tool diameter
 MAX_CELLS = 16e6  # of the raster, coarser for large pockets
@@ -33,6 +34,7 @@ LEAVE = 0.02, 0.25  # of the diameter for finishing: inaccuracy of the roughing,
 #                     and too much of the pocket would be left to a full slot
 CLEARED = 12  # of 255, less is no material but inaccuracy of the raster
 CUTS = 2.0  # degrees of contact, less is inaccuracy of the raster
+CLEARED_START = HELICAL_START, HELICAL_DONE  # Cut goes straight down there
 RAISE = 1.25  # times the stepover, each time the tool is stuck at a place
 
 
@@ -146,14 +148,32 @@ class Clearing:
             for line in lines:
                 path = Path(name)
                 for link, points in line:
-                    points = self.origin + numpy.array(points) * self.h
-                    path.extend(self.fit(
-                        name, self.snap(points) * mirror,
-                        max(0.01 * self.D, 0.3 * self.h), link))
+                    points = self.snap(
+                        self.origin + numpy.array(points) * self.h) * mirror
+                    path.extend(
+                        self.entry(points) if link is None else self.fit(
+                            name, points, max(0.01 * self.D, 0.3 * self.h),
+                            link))
                 if path:
+                    if line[0][0] is not None:
+                        path[0].marks = CLEARED_START
+                    elif path[0].marks and path[2:]:
+                        path[2].marks = (HELICAL_DONE,)
                     path.cutHere = len(paths) == first
                     paths.append(path)
         return paths
+
+    # helical entry: two half circles, or there and back
+    def entry(self, points):
+        A, B = Vector(*points[0]), Vector(*points[24])
+        if A.eq(B, 0.1 * self.D):
+            return []  # no room, the strategy of Cut has to do
+        kind = (Segment.LINE if self.zigzag
+                else Segment.CCW if self.climb else Segment.CW)
+        C = (A + B) * 0.5
+        res = [Segment(kind, A, B, C), Segment(kind, B, A, C)]
+        res[0].marks = (HELICAL_START,)
+        return res
 
     # path along the points: arcs within the tolerance, or a link of lines
     def fit(self, name, points, tolerance, link=False):
@@ -177,18 +197,27 @@ class Clearing:
 
     # ------------------------------------------------------------------
     # The area of the tool centers in the raster: list of continuous lines, each
-    # a list of (True for a return between passes, points in the raster)
+    # a list of (True for a return between passes, None for the entry, points
+    # in the raster)
     # ------------------------------------------------------------------
     def _pocket(self, progress):
         # entry: a helix circle in the widest place
         y, x = numpy.unravel_index(numpy.argmax(self.wall), self.wall.shape)
-        hr = max(0.0, min(0.8 * self.R, self.wall[y, x] - 0.5))
-        a = numpy.linspace(0, 2 * math.pi, 48)
+        hr = min(0.8 * self.R, self.wall[y, x] - 1.5)
+        a = numpy.linspace(0, 2 * math.pi, 49)
+        self.zigzag = hr < 0.2 * self.R
+        if self.zigzag:  # too narrow: there and back, where it is the longest
+            t = numpy.arange(1, 2 * self.R)[:, None]
+            n = numpy.cumprod(self.sample(
+                self.wall, x + t * numpy.cos(a), y + t * numpy.sin(a)) > 0.5,
+                axis=0).sum(axis=0)
+            hr = n.max() * (1 - abs(numpy.linspace(-1, 1, 49)))
+            a = a[n.argmax()]
         points = list(numpy.stack((x + hr * numpy.cos(a),
                                    y + hr * numpy.sin(a)), 1))
         self.mill(self.stock, points)
         self.update(points)
-        lines = [[(False, points)]]
+        lines = [[(None, points)]]
         self.stuck = {}  # start: how many times it didn't get anywhere
         total = max(1, numpy.count_nonzero(self.wall[::2, ::2] > 0))
 
@@ -605,6 +634,7 @@ class Clearing:
                     path[:] = [enter, first, first.split(Q), *path[i + 1:],
                                *path[:i], *([seg] if start else []),
                                copy(first), leave, back]
+                    enter.marks = CLEARED_START
                     return path
         return path
 
@@ -691,11 +721,13 @@ class Tool(Plugin):
         ]
         self.help = """EXPERIMENTAL, NOT READY!!!!\n\nAdaptive pocket clearing: the tool is steered so that the part of its edge in the material stays the same. That allows deep cuts with small stepover.
 
-Selected closed shapes are pocketed (outlines inside of other ones are holes), islands are left standing. Each area starts with a helix circle in its widest place: use Cut with the ramp strategy to enter the material. The path is in 2D, the depth comes from Cut.
+Selected closed shapes are pocketed (outlines inside of other ones are holes), islands are left standing. The path is in 2D, the depth comes from Cut.
+
+Each area starts with a circle in its widest place, marked as a helical entry (a short line there and back where there is no room for the circle). Cut goes down in a helix there at its ramp angle, with any strategy selected. Passes starting in the cleared area are marked with an empty helical entry: Cut goes straight down there.
 
 From the helix the tool goes in a spiral. Where it runs into a wall the pass ends, and the tool returns through the cleared area to the start of the next one. These returns hardly cut anything. The engagement gets higher only in places hardly wider than the tool, and in the sharp corners of the finishing pass.
 
-The finishing pass enters the wall and leaves it on an arc from the cleared area, so the tool doesn't go down into the material. It does that close to a corner, where a mark is less visible. Only where there is no room for that it goes down at the wall: use the ramp strategy of Cut there too.
+The finishing pass enters the wall and leaves it on an arc from the cleared area, so the tool doesn't go down into the material. It does that close to a corner, where a mark is less visible. Only where there is no room for that it goes down at the wall, without the mark: use the ramp strategy of Cut for such places.
 
 There is a cut-here mark before each separate pocket and before each contour of the finishing pass. Split the block there to use another feed or tool for some of them, before Cut or after it.
 

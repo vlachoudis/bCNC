@@ -54,6 +54,7 @@ class Segment:
     _TYPES = ["LINE", "CW  ", "CCW "]
     tag = None  # user data (e.g. the path it was made from), kept by split()
     rapid = False  # a line written as G0 by GCode.fromPath(), kept by split()
+    marks = ()  # lines of g-code before it, e.g. GCode.HELICAL_START
 
     # ----------------------------------------------------------------------
     def __init__(self, t, s, e, c=None):
@@ -181,6 +182,7 @@ class Segment:
     # Invert segment
     # ----------------------------------------------------------------------
     def invert(self):
+        self.marks = ()
         self.A, self.B = self.B, self.A
         self.AB = -self.AB
         if self.type != Segment.LINE:
