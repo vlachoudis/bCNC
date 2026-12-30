@@ -29,7 +29,7 @@ from bmath import (
     Matrix,
     Vector,
 )
-from bpath import EPS, Path, Segment
+from bpath import EPS, Path, Segment, eq
 import bcam
 
 from CNC import CNC, ERROR_HANDLING, MODAL_MODES, SKIP, XY, XZ, YZ
@@ -1272,7 +1272,6 @@ class GCode:
             # An arc bulging less than EPS from its chord is a line. Its
             # ends could be written the same, or (on GRBL) its angle be too
             # small to tell from 0: a controller cuts both as full circles.
-            # (A full circle bulges its diameter.)
             if segment.sagitta() >= EPS:
                 g = int(segment.type)
                 ij = segment.C - segment.A
@@ -1331,7 +1330,15 @@ class GCode:
             setfeed = True
             ztabprev = float("-inf")
             ramping = True
-            for sid, segment in enumerate(path):
+            # A full circle is written as two halves: rounding in GRBL can
+            # make a tiny arc of it, so a helix would go straight down
+            segments = []
+            for segment in path:
+                if segment.sagitta() >= EPS and eq(segment.A, segment.B):
+                    segments.append(copy.copy(segment))
+                    segment = segments[-1].split(segment.midPoint())
+                segments.append(segment)
+            for sid, segment in enumerate(segments):
                 zhprev = zh
 
                 # Ramp down
@@ -1371,7 +1378,7 @@ class GCode:
 
                 # Cut next segment of toolpath
                 # Never cut deeper than tabs!
-                last = closed and sid == len(path) - 1
+                last = closed and sid == len(segments) - 1
                 addSegment(segment, path[0].A if last else segment.B,
                            max(zh, ztab))
 

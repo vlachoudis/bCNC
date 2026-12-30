@@ -52,15 +52,22 @@ class TestGCodeFromPath(unittest.TestCase):
     def test_flat_arc_is_line(self):
         # An arc bulging less than EPS is written as a line: its angle is
         # too small for GRBL to tell from 0 (a full circle), its ends could
-        # be written the same. A real full circle stays.
+        # be written the same.
         A, C = Vector(1000, 0), Vector(0, 0)
         flat = Path("flat")
         flat.append(Segment(Segment.CCW, A, Vector(1000, 4e-4), C))
         self.assertIn("g1 x1000 y0.0004 z0 f1000", GCode().fromPath(flat))
+
+    def test_full_circle_in_halves(self):
+        # GRBL can take a full circle for a tiny arc by rounding: a helix
+        # would go straight down
         circle = Path("circle")
-        circle.append(Segment(Segment.CCW, A, Vector(A), C))
-        self.assertIn("g3 x1000 y0 i-1000 j0 z0 f1000",
-                      GCode().fromPath(circle))
+        circle.append(Segment(Segment.CCW, Vector(3, 4), Vector(3, 4),
+                              Vector(0, 0)))
+        lines = GCode().fromPath(circle, z=-2, zstart=0)
+        self.assertEqual([li for li in lines if li.startswith("g3")], [
+            "g3 x-3 y-4 i-3 j-4 z-1 f1000", "g3 x3 y4 i3 j4 z-2"])
+        self.assertEqual(len(circle), 1)  # not changed
 
     def test_closed_ends_at_start(self):
         # A closed path ends where it starts, also when rounding of the two

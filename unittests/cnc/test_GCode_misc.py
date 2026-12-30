@@ -200,7 +200,8 @@ class TestLoadLines(unittest.TestCase):
         tab = gcode[-1]
         self.assertEqual(tab.name(), "legacy [tab,island,minz:-1.000000]")
         self.assertEqual(tab.color, "orange")
-        self.assertIn("g3 x4 y5 i1 j0 z0 f1000", tab)  # circle around 5,5
+        self.assertEqual(tab[-2:], ["g3 x6 y5 i1 j0 z0 f1000",
+                                    "g3 x4 y5 i-1 j0 z0"])  # around 5,5
 
     def test_legacy_tab_keeps_block_lines(self):
         gcode = self.load(["(Block-name: part)", "(Block-tab: 5 5 2 2 -1)",

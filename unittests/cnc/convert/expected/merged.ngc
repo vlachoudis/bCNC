@@ -75,7 +75,8 @@ g0 z3
 g0 x14 y10
 g0 z0
 (entered)
-g2 x14 y10 i-4 j0 z0 f1000
+g2 x6 y10 i-4 j0 z0 f1000
+g2 x14 y10 i4 j0 z0
 (exiting)
 g0 z3
 (Block-name: frozen)

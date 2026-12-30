@@ -79,7 +79,8 @@ class TestApplyDirection(unittest.TestCase):
         self.apply([("c", CIRCLE_CW)], CCW)
         arcs = [line.split()[:5] for line in self.gcode.blocks[0]
                 if line.startswith(("g2", "g3"))]
-        self.assertEqual(arcs, [["g3", "x10", "y0", "i-10", "j0"]])
+        self.assertEqual(arcs, [["g3", "x-10", "y0", "i-10", "j0"],
+                                ["g3", "x10", "y0", "i10", "j0"]])
 
     def test_open_path(self):
         # an open path winds as if closed by a straight line
