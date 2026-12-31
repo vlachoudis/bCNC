@@ -17,7 +17,8 @@ import time
 from collections import namedtuple
 from tkinter import (
     BOTH, BOTTOM, END, LEFT, RIGHT, TOP, X, YES, BooleanVar, Button, Canvas,
-    Checkbutton, Frame, Label, Radiobutton, StringVar, Toplevel, messagebox)
+    Checkbutton, Frame, Label, Radiobutton, Spinbox, StringVar, Toplevel,
+    messagebox)
 
 import numpy
 
@@ -25,7 +26,7 @@ import bFileDialog
 import tkExtra
 import Utils
 from CNC import CNC
-from GCode import Block
+from GCode import HELICAL_DONE, HELICAL_START, Block
 from ToolsPage import Plugin
 
 __author__ = "bCNC"
@@ -39,8 +40,8 @@ STEEP = 0.25  # XY part of the length of a move, less is a plunge
 NOTE = re.compile(r"\s*\(E: [^()]*\)$")
 SUMMARY = "Engagement"  # name of the block added by the export
 
-# A line of the program that moves the tool
-Line = namedtuple("Line", "bid lid text tool")
+# A line of the program that moves the tool, entry: part of a helical entry
+Line = namedtuple("Line", "bid lid text tool entry")
 
 # Lengths of the parts of the moves with the same engagement: line, length,
 # rapid, plunge, radial (deg), width, depth, volume per length, cut part of
@@ -49,6 +50,17 @@ PIECE = numpy.dtype([
     ("line", int), ("length", float), ("rapid", bool), ("plunge", bool),
     ("radial", float), ("width", float), ("depth", float), ("volume", float),
     ("face", float)])
+
+
+# =============================================================================
+# Value not exceeded in this part of the length
+def percentile(values, length, part):
+    if not len(values):
+        return 0.0
+    order = numpy.argsort(values)
+    total = numpy.cumsum(length[order])
+    k = numpy.searchsorted(total, part * total[-1])
+    return values[order[min(k, len(order) - 1)]]
 
 
 # =============================================================================
@@ -93,7 +105,10 @@ class Engagement:
         for bid, block in enumerate(gcode.blocks):
             if not block.enable:
                 continue
+            entry = False
             for lid, text in enumerate(block):
+                if text.strip() in (HELICAL_START, HELICAL_DONE):
+                    entry = text.strip() == HELICAL_START
                 cmds = gcode.previewLine(text, scope)
                 if cmds is None:
                     continue
@@ -109,7 +124,7 @@ class Engagement:
                     # canned cycles feed only down
                     rapid = gcmd == 0 or gcmd > 3 and b[2] >= a[2]
                     segs.append((*a, *b, len(self.lines), rapid))
-                self.lines.append(Line(bid, lid, str(text), tool))
+                self.lines.append(Line(bid, lid, str(text), tool, entry))
         segs = numpy.array(segs, float).reshape((-1, 8))
         segs = segs[(segs[:, :3] != segs[:, 3:6]).any(axis=1)]
         self.A, self.B = segs[:, :3], segs[:, 3:6]
@@ -247,21 +262,16 @@ class Engagement:
     # ----------------------------------------------------------------------
     # Statistics of some pieces (an index of self.pieces)
     # ----------------------------------------------------------------------
-    def stats(self, index, low, high):
+    def stats(self, index):
         p = self.pieces[index]
         cut = p[~p["rapid"] & ~p["plunge"]]
-        radial, weight = cut["radial"], cut["length"]
+        weight = cut["length"]
         res = {"length": weight.sum()}
         total = res["length"] or 1.0
         for name in ("radial", "width", "depth", "volume"):
             res[name] = (cut[name] * weight).sum() / total
             res[name + "Max"] = cut[name].max(initial=0.0)
-        order = numpy.argsort(radial)
-        k = numpy.searchsorted(numpy.cumsum(weight[order]), 0.95 * total)
-        res["radial95"] = radial[order[min(k, len(order) - 1)]] \
-            if len(order) else 0.0
-        res["low"] = 100.0 * weight[radial < low].sum() / total
-        res["high"] = 100.0 * weight[radial > high].sum() / total
+        res["radial95"] = percentile(cut["radial"], weight, 0.95)
         down = p[~p["rapid"] & p["plunge"] & (p["volume"] > 0.0)]
         res["plunge"] = (down["depth"] * down["length"]).sum()
         res["face"] = 100.0 * down["face"].max(initial=0.0)
@@ -281,63 +291,132 @@ class Engagement:
 # The results for lines, blocks and tools
 # =============================================================================
 class Report:
-    def __init__(self, engagement, low, high, reference, length, bids=None):
+    def __init__(self, engagement, length, bids=None, stepover=0.0):
         """length: function returning the cutting length of a T number,
-        bids: report only these blocks"""
+        bids: report only these blocks, stepover: the expected one (part of
+        the diameter), 0 to use the typical engagement"""
         self.engagement = e = engagement
-        self.high = high
-        self.reference = reference
+        self.length = length
+        self.stepover = stepover
         self.lines = {}  # (block, line): stats
-        blocks, tools, over = {}, {}, set()
-        for i, (line, index) in enumerate(zip(e.lines, e.lineSlices())):
+        blocks, tools = {}, {}
+        for line, index in zip(e.lines, e.lineSlices()):
             if bids and line.bid not in bids or index.start == index.stop:
                 continue
-            s = e.stats(index, low, high)
-            s.update(tool=line.tool, text=line.text)
-            s["over"] = bool(
-                s["radialMax"] > high or s["rapidVolume"] > 0.0
-                or s["depthMax"] > length(line.tool) > 0.0)
-            self.lines[line.bid, line.lid] = s
             pieces = numpy.arange(index.start, index.stop)
+            self.lines[line.bid, line.lid] = dict(
+                e.stats(index), tool=line.tool, text=line.text,
+                entry=line.entry, pieces=pieces)
+            if line.entry:  # a slot on purpose, would hide the other values
+                pieces = pieces[:0]
             blocks.setdefault((line.bid, line.tool), []).append(pieces)
             tools.setdefault(line.tool, []).append(pieces)
-            if s["over"]:
-                over |= {(line.bid, line.tool), line.tool}
         self.blocks, self.tools = (
-            {key: dict(e.stats(numpy.concatenate(pieces), low, high),
-                       tool=key[1] if group is blocks else key,
-                       over=key in over)
-             for key, pieces in group.items()} for group in (blocks, tools))
+            {key: dict(e.stats(pieces), pieces=pieces,
+                       tool=key[1] if group is blocks else key)
+             for key, pieces in ((k, numpy.concatenate(v))
+                                 for k, v in group.items())}
+            for group in (blocks, tools))
+        self.judge()
 
     # ----------------------------------------------------------------------
-    # Part of a full slot at the reference depth
+    # Find what is over the typical value of the tool by more than the
+    # tolerance. what: radial, depth or volume
     # ----------------------------------------------------------------------
-    def load(self, s):
-        slot = self.engagement.diameters[s["tool"]] * self.reference
-        return s["volumeMax"] / slot if slot > 0.0 else 0.0
+    def judge(self, what="radial", tolerance=0.2):
+        self.what, self.tolerance = what, tolerance
+        e = self.engagement
+        # The last pass is often shallower: the typical depth is the one of
+        # the deep passes, even when they are less than a half of the cut
+        part = 0.5 if what == "radial" else 0.9
+        self.typical = {}
+        for tool, s in self.tools.items():
+            p = e.pieces[s["pieces"]]
+            p = p[~p["rapid"] & ~p["plunge"] & (p[what] > 0.0)]
+            self.typical[tool] = percentile(p[what], p["length"], part)
+            if what == "radial" and self.stepover > 0.0:
+                self.typical[tool] = math.degrees(
+                    math.acos(1.0 - 2.0 * min(self.stepover, 1.0)))
+        limits = numpy.array([
+            math.inf if line.entry else self.limit(line.tool)
+            for line in e.lines])
+        p = e.pieces
+        high = p["length"] * (~p["rapid"] & ~p["plunge"]
+                              & (p[what] > limits[p["line"]]))
+        over = set()
+        for (bid, _lid), s in self.lines.items():
+            s["over"] = bool(
+                high[s["pieces"]].any() or s["rapidVolume"] > 0.0
+                or s["depthMax"] > self.length(s["tool"]) > 0.0)
+            if s["over"]:
+                over |= {(bid, s["tool"]), s["tool"]}
+        for group in (self.lines, self.blocks, self.tools):
+            for key, s in group.items():
+                s["high"] = 100.0 * high[s["pieces"]].sum() \
+                    / (s["length"] or 1.0)
+                if group is not self.lines:
+                    s["over"] = key in over
 
     # ----------------------------------------------------------------------
-    # Lines over the limits, the worst first
+    def limit(self, tool):
+        return self.typical.get(tool, math.inf) * (1.0 + self.tolerance)
+
+    # ----------------------------------------------------------------------
+    # Largest value compared to the typical one
+    # ----------------------------------------------------------------------
+    def ratio(self, s):
+        typical = self.typical[s["tool"]]
+        return s[self.what + "Max"] / typical if typical > 0.0 else 0.0
+
+    # ----------------------------------------------------------------------
+    # What was found, a line of text for every tool
+    # ----------------------------------------------------------------------
+    def summary(self):
+        def show(value):
+            if self.what != "radial":
+                return f"{value:.2f}"
+            value = min(value, 180.0)
+            stepover = 50.0 * (1.0 - math.cos(math.radians(value)))
+            return _("{:.0f}° (stepover {:.1f} %)").format(value, stepover)
+
+        return "\n".join(
+            _("T{}: typical {}, limit {}, largest {}. Lines over the limit: "
+              "{}, {:.2f} % of the cut").format(
+                tool, show(self.typical[tool]), show(self.limit(tool)),
+                show(s[self.what + "Max"]),
+                sum(line["over"] for line in self.lines.values()
+                    if line["tool"] == tool), s["high"])
+            for tool, s in self.tools.items())
+
+    # ----------------------------------------------------------------------
+    # Lines over the limit, the worst first
     # ----------------------------------------------------------------------
     def worst(self):
         return sorted(
             (key for key, s in self.lines.items() if s["over"]),
             key=lambda key: (self.lines[key]["rapidVolume"] == 0.0,
-                             -self.lines[key]["radialMax"]))
+                             -self.ratio(self.lines[key])))
 
     # ----------------------------------------------------------------------
-    # {(block, line): 0..1} to color the lines by, 2 is a rapid in the stock
+    # {(block, line): level} to color the lines by: 0.5 is typical, 1 over the
+    # limit, 2 a rapid in the stock, 3 a helical entry
     # ----------------------------------------------------------------------
-    def levels(self, what):
+    def levels(self):
         res = {}
         for key, s in self.lines.items():
+            ratio = self.ratio(s)
             if s["rapidVolume"] > 0.0:
                 res[key] = 2.0
-            elif s["length"] > 0.0:
-                res[key] = min(1.0, {
-                    "radial": s["radialMax"] / max(self.high, 1.0),
-                    "axial": s["depthMax"] / (self.reference or 1.0),
-                    "volumetric": self.load(s)}[what])
+            elif s["length"] == 0.0:
+                continue
+            elif s["over"]:
+                res[key] = 1.0
+            elif s["entry"]:
+                res[key] = 3.0
+            elif ratio <= 1.0:
+                res[key] = ratio / 2.0
+            else:  # squared: small differences are only noise
+                res[key] = 0.5 + ((ratio - 1.0) / self.tolerance) ** 2 / 2.0
         return res
 
     # ----------------------------------------------------------------------
@@ -387,8 +466,10 @@ class Report:
 
 
 # =============================================================================
-# 0 blue .. 1 red, more is magenta
+# 0 blue .. 0.5 green .. 1 red, 2 magenta, 3 gray
 def color(level):
+    if level > 2.0:
+        return 0x808080
     hue = 0.83 if level > 1.0 else (1.0 - level) * 0.66
     r, g, b = (int(c * 255) for c in colorsys.hsv_to_rgb(hue, 1.0, 0.9))
     return (r << 16) + (g << 8) + b
@@ -400,9 +481,8 @@ class Results(Toplevel):
         (_("Line"), 8), (_("Name"), 26), (_("Tool"), 5),
         (_("Radial ° mean"), 12), (_("95 %"), 5), (_("max"), 5),
         (_("Width max"), 9), (_("Axial mean"), 10), (_("max"), 6),
-        (_("Volume mean"), 12), (_("max"), 7), (_("% of slot"), 8),
-        (_("Low %"), 6), (_("High %"), 6), (_("Plunge"), 7),
-        (_("Face %"), 7))
+        (_("Volume mean"), 12), (_("max"), 7), (_("% of typical"), 10),
+        (_("Over limit %"), 10), (_("Plunge"), 7), (_("Face %"), 7))
 
     def __init__(self, app, report, message):
         Toplevel.__init__(self, app)
@@ -411,12 +491,12 @@ class Results(Toplevel):
         self.app = app
         self.report = report
         self.blocks = [Block(block) for block in app.gcode.blocks]
-        self.worst = report.worst()
-        self.position = -1
         self.view = StringVar(value="blocks")
         self.over = BooleanVar(value=True)
         self.colored = BooleanVar(value=True)
-        self.what = StringVar(value="radial")
+        self.what = StringVar(value=report.what)
+        self.tolerance = StringVar(value=f"{100 * report.tolerance:g}")
+        self.summary = StringVar()
 
         frame = Frame(self)
         frame.pack(side=TOP, fill=X, padx=5, pady=2)
@@ -432,14 +512,27 @@ class Results(Toplevel):
             legend.create_line(x, 0, x, 12, fill=f"#{color(x / 119):06x}")
         legend.pack(side=RIGHT, padx=5)
         tkExtra.Balloon.set(legend, _(
-            "From nothing to the radial limit, the reference depth or a full "
-            "slot at that depth. Magenta: rapid move in the stock"))
-        for value, text in (("volumetric", _("Volumetric")),
-                            ("axial", _("Axial")), ("radial", _("Radial"))):
+            "Blue: hardly cuts, green: typical, red: over the limit. Magenta: "
+            "rapid move in the stock, gray: helical entry"))
+        for value, text in (("volume", _("Volumetric")),
+                            ("depth", _("Axial")), ("radial", _("Radial"))):
             Radiobutton(frame, text=text, value=value, variable=self.what,
-                        command=self.paint).pack(side=RIGHT)
+                        command=self.judge).pack(side=RIGHT)
         Checkbutton(frame, text=_("Color toolpath"), variable=self.colored,
                     command=self.paint).pack(side=RIGHT)
+
+        frame = Frame(self)
+        frame.pack(side=TOP, fill=X, padx=5, pady=2)
+        Label(frame, textvariable=self.summary, justify=LEFT).pack(side=LEFT)
+        spin = Spinbox(frame, from_=5, to=500, increment=5, width=5,
+                       textvariable=self.tolerance, command=self.judge)
+        spin.bind("<Return>", lambda e: self.judge())
+        spin.bind("<KP_Enter>", lambda e: self.judge())
+        spin.pack(side=RIGHT)
+        tkExtra.Balloon.set(spin, _(
+            "How much over the typical value is still fine. The toolpath is "
+            "not measured again"))
+        Label(frame, text=_("Tolerance (%)")).pack(side=RIGHT)
 
         frame = Frame(self)
         frame.pack(side=BOTTOM, fill=X, padx=5, pady=5)
@@ -460,9 +553,21 @@ class Results(Toplevel):
         self.list.bind("<<ListboxSelect>>", self.clicked)
         self.protocol("WM_DELETE_WINDOW", self.close)
         self.bind("<Escape>", lambda e: self.close())
+        self.judge()
+        app.canvas.clearSelection()  # its highlight would hide the colors
+
+    # ----------------------------------------------------------------------
+    def judge(self):
+        try:
+            tolerance = max(0.0, float(self.tolerance.get()) / 100.0)
+        except ValueError:
+            return
+        self.report.judge(self.what.get(), tolerance)
+        self.worst = self.report.worst()
+        self.position = -1
+        self.summary.set(self.report.summary())
         self.fill()
         self.paint()
-        app.canvas.clearSelection()  # its highlight would hide the colors
 
     # ----------------------------------------------------------------------
     # {text of the first column: ((block, line or None) or None, row)}
@@ -488,9 +593,8 @@ class Results(Toplevel):
                 f"{s['radial95']:.0f}", f"{s['radialMax']:.0f}",
                 f"{s['widthMax']:.2f}", f"{s['depth']:.2f}",
                 f"{s['depthMax']:.2f}", f"{s['volume']:.2f}",
-                f"{s['volumeMax']:.2f}", f"{100 * r.load(s):.0f}",
-                f"{s['low']:.0f}", f"{s['high']:.1f}", f"{s['plunge']:.2f}",
-                f"{s['face']:.0f}")
+                f"{s['volumeMax']:.2f}", f"{100 * r.ratio(s):.0f}",
+                f"{s['high']:.1f}", f"{s['plunge']:.2f}", f"{s['face']:.0f}")
         return res
 
     # ----------------------------------------------------------------------
@@ -546,8 +650,7 @@ class Results(Toplevel):
     def paint(self):
         if not self.valid():
             return
-        levels = self.report.levels(self.what.get()) \
-            if self.colored.get() else {}
+        levels = self.report.levels() if self.colored.get() else {}
         self.app.canvas.setColors({
             self.app.gcode.blocks[bid].path(lid): color(level)
             for (bid, lid), level in levels.items()})
@@ -604,16 +707,11 @@ class Tool(Plugin):
             ("endmill", "db", "", _("End Mill"),
              _("Used before the first tool change (T<n> M6)")),
             ("StockTop", "mm", 0.0, _("Stock top Z")),
-            ("Margin", "mm", "", _("Stock margin"),
-             _("Stock around the toolpath, the tool radius when empty")),
-            ("RefDepth", "mm", "", _("Reference depth"),
-             _("The volume is compared to a full slot this deep. Depth "
-               "Increment of the material when empty")),
-            ("MaxRadial", "float", 60.0, _("Largest radial engagement (deg)"),
-             _("180 is a slot, 90 half of the tool diameter, 37 is 10 % of "
-               "it")),
-            ("MinRadial", "float", 10.0,
-             _("Smallest radial engagement (deg)")),
+            ("Stepover", "float", "", _("Expected stepover (% of diameter)"),
+             _("The typical one is found in the toolpath when empty")),
+            ("Tolerance", "float", 20.0, _("Tolerance (%)"),
+             _("Engagement higher than expected by more than this is over the "
+               "limit. Can be changed in the results too")),
             ("Resolution", "int", 64, _("Resolution"),
              _("Cells per diameter of the smallest tool. More is slower and "
                "more accurate")),
@@ -625,9 +723,15 @@ class Tool(Plugin):
 * Volumetric: material removed per length of the move
 * Plunges are listed separately, by their depth and the part of the tool face which cuts
 
+There is nothing to set up for a toolpath with constant engagement: the typical value of each tool is found in the toolpath, and the lines over it by more than the tolerance are listed. The toolpath is green where the engagement is typical, blue where the tool hardly cuts and red over the limit. The tolerance can be changed in the results without measuring again.
+
+Check that the typical stepover shown in the results is the one you wanted. If the tool is used for different kinds of cuts, select the blocks of one of them, or set the expected stepover.
+
+Helical entries marked by the Adaptive plugin are slots on purpose: they are gray, only in the list of lines, and not compared to the limit.
+
 All enabled blocks are milled. If some blocks are selected, only those are reported. The results can be exported as g-code with a comment on every line.
 
-All tools are measured as flat end mills. The stock is a box around the toolpath.
+All tools are measured as flat end mills. There is material everywhere the tool reaches below the stock top. Where the real stock ends sooner, the engagement is lower than shown. To measure that, add a block before the toolpath which mills away what is not there, and select only the other blocks. Don't forget to disable it before running the program.
 """)
         self.buttons.append("exe")
 
@@ -671,8 +775,7 @@ All tools are measured as flat end mills. The stock is a box around the toolpath
         try:
             engagement = Engagement(
                 app.gcode, current, diameter, self.fromMm("StockTop"),
-                self.fromMm("Margin", None),
-                int(self["Resolution"] or 64))
+                resolution=int(self["Resolution"] or 64))
             if engagement.empty:
                 messagebox.showwarning(
                     _("Engagement"),
@@ -694,10 +797,9 @@ All tools are measured as flat end mills. The stock is a box around the toolpath
             selected = {li.bid for li in engagement.lines}.intersection(
                 app.editor.getSelectedBlocks())
             report = Report(
-                engagement, float(self["MinRadial"] or 0.0),
-                float(self["MaxRadial"] or 180.0),
-                self.fromMm("RefDepth") or CNC.vars["stepz"],
-                lambda tool: size(tool, "length"), selected)
+                engagement, lambda tool: size(tool, "length"), selected,
+                float(self["Stepover"] or 0.0) / 100.0)
+            report.judge(tolerance=float(self["Tolerance"] or 0.0) / 100.0)
         finally:
             app.notBusy()
         if selected:

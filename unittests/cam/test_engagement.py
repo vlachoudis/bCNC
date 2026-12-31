@@ -8,14 +8,14 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 import pathfix  # noqa: F401,E402
 
 from CNC import CNC  # noqa: E402
-from GCode import Block, GCode  # noqa: E402
+from GCode import HELICAL_DONE, HELICAL_START, Block, GCode  # noqa: E402
 from plugins.engagement import Engagement, Report, color  # noqa: E402
 
 D = 6.0
 
 
 def measure(*blocks, diameters=None, progress=None, length=0.0, bids=None,
-            **kw):
+            stepover=0.2, **kw):
     gcode = GCode()
     gcode.blocks = []
     for i, lines in enumerate(blocks):
@@ -25,8 +25,7 @@ def measure(*blocks, diameters=None, progress=None, length=0.0, bids=None,
     e = Engagement(gcode, "1", lambda t: (diameters or {}).get(t, D),
                    **kw)
     done = e.run(progress)
-    return gcode, e, done and Report(e, 10.0, 60.0, 2.0, lambda t: length,
-                                     bids)
+    return gcode, e, done and Report(e, lambda t: length, bids, stepover)
 
 
 def slotAndSide(stepover, depth=2.0, angle=0.0, resolution=64):
@@ -110,7 +109,7 @@ class TestEngagement(unittest.TestCase):
         self.assertGreater(report.lines[0, 3]["rapidVolume"], 0.0)
         self.assertEqual(report.worst()[0], (0, 3))
         self.assertIn("RAPID IN STOCK", report.note(report.lines[0, 3]))
-        self.assertEqual(report.levels("radial")[0, 3], 2.0)
+        self.assertEqual(report.levels()[0, 3], 2.0)
 
     def test_tool_change_and_disabled(self):
         cut = ["g0 z5", "g0 x0 y0", "g1 z-1 f100", "g1 x40"]
@@ -136,6 +135,17 @@ class TestEngagement(unittest.TestCase):
         self.assertEqual(report.worst(), [])
         # deeper than the tool cuts
         self.assertTrue(measure(cut, length=2.0)[2].lines[0, 3]["over"])
+
+    def test_smaller_stock(self):
+        # an outside profile with 0.6 mm of material left, the rest is milled
+        # away by a block which isn't reported
+        profile = ["g0 z5", "g0 x0 y0", "g1 z-2 f100", "g1 x40"]
+        missing = ["g0 z5", "g0 x-9 y-0.6", "g1 z-2 f100", "g1 x49"]
+        slot = measure(profile, stepover=0.0)[2]
+        self.assertGreater(slot.typical["1"], 170)
+        report = measure(missing, profile, bids={1}, stepover=0.0)[2]
+        self.assertAlmostEqual(report.typical["1"], 36.9, delta=3)
+        self.assertEqual({bid for bid, _lid in report.lines}, {1})
 
     def test_nothing_cut_and_cancel(self):
         self.assertTrue(measure(["g0 z5", "g1 x10 f100"])[1].empty)
@@ -170,12 +180,48 @@ class TestEngagement(unittest.TestCase):
         e2 = Engagement(again, "1", lambda t: D)
         e2.run()
         self.assertTrue((e2.pieces["radial"] == e.pieces["radial"]).all())
-        report2 = Report(e2, 10.0, 60.0, 2.0, lambda t: 0.0)
+        report2 = Report(e2, lambda t: 0.0, stepover=0.2)
         self.assertEqual(report2.annotated(again), text)
 
     def test_color(self):
         self.assertEqual(color(1.0), 0xE50000)
         self.assertEqual(color(0.0) & 0xFF, 0xE5)
+        self.assertEqual(color(0.5) >> 8 & 0xFF, 0xE5)
+
+    def test_typical(self):
+        # 10 % passes, one of 40 % between them: found without any settings
+        # (the plunge at y20 makes the stock larger, the passes end out of it)
+        lines = ["g0 z5", "g0 x0 y20", "g1 z-2 f100", "g0 z5", "g0 x0 y0",
+                 HELICAL_START, "g1 z-2", "g1 x40", HELICAL_DONE]
+        y = 0.0
+        for i in range(12):
+            y += (0.4 if i == 6 else 0.1) * D
+            lines += ["g0 z5", f"g0 x0 y{y:.3f}", "g1 z-2", "g1 x40"]
+        report = measure(lines, stepover=0.0, margin=0.0)[2]
+        bad = 0, 9 + 4 * 6 + 3
+        self.assertAlmostEqual(report.typical["1"], 36.9, delta=2)
+        self.assertEqual(report.worst(), [bad])
+        levels = report.levels()
+        self.assertEqual(levels[bad], 1.0)
+        self.assertEqual(levels[0, 7], 3.0)  # the slot is the entry
+        self.assertAlmostEqual(levels[0, 12], 0.5, delta=0.1)
+        self.assertIn("Lines over the limit: 1,", report.summary())
+        self.assertAlmostEqual(report.tools["1"]["high"], 100 / 12, delta=0.5)
+        report.judge("radial", 2.0)
+        self.assertEqual(report.worst(), [])
+        report.judge("volume", 0.3)
+        self.assertEqual(report.worst(), [bad])
+
+    def test_typical_depth(self):
+        # passes 3 and 1 mm deep: the deep ones are not over the limit
+        lines = []
+        for z in (-3, -4):
+            for x in (0, 20):
+                lines += ["g0 z5", f"g0 x{x} y0", f"g1 z{z} f100", "g1 y40"]
+        report = measure(lines)[2]
+        report.judge("depth")
+        self.assertAlmostEqual(report.typical["1"], 3.0, 3)
+        self.assertEqual(report.worst(), [])
 
     def test_adaptive(self):
         try:
