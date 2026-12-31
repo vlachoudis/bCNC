@@ -68,6 +68,8 @@ class SvgFormat(FileFormat):
                 paths = gcode.toPath(len(gcode.blocks) - 1)
                 del gcode.blocks[-1]
                 if paths:
+                    for path in paths:
+                        path.cutHere = True  # Split takes them apart
                     gcode.importPath(None, paths, multiblock=False)
 
     def save(self, gcode, filename):

@@ -10,7 +10,7 @@ import numpy
 from tkinter import messagebox
 
 from bmath import Vector
-from bpath import EPS, Path, Segment, eq
+from bpath import EPS, Path, Segment, eq, overlap
 from ToolsPage import Plugin
 
 __author__ = "@DodoLaSaumure  (Pierre Klein)"
@@ -215,12 +215,12 @@ def offsetPass(outpaths, islands, depth, stepover, overcut,
     # split the contours where they cross each other
     boxes = {id(path): path.bbox() for path in contours}
     for path, other in permutations(contours, 2):
-        if _overlap(boxes[id(path)], boxes[id(other)]):
+        if overlap(boxes[id(path)], boxes[id(other)]):
             path.intersectPath(other)
 
     def side(path, seg):  # 1 inside, -1 outside, 0 on the path
         box = boxes[id(path)]
-        if not _overlap(box, (seg.minx, seg.miny, seg.maxx, seg.maxy)):
+        if not overlap(box, (seg.minx, seg.miny, seg.maxx, seg.maxy)):
             return -1
         return path.isSegInside(seg)
 
@@ -269,7 +269,7 @@ def _nesting(paths, inside=_crossingInside):
     boxes = [path.bbox() for path in paths]
     outer, holes = [], []
     for path, box in zip(paths, boxes):
-        depth = sum(_overlap(box, obox) and inside(path, other)
+        depth = sum(overlap(box, obox) and inside(path, other)
                     for other, obox in zip(paths, boxes) if other is not path)
         (holes if depth % 2 else outer).append(path)
     return outer, holes
@@ -308,11 +308,6 @@ def _onceAround(path):
 # would turn into two new arcs, doubling the segments every pass
 def _removeTiny(path, diameter):
     path.removeZeroLength(abs(diameter) / 100.0, abs(diameter) / 2000.0)
-
-
-# Do two bounding boxes (minx, miny, maxx, maxy) overlap
-def _overlap(a, b):
-    return a[0] <= b[2] and b[0] <= a[2] and a[1] <= b[3] and b[1] <= a[3]
 
 
 def _offset(path, distance):

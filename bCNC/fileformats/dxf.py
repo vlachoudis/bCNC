@@ -2,14 +2,15 @@
 # SPDX-FileCopyrightText: 2015-2017 @vlachoudis Vasilis Vlachoudis <vvlachoudis@gmail.com>
 # SPDX-FileCopyrightText: 2026-2027 @harvie Tomas Mudrunka
 
-"""DXF drawings: layers become blocks, POINT entities become drill blocks."""
+"""DXF drawings: every outline of a layer becomes a block with its holes,
+POINT entities become drill blocks."""
 
 import math
 import re
 import unicodedata
 
 import Utils
-from bpath import Path
+from bpath import EPS, Path, overlap
 from dxf import DXF
 from CNC import CNC
 from fileformats import FileFormat, framed
@@ -18,6 +19,39 @@ from fileformats import FileFormat, framed
 # drawings miss each other, by up to 5e-4 in those of the tests and issues,
 # more in other exports
 JOIN = 0.01
+
+
+def groupHoles(contours):
+    """Lists of contours, a block each: an outline after the holes directly
+    in it, cut before the part gets loose. A shape in a hole is an outline
+    again. Open contours stay alone, and so do holes touching or crossing
+    each other (or drawn twice): together they are no holes."""
+    boxes = [path.bbox() for path in contours]
+
+    def inside(i, k):
+        a, b = boxes[i], boxes[k]
+        return (b[0] + EPS < a[0] and b[1] + EPS < a[1]
+                and a[2] + EPS < b[2] and a[3] + EPS < b[3]
+                and contours[i].isPathInside(contours[k]) == 1)
+
+    def touching(i, k):
+        a, b = boxes[i], boxes[k]
+        return (overlap(a, b)
+                and (all(abs(p - q) < EPS for p, q in zip(a, b))
+                     or contours[i].isPathInside(contours[k]) == 0))
+
+    closed = [i for i, path in enumerate(contours) if path.isClosed()]
+    around = {i: {k for k in closed if inside(i, k)} for i in closed}
+    holes = {}  # outline -> the holes directly in it
+    for k in closed:
+        if len(around[k]) % 2 == 0:
+            outer = around[k] | {k}
+            own = [i for i in closed if around[i] == outer]
+            holes[k] = [i for i in own
+                        if not any(touching(i, j) for j in own if j != i)]
+    joined = {i for own in holes.values() for i in own}
+    return [[contours[i] for i in (*holes.get(k, ()), k)]
+            for k in range(len(contours)) if k not in joined]
 
 
 class DxfFormat(FileFormat):
@@ -53,14 +87,17 @@ class DxfFormat(FileFormat):
                     path.color = None
                 opath = path.split2contours(
                     JOIN / 25.4 if CNC.inch else JOIN)
+                contours = []  # the longest first
                 while opath:
                     longest = opath.pop(max(range(len(opath)),
                                             key=lambda i: opath[i].length()))
                     longest.directionSet(1)  # CW, conventional milling outside
                     if loopMerge:  # can be time consuming
                         longest.mergeLoops(opath)
-                    gcode.importPath(None, longest, None, enable)
-                gcode.importPath(None, opath, None, enable)
+                    longest.cutHere = True  # Split takes them apart
+                    contours.append(longest)
+                for paths in groupHoles(contours):
+                    gcode.importPath(None, paths, None, enable, False)
         return _("DXF units: {}, scaled ×{:g}").format(
             next(k for k, v in vars(DXF).items() if v == dxf.units).lower(),
             dxf.convert(1.0, units))

@@ -1463,6 +1463,7 @@ class GCode:
             for path in paths:
                 if block is None:
                     block = Block(path.name)
+                    block.color = path.color
                 elif path.cutHere:
                     block.append(CUT_HERE)
                 block = self.fromPath(path, block)

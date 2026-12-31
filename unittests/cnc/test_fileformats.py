@@ -1,4 +1,5 @@
 import io
+import math
 import os
 import re
 import shutil
@@ -16,6 +17,7 @@ from bpath import Path, Segment  # noqa: E402
 from bstl import ASCII_STL_Writer, Binary_STL_Writer  # noqa: E402
 from CNC import CNC  # noqa: E402
 from GCode import GCode  # noqa: E402
+from fileformats.dxf import groupHoles  # noqa: E402
 
 
 def formatOf(fmt):
@@ -171,6 +173,69 @@ class TestFormats(unittest.TestCase):
         self.assertBox(self.bbox(back), (0, 0, 40, 20))
         self.assertEqual(back.filename, "")
 
+    def importShapes(self, *shapes):
+        """Squares (layer, x, y, size) through a DXF file. The (layer,
+        widths of the squares) of the blocks"""
+        gcode = GCode()
+        for layer, x, y, size in shapes:
+            path = Path(layer)
+            corners = [Vector(x + i * size, y + j * size) for i, j in
+                       ((0, 0), (1, 0), (1, 1), (0, 1), (0, 0))]
+            path.extend(Segment(Segment.LINE, a, b)
+                        for a, b in zip(corners, corners[1:]))
+            gcode.importPath(None, path)
+        filename = self.file("shapes.dxf")
+        fileformats.find(filename, "save").save(gcode, filename)
+        gcode = GCode()
+        fileformats.find(filename).load(gcode, filename)
+        self.gcode = gcode
+        return [(block.name(), [round(p.bbox()[2] - p.bbox()[0])
+                                for p in gcode.toPath(bid)])
+                for bid, block in enumerate(gcode.blocks)
+                if block.name() not in ("Header", "Footer")]
+
+    def test_dxf_holes_with_outline(self):
+        # holes first, the shape in a hole (10) is an outline with a hole (4)
+        self.assertEqual(
+            self.importShapes(("a", 0, 0, 50), ("a", 5, 5, 20),
+                              ("a", 10, 10, 10), ("a", 12, 12, 4),
+                              ("a", 40, 40, 6), ("a", 60, 0, 30)),
+            [("a", [20, 6, 50]), ("a", [30]), ("a", [4, 10])])
+        # Split takes them apart
+        self.gcode.splitBlocksUndo(range(len(self.gcode.blocks)))
+        self.assertEqual([len(self.gcode.toPath(bid)) for bid, block
+                          in enumerate(self.gcode.blocks) if block], [1] * 6)
+
+    def test_dxf_holes_of_other_layer(self):
+        self.assertEqual(
+            self.importShapes(("a", 0, 0, 50), ("b", 5, 5, 20)),
+            [("a", [50]), ("b", [20])])
+
+    def test_dxf_no_holes(self):
+        # crossing the outline, crossing each other
+        for shapes in ((("a", 40, 10, 20),),
+                       (("a", 10, 10, 10), ("a", 15, 12, 9))):
+            with self.subTest(shapes=shapes):
+                blocks = self.importShapes(("a", 0, 0, 50), *shapes)
+                self.assertEqual([len(widths) for _name, widths in blocks],
+                                 [1] * (1 + len(shapes)))
+
+    def test_dxf_hole_drawn_twice(self):
+        # from other starts: isPathInside() doesn't find them crossing
+        def circle(r, start):
+            A, B = (Vector(k * r * math.cos(start), k * r * math.sin(start))
+                    for k in (1, -1))
+            path = Path("a")
+            path.extend(Segment(Segment.CW, a, b, Vector(0, 0))
+                        for a, b in ((A, B), (B, A)))
+            return path
+
+        outline = circle(50, 0)
+        hole, again = circle(5, 0), circle(5, 1)
+        self.assertEqual(groupHoles([outline, hole]), [[hole, outline]])
+        self.assertEqual(groupHoles([outline, hole, again]),
+                         [[outline], [hole], [again]])
+
     def test_svg_roundtrip(self):
         # the size, the position is relative to the viewBox
         xmin, ymin, xmax, ymax = self.bbox(self.roundtrip(".svg"))
@@ -233,7 +298,8 @@ class TestFormats(unittest.TestCase):
         fileformats.find(filename).load(gcode, filename)
         self.assertEqual(len(gcode.blocks), 1)  # nothing to cut in the other
         for i, y in enumerate(("0", "-25.4")):
-            path = gcode.blocks[0][i * 7:i * 7 + 7]
+            # a cut-here mark between them, for Split
+            path = gcode.blocks[0][i * 8:i * 8 + 7]
             self.assertEqual(path[:4],
                              ["g0 z3", f"g0 x0 y{y}", "g0 z0", "(entered)"])
             self.assertTrue(path[4].startswith(f"g1 x25.4 y{y} z0 f"))

@@ -28,6 +28,7 @@ import pathfix  # noqa: F401
 
 import fileformats
 from bmath import Vector
+from fileformats.dxf import groupHoles
 from GCode import Block, GCode
 from plugins.endmilloffset import _onceAround, pocket
 
@@ -44,10 +45,13 @@ class App:
         return False
 
 
-def load(name):
+def load(name, group=lambda paths: [[path] for path in paths]):
+    """The drawing, a DXF with one block per shape unless grouped as the
+    import does, with the holes in the block of their outline"""
     gcode = GCode()
     filename = os.path.join(HERE, name)
-    fileformats.find(filename).load(gcode, filename)
+    with mock.patch("fileformats.dxf.groupHoles", group):
+        fileformats.find(filename).load(gcode, filename)
     return gcode
 
 
@@ -416,6 +420,24 @@ class TestPocketIslands(OffsetCase):
                                 diameter)
                 self.assertFinished(result, 30)
                 self.assertPocket(result, bid)
+
+
+class TestImportedHoles(OffsetCase):
+    """The import puts holes in the block of their outline: no islands"""
+
+    def test_pocket(self):
+        for name, diameter in (("1536-circles.dxf", 5.0),
+                               ("1536-triangles5.dxf", 5.0),
+                               ("1536-01_Behenno.dxf", 1.0)):
+            gcode = load(name, groupHoles)
+            holes = {bid: gcode.toPath(bid)[:-1]  # the outline is the last
+                     for bid in shapeBlocks(gcode)
+                     if len(gcode.toPath(bid)) > 1}
+            self.assertTrue(holes)
+            result = Result(gcode, holes, "Full pocket", "inside", diameter)
+            for bid, result.islands in holes.items():
+                with self.subTest(name=name, block=bid):
+                    self.assertPocket(result, bid)
 
 
 class TestLetters(OffsetCase):
