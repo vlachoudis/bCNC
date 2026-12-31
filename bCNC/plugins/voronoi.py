@@ -50,7 +50,7 @@ class Tool(Plugin):
         Plugin.__init__(self, master, "Voronoi")
         self.icon = "voronoi"
         self.group = "CAM"
-        self.order = 230
+        self.order = 70
         self.variables = [
             ("name", "db", "", _("Name")),
             (

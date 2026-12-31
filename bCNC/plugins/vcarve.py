@@ -192,7 +192,7 @@ class Tool(Plugin):
         Plugin.__init__(self, master, "V-Carve")
         self.icon = "vcarve"
         self.group = "CAM"
-        self.order = 220
+        self.order = 50
         self.variables = [
             ("name", "db", "", _("Name")),
             ("endmill", "db", "", _("End Mill")),

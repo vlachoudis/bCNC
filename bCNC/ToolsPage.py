@@ -1370,7 +1370,7 @@ class DataBaseGroup(CNCRibbon.ButtonGroup):
 # CAM Group
 # Ribbon layout (preserved via plugin group + order):
 #   CAM-core-big  → large buttons  (Cut, Offset, Drill, ...)
-#   CAM-core      → compact buttons (Pocket, Profile, Tabs, Island, DragKnife, ...)
+#   CAM-core      → compact buttons (Tabs, DragKnife, Island, ...)
 #   CAM           → more compact buttons
 # =============================================================================
 class CAMGroup(CNCRibbon.ButtonMenuGroup):
@@ -1463,7 +1463,7 @@ class CAMGroup(CNCRibbon.ButtonMenuGroup):
     def createMenu(self):
         menu = Menu(self, tearoff=0)
         self._oneshotVar = BooleanVar(value=False)
-        for group in ("Artistic", "Generator", "Development"):
+        for group in ("Artistic", "Generator", "Development", "Deprecated"):
             submenu = Menu(menu, tearoff=0)
             menu.add_cascade(label=group, menu=submenu)
             for tool in self.app.tools.pluginList():

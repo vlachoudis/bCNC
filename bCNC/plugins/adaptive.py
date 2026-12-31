@@ -646,7 +646,7 @@ class Tool(Plugin):
         Plugin.__init__(self, master, "Adaptive")
         self.icon = "adaptive"
         self.group = "CAM"
-        self.order = 90
+        self.order = 60
         self.variables = [
             ("name", "db", "", _("Name")),
             ("endmill", "db", "", _("End Mill")),

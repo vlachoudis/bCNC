@@ -64,7 +64,7 @@ class Tool(Plugin):
     def __init__(self, master):
         Plugin.__init__(self, master, "Pocket")
         self.icon = "pocket"
-        self.group = "CAM-core"
+        self.group = "Deprecated"
         self.order = 80
         self.variables = [
             ("name", "db", "", _("Name")),
