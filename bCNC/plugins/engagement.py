@@ -651,9 +651,12 @@ class Results(Toplevel):
         if not self.valid():
             return
         levels = self.report.levels() if self.colored.get() else {}
+        # The worst on top: overcuts return over the same line in the air.
+        # Helical entries (3) are the lowest
         self.app.canvas.setColors({
             self.app.gcode.blocks[bid].path(lid): color(level)
-            for (bid, lid), level in levels.items()})
+            for (bid, lid), level in sorted(
+                levels.items(), key=lambda item: item[1] % 3.0)})
 
     # ----------------------------------------------------------------------
     def copy(self):

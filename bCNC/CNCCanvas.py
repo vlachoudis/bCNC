@@ -384,6 +384,7 @@ class CNCCanvas(GLCanvas):
         
         self.infoVertices = numpy.array([], dtype=numpy.float32)
         self.pathVertices = numpy.array([], dtype=numpy.float32)
+        self._pathOrdered = False  # draw the paths in the order of pathEBO
         self.orientVertices = numpy.array([], dtype=numpy.float32)
 
         # Selection Rectangle
@@ -636,6 +637,7 @@ class CNCCanvas(GLCanvas):
         
         # Create a Vertex Buffer Object (VBO)
         self.pathVBO = glGenBuffers(1)
+        self.pathEBO = glGenBuffers(1)  # drawing order set by setColors()
 
         # ----- AXES PROGRAM ------
         # Vertex Shader code
@@ -2625,7 +2627,8 @@ class CNCCanvas(GLCanvas):
 
     def setColors(self, colors):
         """Recolor paths until the next redraw, colors = {path id: 0xRRGGBB},
-        the other ones get their original color back"""
+        the other ones get their original color back. Paths are drawn in the
+        order of colors, the last one is on top"""
         base = {i: (r << 16) + (g << 8) + b
                 for i, (_xyz, (r, g, b), *_rest) in self.pathDict.items()}
         base.update(colors)
@@ -2634,6 +2637,15 @@ class CNCCanvas(GLCanvas):
         glBindBuffer(GL_ARRAY_BUFFER, self.pathVBO)
         glBufferSubData(GL_ARRAY_BUFFER, 0, self.pathVertices.nbytes, self.pathVertices)
         glBindBuffer(GL_ARRAY_BUFFER, 0)
+
+        # Only the drawing order: pathVertices stay in the order of the program
+        self._pathOrdered = bool(colors)
+        rank = {i: n for n, i in enumerate(colors)}
+        order = numpy.argsort([rank.get(i, -1) for i in lines16[:, 0]], kind="stable")
+        indices = (order[:, None] * 2 + [0, 1]).astype(numpy.uint32)
+        glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, self.pathEBO)
+        glBufferData(GL_ELEMENT_ARRAY_BUFFER, indices.nbytes, indices, GL_DYNAMIC_DRAW)
+        glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0)
         self.queueDraw()
 
     def deleteLines(self, lines, linesVertices, linesBuffer, updateModelDimensions = False):
@@ -3255,25 +3267,34 @@ class CNCCanvas(GLCanvas):
                     PATH_LINE_WIDTH + (PATH_POINT_SIZE if self.draw_vertices else 0))
         glUniform1f(glGetUniformLocation(self.toolPathProgram, "rapidPointSize"),
                     RAPID_LINE_WIDTH + (RAPID_POINT_SIZE if self.draw_vertices else 0))
-        size = glGetBufferParameteriv(GL_ARRAY_BUFFER, GL_BUFFER_SIZE) // 4
+        count = glGetBufferParameteriv(GL_ARRAY_BUFFER, GL_BUFFER_SIZE) // 4 // PARAMETERS_PER_VERTEX
+        if self._pathOrdered:
+            glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, self.pathEBO)
+
+        def draw(mode):
+            if self._pathOrdered:
+                glDrawElements(mode, count, GL_UNSIGNED_INT, None)
+            else:
+                glDrawArrays(mode, 0, count)
 
         # Cutting paths and rapids in separate passes, each with its line width
         glUniform1f(showPaths_loc, 1.0 if self.draw_paths else 0.0)
         glUniform1f(showRapids_loc, 0.0)
         glLineWidth(PATH_LINE_WIDTH)
-        glDrawArrays(GL_LINES, 0, size // PARAMETERS_PER_VERTEX)
+        draw(GL_LINES)
         glUniform1f(showPaths_loc, 0.0)
         glUniform1f(showRapids_loc, 1.0 if self.draw_rapid else 0.0)
         glLineWidth(RAPID_LINE_WIDTH)
-        glDrawArrays(GL_LINES, 0, size // PARAMETERS_PER_VERTEX)
+        draw(GL_LINES)
         glUniform1f(showPaths_loc, 1.0 if self.draw_paths else 0.0)
 
         # Every vertex again as a dot. A line seen end-on (a drill plunge
         # from the top) rasterizes to nothing, its dot stays
         pointPass_loc = glGetUniformLocation(self.toolPathProgram, "pointPass")
         glUniform1f(pointPass_loc, 1.0)
-        glDrawArrays(GL_POINTS, 0, size // PARAMETERS_PER_VERTEX)
+        draw(GL_POINTS)
         glUniform1f(pointPass_loc, 0.0)
+        glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0)
         glBindBuffer(GL_ARRAY_BUFFER, 0)
     
     def gantryDiameter(self):
@@ -3530,6 +3551,7 @@ class CNCCanvas(GLCanvas):
     # ----------------------------------------------------------------------
     def initPosition(self):
         self.pathVertices = self.deleteLines(self.pathDict, self.pathVertices, self.pathVBO)
+        self._pathOrdered = False
         self.deleteArrows(self.pathArrows, self.pathArrowsVBO)
 
         self.updateGantry(0, 0, 0)
