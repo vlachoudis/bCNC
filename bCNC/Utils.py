@@ -238,8 +238,11 @@ def saveConfiguration():
     global config
     cleanConfiguration()
     config.set(__prg__, "version", __full_version__)
+    # without the empty sections
+    saved = configparser.ConfigParser(interpolation=None, dict_type=NatDict)
+    saved.read_dict({name: items for name, items in config.items() if items})
     f = open(iniUser, "w")
-    config.write(f)
+    saved.write(f)
     f.close()
     delIcons()
 
@@ -250,15 +253,29 @@ def saveConfiguration():
 def cleanConfiguration():
     def number(value):
         try:
-            return float(value)  # the tools save 25 as 25.0
+            # the tools save 25 as 25.0 and a switch as 0 or False
+            return float({"False": 0, "True": 1}.get(value, value))
         except ValueError:
             return value
 
     for section in defaults.sections():
         for item, value in defaults.items(section):
+            # save a preset (material, ...) named by the user whole, _name.N isn't one
+            name = "name." + item.rpartition(".")[2]
+            old = defaults.get(section, name, fallback=None)
+            if item[0] != "_" and config.get(section, name, fallback=old) != old:
+                continue
             new = config.get(section, item, fallback=None)
             if new is not None and number(new) == number(value):
                 config.remove_option(section, item)
+
+
+# -----------------------------------------------------------------------------
+# Default of a setting that has none in the default ini
+# -----------------------------------------------------------------------------
+def setDefault(section, name, value):
+    defaults.setdefault(section, {})
+    defaults[section].setdefault(name, str(value))
 
 
 # -----------------------------------------------------------------------------

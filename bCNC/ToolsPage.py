@@ -456,6 +456,7 @@ class _Base:
                             t == "db" and n != "name" and self._db(n) is self):
                         continue  # separator/selection row, nothing to store
                     key = "%s.%d" % (n, i)
+                    Utils.setDefault(self.name, key, d)
                     Utils.setStr(self.name, key, str(self.values.get(key, d)))
         else:
             for var in self.variables:
@@ -463,6 +464,7 @@ class _Base:
                 if t == "sep":
                     continue
                 val = self.values.get(n, d)
+                Utils.setDefault(self.name, n, d)
                 Utils.setStr(self.name, n, str(val))
 
     # ----------------------------------------------------------------------
