@@ -14,7 +14,9 @@ class FakeList:
     """What copy() and paste() use of the listbox, without a display"""
     copy = CNCListbox.copy
     paste = CNCListbox.paste
+    joinBlocks = CNCListbox.joinBlocks
     getCleanSelection = CNCListbox.getCleanSelection
+    getSelectedBlocks = CNCListbox.getSelectedBlocks
 
     def __init__(self, blocks, *selected):
         self.gcode = GCode()
@@ -44,6 +46,7 @@ class FakeList:
         pass
 
     selection_clear = fill = yview_moveto = select = event_generate = ignore
+    selectBlocks = ignore
 
     def dump(self):
         return [(*b.dump()[:-1], list(b)) for b in self.gcode.blocks]
@@ -54,6 +57,20 @@ def block(name, *lines, enable=True, color=None):
     b.extend(lines)
     b.enable, b.color = enable, color
     return b
+
+
+class TestJoin(unittest.TestCase):
+    def join(self, *selected):
+        blocks = [block(name, f"g0 x{i}") for i, name in
+                  enumerate(("Header", "a", "b", "Footer"))]
+        lst = FakeList(blocks, *((bid, None) for bid in selected))
+        lst.joinBlocks()
+        return [b.name() for b in lst.gcode.blocks]
+
+    def test_header_and_footer_left_out(self):
+        self.assertEqual(self.join(0, 1, 2, 3), ["Header", "a", "Footer"])
+        # a single block is left
+        self.assertEqual(self.join(0, 1), ["Header", "a", "b", "Footer"])
 
 
 class TestClipboard(unittest.TestCase):

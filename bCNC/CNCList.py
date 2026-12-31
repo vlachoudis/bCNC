@@ -773,7 +773,8 @@ class CNCListbox(Listbox):
     # joinBlocks
     # ----------------------------------------------------------------------
     def joinBlocks(self, event=None):
-        blocks = self.getSelectedBlocks()
+        blocks = [bid for bid in self.getSelectedBlocks()
+                  if self.gcode[bid].name() not in ("Header", "Footer")]
         if len(blocks) < 2:
             return
         undoinfo, bid = self.gcode.joinBlocksUndo(blocks)
