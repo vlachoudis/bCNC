@@ -1419,6 +1419,26 @@ class CAMGroup(CNCRibbon.ButtonMenuGroup):
         self.addWidget(b)
         app.gcode.replaceOriginal = self.replaceOriginal.get()
 
+        # Same as in the Editor, e.g. for the holes of an imported DXF
+        for row, (event, icon, text, tip) in enumerate((
+            ("<<Join>>", "union", _("Join"), _("Join selected blocks")),
+            ("<<Split>>", "cut", _("Split"), _("Split selected blocks")),
+        ), 1):
+            b = Ribbon.LabelButton(
+                self.frame,
+                app,
+                event,
+                image=Utils.icons[icon],
+                text=text,
+                compound=LEFT,
+                anchor=W,
+                background=Ribbon._BACKGROUND,
+            )
+            b.config(borderwidth=0, padx=1)  # icon aligned as REPLACE
+            b.grid(row=row, column=col, padx=2, pady=0, sticky=NSEW)
+            tkExtra.Balloon.set(b, tip)
+            self.addWidget(b)
+
     # ----------------------------------------------------------------------
     def _replaceOriginal(self):
         value = self.replaceOriginal.get()
