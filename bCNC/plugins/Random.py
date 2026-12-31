@@ -60,7 +60,7 @@ class Tool(Plugin):
         with app.gcode.undoGroup(_("Random")):
             # clone selected blocks
             for bid in blocks:
-                app.addUndo(app.gcode.cloneBlockUndo(bid, pos))
+                app.addUndo(app.gcode.cloneBlockUndo(bid, pos, "random"))
                 x = random.uniform(-dx, dx)
                 y = random.uniform(-dy, dy)
                 app.gcode.moveLines([(pos, None)], x, y)

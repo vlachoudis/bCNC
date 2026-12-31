@@ -1,7 +1,6 @@
 # SPDX-License-Identifier: GPL-2.0-only
 # SPDX-FileCopyrightText: 2018-2027 @harvie Tomas Mudrunka
 
-from GCode import Block
 from bpath import Segment
 from ToolsPage import Plugin, run_on_selection
 
@@ -22,12 +21,12 @@ def apply_close(gcode, items):
         if not paths:
             continue
 
-        eblock = Block("closed " + block.name())
+        eblock = None
         for path in paths:
             if not path.isClosed():
                 path.append(Segment(Segment.LINE, path[-1].B, path[0].A))
             eblock = gcode.fromPath(path, eblock)
-        undoinfo.append(gcode.setBlockNameUndo(bid, eblock._name))
+        undoinfo.append(gcode.addBlockOperationUndo(bid, "closed"))
         undoinfo.append(gcode.setBlockLinesUndo(bid, eblock))
     gcode.addUndo(undoinfo)
 

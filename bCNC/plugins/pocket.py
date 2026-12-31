@@ -5,7 +5,6 @@
 from tkinter import messagebox
 
 import bcam
-from GCode import Block
 from ToolsPage import Plugin
 
 __author__ = "Vasilis Vlachoudis"
@@ -19,6 +18,7 @@ __email__ = "Vasilis.Vlachoudis@cern.ch"
 def apply_pocket(gcode, blocks, diameter, stepover, name=None, nested=False):
     msg = ""
     results = []  # (bid, paths)
+    remove = ["cut", "reverse", "climb", "conventional", "cw", "ccw", "pocket"]
     for bid in blocks:
         if gcode.blocks[bid].name() in ("Header", "Footer"):
             continue
@@ -31,29 +31,14 @@ def apply_pocket(gcode, blocks, diameter, stepover, name=None, nested=False):
                         msg += "\n"
                     msg += m
 
-            remove = [
-                "cut",
-                "reverse",
-                "climb",
-                "conventional",
-                "cw",
-                "ccw",
-                "pocket",
-            ]
-            if name is None:
-                path.name = Block.operationName(
-                    path.name, "pocket,conventional,cw", remove
-                )
-            else:
-                path.name = Block.operationName(path.name, name, remove)
-
             newpath.extend(bcam.pocket_paths(path, diameter, stepover))
 
         results.append((bid, newpath))
 
     # nested pockets the result of another operation: before it, it stays
     undoinfo, blocks[:] = gcode.addPathsUndo(
-        results, before=nested, retire=not nested)
+        results, name or "pocket,conventional,cw", remove,
+        before=nested, retire=not nested)
     gcode.addUndo(undoinfo)
     return msg
 

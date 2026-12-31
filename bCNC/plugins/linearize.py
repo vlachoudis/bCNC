@@ -75,7 +75,8 @@ If you set the segment size large enough, you can even use this to create inscri
             if not paths:
                 continue
 
-            eblock = Block("lin " + app.gcode[bid].name())
+            eblock = Block(app.gcode[bid].name())
+            eblock.addOperation("lin")
             eblock.extend(app.gcode.fromPath(
                 [p.linearize(maxseg, splitlines) for p in paths]))
             blocks.append(eblock)

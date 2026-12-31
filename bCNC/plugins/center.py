@@ -48,7 +48,8 @@ class Tool(Plugin):
             paths = app.gcode.toPath(bid)
             if not paths:
                 continue
-            eblock = Block("center of " + app.gcode[bid].name())
+            eblock = Block(app.gcode[bid].name())
+            eblock.addOperation("center")
             for path in paths:
                 x, y = path.center()
                 eblock.append("G0 x"

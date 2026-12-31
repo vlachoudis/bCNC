@@ -59,7 +59,8 @@ class Tool(Plugin):
                 x0, y0 = path.center()
 
         sources = [gcode[bid] for bid in bids]
-        blocks = [Block("scale " + s.name()) for s in sources]
+        blocks = [Block(Block.operationName(s.name(), "scale"))
+                  for s in sources]
         for block, source in zip(blocks, sources):
             block.extend(source)
         pos = app.activeBlock() + 1 if len(bids) == 1 else None

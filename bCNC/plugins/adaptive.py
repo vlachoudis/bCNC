@@ -98,7 +98,7 @@ def adaptive(selectedblocks, engagement, climb, leave, finish, overcut,
             continue
         results.append((bid, paths))
 
-    undoinfo, selectedblocks[:] = gcode.addPathsUndo(results)
+    undoinfo, selectedblocks[:] = gcode.addPathsUndo(results, "adaptive")
     gcode.addUndo(undoinfo)
     return "\n".join(warnings)
 

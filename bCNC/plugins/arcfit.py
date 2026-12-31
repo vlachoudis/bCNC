@@ -79,7 +79,8 @@ Before this plugin tries to fit arcs it also tries to fit and merge longest poss
             if not paths:
                 continue
 
-            eblock = Block("fit " + app.gcode[bid].name())
+            eblock = Block(app.gcode[bid].name())
+            eblock.addOperation("fit")
             eblock.extend(app.gcode.fromPath(paths))
             blocks.append(eblock)
             sources.append(app.gcode.blocks[bid])

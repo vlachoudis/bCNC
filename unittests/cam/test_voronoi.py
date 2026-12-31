@@ -28,8 +28,8 @@ class TestVoronoi(unittest.TestCase):
     def test_isolate(self):
         # squares 2 mm apart in two blocks, one with a hole
         blocks = [("a", (0, 0, 8, 8), (2, 2, 6, 6)), ("b", (10, 0, 18, 8))]
-        for inch, k, name in ((False, 1.0, "voronoi max D2mm"),
-                              (True, 1 / 25.4, "voronoi max D0.0787in")):
+        for inch, k, name in ((False, 1.0, "a [voronoi,maxdia:2mm]"),
+                              (True, 1 / 25.4, "a [voronoi,maxdia:0.0787in]")):
             with self.subTest(inch=inch), mock.patch.object(CNC, "inch", inch):
                 gcode, sel, shapes = self.run_(k, *blocks)
                 self.assertEqual(sel, [(2, None)])

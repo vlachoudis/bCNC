@@ -8,7 +8,7 @@ from math import (
 )
 
 from bpath import EPS, Path, Segment, eq
-from GCode import Block
+from GCode import STALE_OPS, Block
 from ToolsPage import Plugin
 
 __author__ = "@harvie Tomas Mudrunka"
@@ -64,7 +64,8 @@ class Tool(Plugin):
             app.setStatus(_("Intersect: the paths do not intersect"))
             return
 
-        block = Block("intersect")
+        block = Block(sources[0].name())
+        block.addOperation("intersect", STALE_OPS)
         block.extend(app.gcode.fromPath(xnewislands))
 
         active = app.activeBlock()

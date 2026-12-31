@@ -8,7 +8,7 @@ from math import (
 )
 
 from bpath import EPS, Path, eq
-from GCode import Block
+from GCode import STALE_OPS, Block
 from ToolsPage import Plugin
 
 __author__ = "@harvie Tomas Mudrunka"
@@ -53,11 +53,13 @@ class Tool(Plugin):
         paths_isl = []
 
         sources = []
+        name = None  # of the first block the islands are cut out from
         for bid in app.editor.getSelectedBlocks():
             sources.append(app.gcode.blocks[bid])
             if app.gcode[bid].operationTest("island"):
                 paths_isl.extend(app.gcode.toPath(bid))
             else:
+                name = name or app.gcode[bid].name()
                 paths_base.extend(app.gcode.toPath(bid))
 
         for island in paths_isl:
@@ -88,7 +90,8 @@ class Tool(Plugin):
 
         for base in paths_base:
             print(base)
-            block = Block("diff")
+            block = Block(name)
+            block.addOperation("diff", STALE_OPS)
             block.extend(app.gcode.fromPath(base))
             blocks.append(block)
 

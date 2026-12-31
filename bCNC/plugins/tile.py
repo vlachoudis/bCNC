@@ -68,7 +68,8 @@ class Tool(Plugin):
                     undoinfo = []
                     newblocks = []
                     for bid in blocks:
-                        undoinfo.append(app.gcode.cloneBlockUndo(bid, pos))
+                        undoinfo.append(app.gcode.cloneBlockUndo(
+                            bid, pos, "tile"))
                         newblocks.append((pos, None))
                         pos += 1
                     app.addUndo(undoinfo)

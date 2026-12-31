@@ -15,7 +15,6 @@ from tkinter import messagebox
 
 import rexx
 from CNC import CNC
-from GCode import Block
 from ToolsPage import Plugin
 from Utils import N_
 from .cut import apply_cut
@@ -49,26 +48,24 @@ def apply_trochprofile(
 ):
     msg = ""
     results = []  # (bid, paths)
+    explain = "Tr "
+    if offset > 0:
+        explain += "out "
+    elif offset < 0:
+        explain += "in "
+    explain += str(cutDiam)
+    if cutDiam != abs(2 * offset):
+        explain += " offs " + str(abs(offset) - cutDiam / 2.0)
+    if offset < 0:
+        if adaptative:
+            explain += " Adapt bit " + str(tooldiameter)
+        if overcut:
+            explain += " overc"
     for bid in blocks:
         if gcode.blocks[bid].name() in ("Header", "Footer"):
             continue
         newpath = []
         for path in gcode.toPath(bid):
-            explain = "Tr "
-            if offset > 0:
-                explain += "out "
-            elif offset < 0:
-                explain += "in "
-            explain += str(cutDiam)
-            if cutDiam != abs(2 * offset):
-                explain += " offs " + str(abs(offset) - cutDiam / 2.0)
-            if offset < 0:
-                if adaptative:
-                    explain += " Adapt bit " + str(tooldiameter)
-                if overcut:
-                    explain += " overc"
-            newname = Block.operationName(path.name, explain)
-
             if not path.isClosed():
                 m = _("Path: '{}' is OPEN").format(path.name)
                 if m not in msg:
@@ -81,7 +78,7 @@ def apply_trochprofile(
             D = path.direction()
             if D == 0:
                 D = 1
-            opath = path.offset(D * offset, newname)
+            opath = path.offset(D * offset)
             if opath:
                 opath.intersectSelf()
                 opath.removeExcluded(path, D * offset)
@@ -96,7 +93,7 @@ def apply_trochprofile(
                 newpath.extend(opath)
         results.append((bid, newpath))
 
-    undoinfo, blocks[:] = gcode.addPathsUndo(results)
+    undoinfo, blocks[:] = gcode.addPathsUndo(results, explain, None)
     gcode.addUndo(undoinfo)
 
     apply_cut(

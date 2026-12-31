@@ -35,7 +35,8 @@ class Tool(Plugin):
             if not paths:
                 continue
 
-            eblock = Block("flat " + app.gcode[bid].name())
+            eblock = Block(app.gcode[bid].name())
+            eblock.addOperation("flat")
             eblock.extend(app.gcode.fromPath(paths))
             blocks.append(eblock)
             sources.append(app.gcode.blocks[bid])

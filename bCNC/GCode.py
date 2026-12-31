@@ -36,6 +36,9 @@ from CNC import CNC, ERROR_HANDLING, MODAL_MODES, SKIP, XY, XZ, YZ
 
 IDPAT = re.compile(r".*\bid:\s*(.*?)\)")
 OPPAT = re.compile(r"(.*)\[(.*)\]")
+# operations not valid anymore for new paths generated from a block
+STALE_OPS = ("cut", "helicut", "reverse", "climb", "conventional", "cw",
+             "ccw", "in", "out", "pocket", "island", "tab")
 BLOCKPAT = re.compile(r"^\(Block-([A-Za-z]+):\s*(.*)\)")
 # brackets of a disabled line: a comment cannot have parentheses inside
 COMMENTED = str.maketrans({"(": "[", ")": "]", "[": r"\[", "]": r"\]"})
@@ -698,44 +701,16 @@ class Block(list):
     @staticmethod
     def operationName(name, operation, remove=None):
         pat = OPPAT.match(name)
-        if pat is None:
-            return f"{name} [{operation}]"
-        else:
+        ops = []
+        if pat is not None:
             name = pat.group(1).strip()
             ops = pat.group(2).split(",")
-            if ":" in operation:
-                oid, opt = operation.split(":")
-            else:
-                oid = operation
-                opt = None
-
-            found = False
-            for i, o in enumerate(ops):
-                if ":" in o:
-                    o, c = o.split(":")
-                    try:
-                        c = int(c)
-                    except Exception:
-                        c = 1
-                else:
-                    c = 1
-
-                if remove and o in remove:
-                    ops[i] = ""
-                if not found and o == oid:
-                    if opt is not None or c is None:
-                        ops[i] = operation
-                    else:
-                        ops[i] = f"{oid}:{int(c + 1)}"
-                    found = True
-
-            # remove all empty
-            ops = list(filter(lambda x: x != "", ops))
-
-            if not found:
-                ops.append(operation)
-
-            return f"{name} [{','.join(ops)}]"
+        new = operation.split(",")
+        # an operation done again replaces its previous tag
+        drop = {op.split(":")[0] for op in new}.union(remove or ())
+        ops = [op for op in ops if op.split(":")[0] not in drop] + new
+        ops = ",".join(filter(None, ops))
+        return f"{name} [{ops}]" if ops else name
 
     # ----------------------------------------------------------------------
     # Add a new operation to the block's name
@@ -1684,10 +1659,12 @@ class GCode:
     # Add the paths an operation generated from each source block as one
     # block next to it (after, or before with before=True) and retire the
     # sources (see retireBlocksUndo), unless retire=False
+    # The new block is named by its source, with the operation tag added
     # results: [(source block index, paths), ...]
     # @return undoinfo, indices of the generated blocks
     # ----------------------------------------------------------------------
-    def addPathsUndo(self, results, before=False, retire=True):
+    def addPathsUndo(self, results, operation, remove=STALE_OPS,
+                     before=False, retire=True):
         undoinfo, sources, generated = [], [], []
         # from the end, so the indices of the sources before stay valid
         for bid, paths in sorted(results, key=lambda r: r[0], reverse=True):
@@ -1696,7 +1673,10 @@ class GCode:
             sources.append(self.blocks[bid])
             pos = bid if before else bid + 1
             undoinfo.extend(self.importPath(pos, paths, None, True, False))
-            generated.append(self.blocks[pos])
+            block = self.blocks[pos]
+            block._name = sources[-1].name()
+            block.addOperation(operation, remove)
+            generated.append(block)
         if retire:
             undoinfo.extend(self.retireBlocksUndo(sources))
         return undoinfo, sorted(self.blockIndices(generated))
@@ -1754,12 +1734,15 @@ class GCode:
         return self.blockIndices(blocks)
 
     # ----------------------------------------------------------------------
-    # Clone a block
+    # Clone a block, optionally add an operation tag to the clone
     # ----------------------------------------------------------------------
-    def cloneBlockUndo(self, bid, pos=None):
+    def cloneBlockUndo(self, bid, pos=None, operation=None):
         if pos is None:
             pos = bid
-        return self.addBlockUndo(pos, Block(self.blocks[bid]))
+        block = Block(self.blocks[bid])
+        if operation and block.name() not in ("Header", "Footer"):
+            block.addOperation(operation)
+        return self.addBlockUndo(pos, block)
 
     # ----------------------------------------------------------------------
     # Delete a whole block

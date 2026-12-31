@@ -141,7 +141,7 @@ This fact introduces the need for preprocessing the g-code to account with that 
             if not paths:
                 continue
 
-            name = f"dragknife {dragoff}: {app.gcode[bid].name()}"
+            name = Block.operationName(app.gcode[bid].name(), "dragknife")
             eblock = Block(name)
             eblock.extend(app.gcode.fromPath([
                 dragknife(p, name, dragoff, angleth, swivelz, initdir,

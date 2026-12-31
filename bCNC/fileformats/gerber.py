@@ -57,8 +57,8 @@ def linePaths(lines, label, scale):
 
 
 def voronoiPaths(geometry, label, scale, margin=VORONOI_MARGIN, step=0.025):
-    """Paths of the Voronoi isolation of a geometry in mm, named with the
-    widest tool that misses it"""
+    """Paths of the Voronoi isolation of a geometry in mm, named by the label
+    followed by the diameter of the widest tool that misses it"""
     from shapely.geometry import MultiLineString
     from medialaxis import voronoi
 
@@ -67,7 +67,7 @@ def voronoiPaths(geometry, label, scale, margin=VORONOI_MARGIN, step=0.025):
         return []
     widest = 2.0 * MultiLineString(lines).distance(geometry) * scale
     unit = "in" if CNC.inch else "mm"
-    return list(linePaths(lines, f"{label} max D{widest:.3g}{unit}", scale))
+    return list(linePaths(lines, f"{label}{widest:.3g}{unit}", scale))
 
 
 def arcSegments(kind, A, B, C):
@@ -127,7 +127,7 @@ class GerberFormat(FileFormat):
                 copper = layer.image()
                 add(polygonPaths(gerber.polygons(copper), f"{name} copper",
                                  scale))
-                add(voronoiPaths(copper, f"{name} voronoi", scale),
+                add(voronoiPaths(copper, f"{name} voronoi max D", scale),
                     enable=False)
                 diameter = CNC.vars["diameter"] / scale  # in mm
                 if diameter > 0.0:

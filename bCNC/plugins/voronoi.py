@@ -6,7 +6,7 @@
 from tkinter import messagebox
 
 from CNC import CNC
-from GCode import Block
+from GCode import STALE_OPS, Block
 from ToolsPage import Plugin, run_on_selection
 
 __author__ = "@harvie Tomas Mudrunka"
@@ -31,10 +31,11 @@ def isolate(gcode, items, margin, step):
     shapes = scale(
         union_all([region(gcode.toPath(bid), step * unit) for bid in items]),
         1.0 / unit, 1.0 / unit, origin=(0, 0))
-    paths = voronoiPaths(shapes, "voronoi", unit, margin, step)
+    paths = voronoiPaths(shapes, "voronoi,maxdia:", unit, margin, step)
     if not paths:
         return _("Select blocks with closed shapes")
-    block = Block(paths[0].name)
+    block = Block(gcode.blocks[items[0]].name())
+    block.addOperation(paths[0].name, STALE_OPS)
     for path in paths:
         gcode.fromPath(path, block)
     return [(bid, None) for bid in gcode.replaceBlocks(

@@ -6,7 +6,6 @@ from tkinter import messagebox
 
 import bcam
 import rexx
-from GCode import Block
 from ToolsPage import Plugin
 
 from .pocket import apply_pocket
@@ -43,23 +42,21 @@ def apply_profile(
         "out",
     ]
 
+    if name is not None:
+        operation, remove = name, None
+    elif offset > 0:
+        operation = "out,conventional,ccw"
+    else:
+        operation = "in,conventional,cw"
+
     for bid in blocks:
         if gcode.blocks[bid].name() in ("Header", "Footer"):
             continue
         newpath = []
         for path in gcode.toPath(bid):
-            if name is not None:
-                newname = Block.operationName(path.name, name)
-            elif offset > 0:
-                newname = Block.operationName(
-                    path.name, "out,conventional,ccw", remove
-                )
-                path.directionSet(-1)  # CCW — conventional outside
-            else:
-                newname = Block.operationName(
-                    path.name, "in,conventional,cw", remove
-                )
-                path.directionSet(1)  # CW — conventional inside
+            if name is None:
+                # conventional: CCW outside, CW inside
+                path.directionSet(-1 if offset > 0 else 1)
 
             if not path.isClosed():
                 m = _("Path: '{}' is OPEN").format(path.name)
@@ -68,11 +65,11 @@ def apply_profile(
                         msg += "\n"
                     msg += m
 
-            newpath.extend(bcam.profile_paths(path, offset, overcut, newname))
+            newpath.extend(bcam.profile_paths(path, offset, overcut))
 
         results.append((bid, newpath))
 
-    undoinfo, newblocks = gcode.addPathsUndo(results)
+    undoinfo, newblocks = gcode.addPathsUndo(results, operation, remove)
     gcode.addUndo(undoinfo)
 
     if pocket:

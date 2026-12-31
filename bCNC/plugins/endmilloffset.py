@@ -145,7 +145,12 @@ def pocket(
         results.append((bid, newpathList))
 
     # return new blocks inside the blocks list
-    undoinfo, selectedblocks[:] = gcode.addPathsUndo(results)
+    inside = options["profiledir"] > 0
+    operation = ",".join((
+        "pocket" if fullPocket else "in" if inside else "out",
+        "climb" if CutDir else "conventional",
+        "ccw" if inside == bool(CutDir) else "cw"))
+    undoinfo, selectedblocks[:] = gcode.addPathsUndo(results, operation)
     if comment:
         for bid in selectedblocks:
             gcode.blocks[bid].insert(0, comment)
