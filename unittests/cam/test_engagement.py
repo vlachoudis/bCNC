@@ -125,6 +125,9 @@ class TestEngagement(unittest.TestCase):
         report = measure(["g0 z5"], ["t2 m6"] + cut,
                          diameters={"2": 3.0})[2]
         self.assertAlmostEqual(report.tools["2"]["widthMax"], 3.0, delta=0.15)
+        report = measure(["g0 z5"], ["t2 m6"] + cut,
+                         diameters={"2": 3.0}, changes=False)[2]
+        self.assertAlmostEqual(report.tools["1"]["widthMax"], D, delta=0.15)
         gcode = GCode()
         first, second = Block("a"), Block("b")
         first.extend(cut)

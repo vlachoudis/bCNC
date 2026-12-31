@@ -65,12 +65,12 @@ def percentile(values, length, part):
 # =============================================================================
 class Engagement:
     def __init__(self, gcode, tool, diameter, top=0.0, margin=None,
-                 resolution=128):
-        """tool: T number (str) used before the first M6, diameter: function
-        returning the diameter of a T number"""
+                 resolution=128, changes=True):
+        """tool: T number (str) used before the first M6 (with changes),
+        diameter: function returning the diameter of a T number"""
         self.top = top
         self.lines = []
-        self._parse(gcode, tool)
+        self._parse(gcode, tool, changes)
         self.diameters = {t: diameter(t) for t in self.tools()}
         self.pieces = numpy.zeros(0, PIECE)
 
@@ -96,7 +96,7 @@ class Engagement:
     # ----------------------------------------------------------------------
     # The moves of the enabled blocks: arrays of segments from A to B
     # ----------------------------------------------------------------------
-    def _parse(self, gcode, tool):
+    def _parse(self, gcode, tool, changes):
         cnc = copy.copy(gcode.cnc)  # CNC() would reset the margins
         # On the lines used to draw an arc, the engagement goes up and down
         cnc.accuracy = 1e-4
@@ -114,7 +114,7 @@ class Engagement:
                 xyz = cnc.motionPath()
                 gcmd = cnc.gcmd
                 cnc.motionEnd()
-                if cnc.m6:
+                if cnc.m6 and changes:
                     tool = str(cnc.tool)
                 if len(xyz) < 2:
                     continue
@@ -720,7 +720,11 @@ class Tool(Plugin):
         self.variables = [
             ("name", "db", "", _("Name")),
             ("endmill", "db", "", _("End Mill"),
-             _("Used before the first tool change (T<n> M6)")),
+             _("Used for the whole program, or before the first tool change "
+               "when they are enabled")),
+            ("ToolChange", "bool", False, _("Enable M6 toolchange"),
+             _("Switch to the end mill with the number in T<n> M6. The tool "
+               "numbers in the program must be the ones of your end mills")),
             ("StockTop", "mm", 0.0, _("Stock top Z")),
             ("Stepover", "float", "", _("Expected stepover (% of diameter)"),
              _("The typical one is found in the toolpath when empty")),
@@ -794,7 +798,8 @@ All tools are measured as flat end mills. There is material everywhere the tool 
         try:
             engagement = Engagement(
                 app.gcode, current, diameter, self.fromMm("StockTop"),
-                resolution=int(self["Resolution"] or 128))
+                resolution=int(self["Resolution"] or 128),
+                changes=self["ToolChange"])
             if engagement.empty:
                 messagebox.showwarning(
                     _("Engagement"),
