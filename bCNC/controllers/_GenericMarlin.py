@@ -186,6 +186,8 @@ class _GenericMarlin(_GenericController):
             return
         if entry.tag == "status":
             self._statusPending = False
+        elif entry.tag == "probe":  # the last position is its reply
+            self.probed()
         elif entry.tag == "wait":  # all moves done
             self._waitPending = False
             self._waitDone = True
@@ -261,9 +263,8 @@ class _GenericMarlin(_GenericController):
             CNC.vars[f"wco{axis}"] = CNC.vars[f"m{axis}"] - w
         self.master._posUpdate = True
 
-        if isinstance(entry, InternalLine) and entry.tag == "probe":
-            self.probed()
-        elif not (isinstance(entry, InternalLine) and entry.tag == "status"):
+        if not (isinstance(entry, InternalLine)
+                and entry.tag in ("status", "probe")):
             if not self.autoPosition:  # not a report on its own
                 self.master.log.put((self.master.MSG_RECEIVE, line))
         else:

@@ -99,6 +99,18 @@ class TestMARLIN(unittest.TestCase):
         self.assertEqual(MARLIN.CNC.vars["wy"], 2.0)
         self.assertTrue(self.sender.log.empty())
 
+    def test_autoreport_before_probe_reply(self):
+        # M154 between the ok of the probe and the reply of its M114
+        self.controller.autoPosition = True
+        points = self.sender.gcode.probe.points
+        for error, expect in (([], [3.0]), (["Error:Failed"], [])):
+            points.clear()
+            self.sender.sline[:] = self.controller.splitLine("G38.2 Z3\n")
+            for line in error + ["ok", "X:0.00 Y:0.00 Z:4.20 E:0.00",
+                                 "X:0.00 Y:0.00 Z:3.00 E:0.00", "ok"]:
+                self.controller.parseLine(line)
+            self.assertEqual([z for _x, _y, z in points], expect)
+
     def test_upstream_without_caps(self):
         # No capability report: everything, as before
         self.connect(UPSTREAM, [])
