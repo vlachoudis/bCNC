@@ -677,7 +677,7 @@ class Tool(Plugin):
 	__doc__ = _("Generate 3d removal from Stl")
 
 	def __init__(self, master):
-		Plugin.__init__(self, master, __name__)#"3D Slicer")
+		Plugin.__init__(self, master, "stl3DSlicer")
 		self.icon = "mesh"
 		self.group = "Development"
 		self.variables = [
