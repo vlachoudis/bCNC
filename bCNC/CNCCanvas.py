@@ -173,6 +173,7 @@ CONTROLSHIFT_MASK = SHIFT_MASK | CONTROL_MASK
 CLOSE_DISTANCE = 5
 CLOSE_DISTANCE_TO_ENDS = 15 # Snap to line ends instead to line, if closer than this
 ZOOM = 1.25
+FIT_MARGIN = 0.95 # Part of the canvas filled by fit to screen
 AXIS_LENGTH = 100 # Coord system axis length in pixels
 
 
@@ -394,7 +395,6 @@ class CNCCanvas(GLCanvas):
         self.infoArrows = {}
         self.vectorArrowsDict = {}
         
-        self._modelCenter = vec3(0, 0, 0)
         self._modelSize = 100.0
         # Text items
         self._text_id = 1
@@ -482,7 +482,6 @@ class CNCCanvas(GLCanvas):
             self.initGL_sim()
 
         self.mode = mode
-        self.fit2Screen()
     
     def get_camera_image(self):
         if self.camera.image is None:
@@ -1156,10 +1155,8 @@ class CNCCanvas(GLCanvas):
 
         if updateModelDimensions:
             if len(linesDict) == 0:
-                self._modelCenter = vec3(0, 0, 0)
                 self._modelSize = 100
             else:
-                self._modelCenter = vec3((maxX + minX) / 2, (maxY + minY) / 2, (maxZ + minZ) / 2)
                 self._modelSize = math.sqrt(math.pow(maxX-minX, 2) + math.pow(maxY-minY, 2) + math.pow(maxZ-minZ, 2))
         
         vertices = numpy.array(vertexArray, dtype=numpy.float32)
@@ -2436,36 +2433,37 @@ class CNCCanvas(GLCanvas):
         Zoom to Fit to Screen
         """
         
-        upVector = inverse(self.MVMatrix) * vec4(0, 1, 0, 0)
-        depthVector = inverse(self.MVMatrix) * vec4(0, 0, 1, 0)
+        # Fit what the current view really shows, not the 3D diagonal
+        shown = self._shownLines(self.pathVertices)
+        shown |= not shown.any()  # everything hidden: stay at the loaded job
+        points = self.pathVertices.reshape((-1, 16))[shown].reshape((-1, 8))[:, 1:4]
+        # A nan in the g-code would break the view
+        points = points[numpy.isfinite(points).all(axis=1)]
 
-        # If we are in SIM mode, include the stock cube in the model dimensions
+        # If we are in SIM mode, include the stock cube
         if self.mode == CNCCanvas.MODE_SIM:
-            minx = min(self._modelCenter.x - self._modelSize / 2., STOCK_MIN_X)
-            maxx = max(self._modelCenter.x + self._modelSize / 2., STOCK_MAX_X)
-            miny = min(self._modelCenter.y - self._modelSize / 2., STOCK_MIN_Y)
-            maxy = max(self._modelCenter.y + self._modelSize / 2., STOCK_MAX_Y)
-            minz = min(self._modelCenter.z - self._modelSize / 2., STOCK_MIN_Z)
-            maxz = max(self._modelCenter.z + self._modelSize / 2., STOCK_MAX_Z)
+            points = numpy.vstack([points, [
+                (x, y, z)
+                for x in (STOCK_MIN_X, STOCK_MAX_X)
+                for y in (STOCK_MIN_Y, STOCK_MAX_Y)
+                for z in (STOCK_MIN_Z, STOCK_MAX_Z)]])
 
-            modelSize = math.sqrt(pow(maxx - minx, 2.) + pow(maxy - miny, 2.) + pow(maxz - minz, 2.))
-            modelCenter = vec3((maxx + minx) / 2., (maxy + miny) / 2., (maxz + minz) / 2.)
-        
-        else:
-            modelSize = self._modelSize
-            modelCenter = self._modelCenter
+        if len(points) == 0:
+            points = numpy.zeros((1, 3))
 
-        
-        self.MVMatrix = lookAt(
-            modelCenter + depthVector.xyz, # eye
-            modelCenter, # target
-            upVector.xyz # up
-            )
+        rotated = numpy.array(self.MVMatrix)[:3, :3] @ points.T
+        low, high = rotated.min(axis=1), rotated.max(axis=1)
+        # Don't zoom to infinity on e.g. a single hole seen from the top
+        minSize = 0.1 * numpy.linalg.norm(high - low) or 100.
+        sizeX, sizeY, _depth = numpy.maximum(high - low, minSize)
+
+        # The rotation stays, only move the center of the paths to the view center
+        self.MVMatrix[3] = vec4(vec3((low + high) / -2.), 1)
         # Adjust the Projection Matrix
         width = self.winfo_width()
         height = self.winfo_height()
         
-        self.zoom = min(width, height) / modelSize
+        self.zoom = FIT_MARGIN * float(min(width / sizeX, height / sizeY))
         
         self.updateProjection(width, height)
 
@@ -5211,7 +5209,8 @@ class CanvasFrame(Frame):
             self.canvas.set_mode(CNCCanvas.MODE_CNC)
             self.simPanel.grid_forget()
 
-        self.canvas.queueDraw()
+        self.update_idletasks()  # the panel changed the canvas size
+        self.canvas.fit2Screen()
         
     # ----------------------------------------------------------------------
     def redraw(self, event=None):
