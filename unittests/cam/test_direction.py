@@ -27,6 +27,7 @@ if "ToolsPage" not in sys.modules:
 from GCode import Block, GCode  # noqa: E402
 import plugins.direction as direction  # noqa: E402
 from plugins.direction import apply_direction  # noqa: E402
+from plugins.reverse import apply_reverse  # noqa: E402
 
 CW, CCW, CONVENTIONAL, CLIMB = 1, -1, 2, -2
 SQUARE_CCW = ["G0 X0 Y0", "G1 X10 Y0", "G1 X10 Y10", "G1 X0 Y10", "G1 X0 Y0"]
@@ -135,6 +136,22 @@ class TestApplyDirection(unittest.TestCase):
         paths = self.gcode.toPath(0)
         self.assertEqual(len(paths), 2)
         self.assertEqual([p.direction() for p in paths], [CW, CW])
+
+
+class TestApplyReverse(unittest.TestCase):
+    def test_shapes_stay_apart(self):
+        gcode = GCode()
+        source = SQUARE_CCW + ["G0 X20 Y0", "G1 X30 Y0", "G1 X30 Y10"]
+        gcode.blocks = [block("two [ccw]", source)]
+        apply_reverse(gcode, [0])
+        self.assertEqual(gcode.blocks[0].name(), "two [reverse,cw]")
+        square, corner = gcode.toPath(0)
+        self.assertEqual(square[0].A, (0, 0))
+        self.assertEqual(ends(square), [(0, 10), (10, 10), (10, 0), (0, 0)])
+        self.assertEqual(corner[0].A, (30, 10))
+        self.assertEqual(ends(corner), [(30, 0), (20, 0)])
+        gcode.undo()
+        self.assertEqual(list(gcode.blocks[0]), source)
 
 
 class TestTool(unittest.TestCase):

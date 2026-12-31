@@ -2,7 +2,6 @@
 # SPDX-FileCopyrightText: 2014-2015 @vlachoudis Vasilis Vlachoudis <vvlachoudis@gmail.com>
 # SPDX-FileCopyrightText: 2018-2027 @harvie Tomas Mudrunka
 
-from bpath import Path
 from ToolsPage import Plugin, run_on_selection
 
 __author__ = "Vasilis Vlachoudis"
@@ -17,7 +16,6 @@ def apply_reverse(gcode, items):
 
         if gcode.blocks[bid].name() in ("Header", "Footer"):
             continue
-        newpath = Path(gcode.blocks[bid].name())
 
         # Swap conventional/climb and cw/ccw tags when reversing
         if gcode.blocks[bid].operationTest("conventional"):
@@ -29,11 +27,11 @@ def apply_reverse(gcode, items):
         if gcode.blocks[bid].operationTest("ccw"):
             operation += ",cw"
 
-        for path in gcode.toPath(bid):
+        paths = gcode.toPath(bid)
+        for path in paths:
             path.invert()
-            newpath.extend(path)
-        if newpath:
-            block = gcode.fromPath(newpath)
+        if paths:
+            block = gcode.fromPath(paths)
             undoinfo.append(
                 gcode.addBlockOperationUndo(bid, operation, remove))
             undoinfo.append(gcode.setBlockLinesUndo(bid, block))
