@@ -72,8 +72,9 @@ class TestAdaptive(unittest.TestCase):
                     self.check(region, lines)
                     radial, length = self.engagement(lines[0])
                     band = abs(radial - target) < 8
+                    # the arcs of the links enter the material gradually
                     self.assertGreater(
-                        length[band].sum() / length.sum(), 0.85)
+                        length[band].sum() / length.sum(), 0.8)
                     self.assertLess(radial.max(), 1.6 * target)
 
     def test_direction(self):  # the first spiral, climb goes CCW
@@ -233,8 +234,10 @@ class TestAdaptive(unittest.TestCase):
         region = box(0, 0, 40, 14).union(box(0, 0, 14, 40))
         blocks = []
         for rapid in (False, True):
-            paths = adaptive.Clearing(
-                region, D, 0.15, True, True, rapid).run("pocket")
+            with patch.object(adaptive.Clearing, "round"), patch.object(
+                    adaptive.Clearing, "curve", return_value=None):  # not G0
+                paths = adaptive.Clearing(
+                    region, D, 0.15, True, True, rapid).run("pocket")
             self.assertEqual(len(paths), 1)
             blocks.append(GCode().fromPath(paths[0]))
         feed, rapid = blocks
@@ -250,7 +253,8 @@ class TestAdaptive(unittest.TestCase):
         for cut, tolerance, times in ((clearing.run, 0.01, 3),
                                       (clearing.finishing, 0.001, 5)):
             with self.subTest(cut.__name__), patch.object(
-                    adaptive.Clearing, "enter", lambda self, path, *_: path):
+                    adaptive.Clearing, "enter", lambda self, path, *_: path), \
+                    patch.object(adaptive.Clearing, "round"):
                 arcs = cut("x")
                 with patch.object(adaptive.Path, "arcFit", lambda p, *_: p):
                     lines = cut("x")
@@ -261,6 +265,82 @@ class TestAdaptive(unittest.TestCase):
                         LineString(points(a, D / 50)).hausdorff_distance(
                             LineString(points(b, D / 50))),
                         tolerance * D + 1e-3)
+
+    def test_spiral_is_tangent(self):  # to the entry circle, where it starts
+        with patch.object(adaptive.Clearing, "starts", return_value=[]):
+            for stepover, climb in itertools.product(
+                    (0.05, 0.15, 0.25, 0.4, 0.6, 0.75), (True, False)):
+                with self.subTest(stepover=stepover, climb=climb):
+                    path, = adaptive.Clearing(
+                        box(0, 0, 30, 20), D, stepover, climb, True).run("x")
+                    circle, spiral = path[1:3]
+                    self.assertEqual(circle.type, 3 if climb else 2)
+                    self.assertEqual(spiral.marks, (HELICAL_DONE,))
+                    self.assertEqual(circle.B, spiral.A)
+                    a, b = circle.tangentEnd(), spiral.tangentStart()
+                    self.assertAlmostEqual(math.degrees(math.atan2(
+                        a.cross(b), a.dot(b))), 0.0, delta=0.5 if
+                        spiral.type == spiral.LINE else 1e-3)
+                    # outwards, not back over the circle
+                    self.assertGreater(
+                        min(math.dist(p, circle.C) for p in points(path)[3:]),
+                        circle.radius - 1e-3)
+
+    def test_clean_walls(self):  # no cusps between the ends of the passes
+        for name, region in {
+                "box": rotate(box(0, 0, 42, 26), 23),
+                "T": box(0, 0, 45, 16).union(box(15, 0, 31, 36)),
+                "ring": Point(0, 0).buffer(20, 64).difference(
+                    Point(4, 0).buffer(6, 64))}.items():
+            centers = region.buffer(-0.53 * D, 64)
+            wall = centers.buffer(D / 2, 64).boundary
+            # the tool doesn't get into the sharp corners exactly
+            corners = shapely.MultiPoint([
+                p for p in centers.simplify(1e-3).exterior.coords
+                if name != "ring"])
+            for stepover in (0.25, 0.4, 0.55):
+                with self.subTest(shape=name, stepover=stepover):
+                    path = drawn(adaptive.Clearing(
+                        region, D, stepover, True, True).run("x"), D / 50)
+                    left = [
+                        path.distance(p) - D / 2 for p in map(
+                            wall.interpolate,
+                            numpy.arange(0, wall.length, D / 20))
+                        if corners.is_empty or corners.distance(p) > 0.7 * D]
+                    self.assertGreater(len(left), 100)
+                    self.assertLess(max(left), 0.01 * D)
+
+    def test_rounding(self):  # of the corners, close to the same path
+        def corners(path):
+            return sum(0.5 < math.acos(a.tangentEnd().dot(
+                b.tangentStart())) < 2.5 for a, b in zip(path, path[1:]))
+
+        def turns(path):  # sharp ones: corners and tiny arcs
+            return corners(path) + sum(
+                s.type != s.LINE and s.radius < 0.05 * D and s.sweep() > 0.8
+                for s in path)
+
+        region = box(0, 0, 36, 36).difference(Point(24, 18).buffer(4))
+        for climb in (True, False):
+            with self.subTest(climb=climb):
+                c = adaptive.Clearing(region, D, 0.15, climb, True)
+                smooth, = c.run("x")
+                with patch.object(adaptive.Clearing, "curve",
+                                  return_value=None):  # straight links
+                    path, = c.run("x")
+                    with patch.object(adaptive.Clearing, "round"):
+                        sharp, = c.run("x")
+                # the links on arcs
+                self.assertLess(turns(smooth), 0.2 * turns(path))
+                self.check(region, [points(smooth)])
+                self.assertGreater(corners(sharp), 100)
+                self.assertLess(corners(path), 0.15 * corners(sharp))
+                self.assertLess(
+                    LineString(points(path, D / 50)).hausdorff_distance(
+                        LineString(points(sharp, D / 50))), 0.025 * D)
+                for a, b in zip(path, path[1:]):
+                    self.assertEqual(a.B, b.A)
+                self.check(region, [points(path)])
 
     def test_finishing_stock(self):
         region = box(0, 0, 20, 16)

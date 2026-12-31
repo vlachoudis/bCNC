@@ -36,6 +36,8 @@ CLEARED = 12  # of 255, less is no material but inaccuracy of the raster
 CUTS = 2.0  # degrees of contact, less is inaccuracy of the raster
 GROWN = 1.2  # cells, the raster of the area is larger by this than the area
 CLEARED_START = HELICAL_START, HELICAL_DONE  # Cut goes straight down there
+ALONG = 3  # steps of overlap of the passes along the walls
+ROUNDING = 0.02  # of the diameter, how far from a corner the path may pass
 RAISE = 1.25  # times the stepover, each time the tool is stuck at a place
 
 
@@ -154,12 +156,17 @@ class Clearing:
                     path.extend(
                         self.entry(points) if link is None else self.fit(
                             name, points, max(0.01 * self.D, 0.3 * self.h),
-                            link))
+                            link and self.rapid))
                 if path:
                     if line[0][0] is not None:
                         path[0].marks = CLEARED_START
                     elif path[0].marks and path[2:]:
-                        path[2].marks = (HELICAL_DONE,)
+                        circle, seg = path[1:3]
+                        if circle.type == seg.type != Segment.LINE:
+                            # exactly tangent, its center gets corrected
+                            seg.setCenter(circle.C)
+                        seg.marks = (HELICAL_DONE,)
+                    self.round(path, mirror)
                     path.cutHere = len(paths) == first
                     paths.append(path)
         return paths
@@ -176,16 +183,44 @@ class Clearing:
         res[0].marks = (HELICAL_START,)
         return res
 
-    # path along the points: arcs within the tolerance, or a link of lines
-    def fit(self, name, points, tolerance, link=False):
+    # path along the points: arcs within the tolerance, or a rapid link of lines
+    def fit(self, name, points, tolerance, rapid=False):
         coords = shapely.LineString(points).simplify(
             0.3 * tolerance, preserve_topology=False).coords
         path = Path(name)
         for a, b in zip(coords, coords[1:]):
             if a != b:
                 path.append(Segment(Segment.LINE, Vector(*a), Vector(*b)))
-                path[-1].rapid = link and self.rapid
-        return path if link else path.arcFit(tolerance, 3)
+                path[-1].rapid = rapid
+        return path if rapid else path.arcFit(tolerance, 3)
+
+    # Corners of the path replaced by arcs on their inner side, for the machine
+    # not to stop there. Not the sharpest ones, the arc would be too small.
+    def round(self, path, mirror):
+        res = path[:1]
+        for seg in path[1:]:
+            last = res[-1]
+            u, v = last.tangentEnd(), seg.tangentStart()
+            turn = math.atan2(u.cross(v), u.dot(v))
+            if (0.35 < abs(turn) < 2.6
+                    and not (seg.marks or seg.rapid or last.rapid)):
+                d = min(ROUNDING * self.D / math.tan(abs(turn) / 4),
+                        0.1 * self.D, last.length() / 2, seg.length() / 2,
+                        # almost straight up to there
+                        *(s.radius / 3 for s in (last, seg)
+                          if s.type != Segment.LINE))
+                P = last.extrapolatePoint(-d, True)
+                Q = seg.extrapolatePoint(d)
+                # around an island it is closer to it
+                if self.room.covers(shapely.LineString(
+                        numpy.array((P, Q)) * mirror)):
+                    last.setEnd(P)
+                    C = P + last.orthogonalEnd() * (d / math.tan(turn / 2))
+                    seg.setStart(Q)
+                    res.append(Segment(
+                        Segment.CCW if turn > 0 else Segment.CW, P, Q, C))
+            res.append(seg)
+        path[:] = res
 
     # points outside of the area (by the inaccuracy of the raster) moved onto
     # its boundary
@@ -226,6 +261,12 @@ class Clearing:
             return progress and progress(
                 min(1.0, numpy.count_nonzero(self.free) / total))
 
+        if not self.zigzag:  # the spiral goes on from the circle
+            points = self.cut(points[-1], math.pi / 2, 0, cancelled, True)
+            if len(points) > 1:
+                self.update(points)
+                lines[0].append((False, points))
+
         while not cancelled():
             pos = lines[-1][-1][1][-1]
             starts = []
@@ -238,15 +279,18 @@ class Clearing:
                 return lines
             level, _d, key, P, heading = min(starts, key=lambda s: s[:3])
             points = self.cut(P, heading, level, cancelled)
-            link = self.link(pos, P) if len(points) > 1 else None
-            if len(points) < 2 or not self.update(points):
+            if len(points) < 2:
                 self.stuck[key] = level + 1
-                if len(points) < 2:
-                    continue
+                continue
+            link = self.curve(lines[-1][-1][1], points)
+            if link is None:
+                link = self.link(pos, points[0])
+            if not self.update(points):
+                self.stuck[key] = level + 1
             if link is None:
                 lines.append([])
             else:
-                lines[-1].append((True, [pos, *link, P]))
+                lines[-1].append((True, [pos, *link, points[0]]))
             lines[-1].append((False, points))
         return None
 
@@ -330,13 +374,13 @@ class Clearing:
         # the most of 2x2 cells, not to miss slivers
         cleared = cv2.dilate(stock, numpy.ones((2, 2), numpy.uint8),
                              anchor=(0, 0))[::2, ::2] < CLEARED
-        free = self.distance(cleared.astype(numpy.uint8)) > self.R / 2 - 1.55
+        free = self.distance(cleared.astype(numpy.uint8)) > self.R / 2 - 1.3
         free = free[y0 - Y:y1 - Y, x0 - X:x1 - X]
         area = numpy.s_[y0:y1, x0:x1]
         free &= self.wall[::2, ::2][area] > 0
         grown = (free > self.free[area]).any()
         self.free[area] = free
-        self.ways = cv2.dilate(self.free, None)  # for straight()
+        self.ways = cv2.dilate(self.free, None)  # for clear()
         return grown
 
     # ------------------------------------------------------------------
@@ -425,21 +469,25 @@ class Clearing:
 
     # ------------------------------------------------------------------
     # One pass from the point p: its points. The level (of the limits) of a
-    # stuck tool is only for the first radius of the way.
+    # stuck tool is only for the first radius of the way. The first step can go
+    # anywhere. A smooth pass goes on in the heading instead, and doesn't turn
+    # right for the first two radii: it takes a while to get to the limit.
     # ------------------------------------------------------------------
     TURNS = [numpy.radians(a) for a in (
         numpy.concatenate((numpy.arange(165, 15, -10),
                            numpy.arange(15, -16, -3))),
         numpy.arange(170, -171, -10))]  # the first step
 
-    def cut(self, p, heading, level, cancelled):
+    def cut(self, p, heading, level, cancelled, smooth=False):
         points = [p]
         idle = 0  # last steps, without cutting: not milled, dropped at the end
         while idle < 5 and (len(points) % 500 or not cancelled()):
             if len(points) > STEPS:
                 level = 0
             limit = self.limits[level]
-            turns = self.TURNS[len(points) == 1]
+            turns = self.TURNS[len(points) == 1 and not smooth]
+            if smooth and len(points) <= 2 * STEPS:
+                turns = turns[turns >= 0]
             a = heading + turns
             q, wall = self.slide(p + self.step * numpy.stack(
                 (numpy.cos(a), numpy.sin(a)), 1))
@@ -505,14 +553,96 @@ class Clearing:
             if n and not wall[:n].any() and contact[:n].max() <= limit:
                 points.extend(q[:n])
                 self.mill(self.stock, q[:n])
+        if len(points) > 1:
+            points += self.along(*points[-2:], -1)
+            if not smooth:
+                points[:0] = self.along(points[1], points[0], 1)[::-1]
         return points
+
+    # Some more steps along the wall from the end q of a pass, coming from p.
+    # Between the ends of the passes there would be cusps on the wall, too thin
+    # for the raster. side: where the wall is, 1 left, -1 right
+    def along(self, p, q, side):
+        res = []
+        heading = math.atan2(q[1] - p[1], q[0] - p[0])
+        for _i in range(ALONG):
+            a = heading + side * 0.15  # not to leave a wall which bends away
+            (new,), _wall = self.slide(
+                q[None] + self.step * numpy.array((math.cos(a), math.sin(a))))
+            a = math.atan2(new[1] - q[1], new[0] - q[0])
+            if (math.cos(a - heading) < 0.9
+                    or self.sample(self.wall, *new[:, None]) > GROWN + 1
+                    or self.contact(self.stock, new[None],
+                                    numpy.array([a])) > CUTS):
+                break
+            res.append(new)
+            q, heading = new, a
+        return res
+
+    # if the way along the points q is free, a line between the corners
+    def clear(self, q, corners):
+        x, y = numpy.round(q / 2).astype(int).T
+        return self.ways[y, x].all() and self.room.covers(
+            shapely.LineString(self.snap(self.origin + q[corners] * self.h)))
 
     # if the straight way from a to b is free
     def straight(self, a, b):
-        q = numpy.linspace(a, b, int(math.dist(a, b) / 2) + 2)
-        x, y = numpy.round(q / 2).astype(int).T
-        return self.ways[y, x].all() and self.room.covers(
-            shapely.LineString(self.snap(self.origin + q[[0, -1]] * self.h)))
+        return self.clear(numpy.linspace(a, b, int(math.dist(a, b) / 2) + 2),
+                          [0, -1])
+
+    # ------------------------------------------------------------------
+    # The way between two passes on arcs: an arc from the end of the last one,
+    # a line and an arc to the start of the next one. Returns the points
+    # between them, None if there is no room for it in the free area. Passes
+    # often end a bit towards a wall: a small corner has to stay there.
+    # ------------------------------------------------------------------
+    CURVES = sorted((  # radius (of R) and the corners, the best first
+        (r, a, b) for r in (0.5, 0.25, 0.12)
+        for a in (0, 15, 30, 45) for b in (0, 15, 30, 45)),
+        key=lambda c: math.log2(0.5 / c[0]) + (c[1] + c[2]) / 30)
+
+    def curve(self, last, points):
+        if not self.linking or self.rapid:
+            return None
+
+        def arc(C, side, heading, sweep):
+            a = heading + side * numpy.linspace(0, sweep, int(r * sweep) + 2)
+            return C + side * r * numpy.stack((numpy.sin(a), -numpy.cos(a)), 1)
+
+        a, b = last[-1], points[0]
+        out, into = (math.atan2(q[1] - p[1], q[0] - p[0])
+                     for p, q in (last[-2:], points[:2]))
+        for r, left, right in self.CURVES:
+            r *= self.R
+            start = out + math.radians(left)  # away from the material
+            end = into - math.radians(right)
+            ways = []
+            for s, t in itertools.product((1, -1), repeat=2):  # to the left: 1
+                A = a + s * r * numpy.array((-math.sin(start),
+                                             math.cos(start)))
+                B = b + t * r * numpy.array((-math.sin(end), math.cos(end)))
+                d = math.dist(A, B)
+                if s != t and d < 2 * r:
+                    continue
+                h = math.atan2(B[1] - A[1], B[0] - A[0])
+                if s != t:
+                    h += s * math.asin(2 * r / d)
+                S, T = ((v + 1e-6) % (2 * math.pi)
+                        for v in (s * (h - start), t * (end - h)))
+                if S + T < 7:  # not in circles, a turn back twice is 2 pi
+                    ways.append((d + r * (S + T),
+                                 (A, s, start, S), (B, t, h, T)))
+            for _d, p, q in sorted(ways, key=lambda w: w[0]):
+                p = arc(*p)
+                x, y = numpy.round(p / 2).astype(int).T
+                if not self.ways[y, x].all():  # faster than the whole way
+                    continue
+                q = arc(*q)
+                q = numpy.concatenate((p, numpy.linspace(
+                    p[-1], q[0], int(math.dist(p[-1], q[0]) / 2) + 2), q))
+                if self.clear(q, slice(None)):
+                    return q[1:-1]
+        return None
 
     # ------------------------------------------------------------------
     # The way from a to b through the free area: the points between them,
@@ -730,7 +860,7 @@ Selected closed shapes are pocketed (outlines inside of other ones are holes), i
 
 Each area starts with a circle in its widest place, marked as a helical entry (a short line there and back where there is no room for the circle). Cut goes down in a helix there at its ramp angle, with any strategy selected. Passes starting in the cleared area are marked with an empty helical entry: Cut goes straight down there.
 
-From the helix the tool goes in a spiral. Where it runs into a wall the pass ends, and the tool returns through the cleared area to the start of the next one. These returns hardly cut anything. The engagement gets higher only in places hardly wider than the tool, and in the sharp corners of the finishing pass.
+From the helix the tool goes in a spiral. Where it runs into a wall the pass ends, and the tool returns through the cleared area to the start of the next one, on arcs where there is room for them. These returns hardly cut anything. The engagement gets higher only in places hardly wider than the tool, and in the sharp corners of the finishing pass.
 
 The finishing pass enters the wall and leaves it on an arc from the cleared area, so the tool doesn't go down into the material. It does that close to a corner, where a mark is less visible. Only where there is no room for that it goes down at the wall, without the mark: use the ramp strategy of Cut for such places.
 
