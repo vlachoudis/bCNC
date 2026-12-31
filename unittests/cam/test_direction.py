@@ -1,4 +1,5 @@
-"""Headless tests for the Direction plugin (CW/CCW, climb/conventional)."""
+"""Headless tests for the Direction plugin (CW/CCW, climb/conventional),
+Reverse and Close path."""
 import os
 import sys
 import types
@@ -26,6 +27,7 @@ if "ToolsPage" not in sys.modules:
 
 from GCode import Block, GCode  # noqa: E402
 import plugins.direction as direction  # noqa: E402
+from plugins.closepath import apply_close  # noqa: E402
 from plugins.direction import apply_direction  # noqa: E402
 from plugins.reverse import apply_reverse  # noqa: E402
 
@@ -162,6 +164,22 @@ class TestApplyReverse(unittest.TestCase):
                 apply(gcode, [0], *args)
                 self.assertEqual([p.toolChange for p in gcode.toPath(0)],
                                  [("T1 M6",), ("T2 M6",)])
+
+
+class TestApplyClose(unittest.TestCase):
+    def test_close(self):
+        gcode = GCode()
+        source = ["T1 M6", *OPEN_CCW, "T2 M6", *SQUARE_CW]
+        gcode.blocks = [block("two", source)]
+        apply_close(gcode, [0])
+        self.assertEqual(gcode.blocks[0].name(), "two [closed]")
+        corner, square = gcode.toPath(0)
+        self.assertEqual(ends(corner), [(10, 0), (10, 10), (0, 0)])
+        self.assertEqual(ends(square), [(0, 10), (10, 10), (10, 0), (0, 0)])
+        self.assertEqual((corner.toolChange, square.toolChange),
+                         (("T1 M6",), ("T2 M6",)))
+        gcode.undo()
+        self.assertEqual(list(gcode.blocks[0]), source)
 
 
 class TestTool(unittest.TestCase):
