@@ -43,6 +43,22 @@ def holes(drill):
 
 
 class TestParser(unittest.TestCase):
+    def test_inline_comments_do_not_supply_coordinates_or_tools(self):
+        text = """M48
+METRIC
+T1C1.000 ; T2C3.200
+% ; header end
+G90
+T1
+X1.0Y2.0 ; X7.0Y8.0
+X3.0; note G85
+M30
+"""
+        drill = parse(text)
+        self.assertEqual(holes(drill), {1: [(1.0, 2.0), (3.0, 2.0)]})
+        self.assertEqual(drill.tools[1].diameter, 1.0)
+        self.assertEqual(drill.tools[1].slots, [])
+
     def test_kicad(self):
         drill = parse(KICAD)
         self.assertFalse(drill.inch)
