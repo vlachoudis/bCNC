@@ -19,6 +19,7 @@ There are too much commits, so i've created this brief overview of new features 
   - DXF import puts the holes of an outline (closed shapes directly in it, in the same layer) in one block with it, so Offset, Adaptive and V-Carving work without marking them as islands. Use Split to get a block per shape. Compound paths of SVG files can be split too
 - Bug fixes:
   - Join leaves out the Header and Footer when they are selected too (e.g. by Select all)
+  - Tabs tool used on tabs, to change their height, no longer turns them into plain islands
   - Full circles are written as two arcs: by rounding, GRBL could take one for a tiny arc and skip it, so a helix went straight down
 
 ## 1.0.4

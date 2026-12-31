@@ -32,6 +32,7 @@ from plugins.cut import apply_cut
 from plugins.drill import apply_drill
 from plugins.inkscape import apply_inkscape
 from plugins.pocket import apply_pocket
+from plugins.tabs import apply_tabs
 import bcam
 
 
@@ -420,6 +421,20 @@ class TestGCodeCAM(unittest.TestCase):
                       zigzag=zigzag, inplace=True)
             return list(self.gcode.blocks[0])
         self.assertEqual(closed(False), closed(True))
+
+    def test_tabs_change_height(self):
+        # a tab stays a tab, an island an island, only the height changes
+        for name, z, thick, expected in (
+                ("part [tab,island,minz:-1]", -2.0, None,
+                 "part [tab,island,minz:-2]"),
+                ("part [tab,island,minz:-1,thick:3]", None, 1.5,
+                 "part [tab,island,thick:1.5]"),
+                ("part [island]", -2.0, None, "part [island,minz:-2]")):
+            with self.subTest(name=name):
+                gcode = GCode()
+                gcode.blocks = [rect_block(name)]
+                apply_tabs(gcode, [0], 4, 0.0, 3.0, 3.0, z, thick=thick)
+                self.assertEqual([b.name() for b in gcode.blocks], [expected])
 
     def test_cut_island_contour_compensated(self):
         # 10x6 island contour cut with 2 mm tool must run 1 mm around it

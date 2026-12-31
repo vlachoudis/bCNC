@@ -31,7 +31,7 @@ def apply_tabs(gcode, items, ntabs, dtabs, dx, dy, z, circ=True, thick=None):
         # update minz for selected islands/tabs rather than doing
         # tabs of tabs
         if block.operationTest("island"):
-            block._name = f"{block.nameNop()} [island{ops}]"
+            block.addOperation(f"island{ops}", ("minz", "thick"))
             continue
 
         tablock = Block(f"{block.nameNop()} [tab,island{ops}]")
