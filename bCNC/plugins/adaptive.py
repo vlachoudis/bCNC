@@ -722,7 +722,9 @@ class Tool(Plugin):
                   "passes. Not recommended for anything other than debug."),
             ),
         ]
-        self.help = """EXPERIMENTAL, NOT READY!!!!\n\nAdaptive pocket clearing: the tool is steered so that the part of its edge in the material stays the same. That allows deep cuts with small stepover.
+        self.help = """EXPERIMENTAL, NOT READY!!!!\n\nAdaptive pocket clearing: the tool is steered so that the part of its edge in the material stays the same. That allows deep cuts with small radial stepover.
+
+#radial-depth
 
 Selected closed shapes are pocketed (outlines inside of other ones are holes), islands are left standing. The path is in 2D, the depth comes from Cut.
 
