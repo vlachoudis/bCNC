@@ -295,6 +295,54 @@ class TestEngagement(unittest.TestCase):
         self.assertAlmostEqual(report.typical["1"], 3.0, 3)
         self.assertEqual(report.worst(), [])
 
+    def test_turns(self):
+        def turns(*lines):
+            report = measure(["g0 z-1", "g0 x1 y0", "g1 x10 f100", *lines])[2]
+            report.judge("turn", 0.2)
+            return report, [report.lines[key]["largest"]
+                            for key in sorted(report.lines)][2:]
+
+        for x, y, sharp in ((20, 0, 0.0), (20, 10, 0.5), (10, 10, 1.0),
+                            (0, 5, 1.0), (0, 0, 1.0)):
+            for move in ("g1", "g0"):  # rapids are the same
+                report, values = turns(f"{move} x{x} y{y}")
+                for value in values:  # both lines
+                    self.assertAlmostEqual(value, sharp, 5)
+                self.assertEqual(len(report.worst()), 2 * (sharp == 1.0))
+                levels = report.levels()
+                self.assertAlmostEqual(levels[0, 2], 0.5 + sharp / 2, 5)
+                self.assertAlmostEqual(levels[0, 3], 0.5 + sharp / 2, 5)
+                self.assertAlmostEqual(levels[0, 1], 0.5, 5)
+        self.assertIn("abrupt turn: 2", report.summary())
+        self.assertAlmostEqual(report.lines[0, 3]["high"], 100.0)
+        report.judge("radial", 0.2)
+        self.assertEqual(report.levels()[0, 1], 2.0)  # a rapid in the stock
+        # a quarter of a circle: half as bad when it is 1 mm long, the same
+        # made of short lines, the straight lines next to it are not
+        for length in (0.2, 1.0, 10.0):
+            r = length / (math.pi / 2)
+            sharp = 1.0 / (1.0 + length)
+            arc = turns(f"g3 x{10 + r:.6f} y{r:.6f} j{r:.6f}",
+                        f"g1 y{r + 9:.6f}")[1]
+            self.assertAlmostEqual(arc[1], sharp, delta=0.05)
+            self.assertLess(max(arc[0], arc[2]), 0.2)
+            a = [math.radians(5 * i) for i in range(1, 19)]
+            short = turns(*(f"g1 x{10 + r * math.sin(b):.6f}"
+                            f" y{r - r * math.cos(b):.6f}" for b in a),
+                          f"g1 y{r + 9:.6f}")[1]
+            self.assertAlmostEqual(max(short), sharp, delta=0.05)
+        # there and back by 0.25 mm: only the first and the last one from speed
+        values = turns(*(f"g1 x{9.75 + 0.25 * (i % 2)}" for i in range(5)),
+                       "g1 x20")[1]
+        self.assertAlmostEqual(values[0], 1.0, 5)
+        self.assertAlmostEqual(values[-1], 1.0, 5)
+        for value in values[2:-2]:
+            self.assertAlmostEqual(value, 0.5, 5)
+        # not the plunges and the retracts
+        lines = measure(["g0 z5", "g0 x0 y0", "g1 z-5 f100", "g1 x10",
+                         "g1 z5", "g0 x0"])[1].pieces["turn"]
+        self.assertEqual(lines.max(), 0.0)
+
     def test_adaptive(self):
         try:
             import cv2

@@ -36,6 +36,7 @@ __version__ = "0.1"
 MAX_CELLS = 36e6  # of the height map (4 bytes each)
 SIDE = 0.05  # cells cut less than this part of the depth are not radial
 TURN = math.cos(math.radians(30))  # sharper corners start a new row of steps
+SPEEDUP = 1.0  # mm, about what a machine needs to get to speed, or to stop
 STEEP = 0.25  # XY part of the length of a move, less is a plunge
 NOTE = re.compile(r"\s*\(E: [^()]*\)$")
 SUMMARY = "Engagement"  # name of the block added by the export
@@ -45,11 +46,11 @@ Line = namedtuple("Line", "bid lid text tool")
 
 # Lengths of the parts of the moves with the same engagement: line, length,
 # rapid, plunge, radial (deg), width, depth, volume per length, cut part of
-# the face of the tool
+# the face of the tool, the worst turn on the whole line
 PIECE = numpy.dtype([
     ("line", int), ("length", float), ("rapid", bool), ("plunge", bool),
     ("radial", float), ("width", float), ("depth", float), ("volume", float),
-    ("face", float)])
+    ("face", float), ("turn", float)])
 
 
 # =============================================================================
@@ -176,12 +177,59 @@ class Engagement:
             part["line"] = line[numpy.searchsorted(cum, mid) - 1]
             part["rapid"], part["plunge"] = self.rapid[i], plunge[i]
             step = numpy.searchsorted(s, mid) - 1
-            for k, name in enumerate(PIECE.names[4:]):
+            for k, name in enumerate(PIECE.names[4:-1]):
                 part[name] = values[step, k]
             pieces.append(part)
             done += cum[-1]
         self.pieces = numpy.concatenate(pieces)
+        self.pieces["turn"] = self._turns(
+            u, length, plunge)[self.pieces["line"]]
         return True
+
+    # ----------------------------------------------------------------------
+    # The worst turn on every line, for the machine: 1 is 90 degrees or more in
+    # a corner after (or before) a run long enough to get to speed. Less for a
+    # smaller angle, a turn along some distance, and between other turns, where
+    # the machine is slow already. Arcs and curves made of short lines are the
+    # same. A corner belongs to the lines on both sides, a longer turn to the
+    # one in the middle of it. u: directions of the moves, skip: moves to ignore
+    # ----------------------------------------------------------------------
+    def _turns(self, u, length, skip):
+        angle = 2.0 * numpy.arcsin(numpy.minimum(
+            numpy.linalg.norm(u[1:] - u[:-1], axis=1) / 2.0, 1.0))
+        angle = numpy.concatenate(([0.0], numpy.cumsum(angle)))
+        scale = SPEEDUP / 25.4 if CNC.inch else SPEEDUP
+        pos = numpy.concatenate(([0.0], numpy.cumsum(length))) / scale
+        # moves following each other
+        row = numpy.cumsum(numpy.concatenate(([0], (
+            skip[1:] | skip[:-1]
+            | (numpy.abs(self.A[1:] - self.B[:-1]).max(axis=1) > 1e-6)))))
+        # Runs before the end and after the start of each move: up to where
+        # the path turns by 45 degrees
+        bend = math.pi / 4.0 - 1e-6
+        before = pos[1:] - numpy.maximum(
+            pos[numpy.searchsorted(angle, angle - bend, "right")],
+            pos[numpy.searchsorted(row, row)])
+        end = numpy.searchsorted(row, row, "right")
+        after = numpy.minimum(
+            pos[numpy.searchsorted(angle, angle + bend)], pos[end]) - pos[:-1]
+        sharp = numpy.zeros(len(u))
+        i = numpy.arange(len(u))  # turns from the end of the move i
+        k = 0  # up to the end of the move i + k
+        while len(i):
+            i = i[i + k + 1 < end[i]]
+            turn = (angle[i + k + 1] - angle[i]) / (math.pi / 2.0)
+            distance = pos[i + k + 1] - pos[i + 1]
+            run = numpy.maximum(before[i], after[i + k + 1])
+            value = (numpy.minimum(turn, 1.0) / (1.0 + distance)
+                     * numpy.sqrt(numpy.minimum(run, 1.0)))
+            for middle in (i + (k + 1) // 2, i + k // 2 + 1):
+                sharp[middle] = numpy.maximum(sharp[middle], value)
+            i = i[(turn < 1.0) & (distance < 10.0)]  # further it is < 0.1
+            k += 1
+        res = numpy.zeros(len(self.lines))
+        numpy.maximum.at(res, self.line, sharp)
+        return res
 
     # ----------------------------------------------------------------------
     # One row of moves: the ends of the steps and what was cut in each
@@ -333,8 +381,9 @@ class Report:
 
     # ----------------------------------------------------------------------
     # Find what is over the typical value of the tool by more than the
-    # tolerance. what: radial, depth or volume. The radial engagement is
-    # compared as the stepover, the angle is not proportional to it.
+    # tolerance. what: radial, depth, volume or turn. The radial engagement is
+    # compared as the stepover, the angle is not proportional to it. The turns
+    # are compared to a corner of 90 degrees, rapids are the same as feeds.
     # ----------------------------------------------------------------------
     def judge(self, what, tolerance):
         self.what, self.tolerance = what, tolerance
@@ -343,7 +392,9 @@ class Report:
         # the deep passes, even when they are less than a half of the cut
         part = 0.5 if what == "radial" else 0.9
         p = e.pieces
-        value = numpy.where(p["rapid"] | p["plunge"], 0.0, p[what])
+        counted = (what == "turn") | ~(p["rapid"] | p["plunge"])
+        value = numpy.where(counted, p[what], 0.0)
+        length = p["length"] * counted
         if what == "radial":
             value = (1.0 - numpy.cos(numpy.radians(value))) / 2.0
         self.typical = {}
@@ -351,22 +402,26 @@ class Report:
             k = s["pieces"][value[s["pieces"]] > 0.0]
             expected = {
                 "radial": self.stepover, "depth": self.depth,
-                "volume": e.diameters[tool] * self.stepover * self.depth}[what]
+                "volume": e.diameters[tool] * self.stepover * self.depth,
+                "turn": 1.0}[what]
             self.typical[tool] = expected or percentile(
                 value[k], p["length"][k], part)
         limits = numpy.array([self.limit(line.tool) for line in e.lines])
-        high = p["length"] * (value > limits[p["line"]])
+        high = length * (value > limits[p["line"]])
         for group in (self.lines, self.blocks, self.tools):
             for s in group.values():
                 s["largest"] = value[s["pieces"]].max()
                 s["high"] = 100.0 * high[s["pieces"]].sum() \
-                    / (s["length"] or 1.0)
+                    / (length[s["pieces"]].sum() or 1.0)
                 s["over"] = bool(
-                    s["high"] > 0.0 or s["rapidVolume"] > 0.0
-                    or s["depthMax"] > self.length[s["tool"]] > 0.0)
+                    s["high"] > 0.0 or what != "turn" and (
+                        s["rapidVolume"] > 0.0
+                        or s["depthMax"] > self.length[s["tool"]] > 0.0))
 
     # ----------------------------------------------------------------------
     def limit(self, tool):
+        if self.what == "turn":
+            return 0.9
         return self.typical.get(tool, math.inf) * (1.0 + self.tolerance)
 
     # ----------------------------------------------------------------------
@@ -394,6 +449,12 @@ class Report:
             per = f"3/{unit}" if self.what == "volume" else ""
             return f"{value:.3g} {unit}{per}"
 
+        if self.what == "turn":
+            return "\n".join(
+                _("T{}: lines with an abrupt turn: {}").format(
+                    tool, sum(line["over"] for line in self.lines.values()
+                              if line["tool"] == tool))
+                for tool in self.tools)
         return "\n".join(
             _("T{}: typical {}, tolerance {}, limit {}, largest {}. Lines "
               "over the limit: {}, {:.2f} % of the cut").format(
@@ -407,20 +468,23 @@ class Report:
     # Lines over the limit, the worst first
     # ----------------------------------------------------------------------
     def worst(self):
+        levels = self.levels()
         return sorted(
             (key for key, s in self.lines.items() if s["over"]),
-            key=lambda key: (self.lines[key]["rapidVolume"] == 0.0,
-                             -self.ratio(self.lines[key])))
+            key=lambda key: (-levels[key], -self.ratio(self.lines[key])))
 
     # ----------------------------------------------------------------------
     # {(block, line): level} to color the lines by: 0.5 is typical, 1 over the
-    # limit, 2 a rapid in the stock, -1 a rapid in the air
+    # limit, 2 a rapid in the stock, -1 a rapid in the air. Turns: 0.5 is
+    # straight, 1 a corner of 90 degrees
     # ----------------------------------------------------------------------
     def levels(self):
         res = {}
         for key, s in self.lines.items():
             ratio = self.ratio(s)
-            if s["rapidVolume"] > 0.0:
+            if self.what == "turn":
+                res[key] = 0.5 + ratio / 2.0
+            elif s["rapidVolume"] > 0.0:
                 res[key] = 2.0
             elif s["length"] == 0.0:
                 if self.engagement.pieces["rapid"][s["pieces"]].all():
@@ -527,8 +591,10 @@ class Results(Toplevel):
         legend.pack(side=RIGHT, padx=5)
         tkExtra.Balloon.set(legend, _(
             "Blue: hardly cuts, green: typical, red: over the limit. Rapid "
-            "moves are light blue, red in the stock"))
-        for value, text in (("volume", _("Volumetric")),
+            "moves are light blue, red in the stock. Turns: green is straight, "
+            "red a corner of 90° or more after a long run, for rapids too"))
+        for value, text in (("turn", _("Turns")),
+                            ("volume", _("Volumetric")),
                             ("depth", _("Axial")), ("radial", _("Radial"))):
             Radiobutton(frame, text=text, value=value, variable=self.what,
                         command=self.judge).pack(side=RIGHT)
@@ -744,6 +810,7 @@ class Tool(Plugin):
 * Radial: angle of the tool in the material
 * Axial: depth of the cut
 * Volumetric: material removed per length of the move
+* Turns: where the machine has to slow down or may ring because the toolpath changes its direction abruptly, whatever is cut there. A corner of 90 degrees or more next to a run of at least 1 mm is red. Smaller angles, turns along an arc and corners shortly after each other are less: yellow is 45 degrees in a corner, or 90 degrees along 1 mm. Straight lines and large arcs are green. A corner colors the lines on both sides. Rapid moves are the same as the other ones. Turns from and to plunges and retracts are not counted. It is only the shape of the toolpath, the feed and the parameters of the machine are not used. The tolerance is not used either, and "% of typical" is how bad the turn is
 * Plunges are listed separately, by their depth and the part of the tool face which cuts
 
 There is nothing to set up for a toolpath with constant engagement: the typical value of each tool is found in the toolpath, and the lines over it by more than the tolerance are listed. The toolpath is green where the engagement is typical, blue where the tool hardly cuts and red over the limit. Rapid moves are light blue, and red when they go through the material by more than a cell of the height map, whatever the tolerance.
