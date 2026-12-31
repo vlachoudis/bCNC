@@ -1126,9 +1126,9 @@ class CNC:
             clearz = max(retract, self.z) if self.retractz else retract
             drill = retract + self.dz
 
-        if self.gcmd == 83:  # peck drilling
-            peck = self.qval
-        else:
+        if self.gcmd == 83 and self.qval:  # peck drilling, the sign is ignored
+            peck = abs(self.qval)
+        else:  # also G83 without Q: one pass, as the Drill tool with no peck
             peck = 100000.0  # a large value
 
         x, y, z = self.x, self.y, self.z

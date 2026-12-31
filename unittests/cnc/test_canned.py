@@ -59,6 +59,20 @@ class TestCannedCycles(unittest.TestCase):
                                    "g0 z3", "g0 x20 y0", "g1 z0 f100",
                                    "g0 z3", "G80"])
 
+    def test_g83_pecks(self):
+        out = self.compile(["G99 G83 X10 Z-3 R1 Q2 F100"])
+        self.assertEqual(self.holes(out), ["g1 z-1 f100", "g1 z-3 f100"])
+
+    def test_g83_without_q(self):
+        # pecks of no depth never got to Z: compile() did not return
+        out = self.compile(["G99 G83 X10 Z-3 R1 F100"])
+        self.assertEqual(self.holes(out), ["g1 z-3 f100"])
+
+    def test_g83_negative_q(self):
+        # the pecks went up, away from Z
+        out = self.compile(["G99 G83 X10 Z-3 R1 Q-2 F100"])
+        self.assertEqual(self.holes(out), ["g1 z-1 f100", "g1 z-3 f100"])
+
     def test_lines_of_a_cycle_have_its_position(self):
         # none: the progress of the run and the single step skipped them
         paths = [line.path
