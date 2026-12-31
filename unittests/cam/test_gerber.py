@@ -139,6 +139,28 @@ class TestGerberReader(unittest.TestCase):
             self.assertEqual(sum(c.contains(piece) for c in cells), 1)
         self.assertEqual(voronoi(copper.buffer(-5), 1.0), [])
 
+    def test_flash_hole(self):
+        for aperture in ("C,4", "R,4X3", "O,3X4", "P,4X6X30"):
+            with self.subTest(aperture=aperture):
+                layer = gerber.Gerber()
+                layer.parse("%FSLAX24Y24*%%MOMM*%"
+                            f"%ADD10{aperture}X1*%D10*X20000Y-30000D03*M02*")
+                pad = layer.image()
+                self.assertEqual(len(pad.interiors), 1)
+                self.assertEqual(pad.interiors[0].bounds,
+                                 (1.5, -3.5, 2.5, -2.5))
+
+    def test_flash_hole_leaves_existing_copper(self):
+        layer = gerber.Gerber()
+        layer.parse("%FSLAX24Y24*%%MOIN*%"
+                    "%ADD10C,0.02*%%ADD11C,0.20X0.10*%"
+                    "D10*X0Y0D03*D11*X0Y0D03*M02*")
+        # The small pad should survive inside the larger pad's hole.
+        pads = sorted(gerber.polygons(layer.image()), key=lambda p: p.area)
+        self.assertEqual(len(pads), 2)
+        self.assertAlmostEqual(pads[0].bounds[2], 0.254)
+        self.assertAlmostEqual(pads[1].interiors[0].bounds[2], 1.27)
+
     def test_clear_polarity(self):
         layer = gerber.Gerber()
         layer.parse(COPPER.replace("M02*", "%LPC*%\nD10*\nX2500000Y7500000D03*\nM02*"))
