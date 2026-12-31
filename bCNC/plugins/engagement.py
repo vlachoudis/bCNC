@@ -781,7 +781,8 @@ class Tool(Plugin):
     def __init__(self, master):
         Plugin.__init__(self, master, "Engagement")
         self.icon = "stats"
-        self.group = "Development"
+        self.group = "CAM"
+        self.order = 210
         self.window = None
         self.variables = [
             ("name", "db", "", _("Name")),
