@@ -1493,8 +1493,13 @@ class Path(list):
     #         0  : ambiguous, the paths touch or intersect
     # ----------------------------------------------------------------------
     def isPathInside(self, other):
-        for seg in self:
-            for oseg in other:
+        def near(path, box):  # its segments that may meet the box
+            return [seg for seg in path if overlap(
+                (seg.minx, seg.miny, seg.maxx, seg.maxy), box)]
+
+        others = near(other, self.bbox())
+        for seg in near(self, other.bbox()):
+            for oseg in others:
                 if (oseg.minx > seg.maxx or oseg.maxx < seg.minx
                         or oseg.miny > seg.maxy or oseg.maxy < seg.miny):
                     continue  # as intersect() checks first, without the call
@@ -1658,3 +1663,23 @@ class Path(list):
                         )
                         self.append(Segment(t, A, B, center))
                     A = B
+
+
+# =============================================================================
+# How many of the other paths is each path inside of
+# =============================================================================
+def nesting(paths, inside=lambda path, other: (
+        other.isClosed() and path.isPathInside(other) == 1)):
+    boxes = [path.bbox() for path in paths]
+    return [sum(overlap(box, obox) and inside(path, other)
+                for other, obox in zip(paths, boxes) if other is not path)
+            for path, box in zip(paths, boxes)]
+
+
+# =============================================================================
+# The most nested paths first, the outlines around them last: the stock holds
+# until everything in them is cut. Otherwise the order is kept.
+# =============================================================================
+def nestedFirst(paths):
+    return [path for _level, path in sorted(
+        zip(nesting(paths), paths), key=lambda item: -item[0])]

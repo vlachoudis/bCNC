@@ -10,7 +10,7 @@ from tkinter import messagebox
 from bmath import Vector
 from bpath import Path, Segment
 from CNC import CNC
-from GCode import Block
+from GCode import CUT_HERE, Block
 from ToolsPage import Plugin
 
 __author__ = "bCNC"
@@ -38,7 +38,8 @@ def vcarve(gcode, selected, tool, step, limit, stepdown, stock,
     # Slow to import, imported on the first use
     from shapely import union_all
     from shapely.affinity import scale
-    from medialaxis import Cutter, carve, floor, hatch, region, rest
+    from medialaxis import (
+        Cutter, carve, floor, hatch, levels, region, rest)
 
     cutter = Cutter(*tool, base)
     warnings = []
@@ -115,8 +116,12 @@ def vcarve(gcode, selected, tool, step, limit, stepdown, stock,
         block = Block(name)
         block.color = source.color
         block.addOperation("vcarve")
-        for paths in carve(area, cutter, step, limit, stepdown, stock, link):
-            if paths:
+        for level in levels(area):
+            passes = [paths for paths in carve(
+                level, cutter, step, limit, stepdown, stock, link) if paths]
+            if block and passes:
+                block.append(CUT_HERE)
+            for paths in passes:
                 z = min(path[:, 2].min() for path in paths)
                 block.append(f"(pass {surface + z:f})")
                 for path in paths:

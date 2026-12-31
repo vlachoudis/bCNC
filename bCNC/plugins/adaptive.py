@@ -44,7 +44,7 @@ RAISE = 1.25  # times the stepover, each time the tool is stuck at a place
 # =============================================================================
 def adaptive(selectedblocks, engagement, climb, leave, finish, overcut,
              ignoreIslands, linking, diameter, gcode, app):
-    from medialaxis import region as area
+    from medialaxis import levels, region as area
 
     warnings = []
     results = []
@@ -80,18 +80,22 @@ def adaptive(selectedblocks, engagement, climb, leave, finish, overcut,
         region = region.difference(islands)
         status = _("Adaptive clearing") + f" - {block.name()}"
         app.setStatus(status, True)
-        clearing = Clearing(region, diameter, engagement, climb, linking,
-                            leave)
+        paths = []
+        regions = levels(region)
+        for i, region in enumerate(regions):
+            clearing = Clearing(region, diameter, engagement, climb, linking,
+                                leave)
 
-        def progress(done, status=status):
-            app.setStatus(f"{status} {done:.0%}", True)
-            return app.cancelled()
+            def progress(done):
+                app.setStatus(f"{status} {(i + done) / len(regions):.0%}", True)
+                return app.cancelled()
 
-        paths = clearing.run(block.name(), progress)
-        if paths is None:
-            return None
-        if finish:
-            paths.extend(clearing.finishing(block.name(), overcut))
+            rough = clearing.run(block.name(), progress)
+            if rough is None:
+                return None
+            paths.extend(rough)
+            if finish:
+                paths.extend(clearing.finishing(block.name(), overcut))
         if not paths:
             warnings.append(
                 _("Block '{}': the tool doesn't fit").format(block.name()))

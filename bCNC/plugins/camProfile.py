@@ -6,6 +6,7 @@ from tkinter import messagebox
 
 import bcam
 import rexx
+from bpath import nestedFirst
 from ToolsPage import Plugin
 
 from .pocket import apply_pocket
@@ -53,7 +54,7 @@ def apply_profile(
         if gcode.blocks[bid].name() in ("Header", "Footer"):
             continue
         newpath = []
-        for path in gcode.toPath(bid):
+        for path in nestedFirst(gcode.toPath(bid)):
             if name is None:
                 # conventional: CCW outside, CW inside
                 path.directionSet(-1 if offset > 0 else 1)

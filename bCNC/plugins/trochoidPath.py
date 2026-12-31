@@ -14,6 +14,7 @@
 from tkinter import messagebox
 
 import rexx
+from bpath import nestedFirst
 from CNC import CNC
 from ToolsPage import Plugin
 from Utils import N_
@@ -65,7 +66,7 @@ def apply_trochprofile(
         if gcode.blocks[bid].name() in ("Header", "Footer"):
             continue
         newpath = []
-        for path in gcode.toPath(bid):
+        for path in nestedFirst(gcode.toPath(bid)):
             if not path.isClosed():
                 m = _("Path: '{}' is OPEN").format(path.name)
                 if m not in msg:

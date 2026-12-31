@@ -75,6 +75,19 @@ def region(paths, step):
 
 
 # =============================================================================
+def levels(area):
+    """The polygons of an area by the number of other ones around them, the
+    most nested first: the stock holds until everything in them is cut"""
+    parts = shapely.get_parts(area)
+    parts = parts[shapely.area(parts) > 0]
+    filled = shapely.polygons(shapely.get_exterior_ring(parts))
+    depth = numpy.bincount(
+        shapely.STRtree(filled).query(parts, predicate="within")[0])
+    return [shapely.multipolygons(parts[depth == level])
+            for level in numpy.unique(depth)[::-1]]
+
+
+# =============================================================================
 def carve(area, cutter, step, limit=0.0, stepdown=0.0, stock=0.0, link=0.0):
     """Toolpaths carving an area (shapely geometry).
     step      sampling distance of the outlines, a tenth of it is the tolerance

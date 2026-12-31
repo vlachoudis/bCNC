@@ -8,7 +8,7 @@ from math import (
 )
 
 from bmath import Vector
-from bpath import Path, Segment, eq
+from bpath import Path, Segment, eq, nestedFirst
 from CNC import CNC
 from GCode import Block
 from ToolsPage import Plugin
@@ -146,7 +146,7 @@ This fact introduces the need for preprocessing the g-code to account with that 
             eblock.extend(app.gcode.fromPath([
                 dragknife(p, name, dragoff, angleth, swivelz, initdir,
                           overcut, simulate, simpreci)
-                for p in paths], dwell=dwell))
+                for p in nestedFirst(paths)], dwell=dwell))
             blocks.append(eblock)
             sources.append(app.gcode.blocks[bid])
 

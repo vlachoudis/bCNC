@@ -10,7 +10,7 @@ import numpy
 from tkinter import messagebox
 
 from bmath import Vector
-from bpath import EPS, Path, Segment, eq, overlap
+from bpath import EPS, Path, Segment, eq, nesting, overlap
 from ToolsPage import Plugin
 
 __author__ = "@DodoLaSaumure  (Pierre Klein)"
@@ -101,6 +101,11 @@ def pocket(
         # outside, the islands are in the material the tool goes around
         # (issue #1082), only its own holes are cut (e.g. of a copper pour)
         islands = (islandslist if options["profiledir"] > 0 else []) + holes
+        # the most nested first, the stock holds until the outlines around
+        # them are cut. An area is pocketed along with the islands in it
+        for path, level in zip(outpaths + islands,
+                               nesting(outpaths + islands)):
+            path.level = level // 2 if fullPocket else level
         previous = None  # contours of the previous pass
         depth = 0
         while depth < passes:
@@ -139,9 +144,13 @@ def pocket(
 
         if allowG1:
             attachGaps(pieces, excursions)
-            newpathList = joinPaths(schedule(pieces))
+            newpathList = joinPaths([
+                path for level in sorted({p.level for _, p in pieces})[::-1]
+                for path in schedule([p for p in pieces
+                                      if p[1].level == level])])
         else:
-            newpathList = [path for order, path in pieces]
+            newpathList = sorted((path for order, path in pieces),
+                                 key=lambda path: -path.level)
         results.append((bid, newpathList))
 
     # return new blocks inside the blocks list
@@ -243,6 +252,8 @@ def offsetPass(outpaths, islands, depth, stepover, overcut,
     # without loops enclosing nothing (e.g. offset of a vanishing island)
     contours = [path for path in clean.split2contours()
                 if path.direction() or not path.isClosed()]
+    for path in contours:  # the lowest one of those it was made from
+        path.level = min((seg.tag.level for seg in path if seg.tag), default=0)
 
     # a linking segment must stay in the strip between the previous and
     # this pass, it may not cross any of their contours (e.g. an island)
@@ -258,19 +269,11 @@ def offsetPass(outpaths, islands, depth, stepover, overcut,
     return Pass(contours, *_nesting(contours, _touchingInside))
 
 
-# Is the path inside of the other one (paths that may cross)
-def _crossingInside(path, other):
-    return path.isPathInside(other) == 1
-
-
 # Split the paths to the outer ones and the holes in them: inside of an odd
 # number of the other ones
-def _nesting(paths, inside=_crossingInside):
-    boxes = [path.bbox() for path in paths]
+def _nesting(paths, *inside):
     outer, holes = [], []
-    for path, box in zip(paths, boxes):
-        depth = sum(overlap(box, obox) and inside(path, other)
-                    for other, obox in zip(paths, boxes) if other is not path)
+    for path, depth in zip(paths, nesting(paths, *inside)):
         (holes if depth % 2 else outer).append(path)
     return outer, holes
 
@@ -355,6 +358,7 @@ def halfPassGaps(half, nextContours, step, minlength):
                     continue
                 if current is None:
                     current = Path("Gap")
+                    current.level = path.level
                     runs.append(current)
                 current.append(piece)
         # a closed path may start in the middle of a run
