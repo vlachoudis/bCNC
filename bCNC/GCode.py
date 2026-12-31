@@ -1209,6 +1209,7 @@ class GCode:
         if not isinstance(path, Path):
             block = Block("new")
             for p in path:
+                block.extend(p.toolChange)
                 block.extend(
                     self.fromPath(
                         p,

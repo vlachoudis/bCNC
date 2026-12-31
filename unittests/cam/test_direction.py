@@ -153,6 +153,16 @@ class TestApplyReverse(unittest.TestCase):
         gcode.undo()
         self.assertEqual(list(gcode.blocks[0]), source)
 
+    def test_tool_changes_kept(self):
+        for apply, *args in ((apply_reverse,), (apply_direction, CW)):
+            with self.subTest(apply=apply.__name__):
+                gcode = GCode()
+                gcode.blocks = [block("two", [
+                    "T1 M6", *SQUARE_CCW, "T2 M6", *CIRCLE_CW])]
+                apply(gcode, [0], *args)
+                self.assertEqual([p.toolChange for p in gcode.toPath(0)],
+                                 [("T1 M6",), ("T2 M6",)])
+
 
 class TestTool(unittest.TestCase):
     def cmdline(self, *args):
