@@ -119,6 +119,8 @@ class NatDict(dict):
 
 
 config = configparser.ConfigParser(interpolation=None, dict_type=NatDict)
+# The default ini as read at the start, an update may replace the file meanwhile
+defaults = configparser.ConfigParser(interpolation=None, dict_type=NatDict)
 print(
     "new-config", __prg__, config
 )  # This is here to debug the fact that config is sometimes instantiated twice
@@ -216,6 +218,7 @@ def loadConfiguration(systemOnly=False):
                 old = os.path.expanduser(old)
                 if os.path.exists(old):
                     os.replace(old, os.path.join(configDir, new))
+        defaults.read(iniSystem)
         config.read([iniSystem, iniUser])
         _errorReport = getInt("Connection", "errorreport", 1)
 
@@ -245,22 +248,17 @@ def saveConfiguration():
 # Remove items that are the same as in the default ini
 # ----------------------------------------------------------------------
 def cleanConfiguration():
-    global config
-    newconfig = config  # Remember config
-    config = configparser.ConfigParser(interpolation=None, dict_type=NatDict)
+    def number(value):
+        try:
+            return float(value)  # the tools save 25 as 25.0
+        except ValueError:
+            return value
 
-    loadConfiguration(True)
-
-    # Compare items
-    for section in config.sections():
-        for item, value in config.items(section):
-            try:
-                new = newconfig.get(section, item)
-                if value == new:
-                    newconfig.remove_option(section, item)
-            except configparser.NoOptionError:
-                pass
-    config = newconfig
+    for section in defaults.sections():
+        for item, value in defaults.items(section):
+            new = config.get(section, item, fallback=None)
+            if new is not None and number(new) == number(value):
+                config.remove_option(section, item)
 
 
 # -----------------------------------------------------------------------------
