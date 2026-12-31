@@ -26,7 +26,7 @@ import bFileDialog
 import tkExtra
 import Utils
 from CNC import CNC
-from GCode import HELICAL_DONE, HELICAL_START, Block
+from GCode import Block
 from ToolsPage import Plugin
 
 __author__ = "bCNC"
@@ -40,8 +40,8 @@ STEEP = 0.25  # XY part of the length of a move, less is a plunge
 NOTE = re.compile(r"\s*\(E: [^()]*\)$")
 SUMMARY = "Engagement"  # name of the block added by the export
 
-# A line of the program that moves the tool, entry: part of a helical entry
-Line = namedtuple("Line", "bid lid text tool entry")
+# A line of the program that moves the tool
+Line = namedtuple("Line", "bid lid text tool")
 
 # Lengths of the parts of the moves with the same engagement: line, length,
 # rapid, plunge, radial (deg), width, depth, volume per length, cut part of
@@ -59,14 +59,13 @@ def percentile(values, length, part):
         return 0.0
     order = numpy.argsort(values)
     total = numpy.cumsum(length[order])
-    k = numpy.searchsorted(total, part * total[-1])
-    return values[order[min(k, len(order) - 1)]]
+    return values[order[numpy.searchsorted(total, part * total[-1])]]
 
 
 # =============================================================================
 class Engagement:
     def __init__(self, gcode, tool, diameter, top=0.0, margin=None,
-                 resolution=64):
+                 resolution=128):
         """tool: T number (str) used before the first M6, diameter: function
         returning the diameter of a T number"""
         self.top = top
@@ -99,16 +98,15 @@ class Engagement:
     # ----------------------------------------------------------------------
     def _parse(self, gcode, tool):
         cnc = copy.copy(gcode.cnc)  # CNC() would reset the margins
+        # On the lines used to draw an arc, the engagement goes up and down
+        cnc.accuracy = 1e-4
         cnc.initPath(z=max(self.top, CNC.vars["wz"] or 0))
         scope = gcode.previewScope()
         segs = []
         for bid, block in enumerate(gcode.blocks):
             if not block.enable:
                 continue
-            entry = False
             for lid, text in enumerate(block):
-                if text.strip() in (HELICAL_START, HELICAL_DONE):
-                    entry = text.strip() == HELICAL_START
                 cmds = gcode.previewLine(text, scope)
                 if cmds is None:
                     continue
@@ -124,7 +122,7 @@ class Engagement:
                     # canned cycles feed only down
                     rapid = gcmd == 0 or gcmd > 3 and b[2] >= a[2]
                     segs.append((*a, *b, len(self.lines), rapid))
-                self.lines.append(Line(bid, lid, str(text), tool, entry))
+                self.lines.append(Line(bid, lid, str(text), tool))
         segs = numpy.array(segs, float).reshape((-1, 8))
         segs = segs[(segs[:, :3] != segs[:, 3:6]).any(axis=1)]
         self.A, self.B = segs[:, :3], segs[:, 3:6]
@@ -143,7 +141,7 @@ class Engagement:
         plunge = numpy.hypot(d[:, 0], d[:, 1]) < STEEP * length
         tool = numpy.array([self.lines[i].tool for i in self.line])
         u = d / length[:, None]
-        # Rows of moves without a sharp corner, stepped as one
+        # Rows of moves without a sharp corner
         new = (
             ((u[1:] * u[:-1]).sum(axis=1) < TURN)
             | (self.rapid[1:] != self.rapid[:-1])
@@ -159,19 +157,23 @@ class Engagement:
         for i, j in zip(starts[:-1], starts[1:]):
             points = numpy.vstack((self.A[i:i + 1], self.B[i:j]))
             cum = numpy.concatenate(([0.0], numpy.cumsum(length[i:j])))
+            line = self.line[i:j]
+            # the ends of the lines, not of the pieces of arcs
+            stops = cum[1:][numpy.append(line[1:] != line[:-1], True)]
             row = self._row(
-                points, cum, self.diameters[tool[i]], plunge[i],
+                points, cum, stops, self.diameters[tool[i]], plunge[i],
+                self.rapid[i],
                 progress and (lambda s, done=done: progress(
                     (done + s) / total)))
             if row is None:
                 return False
             s, values = row
             # Split the steps at the ends of the lines
-            ends = numpy.union1d(s, cum)
+            ends = numpy.union1d(s, stops)
             part = numpy.zeros(len(ends) - 1, PIECE)
             mid = (ends[1:] + ends[:-1]) / 2.0
             part["length"] = numpy.diff(ends)
-            part["line"] = self.line[i:j][numpy.searchsorted(cum, mid) - 1]
+            part["line"] = line[numpy.searchsorted(cum, mid) - 1]
             part["rapid"], part["plunge"] = self.rapid[i], plunge[i]
             step = numpy.searchsorted(s, mid) - 1
             for k, name in enumerate(PIECE.names[4:]):
@@ -184,7 +186,7 @@ class Engagement:
     # ----------------------------------------------------------------------
     # One row of moves: the ends of the steps and what was cut in each
     # ----------------------------------------------------------------------
-    def _row(self, points, cum, D, plunge, progress):
+    def _row(self, points, cum, stops, D, plunge, rapid, progress):
         h, R = self.h, D / 2.0
         low, high = points[:, :2].min(axis=0), points[:, :2].max(axis=0)
         H, W = self.stock.shape
@@ -193,14 +195,20 @@ class Engagement:
                 or (low - R > self.origin + size).any()):
             return cum[[0, -1]], numpy.zeros((1, 5))  # over or off the stock
 
-        n = max(1, int(math.ceil(cum[-1] / max(D / 16.0, 4.0 * h))))
-        s = numpy.linspace(0.0, cum[-1], n + 1)
+        # The steps end with the lines: one going over a corner would give
+        # its engagement to both of them. Only very short lines share a step.
+        s = [0.0]
+        for end in stops:
+            n = int(round((end - s[-1]) / max(D / 16.0, 4.0 * h)))
+            if n:
+                s.extend(numpy.linspace(s[-1], end, n + 1)[1:])
+        s = numpy.array((s[:-1] or s) + [cum[-1]])
+        n = len(s) - 1
         x, y, z = (numpy.interp(s, cum, points[:, k]) for k in range(3))
         # in cells, their centers at whole numbers
         x = (x - self.origin[0]) / h - 0.5
         y = (y - self.origin[1]) / h - 0.5
         r = R / h
-        step = cum[-1] / n
         values = numpy.zeros((n, 5))
         tol = 1e-4 * D
         for i in range(1, n + 1):
@@ -216,7 +224,8 @@ class Engagement:
             cut = window > z[i] + tol
             if not cut.any():
                 continue
-            cy, cx = numpy.nonzero(cut)
+            # faster than nonzero() of the 2D array
+            cy, cx = divmod(numpy.flatnonzero(cut), cut.shape[1])
             dx, dy = cx + x0 - x[i], cy + y0 - y[i]
             inside = dx * dx + dy * dy <= r * r
             if not inside.any():
@@ -224,6 +233,12 @@ class Engagement:
             cy, cx, dx, dy = (a[inside] for a in (cy, cx, dx, dy))
             old = window[cy, cx].astype(float) - z[i]
             window[cy, cx] = z[i]
+            mx, my = x[i] - x[i - 1], y[i] - y[i - 1]
+            move = math.hypot(mx, my)
+            # Grazing less than a cell is only inaccuracy of the height map
+            if rapid and len(old) <= (2.0 * r if plunge else max(move, 2.0)):
+                continue
+            step = s[i] - s[i - 1]
             depth = old.max()
             volume = old.sum() * h * h / step
             face = min(1.0, len(old) / (math.pi * r * r))
@@ -233,8 +248,6 @@ class Engagement:
                 continue
             # The side of the tool: without the floor cut by going down
             side = old > max(z[i - 1] - z[i], 0.0) + max(SIDE * depth, tol)
-            mx, my = x[i] - x[i - 1], y[i] - y[i - 1]
-            move = math.hypot(mx, my)
             across = (dy[side] * mx - dx[side] * my) / move
             move = max(move, 2.0)  # shorter than cells: don't overestimate
             values[i - 1] = (
@@ -266,7 +279,7 @@ class Engagement:
         p = self.pieces[index]
         cut = p[~p["rapid"] & ~p["plunge"]]
         weight = cut["length"]
-        res = {"length": weight.sum()}
+        res = {"pieces": index, "length": weight.sum()}
         total = res["length"] or 1.0
         for name in ("radial", "width", "depth", "volume"):
             res[name] = (cut[name] * weight).sum() / total
@@ -291,71 +304,64 @@ class Engagement:
 # The results for lines, blocks and tools
 # =============================================================================
 class Report:
-    def __init__(self, engagement, length, bids=None, stepover=0.0):
+    def __init__(self, engagement, length, bids=None, stepover=0.0,
+                 tolerance=0.2, depth=0.0):
         """length: function returning the cutting length of a T number,
-        bids: report only these blocks, stepover: the expected one (part of
-        the diameter), 0 to use the typical engagement"""
+        bids: report only these blocks, stepover, depth: the expected ones
+        (stepover as part of the diameter), 0 to use the typical engagement"""
         self.engagement = e = engagement
-        self.length = length
-        self.stepover = stepover
+        self.stepover = min(stepover, 1.0)
+        self.depth = depth
         self.lines = {}  # (block, line): stats
         blocks, tools = {}, {}
         for line, index in zip(e.lines, e.lineSlices()):
             if bids and line.bid not in bids or index.start == index.stop:
                 continue
-            pieces = numpy.arange(index.start, index.stop)
             self.lines[line.bid, line.lid] = dict(
-                e.stats(index), tool=line.tool, text=line.text,
-                entry=line.entry, pieces=pieces)
-            if line.entry:  # a slot on purpose, would hide the other values
-                pieces = pieces[:0]
+                e.stats(index), tool=line.tool, text=line.text)
+            pieces = numpy.arange(index.start, index.stop)
             blocks.setdefault((line.bid, line.tool), []).append(pieces)
             tools.setdefault(line.tool, []).append(pieces)
         self.blocks, self.tools = (
-            {key: dict(e.stats(pieces), pieces=pieces,
+            {key: dict(e.stats(numpy.concatenate(pieces)),
                        tool=key[1] if group is blocks else key)
-             for key, pieces in ((k, numpy.concatenate(v))
-                                 for k, v in group.items())}
-            for group in (blocks, tools))
-        self.judge()
+             for key, pieces in group.items()} for group in (blocks, tools))
+        self.length = {tool: length(tool) for tool in self.tools}
+        self.judge("radial", tolerance)
 
     # ----------------------------------------------------------------------
     # Find what is over the typical value of the tool by more than the
-    # tolerance. what: radial, depth or volume
+    # tolerance. what: radial, depth or volume. The radial engagement is
+    # compared as the stepover, the angle is not proportional to it.
     # ----------------------------------------------------------------------
-    def judge(self, what="radial", tolerance=0.2):
+    def judge(self, what, tolerance):
         self.what, self.tolerance = what, tolerance
         e = self.engagement
         # The last pass is often shallower: the typical depth is the one of
         # the deep passes, even when they are less than a half of the cut
         part = 0.5 if what == "radial" else 0.9
+        p = e.pieces
+        value = numpy.where(p["rapid"] | p["plunge"], 0.0, p[what])
+        if what == "radial":
+            value = (1.0 - numpy.cos(numpy.radians(value))) / 2.0
         self.typical = {}
         for tool, s in self.tools.items():
-            p = e.pieces[s["pieces"]]
-            p = p[~p["rapid"] & ~p["plunge"] & (p[what] > 0.0)]
-            self.typical[tool] = percentile(p[what], p["length"], part)
-            if what == "radial" and self.stepover > 0.0:
-                self.typical[tool] = math.degrees(
-                    math.acos(1.0 - 2.0 * min(self.stepover, 1.0)))
-        limits = numpy.array([
-            math.inf if line.entry else self.limit(line.tool)
-            for line in e.lines])
-        p = e.pieces
-        high = p["length"] * (~p["rapid"] & ~p["plunge"]
-                              & (p[what] > limits[p["line"]]))
-        over = set()
-        for (bid, _lid), s in self.lines.items():
-            s["over"] = bool(
-                high[s["pieces"]].any() or s["rapidVolume"] > 0.0
-                or s["depthMax"] > self.length(s["tool"]) > 0.0)
-            if s["over"]:
-                over |= {(bid, s["tool"]), s["tool"]}
+            k = s["pieces"][value[s["pieces"]] > 0.0]
+            expected = {
+                "radial": self.stepover, "depth": self.depth,
+                "volume": e.diameters[tool] * self.stepover * self.depth}[what]
+            self.typical[tool] = expected or percentile(
+                value[k], p["length"][k], part)
+        limits = numpy.array([self.limit(line.tool) for line in e.lines])
+        high = p["length"] * (value > limits[p["line"]])
         for group in (self.lines, self.blocks, self.tools):
-            for key, s in group.items():
+            for s in group.values():
+                s["largest"] = value[s["pieces"]].max()
                 s["high"] = 100.0 * high[s["pieces"]].sum() \
                     / (s["length"] or 1.0)
-                if group is not self.lines:
-                    s["over"] = key in over
+                s["over"] = bool(
+                    s["high"] > 0.0 or s["rapidVolume"] > 0.0
+                    or s["depthMax"] > self.length[s["tool"]] > 0.0)
 
     # ----------------------------------------------------------------------
     def limit(self, tool):
@@ -366,24 +372,31 @@ class Report:
     # ----------------------------------------------------------------------
     def ratio(self, s):
         typical = self.typical[s["tool"]]
-        return s[self.what + "Max"] / typical if typical > 0.0 else 0.0
+        return s["largest"] / typical if typical > 0.0 else 0.0
 
     # ----------------------------------------------------------------------
     # What was found, a line of text for every tool
     # ----------------------------------------------------------------------
-    def summary(self):
+    def summary(self, unit="mm"):
         def show(value):
             if self.what != "radial":
                 return f"{value:.2f}"
-            value = min(value, 180.0)
-            stepover = 50.0 * (1.0 - math.cos(math.radians(value)))
-            return _("{:.0f}° (stepover {:.1f} %)").format(value, stepover)
+            value = min(value, 1.0)
+            return _("{:.0f}° (stepover {:.1f} %)").format(
+                math.degrees(math.acos(1.0 - 2.0 * value)), 100.0 * value)
+
+        def distance(tool):
+            value = self.typical[tool] * self.tolerance
+            if self.what == "radial":
+                value *= self.engagement.diameters[tool]
+            per = f"3/{unit}" if self.what == "volume" else ""
+            return f"{value:.3g} {unit}{per}"
 
         return "\n".join(
-            _("T{}: typical {}, limit {}, largest {}. Lines over the limit: "
-              "{}, {:.2f} % of the cut").format(
-                tool, show(self.typical[tool]), show(self.limit(tool)),
-                show(s[self.what + "Max"]),
+            _("T{}: typical {}, tolerance {}, limit {}, largest {}. Lines "
+              "over the limit: {}, {:.2f} % of the cut").format(
+                tool, show(self.typical[tool]), distance(tool),
+                show(self.limit(tool)), show(s["largest"]),
                 sum(line["over"] for line in self.lines.values()
                     if line["tool"] == tool), s["high"])
             for tool, s in self.tools.items())
@@ -399,7 +412,7 @@ class Report:
 
     # ----------------------------------------------------------------------
     # {(block, line): level} to color the lines by: 0.5 is typical, 1 over the
-    # limit, 2 a rapid in the stock, 3 a helical entry
+    # limit, 2 a rapid in the stock, -1 a rapid in the air
     # ----------------------------------------------------------------------
     def levels(self):
         res = {}
@@ -408,11 +421,10 @@ class Report:
             if s["rapidVolume"] > 0.0:
                 res[key] = 2.0
             elif s["length"] == 0.0:
-                continue
+                if self.engagement.pieces["rapid"][s["pieces"]].all():
+                    res[key] = -1.0
             elif s["over"]:
                 res[key] = 1.0
-            elif s["entry"]:
-                res[key] = 3.0
             elif ratio <= 1.0:
                 res[key] = ratio / 2.0
             else:  # squared: small differences are only noise
@@ -466,11 +478,11 @@ class Report:
 
 
 # =============================================================================
-# 0 blue .. 0.5 green .. 1 red, 2 magenta, 3 gray
+# 0 blue .. 0.5 green .. 1 and more red, -1 light blue
 def color(level):
-    if level > 2.0:
-        return 0x808080
-    hue = 0.83 if level > 1.0 else (1.0 - level) * 0.66
+    if level < 0.0:
+        return 0x80C0FF
+    hue = (1.0 - min(level, 1.0)) * 0.66
     r, g, b = (int(c * 255) for c in colorsys.hsv_to_rgb(hue, 1.0, 0.9))
     return (r << 16) + (g << 8) + b
 
@@ -512,8 +524,8 @@ class Results(Toplevel):
             legend.create_line(x, 0, x, 12, fill=f"#{color(x / 119):06x}")
         legend.pack(side=RIGHT, padx=5)
         tkExtra.Balloon.set(legend, _(
-            "Blue: hardly cuts, green: typical, red: over the limit. Magenta: "
-            "rapid move in the stock, gray: helical entry"))
+            "Blue: hardly cuts, green: typical, red: over the limit. Rapid "
+            "moves are light blue, red in the stock"))
         for value, text in (("volume", _("Volumetric")),
                             ("depth", _("Axial")), ("radial", _("Radial"))):
             Radiobutton(frame, text=text, value=value, variable=self.what,
@@ -565,7 +577,7 @@ class Results(Toplevel):
         self.report.judge(self.what.get(), tolerance)
         self.worst = self.report.worst()
         self.position = -1
-        self.summary.set(self.report.summary())
+        self.summary.set(self.report.summary("in" if CNC.inch else "mm"))
         self.fill()
         self.paint()
 
@@ -651,12 +663,10 @@ class Results(Toplevel):
         if not self.valid():
             return
         levels = self.report.levels() if self.colored.get() else {}
-        # The worst on top: overcuts return over the same line in the air.
-        # Helical entries (3) are the lowest
+        # The worst on top: overcuts return over the same line in the air
         self.app.canvas.setColors({
-            self.app.gcode.blocks[bid].path(lid): color(level)
-            for (bid, lid), level in sorted(
-                levels.items(), key=lambda item: item[1] % 3.0)})
+            self.app.gcode.blocks[bid].path(lid): color(levels[bid, lid])
+            for bid, lid in sorted(levels, key=levels.get)})
 
     # ----------------------------------------------------------------------
     def copy(self):
@@ -712,10 +722,14 @@ class Tool(Plugin):
             ("StockTop", "mm", 0.0, _("Stock top Z")),
             ("Stepover", "float", "", _("Expected stepover (% of diameter)"),
              _("The typical one is found in the toolpath when empty")),
+            ("Depth", "mm", "", _("Expected depth of cut"),
+             _("The typical one is found in the toolpath when empty. With the "
+               "stepover it gives the expected volume too")),
             ("Tolerance", "float", 20.0, _("Tolerance (%)"),
-             _("Engagement higher than expected by more than this is over the "
-               "limit. Can be changed in the results too")),
-            ("Resolution", "int", 64, _("Resolution"),
+             _("Stepover, depth or volume higher than expected by more than "
+               "this is over the limit: 10 % allows 27.5 % stepover instead "
+               "of 25 %. Can be changed in the results too")),
+            ("Resolution", "int", 128, _("Resolution"),
              _("Cells per diameter of the smallest tool. More is slower and "
                "more accurate")),
         ]
@@ -726,11 +740,11 @@ class Tool(Plugin):
 * Volumetric: material removed per length of the move
 * Plunges are listed separately, by their depth and the part of the tool face which cuts
 
-There is nothing to set up for a toolpath with constant engagement: the typical value of each tool is found in the toolpath, and the lines over it by more than the tolerance are listed. The toolpath is green where the engagement is typical, blue where the tool hardly cuts and red over the limit. The tolerance can be changed in the results without measuring again.
+There is nothing to set up for a toolpath with constant engagement: the typical value of each tool is found in the toolpath, and the lines over it by more than the tolerance are listed. The toolpath is green where the engagement is typical, blue where the tool hardly cuts and red over the limit. Rapid moves are light blue, and red when they go through the material by more than a cell of the height map, whatever the tolerance.
 
-Check that the typical stepover shown in the results is the one you wanted. If the tool is used for different kinds of cuts, select the blocks of one of them, or set the expected stepover.
+Check that the typical stepover and depth shown in the results are the ones you wanted. If the tool is used for different kinds of cuts, select the blocks of one of them, or set the expected stepover and depth.
 
-Helical entries marked by the Adaptive plugin are slots on purpose: they are gray, only in the list of lines, and not compared to the limit.
+A helical entry is a full slot, so it is over the radial limit. But it is shallow after Cut: Volumetric tells how much it really loads the tool.
 
 All enabled blocks are milled. If some blocks are selected, only those are reported. The results can be exported as g-code with a comment on every line.
 
@@ -778,7 +792,7 @@ All tools are measured as flat end mills. There is material everywhere the tool 
         try:
             engagement = Engagement(
                 app.gcode, current, diameter, self.fromMm("StockTop"),
-                resolution=int(self["Resolution"] or 64))
+                resolution=int(self["Resolution"] or 128))
             if engagement.empty:
                 messagebox.showwarning(
                     _("Engagement"),
@@ -796,13 +810,15 @@ All tools are measured as flat end mills. There is material everywhere the tool 
             if not finished:
                 app.setStatus(_("Engagement cancelled"))
                 return
-            engagement.stock = None  # up to 144 MB, not used any more
+            # up to 200 MB, not used any more
+            engagement.stock = engagement.A = engagement.B = None
             selected = {li.bid for li in engagement.lines}.intersection(
                 app.editor.getSelectedBlocks())
             report = Report(
                 engagement, lambda tool: size(tool, "length"), selected,
-                float(self["Stepover"] or 0.0) / 100.0)
-            report.judge(tolerance=float(self["Tolerance"] or 0.0) / 100.0)
+                float(self["Stepover"] or 0.0) / 100.0,
+                float(self["Tolerance"] or 0.0) / 100.0,
+                abs(self.fromMm("Depth")))
         finally:
             app.notBusy()
         if selected:

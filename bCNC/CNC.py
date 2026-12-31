@@ -816,7 +816,7 @@ class CNC:
             phi0 = math.atan2(v0 - vc, u0 - uc)
             phi1 = math.atan2(v1 - vc, u1 - uc)
             try:
-                sagitta = 1.0 - CNC.accuracy / self.rval
+                sagitta = 1.0 - self.accuracy / self.rval
             except ZeroDivisionError:
                 sagitta = 0.0
             if sagitta > 0.0:

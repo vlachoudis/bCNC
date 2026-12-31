@@ -2628,7 +2628,7 @@ class CNCCanvas(GLCanvas):
     def setColors(self, colors):
         """Recolor paths until the next redraw, colors = {path id: 0xRRGGBB},
         the other ones get their original color back. Paths are drawn in the
-        order of colors, the last one is on top"""
+        order of colors, the last one is on top (rapids are over the cuts)"""
         base = {i: (r << 16) + (g << 8) + b
                 for i, (_xyz, (r, g, b), *_rest) in self.pathDict.items()}
         base.update(colors)
@@ -3268,8 +3268,7 @@ class CNCCanvas(GLCanvas):
         glUniform1f(glGetUniformLocation(self.toolPathProgram, "rapidPointSize"),
                     RAPID_LINE_WIDTH + (RAPID_POINT_SIZE if self.draw_vertices else 0))
         count = glGetBufferParameteriv(GL_ARRAY_BUFFER, GL_BUFFER_SIZE) // 4 // PARAMETERS_PER_VERTEX
-        if self._pathOrdered:
-            glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, self.pathEBO)
+        glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, self.pathEBO)
 
         def draw(mode):
             if self._pathOrdered:
