@@ -397,6 +397,10 @@ class EverydaySessionTest(SimulatorTestCase):
                 self.s.waitFor(lambda: False, 0.03)
         self.assertEqual(CNC.vars["state"], "Jog")
         self.s.mcontrol.jogStop()
+        # Again once all jogs are planned, see Application.jogStopAgain()
+        self.assertTrue(self.s.waitFor(
+            lambda: not self.s.sline and not self.s.queue.qsize(), 5))
+        self.s.mcontrol.jogStop()
         self.assertTrue(self.s.waitFor(
             lambda: CNC.vars["state"] == "Idle", 1), CNC.vars["state"])
         moved = self.machine_position()[0] - start
