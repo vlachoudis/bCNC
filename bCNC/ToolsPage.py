@@ -16,6 +16,7 @@ from tkinter import (
     TOP,
     RIGHT,
     VERTICAL,
+    WORD,
     END,
     NORMAL,
     DISABLED,
@@ -1701,7 +1702,7 @@ class ToolsFrame(CNCRibbon.PageFrame):
         frame = Frame(paned)
         paned.add(frame)
 
-        toolHelp = Text(frame, width=20, height=5)
+        toolHelp = Text(frame, width=20, height=5, wrap=WORD, padx=4)
         toolHelp.pack(side=LEFT, expand=YES, fill=BOTH)
         scroll = Scrollbar(frame, command=toolHelp.yview)
         scroll.pack(side=RIGHT, fill=Y)
