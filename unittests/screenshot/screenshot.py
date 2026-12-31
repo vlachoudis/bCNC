@@ -13,6 +13,7 @@ grab the application window and quit bCNC cleanly.
 
 Environment:
   SCREENSHOT_DELAY_MS  time to wait after entering mainloop (default 3000)
+  BCNC_UNATTENDED      set to 1 by default: no dialogs, see Utils.py
 """
 import os
 import runpy
@@ -21,6 +22,7 @@ import tkinter
 
 from PIL import ImageGrab
 
+os.environ.setdefault("BCNC_UNATTENDED", "1")
 OUTPUT = sys.argv.pop(1)
 DELAY_MS = int(os.environ.get("SCREENSHOT_DELAY_MS", "3000"))
 

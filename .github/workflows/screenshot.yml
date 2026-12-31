@@ -59,16 +59,13 @@ jobs:
         run: pip install -e .
 
       - name: Prepare user config
-        # Fixed window size matching the virtual screen, and disable the
-        # update check (lastcheck must be non-zero, otherwise it checks anyway).
+        # Fixed window size matching the virtual screen.
         run: |
           mkdir -p ~/.config/bCNC
           cat > ~/.config/bCNC/bCNC.ini <<'EOF'
           [bCNC]
           width = 1280
           height = 800
-          lastcheck = 1
-          checkinterval = 0
 
           [Canvas]
           view = ISO2

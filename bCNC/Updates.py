@@ -309,6 +309,9 @@ def pipInstalled():
 # Check if interval has passed from last check
 # -----------------------------------------------------------------------------
 def need2Check():
+    if Utils.unattended:
+        return False
+
     lastCheck = Utils.getInt(Utils.__prg__, "lastcheck", 0)
     if lastCheck == 0:  # Unknown
         return True

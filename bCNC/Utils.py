@@ -125,6 +125,24 @@ print(
 language = ""
 
 
+# BCNC_UNATTENDED=1 is for tests and AI agents: there is nobody to close the
+# dialogs. The messages are printed, the questions answered with No or Cancel.
+unattended = bool(os.environ.get("BCNC_UNATTENDED"))
+
+
+def _printMessage(box):
+    title, message, buttons = map(box.options.get, ("title", "message", "type"))
+    answer = ("no" if buttons.startswith("yesno") else
+              "ok" if buttons == messagebox.OK else "cancel")
+    print(f"DIALOG {title}: {message} [{answer}]", file=sys.stderr, flush=True)
+    return answer
+
+
+if unattended:
+    # called by showerror(), askyesno() and the others
+    messagebox.Message.show = _printMessage
+
+
 def systemLanguage():
     """The <system> language, from the variables gettext looks at"""
     for var in ("LANGUAGE", "LC_ALL", "LC_MESSAGES", "LANG"):
@@ -653,6 +671,9 @@ class ReportDialog(Toplevel):
     def show():
         """Show report even without main window (before start, after exit)"""
         import tkinter
+
+        if unattended:  # printed by addException() already
+            return
 
         root = tkinter._default_root
         if root is not None:
