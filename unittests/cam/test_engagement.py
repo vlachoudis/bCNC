@@ -204,6 +204,23 @@ class TestEngagement(unittest.TestCase):
         self.assertGreater(lines[0, 7]["radialMax"], 170)
         self.assertEqual(lines[0, 8]["radialMax"], 0.0)
 
+    def test_stray_cells_have_no_depth(self):
+        # The same wall 1 mm deeper every time, the last pass starts elsewhere
+        # and cuts cells of the wall missed by the others, or nothing else
+        c, s = math.cos(math.radians(17)), math.sin(math.radians(17))
+        for last in (8, 7):
+            lines = ["g0 z5"]
+            for z, x in [(z, 0.0) for z in range(1, 8)] + [(last, -0.2)]:
+                lines += [f"g0 x{x * c:.5f} y{x * s:.5f}", f"g1 z{-z} f100",
+                          f"g1 x{40 * c:.5f} y{40 * s:.5f}", "g0 z5"]
+            for resolution in (32, 64, 128):
+                with self.subTest(last=last, resolution=resolution):
+                    report = measure(lines, resolution=resolution)[2]
+                    report.judge("depth", 0.2)
+                    self.assertAlmostEqual(
+                        report.tools["1"]["depthMax"], 1.0, 3)
+                    self.assertFalse(report.worst())
+
     def test_tolerance_is_of_the_stepover(self):
         # 25 % and a tolerance of 10 %: up to 27.5 %, by the angle it is 29.7 %
         for stepover, over in ((0.265, False), (0.285, True)):

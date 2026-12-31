@@ -235,11 +235,13 @@ class Engagement:
             window[cy, cx] = z[i]
             mx, my = x[i] - x[i - 1], y[i] - y[i - 1]
             move = math.hypot(mx, my)
-            # Grazing less than a cell is only inaccuracy of the height map
-            if rapid and len(old) <= (2.0 * r if plunge else max(move, 2.0)):
+            # A strip thinner than a cell is only inaccuracy of the height map
+            strip = int(2.0 * r if plunge else max(move, 2.0))
+            if rapid and len(old) <= strip:
                 continue
             step = s[i] - s[i - 1]
-            depth = old.max()
+            depth = (numpy.partition(old, -strip - 1)[-strip - 1]
+                     if len(old) > strip else 0.0)
             volume = old.sum() * h * h / step
             face = min(1.0, len(old) / (math.pi * r * r))
             if plunge:
