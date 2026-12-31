@@ -732,6 +732,7 @@ class Path(list):
         self.name = name
         self.color = color
         self.cutHere = False  # split mark before it, see GCode.importPath
+        self.toolChange = ()  # lines before it, see GCode.toPath
         self._length = None
 
     # ----------------------------------------------------------------------

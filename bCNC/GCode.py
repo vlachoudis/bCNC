@@ -56,6 +56,8 @@ UNSKIPPABLE = re.compile(r"[ABC]|G(10|43|52|92|93)(\.|$)")
 PLANE_WORD = {XY: "G17", XZ: "G18", YZ: "G19"}
 LINENUMBER = re.compile(r"^\s*(N\d+\s*)?", re.IGNORECASE)
 CUT_HERE = "( ---------- cut-here ---------- )"  # Join/Split marker
+# T3 M6, also commented out
+TOOLCHANGE = re.compile(r"[;\s]*T\d+\s*M0*6(?![\d.])", re.I)
 # Around the closed start of a path: Cut repeats it down to the depth of each
 # pass. With nothing between them there is no material at the start.
 HELICAL_START = "(helical-entry-start)"
@@ -1124,7 +1126,14 @@ class GCode:
         # ignore the deeper ones
         passno = 0
         marks = ()
+        toolChange = ()
         for line in block:
+            if TOOLCHANGE.match(line):  # belongs to the path after it
+                toolChange += (line,)
+                if path and not line.lstrip().startswith(";"):
+                    paths.append(path)
+                    path = Path(block.name())
+
             # flatten helical paths
             line = re.sub(r"\s?z-?[0-9\.]+", "", line)
 
@@ -1168,6 +1177,8 @@ class GCode:
                                         Vector(xc, yc)))
             if len(path) > count:
                 path[-1].marks, marks = marks, ()
+                if not count:
+                    path.toolChange, toolChange = toolChange, ()
             self.cnc.motionEnd()
             start = end
         if path:

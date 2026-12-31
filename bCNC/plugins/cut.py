@@ -2,7 +2,6 @@
 # SPDX-FileCopyrightText: 2014-2016 @vlachoudis Vasilis Vlachoudis <vvlachoudis@gmail.com>
 # SPDX-FileCopyrightText: 2018-2027 @harvie Tomas Mudrunka
 
-import re
 from copy import copy
 from itertools import takewhile
 from math import ceil, radians, tan
@@ -15,10 +14,6 @@ from ToolsPage import Plugin, run_on_selection
 
 __author__ = "Vasilis Vlachoudis"
 __email__ = "Vasilis.Vlachoudis@cern.ch"
-
-
-# T3 M6, also commented out
-TOOLCHANGE = re.compile(r"[;\s]*T\d+\s*M0*6(?![\d.])", re.I)
 
 
 # Segments of the marked helical entry of the path, None without the marks
@@ -274,7 +269,8 @@ def apply_cut(
     def blockPaths(bid):
         paths = gcode.toPath(bid)
         if bid in compensated:
-            paths = [p.offsetClean(CNC.vars["diameter"] / 2)[0] for p in paths]
+            for path in paths:  # in place: keeps toolChange and cutHere
+                path[:] = path.offsetClean(CNC.vars["diameter"] / 2)[0]
         return paths
 
     if islandsLeave:
@@ -342,6 +338,7 @@ def apply_cut(
         for path in paths[bid]:
             if newblock and path.cutHere:
                 newblock.append(CUT_HERE)
+            newblock.extend(path.toolChange)
             z0 = surface + stepz if cutFromTop else surface
             cut_path(
                 gcode,
@@ -359,8 +356,6 @@ def apply_cut(
                 zigzag,
                 entryAngle,
             )
-        if newblock and TOOLCHANGE.match(block[0]):
-            newblock.insert(0, block[0])
         results.append((bid, newblock))
 
     undoinfo, selection = gcode.operationLinesUndo(results, opname, inplace)

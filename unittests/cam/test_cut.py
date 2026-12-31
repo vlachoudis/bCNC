@@ -188,6 +188,40 @@ class TestFlatCut(CutTestCase):
                 self.assertEqual(len(passes(lines)), 2)
         self.assertNotIn("M6", "".join(self.cut(SQUARE, depth=-1.0)))
 
+    def test_tool_change_of_each_shape_kept(self):
+        for separator in ([], [CUT_HERE]):
+            for inplace in (True, False):
+                self.gcode.blocks = [block("path", [
+                    "T1 M6", *SQUARE, *LINE, *separator,
+                    ";T2 M6 (z1 bit)", "T2 M6", *ISLAND])]
+                apply_cut(self.gcode, [0], depth=-2.0, inplace=inplace)
+                lines = self.gcode.blocks[-1]
+                self.assertEqual(
+                    [x if "M6" in x else "cut" for x in lines
+                     if "M6" in x or x == "(exiting)"],
+                    ["T1 M6", "cut", "cut", ";T2 M6 (z1 bit)", "T2 M6", "cut"])
+                # changed above the stock
+                self.assertEqual(
+                    [x for x in lines[:lines.index("T2 M6")]
+                     if x.startswith("g") and "z" in x][-1], "g0 z3")
+
+    def test_compensated_island_keeps_tool_changes(self):
+        self.gcode.blocks = [block("i [island]", [
+            "T1 M6", *SQUARE, CUT_HERE, "T2 M6", *RECT])]
+        apply_cut(self.gcode, [0], depth=-1.0, islandsLeave=True,
+                  islandsCut=True, islandsCompensate=True, inplace=True)
+        lines = self.gcode.blocks[0]
+        self.assertEqual(lines[0], "T1 M6")
+        self.assertEqual(lines[lines.index(CUT_HERE) + 1], "T2 M6")
+
+    def test_commented_tool_change_keeps_outline(self):
+        gcode = GCode()
+        gcode.blocks = [block("a", [
+            *SQUARE[:3], ";T2 M6", *SQUARE[3:], *RECT])]
+        paths = gcode.toPath(0)
+        self.assertEqual([p.isClosed() for p in paths], [True, True])
+        self.assertEqual([p.toolChange for p in paths], [(), (";T2 M6",)])
+
     def test_feed_restored_on_error(self):
         self.gcode.blocks = [block("path", SQUARE)]
         apply_cut(self.gcode, [0], surface=1.0, feed=123)
