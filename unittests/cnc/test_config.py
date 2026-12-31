@@ -2,6 +2,7 @@
 """Only the settings changed by the user are saved to the user ini"""
 
 import configparser
+import importlib.util
 import io
 import os
 import sys
@@ -10,10 +11,16 @@ import unittest
 from unittest import mock
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-import pathfix  # noqa: F401,E402
+import pathfix  # noqa: E402
 
 import Utils  # noqa: E402
-from ToolsPage import _Base  # noqa: E402
+
+# Other tests replace ToolsPage in sys.modules by a stub
+_spec = importlib.util.spec_from_file_location(
+    "realToolsPage", os.path.join(pathfix.PRGPATH, "ToolsPage.py"))
+_toolsPage = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(_toolsPage)
+_Base = _toolsPage._Base
 
 
 def parser(text=""):
