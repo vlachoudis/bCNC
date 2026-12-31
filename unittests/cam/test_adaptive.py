@@ -219,6 +219,16 @@ class TestAdaptive(unittest.TestCase):
             self.assertEqual(sorted(p[0].marks for p in c.finishing("x")),
                              [(), adaptive.CLEARED_START])
 
+    def test_leaving_the_walls(self):
+        # not late, in a corner deeper in the material
+        path, = adaptive.Clearing(
+            box(0, 0, 40, 25), D, 0.25, True, True).run("pocket")
+        report = measure(["g0 z5"], GCode().fromPath(path, z=-2),
+                         stepover=0.25)[2]
+        report.judge("radial", 0.35)  # 71 degrees instead of 60
+        # the helix and the first turns around it are a slot
+        self.assertEqual([k for k in report.worst() if k[1] > 12], [])
+
     def test_rapid_links(self):
         region = box(0, 0, 40, 14).union(box(0, 0, 14, 40))
         blocks = []

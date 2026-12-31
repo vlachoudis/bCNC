@@ -34,6 +34,7 @@ LEAVE = 0.02, 0.25  # of the diameter for finishing: inaccuracy of the roughing,
 #                     and too much of the pocket would be left to a full slot
 CLEARED = 12  # of 255, less is no material but inaccuracy of the raster
 CUTS = 2.0  # degrees of contact, less is inaccuracy of the raster
+GROWN = 1.2  # cells, the raster of the area is larger by this than the area
 CLEARED_START = HELICAL_START, HELICAL_DONE  # Cut goes straight down there
 RAISE = 1.25  # times the stepover, each time the tool is stuck at a place
 
@@ -271,7 +272,7 @@ class Clearing:
         # the cells. The path is snapped back at the end.
         rings = [numpy.round((numpy.array(ring.coords) - self.origin) / h * 16)
                  .astype(numpy.int32)
-                 for g in _polygons(poly.buffer(1.2 * h, join_style="mitre"))
+                 for g in _polygons(poly.buffer(GROWN * h, join_style="mitre"))
                  for ring in (g.exterior, *g.interiors)]
         mask = numpy.zeros((H, W), numpy.uint8)
         cv2.fillPoly(mask, rings, 1, cv2.LINE_8, 4)
@@ -329,7 +330,7 @@ class Clearing:
         # the most of 2x2 cells, not to miss slivers
         cleared = cv2.dilate(stock, numpy.ones((2, 2), numpy.uint8),
                              anchor=(0, 0))[::2, ::2] < CLEARED
-        free = self.distance(cleared.astype(numpy.uint8)) > self.R / 2 - 1.1
+        free = self.distance(cleared.astype(numpy.uint8)) > self.R / 2 - 1.55
         free = free[y0 - Y:y1 - Y, x0 - X:x1 - X]
         area = numpy.s_[y0:y1, x0:x1]
         free &= self.wall[::2, ::2][area] > 0
@@ -404,10 +405,12 @@ class Clearing:
                                     numpy.zeros(1))[0])
         return float(numpy.mean(res))
 
-    # points behind the walls moved onto them, returns them and which ones
+    # Points behind the walls moved onto them, returns them and which ones. The
+    # real walls, not the ones of the raster: moving the path there at the end
+    # would make it leave the wall late, in a corner deeper in the material.
     def slide(self, q):
         x, y = q[:, 0], q[:, 1]
-        behind = self.sample(self.wall, x, y).ravel() < 0.25
+        behind = self.sample(self.wall, x, y).ravel() < GROWN
         if behind.any():
             for _i in range(2):
                 gx, gy = (
@@ -415,7 +418,7 @@ class Clearing:
                      - self.sample(self.wall, x - dx, y - dy)).ravel()
                     for dx, dy in ((1, 0), (0, 1)))
                 move = numpy.minimum(
-                    self.sample(self.wall, x, y).ravel() - 0.25, 0.0) \
+                    self.sample(self.wall, x, y).ravel() - GROWN, 0.0) \
                     / numpy.maximum(numpy.hypot(gx, gy), 1e-3)
                 x, y = x - gx * move, y - gy * move
         return numpy.stack((x, y), 1), behind
