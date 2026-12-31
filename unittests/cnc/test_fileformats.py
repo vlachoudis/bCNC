@@ -195,12 +195,13 @@ class TestFormats(unittest.TestCase):
                 if block.name() not in ("Header", "Footer")]
 
     def test_dxf_holes_with_outline(self):
-        # holes first, the shape in a hole (10) is an outline with a hole (4)
+        # holes first, the shape in a hole (10) is an outline with a hole (4),
+        # cut before the part around it gets loose
         self.assertEqual(
             self.importShapes(("a", 0, 0, 50), ("a", 5, 5, 20),
                               ("a", 10, 10, 10), ("a", 12, 12, 4),
                               ("a", 40, 40, 6), ("a", 60, 0, 30)),
-            [("a", [20, 6, 50]), ("a", [30]), ("a", [4, 10])])
+            [("a", [4, 10]), ("a", [20, 6, 50]), ("a", [30])])
         # Split takes them apart
         self.gcode.splitBlocksUndo(range(len(self.gcode.blocks)))
         self.assertEqual([len(self.gcode.toPath(bid)) for bid, block
@@ -234,7 +235,12 @@ class TestFormats(unittest.TestCase):
         hole, again = circle(5, 0), circle(5, 1)
         self.assertEqual(groupHoles([outline, hole]), [[hole, outline]])
         self.assertEqual(groupHoles([outline, hole, again]),
-                         [[outline], [hole], [again]])
+                         [[hole], [again], [outline]])
+        # an open line in the part before its outline
+        line = Path("a")
+        line.append(Segment(Segment.LINE, Vector(-9, 20), Vector(9, 20)))
+        self.assertEqual(groupHoles([outline, line, hole]),
+                         [[line], [hole, outline]])
 
     def test_svg_roundtrip(self):
         # the size, the position is relative to the viewBox

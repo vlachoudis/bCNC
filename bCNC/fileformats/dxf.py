@@ -25,7 +25,8 @@ def groupHoles(contours):
     """Lists of contours, a block each: an outline after the holes directly
     in it, cut before the part gets loose. A shape in a hole is an outline
     again. Open contours stay alone, and so do holes touching or crossing
-    each other (or drawn twice): together they are no holes."""
+    each other (or drawn twice): together they are no holes. The most nested
+    blocks are the first, otherwise the order is kept."""
     boxes = [path.bbox() for path in contours]
 
     def inside(i, k):
@@ -41,7 +42,8 @@ def groupHoles(contours):
                      or contours[i].isPathInside(contours[k]) == 0))
 
     closed = [i for i, path in enumerate(contours) if path.isClosed()]
-    around = {i: {k for k in closed if inside(i, k)} for i in closed}
+    around = [{k for k in closed if inside(i, k)}
+              for i in range(len(contours))]
     holes = {}  # outline -> the holes directly in it
     for k in closed:
         if len(around[k]) % 2 == 0:
@@ -51,7 +53,9 @@ def groupHoles(contours):
                         if not any(touching(i, j) for j in own if j != i)]
     joined = {i for own in holes.values() for i in own}
     return [[contours[i] for i in (*holes.get(k, ()), k)]
-            for k in range(len(contours)) if k not in joined]
+            for k in sorted(range(len(contours)),
+                            key=lambda k: -len(around[k]))
+            if k not in joined]
 
 
 class DxfFormat(FileFormat):
