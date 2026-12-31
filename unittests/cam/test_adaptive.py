@@ -230,23 +230,6 @@ class TestAdaptive(unittest.TestCase):
         # the helix and the first turns around it are a slot
         self.assertEqual([k for k in report.worst() if k[1] > 12], [])
 
-    def test_rapid_links(self):
-        region = box(0, 0, 40, 14).union(box(0, 0, 14, 40))
-        blocks = []
-        for rapid in (False, True):
-            with patch.object(adaptive.Clearing, "round"), patch.object(
-                    adaptive.Clearing, "curve", return_value=None):  # not G0
-                paths = adaptive.Clearing(
-                    region, D, 0.15, True, True, rapid).run("pocket")
-            self.assertEqual(len(paths), 1)
-            blocks.append(GCode().fromPath(paths[0]))
-        feed, rapid = blocks
-        # the same moves, only some of them by G0
-        self.assertEqual([li[2:] for li in feed], [li[2:] for li in rapid])
-        links = [li for li, old in zip(rapid, feed) if li != old]
-        self.assertGreater(len(links), 10)
-        self.assertEqual({li[:3] for li in links}, {"g0 "})
-
     def test_arcs(self):  # fewer segments, but the same path
         region = box(0, 0, 40, 40).difference(Point(26, 20).buffer(5))
         clearing = adaptive.Clearing(region, D, 0.4, True, True)

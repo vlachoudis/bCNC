@@ -43,7 +43,7 @@ RAISE = 1.25  # times the stepover, each time the tool is stuck at a place
 
 # =============================================================================
 def adaptive(selectedblocks, engagement, climb, leave, finish, overcut,
-             ignoreIslands, linking, rapid, diameter, gcode, app):
+             ignoreIslands, linking, diameter, gcode, app):
     from medialaxis import region as area
 
     warnings = []
@@ -81,7 +81,7 @@ def adaptive(selectedblocks, engagement, climb, leave, finish, overcut,
         status = _("Adaptive clearing") + f" - {block.name()}"
         app.setStatus(status, True)
         clearing = Clearing(region, diameter, engagement, climb, linking,
-                            rapid, leave)
+                            leave)
 
         def progress(done, status=status):
             app.setStatus(f"{status} {done:.0%}", True)
@@ -121,11 +121,10 @@ def _polygons(geom):
 # =============================================================================
 class Clearing:
     def __init__(self, region, diameter, engagement, climb, linking,
-                 rapid=False, leave=0.03):
+                 leave=0.03):
         self.region = region
         self.climb = climb
         self.linking = linking
-        self.rapid = rapid  # returns between the passes by G0
         self.D = diameter
         self.r = diameter / 2.0
         self.delta = min(max(engagement, 0.01), MAX_STEPOVER) * diameter
@@ -155,8 +154,7 @@ class Clearing:
                         self.origin + numpy.array(points) * self.h) * mirror
                     path.extend(
                         self.entry(points) if link is None else self.fit(
-                            name, points, max(0.01 * self.D, 0.3 * self.h),
-                            link and self.rapid))
+                            name, points, max(0.01 * self.D, 0.3 * self.h)))
                 if path:
                     if line[0][0] is not None:
                         path[0].marks = CLEARED_START
@@ -183,16 +181,15 @@ class Clearing:
         res[0].marks = (HELICAL_START,)
         return res
 
-    # path along the points: arcs within the tolerance, or a rapid link of lines
-    def fit(self, name, points, tolerance, rapid=False):
+    # path along the points: arcs within the tolerance
+    def fit(self, name, points, tolerance):
         coords = shapely.LineString(points).simplify(
             0.3 * tolerance, preserve_topology=False).coords
         path = Path(name)
         for a, b in zip(coords, coords[1:]):
             if a != b:
                 path.append(Segment(Segment.LINE, Vector(*a), Vector(*b)))
-                path[-1].rapid = rapid
-        return path if rapid else path.arcFit(tolerance, 3)
+        return path.arcFit(tolerance, 3)
 
     # Corners of the path replaced by arcs on their inner side, for the machine
     # not to stop there. Not the sharpest ones, the arc would be too small.
@@ -202,8 +199,7 @@ class Clearing:
             last = res[-1]
             u, v = last.tangentEnd(), seg.tangentStart()
             turn = math.atan2(u.cross(v), u.dot(v))
-            if (0.35 < abs(turn) < 2.6
-                    and not (seg.marks or seg.rapid or last.rapid)):
+            if 0.35 < abs(turn) < 2.6 and not seg.marks:
                 d = min(ROUNDING * self.D / math.tan(abs(turn) / 4),
                         0.1 * self.D, last.length() / 2, seg.length() / 2,
                         # almost straight up to there
@@ -602,7 +598,7 @@ class Clearing:
         key=lambda c: math.log2(0.5 / c[0]) + (c[1] + c[2]) / 30)
 
     def curve(self, last, points):
-        if not self.linking or self.rapid:
+        if not self.linking:
             return None
 
         def arc(C, side, heading, sweep):
@@ -841,18 +837,11 @@ class Tool(Plugin):
                 True,
                 _("Link segments"),
                 _("Move between the passes through the cleared area instead "
-                  "of retracting"),
-            ),
-            (
-                "RapidLinks",
-                "bool",
-                False,
-                _("Rapid links"),
-                _("Use G0 instead of G1 for the moves between the linked "
-                  "passes. Not recommended for anything other than debug."),
+                  "of retracting. Turn it off only for debugging, to see "
+                  "the passes without the moves between them."),
             ),
         ]
-        self.help = """EXPERIMENTAL, NOT READY!!!!\n\nAdaptive pocket clearing: the tool is steered so that the part of its edge in the material stays the same. That allows deep cuts with small radial stepover.
+        self.help = """EXPERIMENTAL, PROCEED WITH CAUTION!\n\nAdaptive pocket clearing: the tool is steered so that the part of its edge in the material stays the same. That allows deep cuts with small radial stepover.
 
 #radial-depth
 
@@ -869,8 +858,6 @@ There is a cut-here mark before each separate pocket and before each contour of 
 Finishing stock is what stays on the walls for the finishing pass (or for another tool, when the finishing pass is off). About 3-10 % is good: with as much as the stepover, the finishing pass has the same engagement on straight walls as the rest. More of it means more engagement, mostly in the corners, and wider places where only the finishing pass fits, which is a full slot there: up to 1.2 of the tool diameter with 10 %, 1.5 with 25 %.
 
 Overcut corners makes room for a part with sharp corners. The tool gets up to a half of its edge into the material there, for a short while. In hard materials it is better to draw larger reliefs in the corners, with a radius clearly over the one of the tool, so that most of it is cleared before the finishing pass.
-
-Rapid links make these returns G0 instead of G1, to tell them from the cuts. This is NOT RECOMMENDED for anything other than debug: G0 goes at full speed at the cutting depth, close to the walls and to the remaining material, and some machines don't move straight on G0. Cut takes each pass as a separate path then, so it retracts and enters the material again for each of them.
 
 Large pockets take a while, Escape cancels. Use the Engagement plugin on the result of Cut to see how much of the tool is in the material.
 """
@@ -911,7 +898,6 @@ Large pockets take a while, Escape cancels. Use the Engagement plugin on the res
                 bool(self["Overcuts"]),
                 self["ignoreIslands"],
                 bool(self["allowG1"]),
-                bool(self["RapidLinks"]),
                 diameter,
                 app.gcode,
                 app,
