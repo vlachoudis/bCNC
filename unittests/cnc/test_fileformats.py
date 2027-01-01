@@ -346,6 +346,14 @@ class TestFormats(unittest.TestCase):
         self.assertEqual([list(b) for b in back.blocks],
                          [list(b) for b in gcode.blocks])
 
+    def test_ngc_no_newline_at_end(self):
+        filename = self.file("end.nc")
+        with open(filename, "w") as f:
+            f.write("G21\nM30")  # without its last character M30 is M3
+        gcode = GCode()
+        fileformats.find(filename).load(gcode, filename)
+        self.assertEqual([list(b) for b in gcode.blocks], [["G21", "M30"]])
+
     def test_bgcode_roundtrip(self):
         gcode = self.square()
         filename = self.file("square.bgcode")

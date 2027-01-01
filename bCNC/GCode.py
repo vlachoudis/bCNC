@@ -1028,7 +1028,8 @@ class GCode:
         self.cnc.resetAllMargins()
         self._blocksExist = False
         for line in f:
-            self._addLine(line[:-1].replace("\x0d", ""))
+            # the last line may have no newline
+            self._addLine(line.rstrip("\n").replace("\x0d", ""))
         self._trim()
         self.blockHeaders = self._blocksExist
         f.close()
