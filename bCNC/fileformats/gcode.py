@@ -31,7 +31,7 @@ class CleanFormat(GCodeFormat):
     priority = 10
 
     def save(self, gcode, filename):
-        with open(filename, "w") as f:
+        with open(filename, "w", encoding="utf-8") as f:
             for block in gcode.blocks:
                 if block.enable:
                     f.writelines(f"{line.upper()}\n" for line in block
