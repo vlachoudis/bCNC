@@ -7,6 +7,7 @@ import struct
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 import pathfix  # noqa: F401,E402
@@ -345,6 +346,42 @@ class TestFormats(unittest.TestCase):
         self.assertEqual(back.filename, filename)
         self.assertEqual([list(b) for b in back.blocks],
                          [list(b) for b in gcode.blocks])
+
+    # Windows with a Russian locale: text files are cp1251 unless told otherwise
+    def russianWindows(self):
+        def ansiOpen(file, mode="r", *args, **kwargs):
+            if "b" not in mode and kwargs.get("encoding") in (None, "locale"):
+                kwargs["encoding"] = "cp1251"
+            return systemOpen(file, mode, *args, **kwargs)
+
+        systemOpen = open
+        return mock.patch("builtins.open", ansiOpen)
+
+    def test_ngc_encoding(self):
+        text = "(\u0414\u0435\u0442\u0430\u043b\u044c)\nG21\n"
+        for encoding in ("utf-8", "utf-8-sig", "cp1251"):
+            with self.subTest(encoding):
+                filename = self.file(encoding + ".nc")
+                with open(filename, "w", encoding=encoding) as f:
+                    f.write(text)
+                gcode = GCode()
+                with self.russianWindows():
+                    fileformats.find(filename).load(gcode, filename)
+                lines = [line for block in gcode.blocks for line in block]
+                self.assertEqual(lines, text.splitlines())
+
+    def test_save_utf8(self):
+        name = "\u90e8\u54c1"  # not in cp1251
+        gcode = self.square()
+        gcode.addBlockFromString(name, f"G0 X1 Y1 ({name})\nG1 X2 Y2")
+        for ext in (".ngc", ".txt", ".svg"):
+            with self.subTest(ext):
+                filename = self.file("square" + ext)
+                with self.russianWindows():
+                    fmt = fileformats.find(filename, "save")
+                    self.assertTrue(fmt.save(gcode, filename))
+                with open(filename, encoding="utf-8") as f:
+                    self.assertIn(name, f.read())
 
     def test_ngc_no_newline_at_end(self):
         filename = self.file("end.nc")

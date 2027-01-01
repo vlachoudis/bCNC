@@ -13,6 +13,7 @@ import copy
 import math
 import os
 import re
+import sys
 from collections import ChainMap
 from contextlib import contextmanager
 from itertools import chain
@@ -1012,6 +1013,21 @@ class GCode:
         self.cnc.motionEnd()
 
     # ----------------------------------------------------------------------
+    # Lines of a UTF-8 file. Other files are read in the encoding of the
+    # system, the one bCNC used to save in on Windows
+    # ----------------------------------------------------------------------
+    @staticmethod
+    def _readLines(filename):
+        try:
+            with open(filename, encoding="utf-8-sig") as f:
+                return f.readlines()
+        except UnicodeDecodeError:
+            # the default is always UTF-8 since Python 3.15
+            encoding = "locale" if sys.version_info >= (3, 10) else None
+            with open(filename, encoding=encoding) as f:
+                return f.readlines()
+
+    # ----------------------------------------------------------------------
     # Load a file into editor
     # ----------------------------------------------------------------------
     def load(self, filename=None):
@@ -1020,19 +1036,18 @@ class GCode:
         self.init()
         self.filename = filename
         try:
-            f = open(self.filename)
+            self._lastModified = os.stat(self.filename).st_mtime
+            lines = self._readLines(self.filename)
         except Exception:
             return False
-        self._lastModified = os.stat(self.filename).st_mtime
         self.cnc.initPath()
         self.cnc.resetAllMargins()
         self._blocksExist = False
-        for line in f:
+        for line in lines:
             # the last line may have no newline
             self._addLine(line.rstrip("\n").replace("\x0d", ""))
         self._trim()
         self.blockHeaders = self._blocksExist
-        f.close()
         return True
 
     # ----------------------------------------------------------------------
@@ -1056,7 +1071,7 @@ class GCode:
         if filename is not None:
             self.filename = filename
         try:
-            f = open(self.filename, "w")
+            f = open(self.filename, "w", encoding="utf-8")
         except Exception:
             return False
 
